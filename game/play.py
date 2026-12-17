@@ -93,7 +93,17 @@ class Bot:
         if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40:
             self.menu("B", "8")
             return True
-        if s["refNear"] and s["quest"] > 1 and self.ore >= 75 and self.gas + s["inWork"] < 90 + 30 * s["night"] and s["inWork"] + REFINE_E <= REFINE_MOST * s["refN"]:
+        if s["quest"] < LESSONS:                # the first day: what the goal asks for, and nothing else is open
+            do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "B", "7"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "V", "3")}.get(s["quest"])
+            if do and do[0]:
+                self.menu(*do[2:])
+                self.mark(do[1])
+                return True
+            if s["quest"] != 2:
+                return
+        if s["quest"] == 2 and not (home and self.ore >= 80 and self.gas >= 30):
+            return
+        if s["refNear"] and s["quest"] > LESSONS - 1 and self.ore >= 75 and self.gas + s["inWork"] < 90 + 30 * s["night"] and s["inWork"] + REFINE_E <= REFINE_MOST * s["refN"]:
             self.menu("B", "7")
             self.mark("gas")
             return True
@@ -101,11 +111,8 @@ class Bot:
             self.menu("V", "2", "1" if self.seed % 2 else "3")
             self.mark("ability")
             return True
-        if home and s["quest"] == 1 and self.ore >= 30:
-            self.menu("B", "1")
-            return True
         want = min(8, s["night"])
-        if home and self.count("turret") < want and self.ore >= 90 and self.gas >= 30:
+        if home and self.count("turret") < want and self.ore >= 80 + 10 * (s["quest"] > 2) and self.gas >= 30:
             a = (self.count("turret") + self.tries.get("turret", 0)) * 2.4
             self.walk(CX + 170 * math.cos(a), CY + 140 * math.sin(a), 60)
             n = self.count("turret")
@@ -185,6 +192,8 @@ class Bot:
         s, w = self.s, self.w
         home = ("home", CX, CY + 130)
         away = self.dist(dict(x=CX, y=CY))
+        if s["quest"] in (1, 3) and self.style == "normal" or s["quest"] == 2 and self.ore >= 80:
+            return ("home", CX + 60, CY + 130)
         if self.style != "normal":
             return home
         gate = next((i for i, (x, y) in enumerate(w["gates"]) if i and self.dist(dict(x=x, y=y)) < 700 and not self.g.get("gOn[%d]" % i) and "g%d" % i not in self.skip), 0)

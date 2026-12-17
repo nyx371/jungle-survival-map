@@ -123,7 +123,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {GHOST: HERO_NAME, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in STRUCTURES})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -210,7 +210,11 @@ def dat(project):
             fields("units", u, {"Ground Weapon": TURRET_WEAPON, "Air Weapon": TURRET_WEAPON, "Max Ground Hits": 1, "Max Air Hits": 1})
     # The Ghost moves by its flingy values, so the triggers can change its speed. Its animation sets the speed back to 1024 each frame, so the acceleration has to be large.
     fields("flingy", 74, {"Movement Control": 0, "Speed": 1080, "Acceleration": 1500, "Halt Distance": 1, "Turn Radius": 127})
-    fields("units", GHOST, {"Sight Range": 11, "Special Ability Flags": get("units", GHOST)["Special Ability Flags"] | 1 << 15})       # it sees the burrowed
+    # All players' heroes are Ghosts, whatever the unit type was. The flag: it sees the burrowed. Right-click 4: a mineral field is an order to mine it.
+    ghost = get("units", GHOST)
+    for h in HEROES:
+        fields("units", h["u"], dict({k: v for k, v in ghost.items() if h["u"] != GHOST and k not in ("Unit Map String", "Broodwar Unit Flag", "Staredit Group Flags", "Staredit Availability Flags")},
+                                     **{"Sight Range": 11, "Special Ability Flags": ghost["Special Ability Flags"] | 1 << 15, "Right-click Action": 4, "Portrait": h["face"]}))
     # Hit points, no shields, no power needed, no permanent cloak.
     flags = lambda u, off: field("units", u, "Special Ability Flags", get("units", u)["Special Ability Flags"] & ~off)
     for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:
@@ -222,7 +226,10 @@ def dat(project):
     for b in BOSSES:
         field("units", b["u"], "Shield Enable", 0)
     field("units", COMPANIONS[3]["u"], "Shield Amount", 60)
-    field("units", GHOST, "Right-click Action", 4)  # a right-click on a mineral field is an order to mine it
+    # The sparks of mining: a unit that nothing can hit, block or select, with the picture of an SCV's cut. That picture's own animation plays once; 374 goes around.
+    fields("units", SPARKLER, {"Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
+    fields("sprites", SPARKLER_SPRITE, {"Image File": SPARKS, "Health Bar": 0, "Sel.Circle Image": 0})
+    fields("images", SPARKS, {"Iscript ID": 374, "Use Full Iscript": 0})
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:

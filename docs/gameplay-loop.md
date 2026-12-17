@@ -2,10 +2,24 @@
 
 Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur serve a master in the caverns, the Xava'tor. One Ghost, one Beacon, ten nights, about 35 minutes. The game is lost when the Beacon goes out.
 
+## The first day
+
+One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Each one opens the next button.
+
+1. Mine 60 minerals. Opens Build.
+2. Turn 40 of them into gas at the refinery.
+3. Build a turret at the Beacon. Opens walls, lights and mines.
+4. Eight Zerg attack: hold them with the turret. Gives the first upgrade.
+5. Keep one of three upgrades. Opens Craft.
+6. Tune the weapon.
+7. Get ready, and hold night 1.
+
+After that the goals lead outside: a nest, a survivor, a warp gate. Then each day and night has its own line.
+
 ## A day
 
 1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Refine gas at the refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. Packs roam, and noise from the rich nodes calls more.
-2. **Sunset (12 seconds).** Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
+2. **Sunset (8 seconds).** Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
 3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
 

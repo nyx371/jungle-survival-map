@@ -139,10 +139,10 @@ BOSSES = [
     dict(night=4, u=48, name="The Crushing One", w=41, hp=2600, dmg=26, es=90, ar=3, sp=91, sp_dmg=16, sp_cd=170, sp_len=30,
          sp_look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 48, "Medium Splash Range": 64, "Outer Splash Range": 80, "Maximum Range": 224, "Weapon Cooldown": 30},
          add_cd=420, add_n=3, add_u=LING, dash=0, hunts=0, says="The trees are falling, one by one, in a line. The line points at the Beacon."),
-    dict(night=7, u=56, name="The Sky Mother", w=47, hp=3200, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
+    dict(night=7, u=56, name="The Sky Mother", w=47, hp=2700, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
          sp_look={"Graphics": 154, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 288, "Weapon Cooldown": 22},
          add_cd=360, add_n=3, add_u=MUTA, dash=0, hunts=0, dive=1, says="Something covers the stars. It has a brood, and it is bringing them."),
-    dict(night=10, u=76, name="The Xava'tor", w=71, hp=19000, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
+    dict(night=10, u=76, name="The Xava'tor", w=71, hp=16150, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
          sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 256, "Weapon Cooldown": 18},
          add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="THE XAVA'TOR: YOU BROUGHT A LIGHT TO THIS PLACE. I HAVE COME TO PUT IT OUT."),
 ]
@@ -189,8 +189,12 @@ COMPANIONS = [
     dict(u=17, name="Walker Unit 6", hp=210, w=9, dmg=15, w2=10, says="Walker Unit 6: Pilot deceased. Autonomy permitted. Escort protocol accepted."),
 ]
 
+# Each player has a unit type of their own, so the name, the picture and the weapon of one player never touch another's.
+# u: the unit type; wire: whose wireframe it shows; face: the portrait.
+HEROES = [dict(u=1, wire=1, face=1), dict(u=16, wire=1, face=12), dict(u=99, wire=1, face=94), dict(u=104, wire=1, face=93), dict(u=100, wire=1, face=1)]
+
 # Buttons of the card that act at once "train" a unit type that nothing else uses: the triggers find it in the hero's queue and clear it.
-SIGNALS = {"C": 91, "R": 92, "H": 93, "Q": 94, "T": 95, "V": 96, "B": 97, "E": 98, "1": 99, "2": 100, "3": 102, "4": 16, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
+SIGNALS = {"C": 91, "R": 92, "H": 93, "Q": 94, "T": 95, "V": 96, "B": 97, "E": 98, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
 
 EVENTS = [
     (1, "A quiet morning."),

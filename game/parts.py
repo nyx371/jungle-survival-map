@@ -42,7 +42,7 @@ def card():
         2: [signal(1, 324, "1", TIPS["weapons"]), signal(2, 275, "2", TIPS["abilities"]), pays(TUNE_M, TUNE_E, 3, 288, "3", "tune"), pays(0, FEED, 4, 247, "4", "feed"), pays(0, PROTO, 5, 249, "5", "proto"), [none(p) for p in range(6, 9)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
-        5: [[pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)) for i, s in enumerate(STRUCTURES, 1)], pays(REFINE_M, 0, 7, 248, "7", "refine"), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
+        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], pays(REFINE_M, 0, 7, 248, "7", "refine"), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], str(i + 1), TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
@@ -57,7 +57,7 @@ def card():
         out.append(rows if s != 1 else IfElse(cmp("abil", "==", 0), signal(place, 275, k, TIPS["noab"], TIPS["noab"]), rows))
     out += [IfElse(cmp("cdH", "==", 0), signal(4, 383, "H", TIPS["heal"]), signal(4, 383, "H", TIPS["heal"], TIPS["heal0"])), IfElse(cmp("cdQ", "==", 0), signal(5, 237, "Q", TIPS["speed"]), signal(5, 237, "Q", TIPS["speed"], TIPS["speed0"])),
             IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), signal(7, 245, "E", TIPS["travel"]), signal(7, 245, "E", TIPS["wake"])), IfElse(cmp("points", ">", 0), signal(7, 249, "T", TIPS["draft"]), none(7))),
-            signal(8, 234, "V", TIPS["craft"]), signal(9, 282, "B", TIPS["build"])]
+            IfElse(cmp("quest", ">=", OPEN_V), signal(8, 234, "V", TIPS["craft"]), none(8)), IfElse(cmp("quest", ">=", OPEN_B), signal(9, 282, "B", TIPS["build"]), none(9))]
     return IfElse(cmp("menu", "==", 0), out, choose("menu", list(menus.items())))
 
 
@@ -106,7 +106,7 @@ def definitions(world):
 
     T("Apply the night", [], [
         put("n", "night - 1"), put("band", "n / 2"), [If(cmp("night", "==", i), put("tier", t)) for i, t in enumerate(TIER_OF_NIGHT, 1)],
-        put("hpM", "100 + 78 * n + 3 * n * n"), put("dmM", "100 + 26 * n"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
+        put("hpM", "100 + 70 * n + 2 * n * n"), put("dmM", "100 + 21 * n"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
         For(1, len(ROWS) - 1, [
             put("tmpU", "eType[counter]"), put("tmp", "hpM"), If(cmp("eKind[counter]", "==", 2), put("tmp", 100)),
             act("prop.unittype", type="tmpU", prop="maxHp", mod="SetTo", value="eHp[counter] * tmp / 100"), act("prop.unittype", type="tmpU", prop="armor", mod="SetTo", value="eAr[counter] + n / 3"),
@@ -207,6 +207,12 @@ def definitions(world):
         If(cmp("near1", "==", 0), [inc("points"), toast("\x11" + "The crate has a prototype: one more draft (T)", "loot")]), put("dirty", 1),
     ], comment="What a supply crate holds.")
 
+    T("Sparks", [], [act("removeall", unit=SPARKLER, player="P6"), put("sparkAt", "rk"), If(cmp("rk", "!=", 99), [goto(L_STEP, "rX[rk]", "rY[rk] - 4"), act("createunit", n=1, unit=SPARKLER, where=L_STEP, player="P6")])],
+      comment="The sparks of an SCV on the node that the hero works at: a unit that is only their picture, and that nothing can select, hit or block.")
+
+    T("The first attack", [], [put("cx", cam[0]), put("cy", cam[1]), put("rMin", 700), put("rMax", 1100), Repeat(2, [run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_BEACON), put("spU", LING), put("spN", 4), run("Spawn a pack"), ping("x", "y")])]), snd("growl3")],
+      comment="Eight of them, from two sides: the player's first fight at the Beacon.")
+
     T("Make the hero", [], [
         goto(L_STEP, cam[0], cam[1] + 110), act("createunitvar", unit=GHOST, where=L_STEP, player="P1", var="hero"),
         If(ALIVE, [put("hx", cam[0]), put("hy", cam[1] + 110), put("wx", "hx"), put("wy", "hy"), run("Apply the hero"), setup("hero", "hp", "hMax"), setup("hero", "energy", 150), [act("unithotkey", unit="hero", player="P1", group=g, slot=0) for g in (1, 2, 3)], act("qgc.select", player="P1", unit="hero"), act("centerview", where=L_STEP, to="P1"), put("dread", 0), put("flagsWas", 99), put("vitWas", 0)]),
@@ -250,6 +256,8 @@ def start(world):
         act("setcurplayer", player="P1"), [act("alliance", who=a, player=b, status="AlliedVictory") for a, b in (("P1", "P6"), ("P6", "P1"))], [act("alliance", who=a, player=b, status="Ally") for a, b in (("P7", "P8"), ("P8", "P7"))],
         [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"),
         [act("prop.player", player="P%d" % (i + 2), prop="unitColor", mod="SetTo", value=n) for i, n in enumerate(TIER_COLORS)],
+        # Each player's hero has a unit type of its own, with the player's name on it.
+        [[act("raw", code="v_nameT%d.insertf(0, \"{:n}\", $P%d); TrgUnit(%d).nameString = v_nameT%d.StringIndex;" % (i, i + 1, h["u"], i)), act("wireframe", unit=h["u"], to=h["wire"])] for i, h in enumerate(HEROES)],
         goto(L_BEACON, *cam, 160), act("createunitvar", unit=BEACON, where=L_BEACON, player="P6", var="beacon"), If(alive("beacon"), put("beaconUp", 1), put("beaconHp", BEACON_HP)),
         put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), act("createunit", n=1, unit=REFINERY, where=L_SPAWN, player="P6"), put("rk", 99), put("wk", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a node")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),

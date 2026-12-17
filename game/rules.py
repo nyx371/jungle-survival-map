@@ -7,7 +7,7 @@ from blocks import *
 from tables import *
 
 SEC = 24
-DAY, DUSK, DAWN = 92 * SEC, 12 * SEC, 8 * SEC
+DAY, DUSK, DAWN = 92 * SEC, 8 * SEC, 8 * SEC
 SIZE = 6144                                 # the map in pixels
 GHOST, CRITTER, BEACON, GATE, CRATE, DROP, WEB, CONTACT = 1, 90, 200, 189, 217, 218, 105, 61
 L_HERO, L_POINT, L_SPAWN, L_BEACON, L_AREA, L_STEP, L_NEAR = range(1, 8)
@@ -17,6 +17,8 @@ REWIND = 3 * SEC
 MINING, TO_NODE = 87, 85                    # orders of the game: at work on a mineral field, on the way to one
 IDLE = 3                                    # the order of a hero of a player that stands
 NODE_AT = 46                                # how near to a node the work begins
+SPARKLER, SPARKLER_SPRITE, SPARKS = 47, 130, 526     # the unit that is the sparks of mining (a Scourge), its sprite, and the picture of what an SCV cuts
+OPEN_B, OPEN_ALL, OPEN_V, LESSONS = 1, 3, 5, 6     # the quest with which Build, all of its buttons, and Craft open; the last quest of the first day
 NODE_SPRITE = 292                           # the sprite of the first kind of node (unit 220)
 BEACON_HP = 1600
 BLASTS = 8              # most explosions of Overflow in one cycle
@@ -210,7 +212,7 @@ def variables(world):
                   ("kills", ""), ("foeN", ""), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
     num("Light", [("talT", "Seconds to the next Tal'darim"), ("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
     num("Boss", [("bossK", "The boss that fights: 1 to 3, 0 none"), ("bossHp", ""), ("bossMax", ""), ("bossX", ""), ("bossY", ""), ("bT1", ""), ("bT2", ""), ("bT3", ""), ("bL", "Frames that the boss keeps its second weapon"), ("bossKills", "")] + [("compH%d" % i, "Hit points one cycle ago: " + c["name"]) for i, c in enumerate(COMPANIONS)])
-    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
+    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
     v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "aim", "dotU", "ghostly", "leapU")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [
@@ -219,7 +221,7 @@ def variables(world):
         arr("eType eHp eDmg eW eEs eAr eKind eFly", len(ROWS)), arr("rowOf", 228, "A unit type's row in the enemy lists"), arr("eliteOf", 228, "A unit type's elite"), arr("heavy", 228, "1: comes in small packs"),
         arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("sW sE sCd sP", len(SPELLS)),
         arr("kU kW kSp kSpCd kSpLen kAddCd kAddN kAddU kDash kHunts kDive", len(BOSSES) + 1), arr("pX pY pKind pState", len(world["pois"])), arr("rX rY rK rA", len(world["rocks"])), arr("rUnit rN rEvery rAmount", len(ROCKS)),
-        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("score", 5, "Each player's score, for the corner board"), arr("scoreWas", 5), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
+        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("score", 5, "Each player's score, for the corner board"), arr("show", 5, "The number in each player's corner: how far the goal is"), arr("scoreWas", 5), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
     ]))
-    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in (("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160), ("cornerT", 60))]))
+    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in [("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160), ("cornerT", 60), ("goalT", 180)] + [("nameT%d" % i, 40) for i in range(len(HEROES))]]))
     return folder("Variables", v)

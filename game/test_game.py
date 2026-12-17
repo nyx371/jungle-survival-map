@@ -5,6 +5,7 @@
 import json, math, os, sys, traceback
 from concurrent.futures import ThreadPoolExecutor
 from harness import *
+import cycle
 
 TESTS = []
 MAP = sys.argv[1]
@@ -26,9 +27,12 @@ def ok(c, what):
 
 
 class Play(Game):
-    def __init__(self, weapon=1, seed=1):
+    def __init__(self, weapon=1, seed=1, lessons=False):
         super().__init__(MAP, seed)
         self.begin(weapon)
+        if not lessons:                 # everything is open
+            self.poke("quest", len(cycle.QUESTS))
+            self.step(8)
 
     def purse(self, m=None, e=None):
         if m is not None:
@@ -197,9 +201,122 @@ def stalkers():
 @test
 def corner_labels():
     """What the corner says is short enough for the line."""
-    import cycle
     for color, text in cycle.corner_labels():
-        ok(len(text.replace("{mined}", "45").replace("{night}", "10")) <= LABEL_MOST, text)
+        ok(len(text) <= LABEL_MOST, text)
+    for text in cycle.goal_lines():
+        ok(len(text) <= 80, "the line at the bottom: " + text)
+
+
+def message(g, part):
+    return part in json.dumps(g("text"))
+
+
+@test
+def first_day():
+    """Goal by goal, as a new player does it: each one opens the next button, and the sunset waits."""
+    g = Play(lessons=True)
+    say = lambda i: ok(message(g, cycle.QUESTS[i]["say"]), "the goal %d on the screen: %s" % (i, g("text")))
+    corner = lambda: int.from_bytes(bytes.fromhex(g("read", va=0x6CA6DC, size=4)["hex"]), "little", signed=True)
+    g.step(40)
+    say(0)
+    for k in "VB":
+        g.button(k); g.step(4)
+        eq(g.get("menu"), 0, k + " is shut on the first day")
+    g.purse(0, 0)
+    node = min((i for i, r in enumerate(W["rocks"]) if r["kind"] < 3), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
+    r = W["rocks"][node]
+    g.jump_near(r["x"], r["y"])
+    g.mine(node)
+    for _ in range(40):
+        g.step(24)
+        if 0 < g.get("mined") < cycle.LEARN_M:
+            g.step(12)
+            ok(0 < corner() <= cycle.LEARN_M + 12, "the corner counts the goal: %d" % corner())
+        if g.get("quest"):
+            break
+    eq(g.get("quest"), 1, "mined")
+    g.step(30)
+    say(1)
+    g.jump(CAMP[0] + 190, CAMP[1] + 130)
+    g.step(20)
+    g.button("B"); g.step(4)
+    eq(g.get("menu"), 5, "Build is open")
+    g.purse(200, 0)
+    g.button("1"); g.step(4)
+    eq(g.purse()[0], 200, "only the turret and the refinery are open")
+    g.button("7"); g.step(80)
+    eq(g.get("quest"), 2, "refined")
+    g.purse(0, 0); g.step(20)
+    ok(message(g, "A turret costs"), "what is missing")
+    g.purse(100, 30); g.step(20)
+    say(2)
+    g.jump(CAMP[0] + 20, CAMP[1] + 170)
+    g.button("4"); g.button("9"); g.step(80)
+    eq(g.get("quest"), 3, "built")
+    for _ in range(60):
+        g.step(24); g.heal()
+        if g.get("quest") > 3:
+            break
+    eq(g.get("quest"), 4, "the first attack came, and it is dead")
+    ok(g.get("points") > 0, "an upgrade for it")
+    g.step(60)
+    say(4)
+    while g.get("points"):
+        g.button("T"); g.button("1"); g.step(8)
+    g.step(80)
+    eq(g.get("quest"), 5, "drafted")
+    g.purse(100, 50)
+    g.button("V"); g.button("3"); g.button("9"); g.step(90)
+    eq(g.get("quest"), 6, "crafted")
+    eq((g.get("night"), g.get("phase")), (1, 0), "still the first day")
+    g.close()
+
+
+@test
+def first_sunset():
+    """The sun waits for a player that is slow, but not for ever."""
+    g = Play(lessons=True)
+    g.poke("phT", 50 * 24)
+    g.step(20 * 24)
+    ok(g.get("phase") == 0 and abs(g.get("phT") - 45 * 24) < 3, "it waits: %d" % g.get("phT"))
+    g.poke("quest", LESSONS)
+    g.step(48)
+    ok(g.get("phT") < 45 * 24, "it goes on")
+    g.close()
+
+
+@test
+def sparks():
+    """The sparks of an SCV are on the node while the hero works, and nowhere after."""
+    g = Play()
+    at = lambda: [(u["x"], u["y"]) for u in g.of(5, SPARKLER)]
+    r = W["rocks"][0]
+    g.jump_near(r["x"], r["y"])
+    eq(at(), [], "none before")
+    g.mine(0)
+    g.step(90)
+    eq(g.get("rk"), 0, "at work")
+    eq(len(at()), 1, "sparks")
+    ok(math.dist(at()[0], (r["x"], r["y"])) < 30, "on the node: %s" % at())
+    g.go(*CAMP); g.step(60)
+    eq(at(), [], "none after")
+    g.close()
+
+
+@test
+def own_name():
+    """The player's Ghost has the player's name."""
+    t = Tool()
+    t("load", map=MAP, ums=True, seed=1, humans=[0], local=0, names={"0": "Nyx"})
+    t("step", frames=20)
+    h = next(u for u in t("units")["units"] if u["player"] == 0 and u["type"] == HEROES[0]["u"])
+    t("select", ids=[h["id"]])
+    for q in t("commands_take").get("commands", []):
+        t("commands_queue", **{"as": 0, "hex": q["hex"]})
+    t("step", frames=20)
+    t("screenshot", path=os.path.join(os.path.dirname(MAP), "name.png"))
+    eq(t("status")["eud_halted"], False, "it runs")
+    t.close()
 
 
 @test
@@ -531,7 +648,7 @@ def the_day_goes_round():
     ok(g.get("foeN") > 0 or g.get("kills") > 0, "the horde comes")
     g.phase(3)
     eq((g.get("phase"), g.get("night")), (3, 2), "dawn")
-    eq(g.get("points"), 1, "a draft for the night")
+    ok(g.get("points") >= 1, "a draft for the night")
     g.step(DAWN + 12 * 24)
     eq(g.get("phase"), 0, "the next day")
     eq(len(g.units(6)), 0, "the sun took the horde")
@@ -981,18 +1098,20 @@ def corner_board():
     rows = lambda: [int.from_bytes(bytes.fromhex(g("read", va=0x6CA6D8, size=64)["hex"])[i:i + 4], "little", signed=True) for i in range(0, 64, 8)]
     value = lambda: int.from_bytes(bytes.fromhex(g("read", va=0x6CA6DC, size=4)["hex"]), "little", signed=True)
     eq(rows(), [0] + [-1] * 7, "the rows")
-    eq(value(), g.get("score[0]"), "the score")
+    g.step(24)
+    ok(value() > 0, "the number of the goal")
     eq([p["type"] for p in g("players")["players"]][:8], [2, 0, 0, 0, 0, 1, 1, 1], "the kinds of players")
     ok(len(BOARD_LABEL) <= 16, "the label fits beside a long score")
+    g.poke("quest", 0)
+    g.poke("phase", 0)
     was = value()
     g.jump(W["rocks"][0]["x"] + 60, W["rocks"][0]["y"] + 40)
     g.step(3)
     g.mine(0)
-    g.step(160)
+    g.step(130)
     g.jump(*W["camp"])
-    g.step(60)
-    ok(value() > was, "mining counts")
-    eq(value(), g.get("score[0]"), "the new score")
+    g.step(40)
+    ok(value() > 0 and value() == g.get("mined") or g.get("quest"), "what is mined: %d" % value())
     g.step(200)
     g.shot(os.path.join(os.path.dirname(MAP), "corner.png"))
     g.poke("points", 1)

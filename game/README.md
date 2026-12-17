@@ -1,6 +1,6 @@
 # The map's source
 
-These files write the StarDraft project of Aiur Survival: terrain, units, `.dat` values, command card and EUD triggers. Only the line that shows the corner board is epScript.
+These files write the StarDraft project of Aiur Survival: terrain, units, `.dat` values, command card and EUD triggers. Two things are epScript: the line that shows the corner board, and the one that gives each Ghost its player's name.
 
 | File | What it holds |
 | --- | --- |
@@ -35,7 +35,7 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 12 of 24 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 13 of 24 |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
@@ -57,12 +57,22 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
 
+## The first day
+
+`QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, tune, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes.
+
+## A unit type for each player
+
+`HEROES` in `tables.py` gives each of the five players a unit type of their own, all with a Ghost's values. So a name, a wireframe, a portrait or a weapon of one player never changes another's. The game plays with Player 1's only, until co-op.
+
+The sparks of mining are a unit too (`SPARKLER`): a Scourge with the picture of an SCV's cut, that nothing can hit, block or select. A Scanner Sweep with another picture, the usual trick, shows nothing in the test tool.
+
 ## A line for each player (the corner board)
 
-In the top left corner each player sees one line, and nobody else's: their own custom score, and what to do now. `QUESTS` in `cycle.py` has the goal and the key for it, which take turns; `ALARMS` go before them. `LABEL_MOST` is the room. To change it:
+In the top left corner each player sees one line, and nobody else's: how far the goal of now is, as a number and a label ("22 of 60 minerals"). The sentence for it stays at the bottom of the screen, in the line of the game's error messages. `QUESTS` in `cycle.py` has the goals; `ALARMS` go before them. `LABEL_MOST` is the room. To change it:
 
-- **The label:** the trigger "Corner text" sets the text variable `cornerT`. The usual words are `BOARD_LABEL` in `tables.py`. Each computer has its own copy, so it can say something else to each player. Score and label have room for about 24 letters; a word that does not fit is left out.
-- **The number:** the list `score`, one for each player (`points()` in `rules.py`). Now: 1 a mineral mined, 2 an essence, and `SCORE_NIGHT`, `SCORE_BOSS` and `SCORE_NEST`. The board follows within a second.
+- **The label:** the trigger "The goal now" sets the text variable `cornerT`. The usual words are `BOARD_LABEL` in `tables.py`. Each computer has its own copy, so it can say something else to each player. Score and label have room for about 24 letters; a word that does not fit is left out.
+- **The number:** the list `show`, one for each player, from the `num` of the goal. The board follows within a second. The score (`points()` in `rules.py`: 1 a mineral mined, 2 an essence, and `SCORE_NIGHT`, `SCORE_BOSS` and `SCORE_NEST`) shows at dawn and at the end.
 
 How it works ("Corner board" in `cycle.py`): the leaderboard lists every human, so each computer takes the others for something else for the one frame in which the game fills the rows, then puts them back.
 
