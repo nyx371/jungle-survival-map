@@ -72,7 +72,7 @@ def definitions(world):
         put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
-        If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * 5 / 4")),
+        If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * 3 / 2")),
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
         If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
@@ -107,7 +107,7 @@ def definitions(world):
 
     T("Apply the night", [], [
         put("n", "night - 1"), put("band", "n / 2"), [If(cmp("night", "==", i), put("tier", t)) for i, t in enumerate(TIER_OF_NIGHT, 1)],
-        put("hpM", "100 + 74 * n + 6 * n * n"), put("dmM", "100 + 21 * n"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
+        put("hpM", "100 + 84 * n + 8 * n * n"), put("dmM", "100 + 21 * n"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
         For(1, len(ROWS) - 1, [
             put("tmpU", "eType[counter]"), put("tmp", "hpM"), If(cmp("eKind[counter]", "==", 2), put("tmp", 100)),
             act("prop.unittype", type="tmpU", prop="maxHp", mod="SetTo", value="eHp[counter] * tmp / 100"), act("prop.unittype", type="tmpU", prop="armor", mod="SetTo", value="eAr[counter] + n / 3"),
@@ -168,8 +168,8 @@ def definitions(world):
         put("amt", "power * 12 * (1 + %s)" % aug("mirror")), put("tmp2", "76 + 44 * %s" % aug("mirror")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", "tmp2")], hurt(THE, "amt")) for p in ("P7", "P8")],
         If(ALIVE, IfElse([cmp(val("diff", a="hx", b="x"), "<=", 50), cmp(val("diff", a="hy", b="y"), "<=", 36)],
             [inc("hits"), If(cmp(aug("hound"), "==", 0), [put("fury", 0), put("furyL", 0)]), put("chain", 0), put("amt", "hMax * (22 + night) / 100"), harm("amt"), setup("hero", "ensnareTimer", 14), put("focusT", 0), toast("\x08" + "You stood in it. Step out of the red rings!", "player_hurt_02")],
-            If(near("x", "y", 140), [inc("dodges"), put("focusT", 3 * SEC), If(cmp(aug("storm"), "==", 1), [put("amt", "power * 4"), snd("boom"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 170)], hurt(THE, "amt")) for p in ("P7", "P8")]]),
-                If(cmp(aug("layer"), "==", 1), If(cmp(val("unitcount", unit=MINE, player="P6"), "<", 24), [goto(L_STEP, "hx", "hy"), act("createunit", n=1, unit=MINE, where=L_STEP, player="P6")])), If(cmp("toastN", "==", 0), toast("\x17" + "Close! FOCUS: three seconds of faster, harder shots")), setup("hero", "energy", 8, mod="Add"), put("es", "1 + night / 3"), run("Earn essence")]))),
+            If(near("x", "y", 140), [inc("dodges"), put("focusT", 4 * SEC), If(cmp(aug("storm"), "==", 1), [put("amt", "power * 4"), snd("boom"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 170)], hurt(THE, "amt")) for p in ("P7", "P8")]]),
+                If(cmp(aug("layer"), "==", 1), If(cmp(val("unitcount", unit=MINE, player="P6"), "<", 24), [goto(L_STEP, "hx", "hy"), act("createunit", n=1, unit=MINE, where=L_STEP, player="P6")])), If(cmp("toastN", "==", 0), toast("\x17" + "Close! FOCUS: four seconds of faster, harder shots")), setup("hero", "energy", 8, mod="Add"), put("es", "1 + night / 3"), run("Earn essence")]))),
     ], comment="mk: the place in the list. The blast hurts whoever stands in the ring, the Zerg too: a hero who lures them into it has a big gun for nothing.")
     T("Drop an orb", [], [put("orbK", 0), If(near(*cam, 110, "x", "y"), [put("x", cam[0]), put("y", cam[1] + 150)]), put("orbX", "x"), put("orbY", "y"), put("orbT", 13 * SEC), put("tmpU", GLOW), run("Put something"), put("tmpU", ORB), run("Put something"), IfElse(alive("made"), toast("\x17" + "An orb! Touch it for OVERDRIVE before it fades", "step"), [put("orbT", 0), put("tmpU", GLOW), run("Take something away")])],
       comment="At x, y.")
