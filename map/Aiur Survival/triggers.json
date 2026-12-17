@@ -7985,7 +7985,7 @@
              "list": "mT",
              "index": "i",
              "mod": "SetTo",
-             "value": "30"
+             "value": "40"
             }
            },
            {
@@ -8510,7 +8510,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "hMax * (22 + night) / 100",
+                "value": "hMax * (32 + 2 * night) / 100",
                 "var": "amt"
                }
               },
@@ -8714,7 +8714,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "96",
+                   "value": "144",
                    "var": "focusT"
                   }
                  },
@@ -18019,11 +18019,84 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "started",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.multiplayer"
+                 }
+                ],
+                [
+                 {
+                  "type": "act.centerview",
+                  "args": {
+                   "where": "6",
+                   "to": "P1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.ping",
+                  "args": {
+                   "where": "6",
+                   "to": "P1"
+                  }
+                 },
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "toastT",
+                   "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "120",
+                   "var": "toastN"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.multiplayer"
+                 }
+                ],
+                [
+                 {
+                  "type": "act.centerview",
+                  "args": {
+                   "where": "6",
+                   "to": "P1"
+                  }
+                 }
+                ],
+                []
+               ]
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -60564,11 +60637,47 @@
                   }
                  },
                  {
-                  "type": "act.centerview",
-                  "args": {
-                   "where": "6",
-                   "to": "P1"
-                  }
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.multiplayer"
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.centerview",
+                     "args": {
+                      "where": "6",
+                      "to": "P1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.ping",
+                     "args": {
+                      "where": "6",
+                      "to": "P1"
+                     }
+                    },
+                    {
+                     "type": "act.text.set",
+                     "args": {
+                      "var": "toastT",
+                      "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "120",
+                      "var": "toastN"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.ifthen",
@@ -70960,11 +71069,47 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.multiplayer"
+              }
+             ],
+             [
+              {
+               "type": "act.centerview",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -71286,11 +71431,47 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.multiplayer"
+              }
+             ],
+             [
+              {
+               "type": "act.centerview",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -71612,11 +71793,47 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.multiplayer"
+              }
+             ],
+             [
+              {
+               "type": "act.centerview",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -71938,11 +72155,47 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.multiplayer"
+              }
+             ],
+             [
+              {
+               "type": "act.centerview",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -72264,11 +72517,47 @@
             }
            },
            {
-            "type": "act.centerview",
-            "args": {
-             "where": "6",
-             "to": "P1"
-            }
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.multiplayer"
+              }
+             ],
+             [
+              {
+               "type": "act.centerview",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "6",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0007Your Ghost is at the mark on the map. Press 1 twice to look"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -73258,7 +73547,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "170 - 8 * night",
+             "value": "300 - 12 * night",
              "var": "shellT"
             }
            },

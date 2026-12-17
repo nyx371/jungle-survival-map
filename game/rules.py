@@ -20,7 +20,7 @@ NODE_AT = 46                                # how near to a node the work begins
 SPARKLER, SPARKLER_SPRITE, SPARKS = 47, 130, 526     # the unit that is the sparks of mining (a Scourge), its sprite, and the picture of what an SCV cuts
 MARK, GLOW, BLAST, ORB, BEAST, SHRINE = 60, 69, 12, 219, 89, 216     # the ring of a shell, a glow, the unit whose end is the blast, the overdrive orb, the golden beast, the blood shrine
 MARKS = 10              # most rings on the ground
-SHELL_T = 30            # frames from the ring to the blast
+SHELL_T = 40            # frames from the ring to the blast
 OPEN_B, OPEN_ALL, OPEN_V, LESSONS = 1, 3, 5, 6     # the quest with which Build, all of its buttons, and Craft open; the last quest of the first day
 NODE_SPRITE = 292                           # the sprite of the first kind of node (unit 220)
 BEACON_HP = 1600
@@ -122,6 +122,13 @@ def goto(loc, x, y, size=None):
 def holds(x, y, n):
     """What the panel of the screen says that a node still has."""
     return [goto(L_STEP, x, y, 32), act("modifyresource", count=0, player="P12", where=L_STEP, n=n)]
+
+
+def show_hero(where, hint=True):
+    """The view goes to a location, in multiplayer only. In single player the game holds the triggers while it scrolls to
+    the place: that comes back in every cycle, and the mouse and the clicks do nothing. There the map shows the place instead."""
+    return IfElse(cond("multiplayer"), act("centerview", where=where, to="P1"),
+                  [act("ping", where=where, to="P1"), toast("\x07" + "Your Ghost is at the mark on the map. Press 1 twice to look")] if hint else None)
 
 
 def ping(x, y):

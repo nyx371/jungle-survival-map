@@ -24,7 +24,7 @@ A first one appears soon after dawn, off the screen, and more come while the her
 
 ## Skill
 
-- **Shells.** A red ring marks where a shell falls a second and a quarter later, often on the hero. Standing still costs about a quarter of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, four seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
+- **Shells.** A red ring marks where a shell falls a second and a half later, often on the hero. Standing still costs more than a third of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, six seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
 - **Fury.** 10, 25 and 50 kills in a row each make the hero shoot faster. It ends four seconds after the last kill, or at a hit from a shell.
 - **Orbs.** Many kills, or an elite, leave an orb for 13 seconds. Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
 - **Clean strikes.** While the hero mines, the node flashes. Strike (E) in that moment pays extra, and more for each in a row.

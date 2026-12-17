@@ -13,7 +13,7 @@ def spell_triggers(s, k):
     pay = [setup("hero", "energy", cost, mod="Subtract"), put("eLow", 0), begin]
     now = {"Burst Fire": put("burstT", 3 * SEC), "Kinetic Barrier": [setup("hero", "defensiveMatrixHp", 250), put("barP", "hMax + power * 4 - 160"), setup("hero", "defensiveMatrixTimer", 168), snd("step")],
            "Emergency Medburst": [heal("hero", "hMax / 2"), [If(alive("comp%d" % i), heal("comp%d" % i, "60 + 20 * night")) for i in range(len(COMPANIONS))], snd("player_amplify")],
-           "Rewind": [put("tmp", "clock %% %d" % REWIND), put("x", "rwX[tmp]"), put("y", "rwY[tmp]"), goto(L_STEP, "x", "y"), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), act("centerview", where=L_STEP, to="P1"),
+           "Rewind": [put("tmp", "clock %% %d" % REWIND), put("x", "rwX[tmp]"), put("y", "rwY[tmp]"), goto(L_STEP, "x", "y"), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), show_hero(L_STEP),
                       If(cmp("rwH[tmp]", ">", "hpNow"), setup("hero", "hp", "rwH[tmp]")), put("bleedT", 0), setup("hero", "ensnareTimer", 0), snd("step")],
            "Overclock Sprint": [put("clockT", 6 * SEC), snd("breath")]}
     out = []
@@ -194,7 +194,7 @@ def jungle(world):
     flee = lambda o, h: [IfElse(cmp(o, ">=", h), inc(o, 190), If(cmp(o, ">", 250), dec(o, 190))), If(cmp(o, ">", SIZE - 60), put(o, SIZE - 60))]
     free = lambda k, c: [put("tmpU", c["u"]), run("Take something away"), lst("joined", k, 1), inc("rescued"), goto(L_SPAWN, "x", "y"), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % k), story("\x1f" + c["says"], "level")]
     travel = lambda i, x, y: [goto(L_STEP, x, y + 70), [If(alive("comp%d" % k), If(close("comp%d" % k, 420, "hero"), [act("unitlocation", where=L_POINT, unit="comp%d" % k), act("moveunit", count=1, unit=c["u"], player="P6", from_=L_POINT, to=L_STEP)])) for k, c in enumerate(COMPANIONS)],
-                              act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), act("centerview", where=L_STEP, to="P1"), put("menu", 0), put("btn", 0), put("dirty", 1), snd("step")]
+                              act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), show_hero(L_STEP), put("menu", 0), put("btn", 0), put("dirty", 1), snd("step")]
     return folder("Jungle", [
         trig("Mine", [], put("j", 99), IfElse([ALIVE, STARTED], [
              If([ucmp("hero", "order", ">=", TO_NODE), ucmp("hero", "order", "<=", MINING)], [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
@@ -261,7 +261,7 @@ def skill(world):
         trig("Near a den", [STARTED, cmp("t % 24", "==", 3)], put("den", 0), If([IN_DAY, ALIVE, cmp("night", ">=", 2)], [For(0, len(world["nests"]) - 1, If([cmp("nOn[counter]", "==", 1), near("nX[counter]", "nY[counter]", 430)], put("den", 1))),
              For(0, len(world["pois"]) - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 400)], put("den", 1))), If([cmp("taskS", "==", 1), cmp("task", "==", TASK["bounty"]), near("taskX", "taskY", 420)], put("den", 1))])),
         trig("Shells", [STARTED, ALIVE, cmp("over", "==", 0), Any(IN_NIGHT, cmp("den", "==", 1)), cmp("stasT", "==", 0)], If(cmp("shellT", ">", 0), dec("shellT")), If(cmp("shellT", "==", 0), [
-             put("shellT", "170 - 8 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
+             put("shellT", "300 - 12 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
              put("x", "hx"), put("y", "hy"), run("Mark the ground"),
              If(cmp("night", ">=", 3), [put("x", "hx * 25 - wx * 24"), put("y", "hy * 25 - wy * 24"), If(off("hx", "hy", 60, "x", "y"), run("Mark the ground"))]),
              If(cmp("night", ">=", 6), [rnd("roll", 0, 3), put("x", "hx + 100"), put("y", "hy + 70"), If(cmp("roll % 2", "==", 1), put("x", "hx - 100")), If(cmp("roll", ">=", 2), put("y", "hy - 70")), run("Mark the ground")])]),

@@ -512,6 +512,42 @@ def near_misses_in_a_row():
 
 
 @test
+def the_view_is_the_players_in_single_player():
+    """In single player the map never moves the view: the game then holds its triggers, and the mouse stops. In multiplayer
+    it does, at the start, after a death, and when the hero travels."""
+    for multi in (False, True):
+        g = Play.__new__(Play)
+        Game.__init__(g, MAP, 1)        # the watch must start before the first frame
+        g("say", multiplayer=multi)
+        g("trig_watch", actions=[10], max=5000)
+        seen = lambda: g("trig_log", clear=True)["seen"]
+        g.step(40)
+        n = [seen()]
+        g.begin(1)
+        g.poke("quest", len(cycle.QUESTS)); g.step(300)
+        eq(seen(), 0, "not while nothing happens")
+        g("kill", id=g.hero()["id"]); g.step(300)
+        ok(g.hero(), "a new hero")
+        n.append(seen())
+        g.poke("abil", SPELL["Rewind"]); g.command(2); g.step(90)
+        h = g.hero(); g("set_unit", id=h["id"], energy=200)
+        g.go(h["x"] + 300, h["y"]); g.step(50)
+        ok(g.hero()["x"] > h["x"] + 100, "the hero walked")
+        g.button("R"); g.step(6)
+        ok(g.hero()["x"] < h["x"] + 60, "Rewind")
+        n.append(seen())
+        x, y = W["gates"][2]
+        open_place(g, x, y + 20)
+        g.purse(50, 20)
+        for k in "EE1":
+            g.button(k); g.step(10)
+        ok(math.dist((g.hero()["x"], g.hero()["y"]), (x, y)) > 500, "it travels")
+        n.append(seen())
+        eq([bool(k) for k in (n[1:] if multi else n)], [multi] * (3 if multi else 4), "multiplayer %s: start, death, Rewind, travel: %s" % (multi, n))
+        g.close()
+
+
+@test
 def the_wait_at_home_is_short():
     """Near sunset the clock runs faster for a hero who waits at the Beacon, and it never skips the end of the day."""
     for night, at_home, fast in ((3, True, True), (3, False, False), (1, True, False)):
