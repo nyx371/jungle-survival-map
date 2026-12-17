@@ -178,6 +178,10 @@ class Bot:
         bad = [u for u in self.rings if self.seen.setdefault(u["id"], self.r.random() < (.35, .75, .97)[self.skill])]
         inside = lambda x, y, m: any(abs(u["x"] - x) < 50 + m and abs(u["y"] - y) < 36 + m for u in bad)
         if not inside(h["x"], h["y"], 8):
+            if self.skill and inside(h["x"], h["y"], 50) and any(self.dist(u) < self.s["wRng"] + 10 for u in self.foes):        # it stands next to the ring and shoots, until the shell is down
+                self.g.go(h["x"], h["y"], "attack")
+                self.g.step(6)
+                return True
             return
         out = []
         for i in range(12):
@@ -210,7 +214,7 @@ class Bot:
                 g.button("H")
                 return True
             # Between two shots it steps back from what bites.
-            if s["gc"] > 6 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
+            if s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
                 x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
                 if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
                     away = math.atan2(CY - h["y"], CX - h["x"]) + .9
