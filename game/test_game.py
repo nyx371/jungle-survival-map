@@ -156,6 +156,32 @@ def no_friendly_fire():
 
 
 @test
+def own_blast_spares_the_squad():
+    """One blast of the hero is more than a weak companion has. It stands up again."""
+    g = Play()
+    p = W["pois"][0]
+    open_place(g, p["x"], p["y"])
+    g.poke("c", [w["key"] for w in WEAPONS].index("demo"))
+    g.command(2)
+    g.step(40)
+    kind, seen = COMPANIONS[0]["u"], set()
+    for _ in range(25):
+        d = g.of(5, kind)
+        ok(d, "the companion is dead")
+        seen.add(d[0]["id"])
+        g("set_unit", id=d[0]["id"], hp=5)
+        g.step(1)
+        for u in g.units(7):
+            g("remove", id=u["id"])
+        u = g.spawn(unit=DEFILER, player=6, x=d[0]["x"] + 26, y=d[0]["y"]).get("ids")
+        if u:
+            g("order", id=g.hero()["id"], target=u[0], order="attack")
+        g.step(34)
+    ok(len(seen) > 1, "no blast hit it")
+    g.close()
+
+
+@test
 def spells():
     for i, w in enumerate(SPELLS):
         g = Play()
@@ -819,7 +845,7 @@ def slips_past_the_squad():
 
 @test
 def surge():
-    for night, there in ((1, 0), (3, 1), (4, 0)):
+    for night, there in ((1, 1), (3, 1), (4, 0)):
         g = Play(3)
         g.phase(2, night=night)
         g.step(2)

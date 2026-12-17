@@ -35,11 +35,11 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, builds, explores, burns nests | 16 of 24 (Storm Rifle 5 of 8, Riot Incinerator 6 of 8, Railgun Carbine 5 of 8) |
+| `normal` | A careful beginner: mines, builds, explores, burns nests | 16 of 24 (Storm Rifle 7 of 8, Riot Incinerator 3 of 8, Railgun Carbine 6 of 8) |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
-Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. No person has played these numbers yet.
+Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. Deaths of the hero must climb from night to night without a jump: nights 4 to 10 had 12, 6, 12, 23, 17, 20 and 16 in those 24 games. No person has played these numbers yet.
 
 ## Things that cost time
 

@@ -3277,7 +3277,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "100 + 36 * n + 9 * n * n",
+          "value": "100 + 80 * n + 4 * n * n",
           "var": "hpM"
          }
         },
@@ -3285,7 +3285,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "100 + 18 * n + 3 * n * n / 2",
+          "value": "100 + 27 * n + n * n / 2",
           "var": "dmM"
          }
         },
@@ -23152,7 +23152,7 @@
           "list": "pool",
           "index": "34",
           "mod": "SetTo",
-          "value": "43"
+          "value": "44"
          }
         },
         {
@@ -23215,7 +23215,7 @@
           "list": "pool",
           "index": "41",
           "mod": "SetTo",
-          "value": "38"
+          "value": "37"
          }
         },
         {
@@ -23233,7 +23233,7 @@
           "list": "pool",
           "index": "43",
           "mod": "SetTo",
-          "value": "43"
+          "value": "38"
          }
         },
         {
@@ -23242,7 +23242,7 @@
           "list": "pool",
           "index": "44",
           "mod": "SetTo",
-          "value": "44"
+          "value": "43"
          }
         },
         {
@@ -23251,7 +23251,7 @@
           "list": "pool",
           "index": "45",
           "mod": "SetTo",
-          "value": "103"
+          "value": "44"
          }
         },
         {
@@ -23260,7 +23260,7 @@
           "list": "pool",
           "index": "46",
           "mod": "SetTo",
-          "value": "45"
+          "value": "103"
          }
         },
         {
@@ -23269,7 +23269,7 @@
           "list": "pool",
           "index": "47",
           "mod": "SetTo",
-          "value": "46"
+          "value": "45"
          }
         },
         {
@@ -23278,7 +23278,7 @@
           "list": "pool",
           "index": "48",
           "mod": "SetTo",
-          "value": "39"
+          "value": "46"
          }
         },
         {
@@ -32769,6 +32769,85 @@
           ],
           [
            {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "compH0",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "lastAttackingPlayer",
+                "cmp": "==",
+                "value": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp0",
+                  "prop": "posX"
+                 }
+                },
+                "y": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp0",
+                  "prop": "posY"
+                 }
+                }
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "20",
+                "where": "3",
+                "player": "P6",
+                "var": "comp0"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "comp0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "comp0",
+                   "prop": "hp",
+                   "mod": "SetTo",
+                   "value": "compH0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
@@ -32853,6 +32932,85 @@
            }
           ],
           [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "compH1",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "lastAttackingPlayer",
+                "cmp": "==",
+                "value": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp1",
+                  "prop": "posX"
+                 }
+                },
+                "y": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp1",
+                  "prop": "posY"
+                 }
+                }
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "34",
+                "where": "3",
+                "player": "P6",
+                "var": "comp1"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "comp1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "comp1",
+                   "prop": "hp",
+                   "mod": "SetTo",
+                   "value": "compH1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
            {
             "type": "act.setvar",
             "args": {
@@ -32939,6 +33097,85 @@
           ],
           [
            {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "compH2",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "lastAttackingPlayer",
+                "cmp": "==",
+                "value": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp2",
+                  "prop": "posX"
+                 }
+                },
+                "y": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp2",
+                  "prop": "posY"
+                 }
+                }
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "10",
+                "where": "3",
+                "player": "P6",
+                "var": "comp2"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "comp2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "comp2",
+                   "prop": "hp",
+                   "mod": "SetTo",
+                   "value": "compH2"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
@@ -33024,6 +33261,85 @@
           ],
           [
            {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "compH3",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "lastAttackingPlayer",
+                "cmp": "==",
+                "value": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp3",
+                  "prop": "posX"
+                 }
+                },
+                "y": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp3",
+                  "prop": "posY"
+                 }
+                }
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "77",
+                "where": "3",
+                "player": "P6",
+                "var": "comp3"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "comp3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "comp3",
+                   "prop": "hp",
+                   "mod": "SetTo",
+                   "value": "compH3"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
@@ -33108,6 +33424,85 @@
            }
           ],
           [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "compH4",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "lastAttackingPlayer",
+                "cmp": "==",
+                "value": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp4",
+                  "prop": "posX"
+                 }
+                },
+                "y": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "comp4",
+                  "prop": "posY"
+                 }
+                }
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "17",
+                "where": "3",
+                "player": "P6",
+                "var": "comp4"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "comp4"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "comp4",
+                   "prop": "hp",
+                   "mod": "SetTo",
+                   "value": "compH4"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
            {
             "type": "act.setvar",
             "args": {
@@ -34231,7 +34626,7 @@
                      "args": {
                       "a": "night",
                       "cmp": ">=",
-                      "b": "2"
+                      "b": "1"
                      }
                     }
                    ],
@@ -58430,26 +58825,43 @@
             ]
            },
            {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "44",
-             "var": "spU"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "1 + night / 3",
-             "var": "spN"
-            }
-           },
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Spawn a pack"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "44",
+                "var": "spU"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1 + night / 3",
+                "var": "spN"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Spawn a pack"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.ifthen",
@@ -58485,7 +58897,7 @@
          ]
         }
        ],
-       "comment": "In the middle of a night without a boss: a warning that names the side, then a big pack from there that goes for the Beacon. Its guardians shell the Beacon from outside the light."
+       "comment": "In the middle of a night without a boss: a warning that names the side, then a big pack from there that goes for the Beacon. From night 2 on, its guardians shell the Beacon from outside the light."
       },
       {
        "kind": "trigger",

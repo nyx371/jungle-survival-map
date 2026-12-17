@@ -20,7 +20,7 @@ One Ghost, one Beacon, ten nights, about 35 minutes. The game is lost when the B
 
 - Four tiers of enemies: Black, Brown, Orange, Red. Elites are one tier up.
 - Some elites crouch for a second and then jump to where the hero stood. The hit slows and makes the hero bleed. Step aside, or stun them. Heal stops the bleeding.
-- From night 2 on, a surge comes in the middle of each night without a boss. Ten seconds before it, the map names the side it comes from. Guardians shell the Beacon from outside its light, so someone has to go out.
+- A surge comes in the middle of each night without a boss. Ten seconds before it, the map names the side it comes from. From night 2 on, guardians shell the Beacon from outside its light, so someone has to go out.
 - Bosses come on nights 4, 7 and 10. The Sky Mother (night 7) flies over the walls and dives at the hero. The last night does not end while the last boss stands.
 - **Resurrection Stasis:** at 15% of the hit points nothing can hurt the hero for up to 5 seconds. Once in 4 minutes.
 - A dead hero comes back after 8 seconds, without half of what was carried. It lies where the hero fell. Upgrades stay.

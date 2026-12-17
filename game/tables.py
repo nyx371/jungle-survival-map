@@ -127,8 +127,8 @@ POOLS = [
     [LING, LING, LING, LING, LING, BROOD, BROOD, BROOD, HYDRA, DRONE],
     [LING, LING, LING, BROOD, HYDRA, HYDRA, HYDRA, DRONE, DRONE, MUTA],
     [LING, LING, HYDRA, HYDRA, HYDRA, MUTA, MUTA, LURKER, DRONE, DEFILER],
-    [LING, HYDRA, HYDRA, MUTA, MUTA, LURKER, LURKER, QUEEN, DEFILER, ULTRA],
-    [LING, HYDRA, HYDRA, MUTA, GUARD, LURKER, QUEEN, DEFILER, ULTRA, ULTRA],
+    [LING, HYDRA, HYDRA, MUTA, GUARD, LURKER, LURKER, QUEEN, DEFILER, ULTRA],
+    [LING, LING, HYDRA, HYDRA, MUTA, GUARD, LURKER, QUEEN, DEFILER, ULTRA],
 ]
 HEAVY = (LURKER, QUEEN, GUARD, DEFILER, ULTRA)      # they come in small packs
 
@@ -190,7 +190,7 @@ EVENTS = [
     (6, "The horde is far away. Tonight will be calmer."),
 ]
 
-SURGE_FROM = 2         # the first night with a surge: a big pack from one side, with a warning
+SURGE_FROM = 1         # the first night with a surge: a big pack from one side, with a warning
 SURGE_WARN = 10        # seconds
 
 STORY = [
