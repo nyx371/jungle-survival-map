@@ -132,7 +132,7 @@ def definitions(world):
 
     T("Earn essence", [], [
         put("es", "es * (100 + 20 * %s) / 100" % aug("ess")), If([cmp("event", "==", 5), IN_NIGHT], put("es", "es * 2")), If(cmp("dark", "==", 1), put("es", "(es * 3 + 1) / 2")),
-        give(None, "es"), inc("bank", "es"), While(4, [cmp("bank", ">=", "need")], [dec("bank", "need"), inc("drafts"), inc("points"), put("need", "22 + 12 * drafts + drafts * drafts / 2"), put("dirty", 1)]),
+        give(None, "es"), points("es * 2"), inc("bank", "es"), While(4, [cmp("bank", ">=", "need")], [dec("bank", "need"), inc("drafts"), inc("points"), put("need", "22 + 12 * drafts + drafts * drafts / 2"), put("dirty", 1)]),
     ], comment="es: essence for the hero. Enough of it opens a draft.")
 
     T("Enemy down", [cmp("rowOf[dType]", "!=", 0)], [
@@ -146,7 +146,7 @@ def definitions(world):
             ]),
         ]),
         If(Any(cmp("dType", "==", DEFILER), cmp("dType", "==", 52)), [snd("small"), If([near("dX", "dY", 110), ALIVE], [put("amt", "14 * dmM / 100"), harm("amt"), toast("\x08It bursts!")])]),
-        If(cmp("dType", "==", NEST["u"]), [inc("nestsDown"), dec("nestN"), For(0, len(world["nests"]) - 1, If(near("nX[counter]", "nY[counter]", 90, "dX", "dY"), lst("nOn", "counter", 0))), toast("\x07" + "A nest is gone. The nights get easier.", "loot"), If(cmp("dBy", "==", 1), give("15 + 5 * night"))]),
+        If(cmp("dType", "==", NEST["u"]), [inc("nestsDown"), points(SCORE_NEST), dec("nestN"), For(0, len(world["nests"]) - 1, If(near("nX[counter]", "nY[counter]", 90, "dX", "dY"), lst("nOn", "counter", 0))), toast("\x07" + "A nest is gone. The nights get easier.", "loot"), If(cmp("dBy", "==", 1), give("15 + 5 * night"))]),
     ], comment="dType, dX, dY: a unit that died, and where. dBy 1: the hero killed it, 2: a companion or a structure, 0: nobody.")
 
     T("Find a spawn point", [], [
@@ -245,7 +245,7 @@ def start(world):
         [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"),
         [act("prop.player", player="P%d" % (i + 2), prop="unitColor", mod="SetTo", value=n) for i, n in enumerate(TIER_COLORS)],
         goto(L_BEACON, *cam, 160), act("createunitvar", unit=BEACON, where=L_BEACON, player="P6", var="beacon"), If(alive("beacon"), put("beaconUp", 1), put("beaconHp", BEACON_HP)),
-        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1),
+        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a rock")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),
         act("setresources", mod="SetTo", n=40, res="Ore", player="P1"), act("setresources", mod="SetTo", n=0, res="Gas", player="P1"), act("clearmessages", to="P1"),
         act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: mine rocks (stand next to one), hunt critters, rescue warriors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nC: weapon special   R: ability   H: heal   Q: speed   D: stun\nV: craft   B: build   E: gate", to="P1"),

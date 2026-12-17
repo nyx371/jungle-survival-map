@@ -162,6 +162,11 @@ def buy(m, e, *do):
     return IfElse(cmp("dark", "==", 1), toast("\x08Too dark to work here. Go to a light.", "no"), IfElse(has(m, e), [take(m, e), do, put("dirty", 1)], toast("\x08Not enough minerals or essence", "no")))
 
 
+def points(n, seat=0):
+    """Adds to a player's score: the number in the top left corner."""
+    return lst("score", seat, n, "Add")
+
+
 def aug(k):
     return "aug[%d]" % AUG[k]
 
@@ -195,7 +200,7 @@ def variables(world):
                   ("kills", ""), ("foeN", ""), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
     num("Light", [("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
     num("Boss", [("bossK", "The boss that fights: 1 to 3, 0 none"), ("bossHp", ""), ("bossMax", ""), ("bossX", ""), ("bossY", ""), ("bT1", ""), ("bT2", ""), ("bT3", ""), ("bL", "Frames that the boss keeps its second weapon"), ("bossKills", "")] + [("compH%d" % i, "Hit points one cycle ago: " + c["name"]) for i, c in enumerate(COMPANIONS)])
-    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", "")])
+    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", ""), ("boardF", "1 in the cycle before the game fills the corner board")])
     v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "aim", "dotU", "ghostly", "leapU")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [
@@ -204,7 +209,7 @@ def variables(world):
         arr("eType eHp eDmg eW eEs eAr eKind eFly", len(ROWS)), arr("rowOf", 228, "A unit type's row in the enemy lists"), arr("eliteOf", 228, "A unit type's elite"), arr("heavy", 228, "1: comes in small packs"),
         arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("sW sE sCd sP", len(SPELLS)),
         arr("kU kW kSp kSpCd kSpLen kAddCd kAddN kAddU kDash kHunts kDive", len(BOSSES) + 1), arr("pX pY pKind pState", len(world["pois"])), arr("rX rY rK rA", len(world["rocks"])), arr("rUnit rN rEvery rAmount", len(ROCKS)),
-        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
+        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("score", 5, "Each player's score, for the corner board"), arr("scoreWas", 5), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
     ]))
     v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in (("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160), ("cornerT", 60))]))
     return folder("Variables", v)

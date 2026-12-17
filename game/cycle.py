@@ -60,7 +60,7 @@ def day_and_night(world):
     nightfall = [put("phase", 2), put("phT", "(62 + 5 * night) * %d" % SEC), put("spawnT", 24), toast("\x08Night {night} of %d. They come for the light." % NIGHTS, "boss"),
                  [If(cmp("night", "==", b["night"]), [If([cmp("bossK", ">", 0), BALIVE], act("unitremove", unit="boss")), put("bossK", i), run("Boss appears")]) for i, b in enumerate(BOSSES, 1)], put("surgeT", 0), If([cmp("bossK", "==", 0), cmp("night", ">=", SURGE_FROM)], put("surgeT", "phT / 2")), run("Set the sight")]
     dawn = [
-        put("phase", 3), put("phT", DAWN), give("25 + 12 * night"), inc("points"), put("dirty", 1), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
+        put("phase", 3), put("phT", DAWN), give("25 + 12 * night"), inc("points"), put("dirty", 1), points("%d * night" % SCORE_NIGHT), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
         rnd("event", 1, 2 * len(EVENTS)), If(cmp("night", "==", 2), put("event", 2)), If(cmp("event", ">", len(EVENTS)), put("event", 1)), run("Apply the night"),
         For(0, n_rock - 1, If(cmp("rA[counter]", "==", 0), [rnd("roll", 1, 100), If(Any(cmp("roll", "<=", 80), cmp("event", "==", 4)), [put("i", "counter"), run("Make a rock")])])),
         put("critN", val("countat", unit=CRITTER, player="P12", where=64)), put("tmp2", 8), If(cmp("event", "==", 3), put("tmp2", 18)), Repeat(12, If(cmp("critN", "<", "tmp2"), [inc("critN"), run("Make a critter")])),
@@ -186,7 +186,7 @@ def jungle(world):
     return folder("Jungle", [
         trig("Near a rock", [ALIVE, cmp("t % 8", "==", 1)], put("j", 99), For(0, n_rock - 1, If([cmp("rA[counter]", ">", 0), near("rX[counter]", "rY[counter]", 62)], put("j", "counter"))), If(cmp("j", "!=", "rk"), [put("rk", "j"), put("mineT", 0)])),
         trig("Mine", [ALIVE, STARTED, cmp("rk", "!=", 99), cmp("still", ">", 8), cmp("gc", "==", 0)], inc("mineT"), put("k", "rK[rk]"), If(cmp("mineT", ">=", "rEvery[k] * 100 / (100 + 12 * %s)" % aug("harv")), [
-            put("mineT", 0), put("amt", "rN[k] * (100 + 25 * %s) / 100" % aug("harv")), If(cmp("event", "==", 4), put("amt", "amt * 3 / 2")), give("amt"), inc("mined", "amt"), lst("rA", "rk", 1, "Subtract"), If(cmp(syn("Gold Rush"), "==", 1), [put("es", 1), run("Earn essence")]),
+            put("mineT", 0), put("amt", "rN[k] * (100 + 25 * %s) / 100" % aug("harv")), If(cmp("event", "==", 4), put("amt", "amt * 3 / 2")), give("amt"), points("amt"), inc("mined", "amt"), lst("rA", "rk", 1, "Subtract"), If(cmp(syn("Gold Rush"), "==", 1), [put("es", 1), run("Earn essence")]),
             put("tmp", "rA[rk] % 4"), [If(cmp("tmp", "==", i), snd("stone%d" % (i + 1))) for i in range(4)], If(cmp("toastN", "<", 40), act("text.set", var="toastT", text="\x1f+{amt} minerals"), put("toastN", 30)),
             If(cmp("k", "==", 4), [put("amt", "hMax / 30 + 1"), harm("amt")]),
             # The noise of a big rock brings company.
@@ -260,7 +260,7 @@ def bosses(world):
     weapon = lambda k: [put("tmpU", "kU[bossK]"), act("prop.unittype", type="tmpU", prop="groundWeapon", mod="SetTo", value=k)]
     return folder("Bosses", [
         trig("Boss hit points", fights, put("bossHp", up("boss", "hp")), put("bossX", up("boss", "posX")), put("bossY", up("boss", "posY"))),
-        trig("The boss is dead", [cmp("bossK", "!=", 0), Not(BALIVE)], inc("bossKills"), inc("points", 2), put("dirty", 1), give("60 + 10 * night"), story("\x11It is down. Two drafts, and silence for a moment.", "level"), put("bossK", 0)),
+        trig("The boss is dead", [cmp("bossK", "!=", 0), Not(BALIVE)], inc("bossKills"), points(SCORE_BOSS), inc("points", 2), put("dirty", 1), give("60 + 10 * night"), story("\x11It is down. Two drafts, and silence for a moment.", "level"), put("bossK", 0)),
         trig("Boss changes its weapon", fights, If(cmp("bL", ">", 0), [dec("bL"), If(cmp("bL", "==", 0), weapon("kW[bossK]"))]), inc("bT1"), If([cmp("bossHp", "<", "bossMax / 2"), cmp("t % 2", "==", 0)], inc("bT1")),
              If([cmp("bT1", ">=", "kSpCd[bossK]"), Any(close("boss", 340, "hero"), close("boss", 300, "beacon"))], [put("bT1", 0), put("bL", "kSpLen[bossK]"), weapon("kSp[bossK]"), setup("boss", "groundWeaponCooldown", 0), If(cmp("kDive[bossK]", "==", 1), act("unitorderat", unit="boss", order=14, where=L_HERO)), snd("boom")]),
              comment="Now and then the boss has its second weapon for a moment: shots that fly to where the target was, or a storm."),
@@ -311,7 +311,7 @@ def screen(world):
 
 SEATS = range(5)                # the slots that people can have: Players 6 to 8 are the computer's
 KIND = 0x57EEE8                 # the kind of player of slot 1 (2 human), 36 bytes a slot: the low byte
-ROWS_AT = 3                     # the cycle that makes the rows of the corner board
+FRAMES = 0x57F23C               # the game's frames
 
 
 def corner_undo(world):
@@ -320,21 +320,23 @@ def corner_undo(world):
 
 
 def corner(world):
-    """A line in the top left corner that is another one for each player: the leaderboard's label, a text variable (each computer has its own copy).
+    """The line in the top left corner: each player sees one row, with their own custom score and a label that the triggers write.
 
-    The board lists every human, so for one frame each computer takes the others for something else (4: not human, not computer). The game fills the
-    rows two frames after Show a leaderboard, which also sets the time to the next fill back. Shown again in each cycle, the board keeps its rows for
-    ever, and the one frame is enough. Players who stay changed, or who become a computer's (1), make the game desync."""
+    It is the leaderboard of custom scores. Its label is a text variable, and each computer has its own copy. The board lists every human, so each
+    computer takes the others for something else (4: not human, not computer) for the one frame in which the game fills the rows. That is two frames
+    after Show a leaderboard, which also starts the time to the next fill again: shown in every cycle, the board keeps its rows until a score changes.
+    What else the game does with the kind of a player must not happen in that frame: see README.md."""
     fake = [If([cond("memoryx", addr="0x%X" % (KIND + 36 * i), cmp="Exactly", n=2, mask=255), cmp(val("localplayer"), "!=", i)], [lst("faked", i, 1), act("setmemoryx", mod="SetTo", n=4, addr="0x%X" % (KIND + 36 * i), mask=255)]) for i in SEATS]
     say = lambda s: act("text.set", var="cornerT", text=s)
+    each = lambda *a: B("act.foreachplayer", lists=[list(a)], players="AllPlayers")
     return folder("Corner board", [
-        # The game shows about 24 letters, and leaves out a word that does not fit.
-        trig("Corner text", cmp("t % 12", "==", 7), IfElse(cmp("started", "==", 0), say("\x17Take a weapon: 1 2 3"), IfElse(cmp("deadT", ">", 0), say("\x08You are down"), IfElse(cmp("points", ">", 0), say("\x07" + "Draft ready: press T"),
-             IfElse(cmp("lowHp", "==", 1), say("\x08You are hurt. Heal: H"), IfElse([cmp("dropM + dropE", ">", 0)], say("\x1f" + "Fetch your pack"),
-             IfElse(cmp("t % 240", "<", 120), [If(cmp("c", "==", i), say("\x04%s \x07+{tune}" % w["name"])) for i, w in enumerate(WEAPONS)], say("\x04Kills: \x17{kills}")))))))),
-        trig("Corner board: rows", cmp("t", "==", 1), [act("setscore", mod="SetTo", n=i + 1, score="Custom", player="P%d" % (i + 1)) for i in SEATS], act("lb.computers", state="Disable"), comment="The number in the row is the player's."),
-        trig("Corner board: show", cmp("t", "!=", ROWS_AT), act("raw", code="LeaderBoardScore(Custom, v_cornerT.StringIndex)"), comment="The block for it takes fixed words only."),
-        trig("Corner board: fake", cmp("t", "==", ROWS_AT), B("act.foreachplayer", lists=[[B("act.local", lists=[fake])]], players="AllPlayers")),
+        trig("Corner text", cmp("t % 12", "==", 7), each(say("\x04" + BOARD_LABEL)), If([STARTED, cmp("deadT", ">", 0)], say("\x08You are down")), If([STARTED, cmp("deadT", "==", 0), cmp("points", ">", 0)], say("\x07" + "Draft ready: T")), act("setcurplayer", player="P1"),
+             comment="The words after the score: first for every player, then what Player 1 has to know. The game shows about 24 letters, the score counted, and leaves out a word that does not fit."),
+        trig("Corner board: show", cmp("boardF", "==", 0), act("lb.computers", state="Disable"), act("raw", code="LeaderBoardScore(Custom, v_cornerT.StringIndex)"), comment="The block for it takes fixed words only."),
+        trig("Corner board: fake", cmp("boardF", "==", 1), each(B("act.local", lists=[fake]))),
+        trig("Corner board: new scores", [], put("boardF", 0), put("tmp", val("memory", addr="0x%X" % FRAMES)), put("tmp", "tmp % 100"),
+             If([cmp("t % 12", "==", 0), cmp("tmp", ">=", 5), cmp("tmp", "<=", 90)], [[If(cmp("score[%d]" % i, "!=", "scoreWas[%d]" % i), [lst("scoreWas", i, "score[%d]" % i), act("setscore", mod="SetTo", n="score[%d]" % i, score="Custom", player="P%d" % (i + 1)), put("boardF", 1)]) for i in SEATS]]),
+             comment="Twice a second, when a score is another one. Not near the frame in which the game renews the fog (one in 100)."),
     ])
 
 

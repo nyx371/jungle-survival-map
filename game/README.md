@@ -54,12 +54,17 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
 
-## A line for each player (the corner board)
+## A score for each player (the corner board)
 
-The leaderboard's label is a text variable, and each computer has its own copy, so each player reads another line in the top left corner ("Corner board" in `cycle.py`). Tested with three humans, a process each, compared every frame:
+In the top left corner each player sees one line: their own custom score and a label, and nobody else's. To change it:
 
-- The board lists every human. To show one row, each computer marks the other humans as something else. Kept that way, the game desyncs.
-- The game fills the rows two frames after Show a leaderboard, and showing it again starts that time again. So the other players are marked for one frame at the start, and the board is then shown in every cycle: its rows stay as they are, and only the label changes.
-- Mark them with 4, not 1 (computer): a computer's units think in that frame, and 5 of 30 games desynced. With 4, none of 30 did.
-- The label has room for about 24 letters. A word that does not fit is left out. The number in the row stays as it was when the rows were made.
-- Not yet tried in StarCraft: Remastered.
+- **The label:** the trigger "Corner text" sets the text variable `cornerT`. The usual words are `BOARD_LABEL` in `tables.py`. Each computer has its own copy, so it can say something else to each player. Score and label have room for about 24 letters; a word that does not fit is left out.
+- **The number:** the list `score`, one for each player (`points()` in `rules.py`). Now: 1 a mineral mined, 2 an essence, and `SCORE_NIGHT`, `SCORE_BOSS` and `SCORE_NEST`. The board follows within a second.
+
+How it works ("Corner board" in `cycle.py`): the leaderboard lists every human, so each computer takes the others for something else for the one frame in which the game fills the rows, then puts them back.
+
+- The game fills the rows two frames after Show a leaderboard, and showing it again starts that time again. Shown in every cycle, the board keeps its rows; it is let go for one cycle when a score changes.
+- The others are marked with 4, not 1 (computer): a computer's units think in that frame, and the game desyncs. Marked all the time, with any kind, it desyncs too.
+- Nothing else in that frame may ask whether a player is human. An SCV that arrives to place a building does, and desyncs: no SCV building in this map. The frame in which the fog is renewed is left out to be safe.
+- Tested with the engine of 1.17, three humans, a process each, compared every frame: 32 fights of 3000 frames on a small map and 6 games of 3000 frames on this one, none desynced. The comparison leaves out the pictures of units that each player remembers in the fog, which differ without the board too.
+- Not yet tried in StarCraft: Remastered. `dist/Corner board test.scx` is for that.

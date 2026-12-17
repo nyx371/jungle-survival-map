@@ -863,20 +863,28 @@ def surge():
 
 @test
 def corner_board():
-    """The leaderboard in the corner: the hero's player alone, its rows filled once and kept, every player human again."""
+    """The leaderboard in the corner: the hero's player alone, with the score of now, every player human again."""
     g = Play()
     rows = lambda: [int.from_bytes(bytes.fromhex(g("read", va=0x6CA6D8, size=64)["hex"])[i:i + 4], "little", signed=True) for i in range(0, 64, 8)]
+    value = lambda: int.from_bytes(bytes.fromhex(g("read", va=0x6CA6DC, size=4)["hex"]), "little", signed=True)
     eq(rows(), [0] + [-1] * 7, "the rows")
+    eq(value(), g.get("score[0]"), "the score")
     eq([p["type"] for p in g("players")["players"]][:8], [2, 0, 0, 0, 0, 1, 1, 1], "the kinds of players")
-    for i, w in enumerate(WEAPONS):
-        ok(len(w["name"]) <= 20, "%s fits with its level" % w["name"])
-    g.poke("c", 5)
-    g.step(260)
+    ok(len(BOARD_LABEL) <= 16, "the label fits beside a long score")
+    was = value()
+    g.jump(W["rocks"][0]["x"] + 24, W["rocks"][0]["y"] + 24)
+    g.step(160)
+    g.jump(*W["camp"])
+    g.step(60)
+    ok(value() > was, "mining counts")
+    eq(value(), g.get("score[0]"), "the new score")
+    g.step(200)
     g.shot(os.path.join(os.path.dirname(MAP), "corner.png"))
     g.poke("points", 1)
     g.step(40)
     g.shot(os.path.join(os.path.dirname(MAP), "corner2.png"))
     eq(rows(), [0] + [-1] * 7, "the rows later")
+    eq([p["type"] for p in g("players")["players"]][:8], [2, 0, 0, 0, 0, 1, 1, 1], "the kinds later")
     g.close()
 
 

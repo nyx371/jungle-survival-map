@@ -10,7 +10,7 @@ STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNo
 def mirror(world):
     """Death counts of Players 10 and 11 that show the variables to the test tool."""
     m = {("P11", 100 + i): n for i, n in enumerate(STATE)}
-    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P10", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES),
+    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P10", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
             ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
     for p, base, name, items in rows:
         for i in items:

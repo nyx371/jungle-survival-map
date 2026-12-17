@@ -205,3 +205,7 @@ STORY = [
     "Dispatch: The ships are two nights out. The contact knows. All of the swarm moves as one now.",
     "Dispatch: Last night. It is coming itself. Keep the Beacon lit until dawn.",
 ]
+
+# --- The score in the top left corner -----------------------------------------------------------------------------
+BOARD_LABEL = "Score"
+SCORE_NIGHT, SCORE_BOSS, SCORE_NEST = 250, 500, 100     # a night survived, times the night; a boss; a nest. A mineral gathered is 1, essence 2
