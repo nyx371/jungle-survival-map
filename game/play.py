@@ -1,11 +1,14 @@
 """A bot that plays the map in the game test tool, to balance the game and to find errors.
 
-    python play.py <map built with --test> [--seeds 1,2,3] [--minutes 45] [--style normal] [--shots folder] [-v]
+    python play.py <map built with --test> [--seeds 1,2,3] [--minutes 45] [--style normal] [--skill 1] [--shots folder] [-v]
 
 Styles: normal; camper (buys and drafts, but never leaves the Beacon); idle (fights at the Beacon, buys and drafts nothing).
 A camper must do worse than a normal player, and an idle one must lose early: if not, the choices in the game do not matter.
 
-It plays like a careful beginner. By day it mines, hunts, opens places and burns nests; before dark it goes home, builds, and defends the Beacon.
+Skill 0 is slow and forgets its abilities and its way home, 1 is careful, 2 also steps back between its shots, jumps aside and stuns the dangerous ones.
+Better play must win more: see fun.py.
+
+Skill 1 plays like a careful beginner. By day it mines, hunts, opens places and burns nests; before dark it goes home, builds, and defends the Beacon.
 """
 import argparse, math, os, random, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -14,11 +17,11 @@ from harness import *
 WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 
 class Bot:
-    def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal"):
+    def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal", skill=1):
         self.g, self.r, self.seed, self.v, self.shots = Game(path, seed), random.Random(seed), seed, verbose, shots
         self.w, self.limit = self.g.world, minutes * 60 * SEC
         self.log, self.deaths, self.trouble, self.marks, self.tries = [], [], [], {}, {}
@@ -26,6 +29,7 @@ class Bot:
         self.skip, self.low, self.first, self.fights = set(), 0, {}, {}
         self.at, self.held = None, 0
         self.day, self.dawn = 0, 0
+        self.skill, self.doing, self.line, self.cells, self.danger, self.saves = skill, "", [], {}, 0, {}
 
     def read(self):
         self.s = self.g.state(*FIELDS)
@@ -51,6 +55,22 @@ class Bot:
             self.beat = s["clock"]
         row["gap"] = max(row["gap"], (s["clock"] - self.beat) // SEC)
         self.was = (now, s["hpNow"])
+        # What the player does, for fun.py: one row a second.
+        if self.h and (not self.line or s["clock"] - self.line[-1][0] >= SEC):
+            k = self.doing[:1]
+            do = "fight" if any(self.dist(u) < 300 for u in self.foes) else "menu" if s["menu"] else "mine" if s["rk"] != 99 else "hunt" if self.doing == "hunt" else "guard" if self.doing == "home" and self.dist(dict(x=CX, y=CY)) < 420 else "walk"
+            found = s["poiN"] + s["nestsDown"] + s["gatesOn"] + s["hunted"]
+            self.line.append((s["clock"], s["night"], s["phase"], do, s["hpNow"] * 100 // max(1, s["hMax"]), s["kills"], found, self.dist(dict(x=CX, y=CY)) // 1))
+            self.cells.setdefault(s["night"], set()).add((self.h["x"] // 256, self.h["y"] // 256))
+        # A close call: under a third of the hit points, and then well again without a death.
+        if self.h:
+            low = s["hpNow"] * 100 // max(1, s["hMax"])
+            if low < 34:
+                self.danger = 1
+            elif low > 60 and self.danger:
+                self.danger, self.saves[s["night"]] = 0, self.saves.get(s["night"], 0) + 1
+        else:
+            self.danger = 0
         # Held: an order to walk, nobody to fight, and no step.
         if self.h and self.h["order"] in (6, 14) and self.at and self.dist(dict(x=self.at[0], y=self.at[1])) < 6 and not any(self.dist(u) < 320 for u in self.foes):
             self.held = max(self.held, (s["clock"] - self.at[2]) // SEC)
@@ -80,7 +100,7 @@ class Bot:
         if s["points"] and s["pickN"]:
             if s["menu"] != 1:
                 g.button("T")
-            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * 8)
+            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 2)[self.skill])
             g.button(str(best))
             return True
 
@@ -152,6 +172,33 @@ class Bot:
     def fight(self):
         s, g, h = self.s, self.g, self.h
         near = sorted((u for u in self.foes if self.dist(u) < 280), key=self.dist)
+        if self.skill == 0:
+            # Slow: it shoots by itself, and uses a key now and then.
+            if near and self.r.random() > .12:
+                return
+        if self.skill == 2 and near:
+            t = near[0]
+            away = math.atan2(h["y"] - t["y"], h["x"] - t["x"])
+            if s["leapW"]:
+                if not s["cd[2]"] and h["energy"] >= 20 and self.r.random() < .3:
+                    g.cast("D", t["x"], t["y"])
+                g.go(h["x"] + 160 * math.cos(away + 1), h["y"] + 160 * math.sin(away + 1))
+                g.step(6)
+                return True
+            if s["hpNow"] < s["hMax"] * .65 and not s["cdH"] and h["energy"] >= 20:
+                g.button("H")
+                return True
+            # Between two shots it steps back from what bites.
+            if s["gc"] > 6 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
+                x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
+                if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
+                    away = math.atan2(CY - h["y"], CX - h["x"]) + .9
+                    x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
+                g.go(x, y)
+                g.step(min(10, s["gc"] - 2))
+                g.go(t["x"], t["y"], "attack")
+                g.step(4)
+                return True
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
             g.button("H")
             return True
@@ -199,9 +246,9 @@ class Bot:
         gate = next((i for i, (x, y) in enumerate(w["gates"]) if i and self.dist(dict(x=x, y=y)) < 700 and not self.g.get("gOn[%d]" % i) and "g%d" % i not in self.skip), 0)
         if gate and s["phase"] < 2 and self.ore >= 50 and self.gas >= 20:
             return ("g%d" % gate, w["gates"][gate][0], w["gates"][gate][1] + 60)
-        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + 12 * SEC:
+        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + (2, 12, 10)[self.skill] * SEC:
             return home
-        if s["phase"] == 3 or s["hpNow"] < s["hMax"] * .45:
+        if s["phase"] == 3 or s["hpNow"] < s["hMax"] * (.2, .45, .4)[self.skill]:
             return home
         left = s["phT"] / SEC
         if s["dropM"] + s["dropE"] > 15 and self.dist(dict(x=s["dropX"], y=s["dropY"])) < left * 45:
@@ -307,6 +354,10 @@ class Bot:
             if self.style != "idle" and not near and s["calm"] > 40 and self.shop():
                 continue
             key, x, y, *more = self.goal()
+            self.doing = key
+            if self.skill == 0 and self.r.random() < .3:        # it thinks about what to do
+                g.step(16)
+                continue
             if key != where:
                 where, since = key, s["clock"]
             d = self.dist(dict(x=x, y=y))
@@ -369,9 +420,14 @@ class Bot:
         return self
 
 
+def camp(path):
+    global CX, CY
+    CX, CY = json.load(open(os.path.join(os.path.dirname(path), "..", "world.json")))["camp"]
+
+
 def one(a, seed):
     try:
-        return Bot(a.map, seed, a.minutes, a.v, a.shots, a.style).run()
+        return Bot(a.map, seed, a.minutes, a.v, a.shots, a.style, a.skill).run()
     except Exception:
         import traceback
         return "seed %d: %s" % (seed, traceback.format_exc()[-1500:])
@@ -383,10 +439,11 @@ if __name__ == "__main__":
     p.add_argument("--seeds", default="1")
     p.add_argument("--minutes", type=int, default=45)
     p.add_argument("--style", default="normal", choices=("normal", "camper", "idle"))
+    p.add_argument("--skill", type=int, default=1, choices=(0, 1, 2))
     p.add_argument("--shots")
     p.add_argument("-v", action="store_true")
     a = p.parse_args()
-    CX, CY = json.load(open(os.path.join(os.path.dirname(a.map), "..", "world.json")))["camp"]
+    camp(a.map)
     sys.stdout.reconfigure(line_buffering=True)
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
