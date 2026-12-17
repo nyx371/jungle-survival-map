@@ -135,8 +135,8 @@ def definitions(world):
     T("Make a node", [], lst("rA", "i", "rAmount[rK[i]]"), put("k", "rK[i]"), put("x", "rX[i]"), put("y", "rY[i]"), put("tmpU", "rUnit[k]"), choose("k", [(k, look(k, r)) for k, r in enumerate(ROCKS)]), run("Put something"),
       IfElse(alive("made"), [setup("made", "unknown0x106", "i"), setup("made", "unitType", NODE), holds("rX[i]", "rY[i]", "rA[i] * rN[k]")], lst("rA", "i", 0)),
       comment="i: the place. The unit gets its picture from its sprite when it is made. Then it becomes a mineral field, so the game lets the hero mine it. It keeps its place in a byte that the game does not use.")
-    T("Green", [], [put("hvN", "7 - rK[rk] / 2 - chain / 2"), If(cmp("hvN", "<", 3), put("hvN", 3)), rnd("hvZ", 1, BAR - 1 - 6), If(cmp("hvZ + hvN", ">", BAR - 1), put("hvZ", "BAR - 1 - hvN".replace("BAR", str(BAR))))],
-      comment="A new green on the harvest bar: smaller on a richer node and with each clean strike in a row.")
+    T("Green", [], [put("hvN", "7 - rK[rk] / 2 * 2"), If(cmp("chain", ">=", 3), dec("hvN", 2)), If(cmp("hvN", "<", 3), put("hvN", 3)), rnd("hvZ", 1, BAR - 1 - 6), If(cmp("hvZ + hvN", ">", BAR - 1), put("hvZ", "BAR - 1 - hvN".replace("BAR", str(BAR))))],
+      comment="A new green on the harvest bar, always an odd number of places so that it has a middle: 7 on a bush or a tree, 5 on a rock or an ore vein, 3 on a crystal or magma, and 2 fewer from the third clean strike in a row.")
     T("Take the node away", [], put("tmpU", "rUnit[rK[offI]]"), Each(NODE, "P12", If(ucmp(THE, "unknown0x106", "==", "offI"), [setup(THE, "unitType", "tmpU"), act("unitremove", unit=THE)])), comment="offI: the place. It is again what it was made as, so the game's counts stay right.")
 
     T("Refine", [], IfElse(cmp("refNear", "==", 0), toast("\x1eGo to a refinery for that", "no"), IfElse(cmp("inWork + %d" % REFINE_E, ">", "refN * %d" % REFINE_MOST), toast("\x1eThe refineries are full. Wait, or build one more.", "no"),

@@ -236,10 +236,11 @@ def dat(project):
     for b in BOSSES:
         field("units", b["u"], "Shield Enable", 0)
     field("units", COMPANIONS[3]["u"], "Shield Amount", 60)
-    # The sparks of mining: a unit that nothing can hit, block or select, with the picture of an SCV's cut. That picture's own animation plays once; 374 goes around.
+    # The sparks of mining: a unit that nothing can hit, block or select, with the picture of an SCV's cut. Its own script (237) deals the SCV's damage,
+    # which crashes the game without an SCV; 374 goes around, but three ticks a frame. 339 (image 680's) shows frames 0 to 7 one tick each, again and again, and does nothing else.
     fields("units", SPARKLER, {"Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
     fields("sprites", SPARKLER_SPRITE, {"Image File": SPARKS, "Health Bar": 0, "Sel.Circle Image": 0})
-    fields("images", SPARKS, {"Iscript ID": 374, "Use Full Iscript": 0})
+    fields("images", SPARKS, {"Iscript ID": 339, "Use Full Iscript": 0})
     # Two more units that are only a picture: the ring of a shell that falls, and a glow.
     for u, sprite, image, anim in ((MARK, 487, 356, None), (GLOW, 196, 998, 374)):
         fields("units", u, {"Elevation Level": 1, "Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,

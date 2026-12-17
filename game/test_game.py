@@ -646,6 +646,42 @@ def a_clean_strike():
 
 
 @test
+def a_perfect_strike():
+    """The middle of the green pays twice, the whole bar flashes, and a rich node now and then gives gas too."""
+    g = Play()
+    i = min((i for i, r in enumerate(W["rocks"]) if r["kind"] >= 4), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
+    r = W["rocks"][i]
+    g.jump_near(r["x"], r["y"])
+    g.mine(i)
+    for _ in range(200):
+        g.step(1)
+        if g.get("rk") == i:
+            break
+    eq(g.get("hvN"), 3, "a narrow green on a rich node")
+    found, lag = 0, None
+    for n in range(1, 7):
+        for d in ([lag] if lag is not None else []) + list(range(4)):       # the click comes a frame or two after it is sent: aim that far ahead
+            for _ in range(300):
+                g.step(1)
+                mid = g.get("hvZ") + g.get("hvN") // 2
+                if not g.get("strT") and 0 < mid - d * g.get("hvD") < 24 and g.get("hvP") == mid - d * g.get("hvD"):
+                    break
+            m, e = g.purse()
+            g.button("E")
+            if g.get("perfects") == n:
+                lag = d
+                break
+        eq(g.get("perfects"), n, "in the middle: perfect")
+        ok(g.purse()[0] - m >= ROCKS[r["kind"]]["n"] * (1 + min(n, 5)) * 2, "twice as much")
+        found += g.purse()[1] > e
+        g.step(1)
+        ok(message(g, "\\u25a0"), "the bar")
+        eq((g.get("hvS"), g.get("gainT") > 0), (3, True), "the bar flashes (the test tool shows no colors)")
+    eq(found, g.get("finds"), "the finds are gas")
+    g.close()
+
+
+@test
 def legends():
     """The first draft of a dawn with a legend offers legends, and the next one does not."""
     g = Play()

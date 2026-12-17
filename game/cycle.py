@@ -215,25 +215,29 @@ def jungle(world):
              If(cmp("chopT", "==", 0), [put("chopT", CHOP), rnd("roll", 1, 4), choose("k", [(k, [If(cmp("roll", "==", i), snd("%s%d" % (r["sound"], i))) for i in (1, 2, 3, 4)]) for k, r in enumerate(ROCKS)])]), dec("chopT"),
              If(cmp("mineT", ">=", "rEvery[k] * 100 / (100 + 12 * %s)" % aug("harv")), [
              put("mineT", 0), put("amt", "rN[k] * (100 + 25 * %s) / 100" % aug("harv")), If(cmp("event", "==", 4), put("amt", "amt * 3 / 2")), give("amt"), points("amt"), inc("mined", "amt"), lst("rA", "rk", 1, "Subtract"), If(cmp(syn("Gold Rush"), "==", 1), [put("es", 2), run("Earn essence")]),
-             holds("rX[rk]", "rY[rk]", "rA[rk] * rN[k]"), put("gain", "amt"), put("gainT", 30), put("hvS", 0),
+             holds("rX[rk]", "rY[rk]", "rA[rk] * rN[k]"), 
              If(cmp("k", "==", len(ROCKS) - 1), [put("amt", "hMax / 18 + 1"), harm("amt")]),
              # The noise of the rich ones brings company.
              If(cmp("k", ">=", 3), [rnd("roll", 1, 100), If([cmp("roll", "<=", 16), cmp("roamT", ">", 24)], put("roamT", 24))]),
              If(cmp("rA[rk]", "==", 0), [put("offI", "rk"), put("offT", 10), put("rk", 99), put("wk", 99), snd("pop"), act("unitorderxy", unit="hero", order=1, x="hx", y="hy")])]),
              comment="Minerals come from here, not from the game: rN each rEvery frames, rA times."),
         trig("A clean strike", [STARTED, cmp("over", "==", 0)], IfElse(cmp("rk", "==", 99), If(cmp("still", "==", 0), put("chain", 0)), [
-             If(Any(cmp("t % 2", "==", 0), cmp("chain", ">=", 3)), [inc("hvP", "hvD"), If(cmp("hvP", ">=", BAR - 1), [put("hvP", BAR - 1), put("hvD", -1)]), If(cmp("hvP", "<=", 0), [put("hvP", 0), put("hvD", 1)])]),
+             put("tmp", "2 + rK[rk] / 2 + chain / 2"), If(cmp("tmp", ">", 4), put("tmp", 4)), inc("hvA", "tmp"), [If(cmp("hvA", ">=", 4), [dec("hvA", 4), inc("hvP", "hvD"), If(cmp("hvP", ">=", BAR - 1), [put("hvP", BAR - 1), put("hvD", -1)]), If(cmp("hvP", "<=", 0), [put("hvP", 0), put("hvD", 1)])]) for _ in range(2)],
              If(cmp("strT", ">", 0), dec("strT")),
              If(press("E"), [put("btn", 0), IfElse([cmp("strT", "==", 0), cmp("hvP", ">=", "hvZ"), cmp("hvP", "<", "hvZ + hvN")], [
-                 inc("strikes"), If(cmp("chain", "<", 5), inc("chain")), put("amt", "rN[rK[rk]] * (1 + chain)"), give("amt"), points("amt"), inc("mined", "amt"), snd("loot"), put("gain", "amt"), put("gainT", 40), put("hvS", 1), run("Green")],
+                 inc("strikes"), If(cmp("chain", "<", 5), inc("chain")), put("amt", "rN[rK[rk]] * (1 + chain)"), put("hvS", 1),
+                 # The middle of the green is a perfect strike: twice as much, and from a rich node now and then gas too.
+                 If(cmp("hvP", "==", "hvZ + hvN / 2"), [put("hvS", 3), inc("perfects"), put("amt", "amt * 2"), rnd("roll", 1, 100), If(cmp("roll", "<=", "15 + 12 * rK[rk]"), [inc("finds"), give(None, "2 + 2 * rK[rk]"), snd("buy")])]),
+                 give("amt"), points("amt"), inc("mined", "amt"), snd("loot"), put("gain", "amt"), put("gainT", 40), run("Green")],
                  [put("chain", 0), put("strT", SEC), snd("no"), put("gainT", SEC), put("hvS", 2), run("Green")])])]),
-             comment="While the hero works, an O goes to and fro on the harvest bar in the status text. E while it is in the green gives minerals on top, and more with each one in a row; the green gets smaller and the O faster. E outside it ends the row, and E does nothing for a second."),
+             comment="While the hero works, a white square goes to and fro on the harvest bar in the status text, faster on a richer node and with the row. E while it is in the green gives minerals on top, and more with each one in a row; in the middle of the green twice as much, and sometimes gas. E outside it ends the row, and E does nothing for a second."),
         trig("The harvest bar", [STARTED, cmp("over", "==", 0), cmp("rk", "!=", 99), cmp("t % 2", "==", 1)], put("k", "rK[rk]"),
              choose("k", [(k, act("text.set", var="mineS", text="\x04%s  " % r["name"])) for k, r in enumerate(ROCKS)]),
              If(cmp("gainT", ">", 0), dec("gainT", 2)),
              # One square for each place and the same square for the O, only in other colors, and pips for the row: the line never changes its width, so it stays where it is.
+             IfElse([cmp("gainT", ">", 0), cmp("hvS", "==", 3)], Repeat(BAR, IfElse(cmp("(t / 4 + counter) % 2", "==", 0), act("text.add", var="mineS", text="\x17\u25a0"), act("text.add", var="mineS", text="\x04\u25a0"))),
              Repeat(BAR, IfElse(cmp("counter", "==", "hvP"), IfElse(cmp("strT", ">", 0), act("text.add", var="mineS", text="\x08\u25a0"), act("text.add", var="mineS", text="\x04\u25a0")),
-                 IfElse([cmp("counter", ">=", "hvZ"), cmp("counter", "<", "hvZ + hvN")], IfElse([cmp("gainT", ">", 0), cmp("hvS", "==", 1)], act("text.add", var="mineS", text="\x17\u25a0"), act("text.add", var="mineS", text="\x07\u25a0")), act("text.add", var="mineS", text="\x1e\u25a0")))),
+                 IfElse([cmp("counter", ">=", "hvZ"), cmp("counter", "<", "hvZ + hvN")], IfElse([cmp("gainT", ">", 0), cmp("hvS", "==", 1)], act("text.add", var="mineS", text="\x17\u25a0"), act("text.add", var="mineS", text="\x07\u25a0")), act("text.add", var="mineS", text="\x1e\u25a0"))))),
              act("text.add", var="mineS", text="  "),
              Repeat(5, IfElse(cmp("counter", "<", "chain"), act("text.add", var="mineS", text="\x17\u25cf"), act("text.add", var="mineS", text="\x1e\u25cb"))),
              act("showtext", text="{mineS}", where="middle", to="P1"),
