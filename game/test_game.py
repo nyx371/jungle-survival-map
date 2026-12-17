@@ -260,7 +260,7 @@ def first_day():
         if g.get("quest"):
             break
     eq(g.get("quest"), 1, "mined")
-    ok(message(g, "left") and message(g, "[") and message(g, "O"), "the harvest bar in the status text while the hero works: %s" % g("text"))
+    ok(message(g, "\\u25a0"), "the harvest bar in the status text while the hero works: %s" % g("text"))
     g.jump(CAMP[0] + 190, CAMP[1] + 130)
     g.step(30)
     say(1)

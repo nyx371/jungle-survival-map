@@ -2710,7 +2710,7 @@
          "kind": "variable",
          "name": "mineS",
          "type": "text",
-         "size": 200,
+         "size": 260,
          "initial": ""
         },
         {
@@ -68218,14 +68218,6 @@
          }
         },
         {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "rA[rk] * rN[k]",
-          "var": "tmp"
-         }
-        },
-        {
          "type": "act.ifthen",
          "lists": [
           [
@@ -68243,7 +68235,7 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Bush \u001e{tmp} left   "
+             "text": "\u0004Bush  "
             }
            }
           ]
@@ -68267,7 +68259,7 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Tree \u001e{tmp} left   "
+             "text": "\u0004Tree  "
             }
            }
           ]
@@ -68291,7 +68283,7 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Rock \u001e{tmp} left   "
+             "text": "\u0004Rock  "
             }
            }
           ]
@@ -68315,7 +68307,7 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Ore Vein \u001e{tmp} left   "
+             "text": "\u0004Ore Vein  "
             }
            }
           ]
@@ -68339,7 +68331,7 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Crystal \u001e{tmp} left   "
+             "text": "\u0004Crystal  "
             }
            }
           ]
@@ -68363,14 +68355,14 @@
             "type": "act.text.set",
             "args": {
              "var": "mineS",
-             "text": "\u0004Magma Rock \u001e{tmp} left   "
+             "text": "\u0004Magma Rock  "
             }
            }
           ]
          ]
         },
         {
-         "type": "act.if",
+         "type": "act.ifthen",
          "lists": [
           [
            {
@@ -68390,123 +68382,9 @@
              "value": "2",
              "var": "gainT"
             }
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "hvS",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.add",
-               "args": {
-                "var": "mineS",
-                "text": "\u001f+{gain}"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "hvS",
-                "cmp": "==",
-                "b": "1"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.add",
-               "args": {
-                "var": "mineS",
-                "text": "\u0017+{gain} x{chain}"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "hvS",
-                "cmp": "==",
-                "b": "2"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.add",
-               "args": {
-                "var": "mineS",
-                "text": "\u0008miss"
-               }
-              }
-             ]
-            ]
-           }
-          ],
-          [
-           {
-            "type": "act.if",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "chain",
-                "cmp": ">",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.add",
-               "args": {
-                "var": "mineS",
-                "text": "\u0017E\u001e in the green: x{chain}"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.add",
-               "args": {
-                "var": "mineS",
-                "text": "\u0017E\u001e in the green"
-               }
-              }
-             ]
-            ]
            }
           ]
          ]
-        },
-        {
-         "type": "act.text.add",
-         "args": {
-          "var": "mineS",
-          "text": "\n\u001e["
-         }
         },
         {
          "type": "act.repeat",
@@ -68547,7 +68425,7 @@
                   "type": "act.text.add",
                   "args": {
                    "var": "mineS",
-                   "text": "\u0008O"
+                   "text": "\u0008\u25a0"
                   }
                  }
                 ],
@@ -68556,7 +68434,7 @@
                   "type": "act.text.add",
                   "args": {
                    "var": "mineS",
-                   "text": "\u0004O"
+                   "text": "\u0004\u25a0"
                   }
                  }
                 ]
@@ -68587,11 +68465,45 @@
                 ],
                 [
                  {
-                  "type": "act.text.add",
-                  "args": {
-                   "var": "mineS",
-                   "text": "\u0007-"
-                  }
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "gainT",
+                      "cmp": ">",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "hvS",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.add",
+                     "args": {
+                      "var": "mineS",
+                      "text": "\u0017\u25a0"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.add",
+                     "args": {
+                      "var": "mineS",
+                      "text": "\u0007\u25a0"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ],
                 [
@@ -68599,7 +68511,7 @@
                   "type": "act.text.add",
                   "args": {
                    "var": "mineS",
-                   "text": "\u001e-"
+                   "text": "\u001e\u25a0"
                   }
                  }
                 ]
@@ -68615,8 +68527,51 @@
          "type": "act.text.add",
          "args": {
           "var": "mineS",
-          "text": "\u001e]"
+          "text": "  "
          }
+        },
+        {
+         "type": "act.repeat",
+         "args": {
+          "n": "5"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "counter",
+                "cmp": "<",
+                "b": "chain"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017\u25cf"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u001e\u25cb"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
         },
         {
          "type": "act.showtext",
@@ -68627,7 +68582,7 @@
          }
         }
        ],
-       "comment": "The status text while the hero works: the node, what it still has and the last stroke, and below it the bar."
+       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. A clean strike lights the green yellow, a miss turns the O red."
       },
       {
        "kind": "trigger",
