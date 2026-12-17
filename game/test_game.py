@@ -468,6 +468,31 @@ def the_orb():
 
 
 @test
+def an_orb_never_lies_in_the_beacon():
+    """From the other side the hero could not walk to it."""
+    for dx, dy in ((-24, 48), (40, 40), (-60, -30)):
+        g = Play()
+        g.poke("orbK", 100)
+        g.jump(CAMP[0] + 40, CAMP[1] - 130); g.step(4)
+        e = g.put(MUTA, 0, -60)                 # it flies, so it can die over the Beacon
+        g("set_unit", id=e["id"], x=CAMP[0] + dx, y=CAMP[1] + dy)
+        g("kill", id=e["id"], by=0)
+        g.step(6)
+        if not g.get("orbT"):
+            g.poke("orbK", 100)
+            e = g.put(LING, CAMP[0] + dx - g.hero()["x"], CAMP[1] + dy - g.hero()["y"])
+            g("set_unit", id=e["id"], hp=1)
+            for _ in range(40):
+                g.step(2)
+                if g.get("orbT"):
+                    break
+        x, y = g.get("orbX"), g.get("orbY")
+        ok(g.get("orbT"), "an orb")
+        ok(abs(x - CAMP[0]) > 70 or abs(y - CAMP[1]) > 60, "it lies beside the Beacon: %d, %d" % (x - CAMP[0], y - CAMP[1]))
+        g.close()
+
+
+@test
 def a_clean_strike():
     g = Play()
     i = min(range(len(W["rocks"])), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))

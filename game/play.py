@@ -394,7 +394,7 @@ class Bot:
             if self.style != "idle" and self.draft():
                 continue
             # The orb is worth a run.
-            if self.style == "normal" and s["orbT"] > 30 and s["hpNow"] > s["hMax"] * (.7, .4, .3)[self.skill] and self.dist(dict(x=s["orbX"], y=s["orbY"])) < min(700, s["orbT"] * 3.5):
+            if self.style == "normal" and s["orbT"] > 30 and s["still"] < 72 and s["hpNow"] > s["hMax"] * (.7, .4, .3)[self.skill] and self.dist(dict(x=s["orbX"], y=s["orbY"])) < min(700, s["orbT"] * 3.5):
                 self.doing = "orb"
                 g.go(s["orbX"], s["orbY"])
                 g.step(8)
