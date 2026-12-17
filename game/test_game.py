@@ -493,6 +493,62 @@ def an_orb_never_lies_in_the_beacon():
 
 
 @test
+def near_misses_in_a_row():
+    """Each near miss makes Focus stronger, up to five, and one hit ends the row."""
+    g = Play()
+    dmg = []
+    for n in range(1, 7):
+        shell(g)
+        h = g.hero()
+        g.go(h["x"] + (-110 if n % 2 else 110), h["y"])
+        g.step(SHELL_T + 2)
+        eq((g.get("flow"), g.get("hits")), (min(n, 5), 0), "near miss %d" % n)
+        dmg.append(g.get("wDmg"))
+        g.step(6)
+    ok(dmg[4] > dmg[0] * 1.5, "stronger: %s" % dmg)
+    shell(g); g.step(SHELL_T + 4)
+    eq((g.get("flow"), g.get("focusT"), g.get("hits")), (0, 0, 1), "a hit ends it")
+    g.close()
+
+
+@test
+def the_wait_at_home_is_short():
+    """Near sunset the clock runs faster for a hero who waits at the Beacon, and it never skips the end of the day."""
+    for night, at_home, fast in ((3, True, True), (3, False, False), (1, True, False)):
+        g = Play()
+        g.phase(0, night=night)
+        g.command(2)
+        g.jump(CAMP[0], CAMP[1] + 130) if at_home else g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+        g.poke("phT", 20 * SEC)
+        for _ in range(12):
+            g.heal(); g.step(8)
+            for u in g.units(6):
+                g("kill", id=u["id"])
+        gone = 20 * SEC - g.get("phT")
+        ok(gone > 250 if fast else gone < 140, "day %d, home %s: %d frames in about 120" % (night, at_home, gone))
+        if fast:
+            for _ in range(60):
+                if g.get("phase") == 1:
+                    break
+                g.step(4)
+            eq(g.get("phase"), 1, "then the sunset")
+        g.close()
+
+
+@test
+def a_pack_that_misses_hunts_on():
+    g = Play()
+    g.phase(0, night=3)
+    g.poke("phT", 60 * SEC)
+    g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+    g.step(4)
+    e = g.put(LING, 300, 0)
+    g.step(60)
+    ok(not g.unit(e["id"]) or math.dist((g.unit(e["id"])["x"], g.unit(e["id"])["y"]), (g.hero()["x"], g.hero()["y"])) < 200, "it comes")
+    g.close()
+
+
+@test
 def a_clean_strike():
     g = Play()
     i = min(range(len(W["rocks"])), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))

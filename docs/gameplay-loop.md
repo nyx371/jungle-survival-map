@@ -24,14 +24,14 @@ A first one appears soon after dawn, off the screen, and more come while the her
 
 ## Skill
 
-- **Shells.** A red ring marks where a shell falls a second and a quarter later, often on the hero. Standing still costs about a quarter of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, three seconds of faster and harder shots. The shell hurts the Zerg in the ring too, so a pack can be led into it.
+- **Shells.** A red ring marks where a shell falls a second and a quarter later, often on the hero. Standing still costs about a quarter of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, four seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
 - **Fury.** 10, 25 and 50 kills in a row each make the hero shoot faster. It ends four seconds after the last kill, or at a hit from a shell.
 - **Orbs.** Many kills, or an elite, leave an orb for 13 seconds. Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
 - **Clean strikes.** While the hero mines, the node flashes. Strike (E) in that moment pays extra, and more for each in a row.
 
 ## A day
 
-1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Refine gas at the refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. Packs roam, and noise from the rich nodes calls more.
+1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Refine gas at the refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. A last pack of the night comes first. Packs roam: when nothing has been near the hero for two seconds, one comes from ahead, and it keeps hunting when it misses. Noise from the rich nodes calls more. A hero who waits at the Beacon near sunset makes the clock run four times as fast.
 2. **Sunset (6 seconds).** From day 2 on, two packs follow the hero in the last 20 seconds of light. Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
 3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster. A hero who sees no enemy for 10 seconds gets a visit.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
