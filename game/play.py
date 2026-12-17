@@ -17,7 +17,7 @@ from harness import *
 WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strW strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 
 class Bot:
@@ -29,6 +29,7 @@ class Bot:
         self.skip, self.low, self.first, self.fights = set(), 0, {}, {}
         self.at, self.held = None, 0
         self.day, self.dawn = 0, 0
+        self.seen, self.flash = {}, None
         self.skill, self.doing, self.line, self.cells, self.danger, self.saves = skill, "", [], {}, 0, {}
 
     def read(self):
@@ -37,13 +38,15 @@ class Bot:
         self.h = next((u for u in us if u["player"] == 0 and u["type"] == GHOST), None)
         self.foes = [u for u in us if u["player"] in (6, 7) and u["order"] != 0]
         self.mine = [u for u in us if u["player"] == 5]
+        self.rings = [u for u in us if u["type"] == MARK and u["order"] != 0]
+        self.beast = next((u for u in us if u["type"] == BEAST and u["order"] != 0), None)
         self.critters = [u for u in us if u["type"] == CRITTER and u["order"] != 0]
         r = next(q for q in self.g("players")["players"] if q.get("slot", q.get("player")) == 0)
         self.ore, self.gas = r["minerals"], r["gas"]
 
     def measure(self):
         """How tense each phase is, and how long nothing happens."""
-        s, now = self.s, (self.s["kills"], self.s["drafts"], self.s["mined"], self.s["hunted"], self.s["rescued"], self.s["nestsDown"], self.s["gatesOn"], self.s["tune"], self.s["fed"], self.s["abil"], len(self.mine))
+        s, now = self.s, (self.s["sgN"], self.s["strikes"], self.s["kills"], self.s["drafts"], self.s["mined"], self.s["hunted"], self.s["rescued"], self.s["nestsDown"], self.s["gatesOn"], self.s["tune"], self.s["fed"], self.s["abil"], len(self.mine))
         row = self.tel.setdefault((s["night"], "day" if s["phase"] in (0, 1, 3) else "night"), dict(n=0, near=0, low=100, beacon=100, gap=0))
         row["n"] += 1
         hurt = self.was and s["hpNow"] < self.was[1] - 3
@@ -58,8 +61,8 @@ class Bot:
         # What the player does, for fun.py: one row a second.
         if self.h and (not self.line or s["clock"] - self.line[-1][0] >= SEC):
             k = self.doing[:1]
-            do = "fight" if any(self.dist(u) < 300 for u in self.foes) else "menu" if s["menu"] else "mine" if s["rk"] != 99 else "hunt" if self.doing == "hunt" else "guard" if self.doing == "home" and self.dist(dict(x=CX, y=CY)) < 420 else "walk"
-            found = s["poiN"] + s["nestsDown"] + s["gatesOn"] + s["hunted"]
+            do = "fight" if any(self.dist(u) < 300 for u in self.foes) else "menu" if s["menu"] else "mine" if s["rk"] != 99 else "hunt" if self.doing == "hunt" else "sight" if k == "s" or self.doing == "orb" else "guard" if self.doing == "home" and self.dist(dict(x=CX, y=CY)) < 420 else "walk"
+            found = s["poiN"] + s["nestsDown"] + s["gatesOn"] + s["hunted"] + s["sgN"]
             self.line.append((s["clock"], s["night"], s["phase"], do, s["hpNow"] * 100 // max(1, s["hMax"]), s["kills"], found, self.dist(dict(x=CX, y=CY)) // 1))
             self.cells.setdefault(s["night"], set()).add((self.h["x"] // 256, self.h["y"] // 256))
         # A close call: under a third of the hit points, and then well again without a death.
@@ -169,6 +172,24 @@ class Bot:
             self.g.go(x, y)
             self.g.step(12)
 
+    def dodge(self):
+        """Out of a red ring, when it sees it in time."""
+        h = self.h
+        bad = [u for u in self.rings if self.seen.setdefault(u["id"], self.r.random() < (.35, .75, .97)[self.skill])]
+        inside = lambda x, y, m: any(abs(u["x"] - x) < 50 + m and abs(u["y"] - y) < 36 + m for u in bad)
+        if not inside(h["x"], h["y"], 8):
+            return
+        out = []
+        for i in range(12):
+            a = i * math.pi / 6
+            x, y = h["x"] + 105 * math.cos(a), h["y"] + 90 * math.sin(a)
+            # Away from what bites, and not far from the light at night.
+            out.append((inside(x, y, 14), sum(self.dist(u, x, y) < 80 for u in self.foes) * 60 + max(0, math.hypot(x - CX, y - CY) - 300) * (self.s["phase"] == 2) / 4 + self.r.random() * 20, x, y))
+        b, c, x, y = min(out)
+        self.g.go(x, y)
+        self.g.step(9)
+        return True
+
     def fight(self):
         s, g, h = self.s, self.g, self.h
         near = sorted((u for u in self.foes if self.dist(u) < 280), key=self.dist)
@@ -271,6 +292,16 @@ class Bot:
                 return home
             return ("t%d" % s["night"], s["taskX"], s["taskY"] + 60)
         hunting = s["night"] > 1 and s["taskS"] == 1 and TASKS[s["task"]]["key"] == "hunt"
+        # What turns up on the way, when there is time for it. A shrine only with blood to spare.
+        if s["sgK"] and self.r.random() > (.5, 0, 0)[self.skill]:
+            k, x, y = SIGHTS[s["sgK"]]["key"], s["sgPX"], s["sgPY"]
+            d = self.dist(dict(x=x, y=y))
+            if d / 95 < s["sgT"] / SEC and reach(x, y, 4) and (k != "shrine" or s["hpNow"] > s["hMax"] * .8) and (k not in ("wreck", "duel", "swarm") or s["hpNow"] > s["hMax"] * .6):
+                if k == "beast":
+                    if self.beast and not s["cd[2]"] and self.h["energy"] >= 25:
+                        return ("hunt", self.beast["x"], self.beast["y"], self.beast["id"])
+                elif k != "rain":
+                    return ("s" + k, x, y)
         c = [u for u in self.critters if self.dist(u) < (1200 if hunting else 500) and reach(u["x"], u["y"])]
         if c and not s["cd[2]"] and self.h["energy"] >= 25 and (hunting or not (first and rocks) and self.tries.get("hunt", 0) < 30 * s["night"]):
             u = min(c, key=self.dist)
@@ -348,7 +379,21 @@ class Bot:
                 continue
             self.first["dead"] = 0
             self.low = min(self.low, s["hpNow"] * 100 // s["hMax"])
-            if self.style != "idle" and self.draft() or self.fight():
+            if self.style != "idle" and self.rings and self.dodge():
+                continue
+            if self.style == "normal" and s["rk"] != 99 and s["strW"] and self.flash != s["strikes"] + s["strW"] // 99:
+                if self.r.random() < (.1, .4, .7)[self.skill]:
+                    g.button("E")
+                    continue
+            if self.style != "idle" and self.draft():
+                continue
+            # The orb is worth a run.
+            if self.style == "normal" and s["orbT"] > 30 and s["hpNow"] > s["hMax"] * (.7, .4, .3)[self.skill] and self.dist(dict(x=s["orbX"], y=s["orbY"])) < min(700, s["orbT"] * 3.5):
+                self.doing = "orb"
+                g.go(s["orbX"], s["orbY"])
+                g.step(8)
+                continue
+            if self.fight():
                 continue
             near = [u for u in self.foes if self.dist(u) < 300]
             if self.style != "idle" and not near and s["calm"] > 40 and self.shop():

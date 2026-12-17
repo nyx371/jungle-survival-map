@@ -171,7 +171,7 @@ def tooltips():
         tips["gate%d" % i] = "\x01Travel to " + n
     tips.update(heal="\x01Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed="\x01Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft="\x01" + "Draft (T)\nKeep 1 of 3 upgrades.", craft="\x01" + "Craft (V)\nWeapons, abilities and tune-ups.",
                 build="\x01" + "Build (B)\nLight, walls, turrets, mines and gas.", back="\x01" + "Back (9)", reroll="\x01Three others (7)\n8 gas", weapons="\x01Weapons", abilities="\x01" + "Abilities", refine="\x01Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair="\x01Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake="\x01Wake the gate (E)\n50 minerals, 20 gas", travel="\x01Travel (E)", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
+                wake="\x01Wake the gate (E)\n50 minerals, 20 gas", travel="\x01Travel (E)", strike="\x01Clean strike (E)\nPress it when the node flashes: more minerals", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
     return tips
 
 
@@ -237,6 +237,13 @@ def dat(project):
     fields("units", SPARKLER, {"Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
     fields("sprites", SPARKLER_SPRITE, {"Image File": SPARKS, "Health Bar": 0, "Sel.Circle Image": 0})
     fields("images", SPARKS, {"Iscript ID": 374, "Use Full Iscript": 0})
+    # Two more units that are only a picture: the ring of a shell that falls, and a glow.
+    for u, sprite, image, anim in ((MARK, 487, 356, None), (GLOW, 196, 998, 374)):
+        fields("units", u, {"Elevation Level": 1, "Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
+                            "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0, "Shield Enable": 0})
+        fields("sprites", sprite, {"Image File": image, "Health Bar": 0, "Sel.Circle Image": 0})
+        if anim:
+            fields("images", image, {"Iscript ID": anim, "Use Full Iscript": 0})
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:

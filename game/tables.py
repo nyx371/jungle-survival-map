@@ -224,13 +224,39 @@ STORY = [
     "Dispatch: Last night. The Xava'tor is coming himself. Keep the Beacon lit until dawn.",
 ]
 
+# What a player can come across by day. say: the line at the bottom, with the direction. sec: how long it stays. first: from which day on.
+SIGHTS = [None,
+    dict(key="beast", sec=32, first=2, say="Something golden moves in the brush, {dirT}. Stun it (D) and touch it"),
+    dict(key="wreck", sec=45, first=2, say="Smoke {dirT}. A wreck, and something is picking at it"),
+    dict(key="shrine", sec=40, first=2, say="A low red light {dirT}. It wants blood, and it pays"),
+    dict(key="swarm", sec=30, first=2, say="The ground trembles {dirT}. A swarm is crossing, around an orb"),
+    dict(key="wisp", sec=12, first=2, say="A light dances away from you, {dirT}. Catch it before it fades"),
+    dict(key="duel", sec=45, first=3, say="One big Zerg hunts alone, {dirT}. It carries an orb"),
+    dict(key="grave", sec=45, first=2, say="A faint signal {dirT}. Someone was here before you"),
+    dict(key="rain", sec=14, first=3, say="The sky is falling! Stay close to the rings, but never in one"),
+]
+SIGHT = {t["key"]: i for i, t in enumerate(SIGHTS) if t}
+SIGHT_EVERY = 7             # seconds of a day between two of them
+WISPS = 5                   # lights in a row
+GRAVES = [
+    "A soldier's log: Day 4. The Protoss shot at us. Then it shot the thing behind us.",
+    "A soldier's log: They do not hate the Beacon. They are afraid, and it is warm.",
+    "A soldier's log: Sarge says the gates are dead. Then why do they hum at night?",
+    "Scratched in metal: XAVA'TOR IS NOT A NAME. IT IS WHAT THEY SCREAM.",
+    "A soldier's log: I counted the nests. I counted again. There was one more.",
+    "Protoss glyphs: We who remained. We who were not called. We who were not mourned.",
+    "A soldier's log: The golden ones taste like thunder. Do not ask how I know.",
+    "A soldier's log: If you find this, I went to the light. I hope it was yours.",
+]
+FURY = (10, 25, 50)         # kills in a row for each level
+
 # The goal of a day, from day 2 on. n: how many. say: the line at the bottom. label: the corner, after the number. draft: an upgrade on top of the pay.
 TASKS = [None,
-    dict(key="nest", n=1, label="of 1 nest burned", say="Follow the ping and burn a Zerg nest. Each one makes the nights worse"),
-    dict(key="rescue", n=1, label="of 1 survivor free", say="Follow the ping: a survivor is trapped out there. Kill the guards"),
-    dict(key="gate", n=1, label="of 1 gate awake", say="Follow the ping to a dead warp gate and press E. It is a way home, and a light"),
-    dict(key="hunt", n=2, label="of 2 critters", say="Follow the ping to a critter, stun it with D and touch it. Harvest two"),
-    dict(key="bounty", n=1, label="of 1 leader killed", say="Follow the ping and kill the purple leader of the pack", draft=1),
+    dict(key="nest", n=1, far=1, label="m. to the stench", say="The wind stinks of Zerg, {leadT}. A nest. Each one feeds the nights"),
+    dict(key="rescue", n=1, far=1, label="m. to the voice", say="A weak radio voice, {leadT}. Someone is still alive out there"),
+    dict(key="gate", n=1, far=1, label="m. to the hum", say="Something old hums in the ground, {leadT}. A warp gate, maybe"),
+    dict(key="hunt", n=2, label="of 2 critters", say="The critters are fat today. Stun one with D and touch it. Two will do"),
+    dict(key="bounty", n=1, far=1, label="m. to the pack", say="A pack gathers around a purple leader, {leadT}. Break it before dark", draft=1),
     dict(key="convoy", n=0, label="drones left", say="Drones are on their way to eat your walls and turrets. Stop them all", draft=1),
     dict(key="ore", n=150, label="of 150 minerals", say="Last day to stock up. Mine 150 minerals before dark"),
 ]

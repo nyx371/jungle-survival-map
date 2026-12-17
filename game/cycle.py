@@ -47,7 +47,7 @@ def clock(world):
                        # One blow of the hero that kills a companion: it stands up again where it fell, as it was.
                        [If([cmp("compH%d" % i, ">", 0), ucmp("comp%d" % i, "lastAttackingPlayer", "==", "P1")], [goto(L_SPAWN, up("comp%d" % i, "posX"), up("comp%d" % i, "posY")), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % i), If(alive("comp%d" % i), setup("comp%d" % i, "hp", "compH%d" % i))]), put("compH%d" % i, 0)])] for i, c in enumerate(COMPANIONS)],
              comment="Splash spares only the units of the one who shoots, and the Beacon and the squad are Player 6's. This gives them the hit points of the cycle before. A structure keeps its own, divided by 8, in its kill count."),
-        trig("Timers", STARTED, inc("clock"), [If(cmp(n, ">", 0), dec(n)) for n in ("dashT", "clockT", "burstT", "spikeT", "growlT", "hurtS", "stT", "alarmT")], [If(cmp(n, ">", 0), dec(n), If(cmp(n, "==", 0), put("dirty", 1))) for n in ("cdH", "cdQ")],
+        trig("Timers", STARTED, inc("clock"), [If(cmp(n, ">", 0), dec(n)) for n in ("dashT", "clockT", "burstT", "spikeT", "growlT", "hurtS", "stT", "alarmT", "driveT")], [If(cmp(n, ">", 0), dec(n), If(cmp(n, "==", 0), put("dirty", 1))) for n in ("cdH", "cdQ")],
              [[If(cmp("cd[%d]" % i, ">", 0), lst("cd", i, 1, "Subtract"), If(cmp("cd[%d]" % i, "==", 0), put("dirty", 1))), If(cmp("busy[%d]" % i, ">", 0), lst("busy", i, 1, "Subtract"))] for i in range(3)],
              If([cmp(aug("flux"), ">", 0), cmp("t %% (9 - %s)" % aug("flux"), "==", 0)], [[If(cmp(n, ">", 1), dec(n)) for n in ("cdH", "cdQ")], [If(cmp("cd[%d]" % i, ">", 1), lst("cd", i, 1, "Subtract")) for i in range(3)]])),
     ])
@@ -146,7 +146,7 @@ def hero(world):
              IfElse([Any(ucmp("hero", "order", "==", 6), ucmp("hero", "order", "==", 14)), cmp("gc", "==", 0), near("ax", "ay", 24)], inc("stuckT"), [put("stuckT", 0), put("ax", "hx"), put("ay", "hy")]),
              If([cmp("stuckT", ">=", 16), cmp("slipT", "==", 0)], [put("slipT", 36), setup("hero", "statusFlags.IsGathering", 1)]),
              comment="The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do."),
-        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32))], If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
+        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64))], inc("flags", "furyL * 128"), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
         trig("H Heal", [press("H"), STARTED, ALIVE], IfElse(cmp("hpNow", ">=", "hMax"), toast("\x1eNo damage to heal", "no"), ready("cdH", "20 * energyM / 100", heal("hero", "hMax * 35 / 100"), put("bleedT", 0), put("cdH", "%d / (100 + 12 * %s)" % (15 * SEC * 100, aug("flux"))), snd("player_amplify")))),
         trig("Q Speed", [press("Q"), STARTED, ALIVE], ready("cdQ", "12 * energyM / 100", put("dashT", 4 * SEC), setup("hero", "ensnareTimer", 0), put("cdQ", "%d / (100 + 12 * %s)" % (11 * SEC * 100, aug("flux"))), If(cmp(syn("Slipstream"), "==", 1), put("cdQ", "cdQ / 2")), snd("breath"))),
         [spell_triggers(s, k) for s, k in enumerate(SLOT_KEYS)],
@@ -210,6 +210,12 @@ def jungle(world):
              If(cmp("k", ">=", 3), [rnd("roll", 1, 100), If([cmp("roll", "<=", 16), cmp("roamT", ">", 24)], put("roamT", 24))]),
              If(cmp("rA[rk]", "==", 0), [put("offI", "rk"), put("offT", 10), put("rk", 99), put("wk", 99), snd("pop"), act("unitorderxy", unit="hero", order=1, x="hx", y="hy")])]),
              comment="Minerals come from here, not from the game: rN each rEvery frames, rA times."),
+        trig("A clean strike", [STARTED, cmp("over", "==", 0)], IfElse(cmp("rk", "==", 99), [If(cmp("strW", ">", 0), [put("strW", 0), put("x", "strX"), put("y", "strY"), put("tmpU", GLOW), run("Take something away")]), If(cmp("still", "==", 0), put("chain", 0))], [
+             IfElse(cmp("strW", ">", 0), [dec("strW"), IfElse(press("E"), [put("btn", 0), put("strW", 0), inc("strikes"), If(cmp("chain", "<", 5), inc("chain")), put("amt", "rN[rK[rk]] * (1 + chain)"), give("amt"), points("amt"), inc("mined", "amt"), snd("loot"),
+                     act("text.set", var="toastT", text="\x17" + "Clean strike x{chain}: +{amt} minerals"), put("toastN", 40), put("x", "strX"), put("y", "strY"), put("tmpU", GLOW), run("Take something away"), rnd("strT", 40, 80)],
+                 If(cmp("strW", "==", 0), [put("chain", 0), put("x", "strX"), put("y", "strY"), put("tmpU", GLOW), run("Take something away"), rnd("strT", 40, 80)]))],
+               [If(press("E"), [put("btn", 0), put("chain", 0), put("strT", 70), snd("no")]), If(cmp("strT", ">", 0), dec("strT")), If(cmp("strT", "==", 0), [put("strW", 24), put("strX", "rX[rk]"), put("strY", "rY[rk]"), put("x", "strX"), put("y", "strY"), put("tmpU", GLOW), run("Put something"), snd("click")])])]),
+             comment="Now and then the node flashes for a second. E in that moment gives minerals on top, and more with each one in a row. Too early ends the row."),
         trig("The sparks", cmp("sparkAt", "!=", "rk"), run("Sparks")),
         trig("An empty node", cmp("offT", ">", 0), dec("offT"), If(cmp("offT", "==", 0), [run("Take the node away"), put("j", 99), put("tmp2", MINE_REACH),
              For(0, n_rock - 1, If([cmp("rA[counter]", ">", 0), near("rX[counter]", "rY[counter]", "tmp2")], [put("j", "counter"), put("tmp2", val("max", a=val("diff", a="rX[j]", b="hx"), b=val("diff", a="rY[j]", b="hy")))])),
@@ -237,6 +243,47 @@ def jungle(world):
             IfElse(has(50, 20), [take(50, 20), lst("gOn", "gateAt", 1), inc("gatesOn"), inc("points"), put("dirty", 1), toast("\x07The gate hums. It gives light, and a way home. One more draft.", "step")], toast("\x1eThe gate needs 50 minerals and 20 gas", "no")), toast("\x1eThe guards are still here", "no"))])),
         trig("Travel", [cmp("menu", "==", 6), ALIVE, cmp("btn", "!=", 0)], [If([press(str(i + 1)), cmp("gOn[%d]" % i, "==", 1)], travel(i, x, y)) for i, (x, y) in enumerate(world["gates"])]),
         trig("Companions", [ALIVE, cmp("t % 30", "==", 9)], [If(alive("comp%d" % k), If(Not(close("comp%d" % k, 170, "hero")), IfElse(Any(Not(close("comp%d" % k, 620, "hero")), cmp(c["dmg"], "==", 0)), act("unitorderat", unit="comp%d" % k, order=6, where=L_HERO), If(ucmp("comp%d" % k, "order", "!=", 10), act("unitorderat", unit="comp%d" % k, order=14, where=L_HERO))))) for k, c in enumerate(COMPANIONS)]),
+    ])
+
+
+def skill(world):
+    """Shells to step out of, kills in a row, the orb, and what there is to come across by day."""
+    cam = world["camp"]
+    quiet = cond("bring", player="P8", cmp="Exactly", n=0, unit=230, where=L_AREA)
+    here = lambda r: near("sgPX", "sgPY", r)
+    flee = lambda o, h: [IfElse(cmp(o, ">=", h), inc(o, 200), If(cmp(o, ">", 260), dec(o, 200))), If(cmp(o, ">", SIZE - 60), put(o, SIZE - 60))]
+    done = lambda *a: [a, inc("sgN"), run("End the sighting"), put("dirty", 1)]
+    K = lambda k: cmp("sgK", "==", SIGHT[k])
+    return folder("Skill", [
+        trig("Near a den", [STARTED, cmp("t % 24", "==", 3)], put("den", 0), If([IN_DAY, ALIVE, cmp("night", ">=", 2)], [For(0, len(world["nests"]) - 1, If([cmp("nOn[counter]", "==", 1), near("nX[counter]", "nY[counter]", 430)], put("den", 1))),
+             For(0, len(world["pois"]) - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 400)], put("den", 1))), If([cmp("taskS", "==", 1), cmp("task", "==", TASK["bounty"]), near("taskX", "taskY", 420)], put("den", 1))])),
+        trig("Shells", [STARTED, ALIVE, cmp("over", "==", 0), Any(IN_NIGHT, cmp("den", "==", 1)), cmp("stasT", "==", 0)], If(cmp("shellT", ">", 0), dec("shellT")), If(cmp("shellT", "==", 0), [
+             put("shellT", "190 - 9 * night"), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
+             put("x", "hx"), put("y", "hy"), run("Mark the ground"),
+             If(cmp("night", ">=", 3), [put("x", "hx * 25 - wx * 24"), put("y", "hy * 25 - wy * 24"), If(off("hx", "hy", 60, "x", "y"), run("Mark the ground"))]),
+             If(cmp("night", ">=", 6), [rnd("roll", 0, 3), put("x", "hx + 100"), put("y", "hy + 70"), If(cmp("roll % 2", "==", 1), put("x", "hx - 100")), If(cmp("roll", ">=", 2), put("y", "hy - 70")), run("Mark the ground")])]),
+             comment="At night, and near a nest or guards: one on the hero, from night 3 on one where the hero is going, and from night 6 on one more."),
+        trig("Shells fall", [], For(0, MARKS - 1, If(cmp("mT[counter]", ">", 0), [lst("mT", "counter", 1, "Subtract"), If(cmp("mT[counter]", "==", 0), [put("mk", "counter"), run("Blast")])]))),
+        trig("Kills in a row", cmp("furyT", ">", 0), dec("furyT"), If(cmp("furyT", "==", 0), [put("fury", 0), put("furyL", 0)])),
+        trig("The orb", cmp("orbT", ">", 0), dec("orbT"), IfElse([ALIVE, near("orbX", "orbY", 52)], [
+             run("Take the orb away"), inc("orbs"), put("driveT", 8 * SEC), heal("hero", "hMax / 4"), toast("\x11" + "OVERDRIVE! Eight seconds: burn them all", "level"),
+             Repeat(2, [put("cx", "hx"), put("cy", "hy"), put("rMin", 430), put("rMax", 700), run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_HERO), put("spU", BROOD), put("spN", "6 + night / 2"), run("Spawn a pack")])])],
+             If(cmp("orbT", "==", 0), run("Take the orb away"))), comment="Twice the fire rate and half as much damage again for 8 seconds, and a crowd to use it on."),
+        trig("Sightings", [STARTED, ALIVE, cmp("over", "==", 0), cmp("night", ">=", 2)], IfElse(cmp("sgK", "==", 0), If([IN_DAY, cmp("phT", ">", 16 * SEC), off(*cam, 420)], [If(cmp("sgC", ">", 0), dec("sgC")), If(cmp("sgC", "==", 0), run("A sighting"))]), [
+             dec("sgT"), If(cmp("sgT", "==", 0), run("End the sighting")),
+             If([K("beast"), cmp("t % 6", "==", 1)], [put("tmp2", 0), Each(BEAST, "P12", If(ucmp(THE, "order", "!=", 0), [put("sgPX", up(THE, "posX")), put("sgPY", up(THE, "posY")), IfElse(ucmp(THE, "maelstromTimer", ">", 0), If(unear(THE, "hx", "hy", 70), put("tmp2", 1)),
+                 If(unear(THE, "hx", "hy", 230), [put("x", "sgPX"), put("y", "sgPY"), flee("x", "hx"), flee("y", "hy"), act("unitorderxy", unit=THE, order=6, x="x", y="y")]))])),
+                 If(cmp("tmp2", "==", 1), done(inc("points"), heal("hero", "hMax / 2"), toast("\x17" + "A golden harvest! One upgrade (T)", "eat1")))]),
+             If([K("wreck"), here(80), cmp("t % 6", "==", 3)], [goto(L_AREA, "sgPX", "sgPY", 560), IfElse(quiet, done(run("End the sighting"), run("Loot")), If(cmp("toastN", "==", 0), toast("\x1eThe guards are still here")))]),
+             If(K("shrine"), IfElse(here(60), [inc("sgW"), If(cmp("sgW % 12", "==", 1), toast("\x08" + "It drinks. Stay for an upgrade, or step away")), If(cmp("sgW", "==", 2 * SEC), done(put("amt", "hpNow * 2 / 5"), harm("amt"), inc("points"), toast("\x11" + "Your blood for its gift: one upgrade (T)", "player_amplify")))], put("sgW", 0))),
+             If([K("grave"), here(56)], done(give("15 + 5 * night", "5 + 2 * night"), put("es", "4 + 2 * night"), run("Earn essence"), heal("hero", "hMax"), rnd("roll", 0, len(GRAVES) - 1), choose("roll", [(i, story("\x1f" + s, "talk")) for i, s in enumerate(GRAVES)]))),
+             If(K("swarm"), If(cmp("orbT", "==", 0), done())),
+             If(K("duel"), [If(alive("duel"), [put("sgPX", up("duel", "posX")), put("sgPY", up("duel", "posY"))]), If(Not(alive("duel")), done(give("10 + 5 * night", "10 + 4 * night")))]),
+             If([K("wisp"), here(60)], [inc("sgI"), put("x", "sgPX"), put("y", "sgPY"), put("tmpU", GLOW), run("Take something away"), put("es", "(2 + night / 2) * sgI"), run("Earn essence"), put("amt", "6 * sgI"), give("amt"), snd("pop"),
+                 IfElse(cmp("sgI", ">=", WISPS), done(give(None, "10 + 4 * night"), put("dashT", 6 * SEC), toast("\x17" + "All %d lights! Gas, and you run like the wind" % WISPS, "loot")), [put("sgT", 6 * SEC), run("Wisp"), act("text.set", var="sightT", text="\x17" + SIGHTS[SIGHT["wisp"]]["say"]), toast("\x17" + "Light {sgI} of %d. The next is {dirT}" % WISPS)])]),
+             If([K("rain"), cmp("sgT", ">", 2 * SEC), cmp("sgT % 12", "==", 0)], [rnd("roll", 0, 240), put("x", "hx + roll"), rnd("roll", 0, 160), put("y", "hy + roll"), If([cmp("x", ">", 200), cmp("y", ">", 200)], [dec("x", 120), dec("y", 80)]), run("Mark the ground"), put("sgI", "dodges")]),
+             If([K("rain"), cmp("sgT", "==", 12)], done(give("30 + 10 * night"), toast("\x17" + "It is over. The craters glitter: minerals", "loot"))),
+             ])),
     ])
 
 
@@ -324,7 +371,8 @@ QUESTS = [
 # What goes before the quest, the last one that is true: when, color, number, label, the line at the bottom.
 ALARMS = [
     ([cmp("quest", ">=", len(QUESTS)), cmp("phase", "==", 0)], "\x04", "nestN", "Zerg nests left", "Done for today: mine, upgrade and burn nests before it gets dark"),
-    *[([cmp("night", ">=", 2), cmp("phase", "==", 0), cmp("taskS", "==", 1), cmp("task", "==", i)], "\x17", "taskN", t["label"], t["say"]) for i, t in enumerate(TASKS) if t],
+    *[([cmp("night", ">=", 2), cmp("phase", "==", 0), cmp("taskS", "==", 1), cmp("task", "==", i)], "\x17", "taskM" if t.get("far") else "taskN", t["label"], t["say"]) for i, t in enumerate(TASKS) if t],
+    ([cmp("sgK", "!=", 0)], "\x17", "sgT / 24", "sec. until it goes", "{sightT}"),
     ([cmp("night", ">=", 2), cmp("phase", "==", 1)], "\x11", "phT / 16", "sec. to night", "Night is close. Get back to the Beacon"),
     ([cmp("phase", "==", 2)], "\x08", "phT / 16", "sec. to dawn", "Night {night}: keep the Beacon alive until dawn"),
     ([cmp("phase", "==", 3)], "\x1f", "score[0]", "points", "The night is over. Press T for your upgrade"),
@@ -369,6 +417,7 @@ def screen(world):
              IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, "\x04Survivors \x17{rescued}\x04 of %d   Gates \x17{gatesOn}\x04 of 5" % len(COMPANIONS)))),
         trig("The goal of the day", [shown, cmp("t % 24", "==", 21), cmp("taskS", "==", 1), cmp("night", ">=", 2)],
              IfElse([cmp("phase", ">=", 2), cmp("task", ">=", TASK["hunt"]), cmp("task", "!=", TASK["bounty"])], put("taskS", 3), [
+                 put("x", "taskX"), put("y", "taskY"), run("Say where"), act("text.set", var="leadT", text="{dirT}"), put("taskM", val("max", a=val("diff", a="taskX", b="hx"), b=val("diff", a="taskY", b="hy"))), put("taskM", "taskM / 8"),
                  run("Count the goal of the day"), put("taskN", "taskC - taskB"), put("tmp", 0), [If([cmp("task", "==", i), cmp("taskN", ">=", t["n"])], put("tmp", 1)) for i, t in enumerate(TASKS) if t and t["key"] not in ("bounty", "convoy")],
                  If([cmp("task", "==", TASK["bounty"]), Not(alive("leader"))], put("tmp", 1)),
                  If(cmp("task", "==", TASK["convoy"]), [put("taskN", val("unitcount", unit=DRONE, player="P7")), If([cmp("taskX", "==", 0), cmp("phT", "<", DAY - 20 * SEC), cmp("phase", "==", 0)], [run("The drones come"), put("taskN", "4 + night / 2"), put("tmp2", 1)]), If([cmp("taskX", "!=", 0), cmp("tmp2", "==", 0), cmp("taskN", "==", 0)], put("tmp", 1)), put("tmp2", 0)]),
@@ -376,7 +425,7 @@ def screen(world):
                  If([cmp("taskX", "!=", 0), cmp("taskP", "==", 0)], [ping("taskX", "taskY"), put("taskP", 12)]), If(cmp("taskP", ">", 0), dec("taskP")),
                  If(cmp("tmp", "==", 1), [put("taskS", 2), give("20 + 8 * night", "10 + 3 * night"), points("10 * night"), snd("loot"), put("dirty", 1), IfElse(Any(*[cmp("task", "==", i) for i, t in enumerate(TASKS) if t and t.get("draft")]), [inc("points"), toast("\x07The goal of the day is done: minerals, gas and an upgrade (T)")], toast("\x07The goal of the day is done: minerals and gas"))])])),
         trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "7: three others for 8 gas   9: later"), put("shown", 1)], [If(cmp("shown", "==", 1), [[line(i, "") for i in (4, 5, 6)], put("shown", 0)]),
-             IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "E\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "E\x04: wake it for 50 minerals and 20 gas")), IfElse([cmp("refNear", "==", 1), cmp("rk", "==", 99), cmp("quest", ">=", LESSONS)], line(7, "\x04" + "A refinery. \x17" + "B\x04, then \x17" + "7\x04: %d minerals for %d gas. In work: {inWork}" % (REFINE_M, REFINE_E)), IfElse(cmp("rk", "!=", 99), [put("k", "rK[rk]"), put("tmp", "rA[rk] * rN[k]"), choose("k", [(k, line(7, "\x1eMining: \x17%s\x1e (%s), +%d each time. Left: {tmp}" % (r["name"], r["rich"], r["n"]))) for k, r in enumerate(ROCKS)])], IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1ePress \x171\x1e, or click your Ghost, to see the command card"), line(7, "")))))])),
+             IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "E\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "E\x04: wake it for 50 minerals and 20 gas")), IfElse([cmp("rk", "!=", 99), cmp("strW", ">", 0)], line(7, "\x17" + "NOW! Press E"), IfElse([cmp("refNear", "==", 1), cmp("rk", "==", 99), cmp("quest", ">=", LESSONS)], line(7, "\x04" + "A refinery. \x17" + "B\x04, then \x17" + "7\x04: %d minerals for %d gas. In work: {inWork}" % (REFINE_M, REFINE_E)), IfElse(cmp("rk", "!=", 99), [put("k", "rK[rk]"), put("tmp", "rA[rk] * rN[k]"), choose("k", [(k, line(7, "\x1eMining: \x17%s\x1e (%s), +%d each time. Left: {tmp}. \x17" "E\x1e when it flashes: more" % (r["name"], r["rich"], r["n"]))) for k, r in enumerate(ROCKS)])], IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1ePress \x171\x1e, or click your Ghost, to see the command card"), line(7, ""))))))])),
         trig("News", [cmp("t % 8", "==", 3), shown], [[IfElse(cmp(n, ">", 0), [IfElse(cmp(n, ">", 8), dec(n, 8), put(n, 0)), [line(ln, "{%s}" % tx) for tx, ln in rows]], [line(ln, "") for tx, ln in rows])] for n, rows in (("toastN", [("toastT", 8)]), ("storyN", [("storyT", 9), ("storyU", 10)]))]),
     ])
 
@@ -418,4 +467,4 @@ def corner(world):
 
 
 def every(world):
-    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, jungle, horde, bosses, screen, corner)]
+    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, jungle, skill, horde, bosses, screen, corner)]
