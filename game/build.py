@@ -84,6 +84,13 @@ def plan(ground):
     for b, kinds in (("temple", (4, 4, 3)), ("mire", (4, 4, 3)), ("cinder", (5, 4, 3)), ("crater", (5, 5, 4))):
         for k in kinds:
             rock(k, BIOMES[b], 150, 800, 2)
+    # Three at the refinery, so the first day's work is all on one screen.
+    mill = (CAMP[0] + 190, CAMP[1] + 40)
+    near = sorted((p for p in roomy if 110 < far(p, mill) < 330 and far(p, CAMP) > 240), key=lambda p: far(p, mill))
+    for kind in (1, 1, 2):
+        p = next((p for p in near if all(far(p, (r["x"], r["y"])) > 100 for r in rocks)), None)
+        assert p, "no room for a node at the refinery"
+        rocks.append(dict(x=p[0], y=p[1], kind=kind))
     assert len(rocks) < 99, len(rocks)
     nodes = [x + y * 256 for x, y in free if x % 5 == 2 and y % 5 == 2 and far((x * 32, y * 32), CAMP) > 620]
     return dict(camp=list(CAMP), gates=gates, pois=pois, nests=nests, rocks=rocks, nodes=nodes)

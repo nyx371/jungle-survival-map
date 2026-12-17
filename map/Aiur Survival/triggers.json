@@ -1922,28 +1922,28 @@
          "kind": "variable",
          "name": "rX",
          "type": "array",
-         "size": 85,
+         "size": 88,
          "initial": "0"
         },
         {
          "kind": "variable",
          "name": "rY",
          "type": "array",
-         "size": 85,
+         "size": 88,
          "initial": "0"
         },
         {
          "kind": "variable",
          "name": "rK",
          "type": "array",
-         "size": 85,
+         "size": 88,
          "initial": "0"
         },
         {
          "kind": "variable",
          "name": "rA",
          "type": "array",
-         "size": 85,
+         "size": 88,
          "initial": "0"
         },
         {
@@ -29801,6 +29801,87 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "rX",
+          "index": "85",
+          "mod": "SetTo",
+          "value": "3312"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rY",
+          "index": "85",
+          "mod": "SetTo",
+          "value": "3216"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rK",
+          "index": "85",
+          "mod": "SetTo",
+          "value": "1"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rX",
+          "index": "86",
+          "mod": "SetTo",
+          "value": "3376"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rY",
+          "index": "86",
+          "mod": "SetTo",
+          "value": "3088"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rK",
+          "index": "86",
+          "mod": "SetTo",
+          "value": "1"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rX",
+          "index": "87",
+          "mod": "SetTo",
+          "value": "3312"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rY",
+          "index": "87",
+          "mod": "SetTo",
+          "value": "2992"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "rK",
+          "index": "87",
+          "mod": "SetTo",
+          "value": "2"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "rUnit",
           "index": "0",
           "mod": "SetTo",
@@ -34634,7 +34715,7 @@
        "type": "act.forrange",
        "args": {
         "from": "0",
-        "to": "84"
+        "to": "87"
        },
        "lists": [
         [
@@ -38493,7 +38574,7 @@
                         "type": "act.forrange",
                         "args": {
                          "from": "0",
-                         "to": "84"
+                         "to": "87"
                         },
                         "lists": [
                          [
@@ -57942,7 +58023,7 @@
             "type": "act.forrange",
             "args": {
              "from": "0",
-             "to": "84"
+             "to": "87"
             },
             "lists": [
              [
@@ -58510,6 +58591,31 @@
           "value": "refN",
           "var": "amt"
          }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "quest",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "refN",
+             "var": "amt"
+            }
+           }
+          ]
+         ]
         },
         {
          "type": "act.ifthen",
@@ -70064,6 +70170,39 @@
              "value": "kills",
              "var": "questK"
             }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "quest",
+                "cmp": "==",
+                "b": "6"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phT",
+                "cmp": ">",
+                "b": "960"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "960",
+                "var": "phT"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -70184,8 +70323,8 @@
                   "type": "act.setloc",
                   "args": {
                    "where": "2",
-                   "x": "3440",
-                   "y": "3184"
+                   "x": "3376",
+                   "y": "3088"
                   }
                  },
                  {
@@ -71249,7 +71388,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 load: B, 7"
+                "text": "\u0017of 1 load of gas"
                }
               },
               {
@@ -71288,7 +71427,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 turret: B, 4"
+                "text": "\u0017of 1 turret built"
                }
               },
               {
@@ -71440,7 +71579,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 upgrade: T"
+                "text": "\u0017of 1 upgrade"
                }
               },
               {
@@ -71479,7 +71618,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 tune-up: V, 3"
+                "text": "\u0017of 1 weapon tuned"
                }
               },
               {
@@ -71659,7 +71798,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 gate: E"
+                "text": "\u0017of 1 gate awake"
                }
               },
               {
@@ -71886,7 +72025,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0007upgrades: T"
+                "text": "\u0007upgrades to pick"
                }
               },
               {
@@ -71978,7 +72117,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0008% dark: go home"
+                "text": "\u0008% darkness"
                }
               },
               {
@@ -72025,7 +72164,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0008% Beacon: B, 8"
+                "text": "\u0008% Beacon left"
                }
               },
               {

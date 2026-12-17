@@ -12,7 +12,7 @@ One goal at a time, with a count in the corner and a sentence at the bottom of t
 4. Eight Zerg attack: hold them with the turret. Gives the first upgrade.
 5. Keep one of three upgrades. Opens Craft.
 6. Tune the weapon.
-7. Get ready, and hold night 1.
+7. Get ready, and hold night 1. It comes at most 40 seconds later.
 
 After that the goals lead outside: a nest, a survivor, a warp gate. Then each day and night has its own line.
 

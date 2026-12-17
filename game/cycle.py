@@ -216,7 +216,7 @@ def jungle(world):
         trig("Name of a node", [STARTED, cmp("t % 4", "==", 1)], put("k", 99), B("act.foreachselected", lists=[[If(ucmp(THE, "unitType", "==", NODE), [put("i", up(THE, "unknown0x106")), put("k", "rK[i]")])]], player="P1"),
              If([cmp("k", "!=", 99), cmp("k", "!=", "selN")], [put("selN", "k"), choose("k", [(k, act("unitname", unit=NODE, text="%s (%s)" % (r["name"], r["rich"]), lang="any")) for k, r in enumerate(ROCKS)])])),
         trig("Refineries", [STARTED, cmp("t % 24", "==", 13)], put("refN", val("unitcount", unit=REFINERY, player="P6")), put("refNear", 0), Each(REFINERY, "P6", If(unear(THE, "hx", "hy", 230), put("refNear", 1))),
-             put("amt", "refN"), If(cmp("amt", ">", "inWork"), put("amt", "inWork")), If(cmp("amt", ">", 0), [dec("inWork", "amt"), give(None, "amt"), If([cmp("inWork", "==", 0), cmp("toastN", "==", 0)], toast("\x07The refineries are done. Bring more minerals.", "buy"))]),
+             put("amt", "refN"), If(cmp("quest", "==", 2), inc("amt", "refN")), If(cmp("amt", ">", "inWork"), put("amt", "inWork")), If(cmp("amt", ">", 0), [dec("inWork", "amt"), give(None, "amt"), If([cmp("inWork", "==", 0), cmp("toastN", "==", 0)], toast("\x07The refineries are done. Bring more minerals.", "buy"))]),
              comment="One gas each second for each refinery, wherever the hero is."),
         trig("Critters", [STARTED, cmp("t % 6", "==", 4)], put("hunt", 0), Each(CRITTER, "P12",
              If([ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 210), ALIVE], IfElse(ucmp(THE, "maelstromTimer", ">", 0), If(unear(THE, "hx", "hy", 64), [inc("hunt"), act("unitremove", unit=THE)]),
@@ -307,17 +307,17 @@ LESSON_FIGHT = 3
 LEARN_M, LEARN_K = 60, 8
 QUESTS = [
     dict(say="Right-click a tree, a bush or a rock to mine it", done=cmp("mined", ">=", LEARN_M), num="mined", label="of %d minerals" % LEARN_M, gives=(0, 0), new="New: Build (B)"),
-    dict(say="Make gas: go to the refinery, press B, then 7", done=cmp("inWork", ">", 0), num="0", label="of 1 load: B, 7", gives=(0, 0)),
-    dict(say="Build a turret next to the Beacon: press B, then 4", done=cmp(val("unitcount", unit=TURRET, player="P6"), ">=", 1), num="0", label="of 1 turret: B, 4", gives=(0, 0), new="New: walls, light and mines (B)",
+    dict(say="Make gas: go to the refinery, press B, then 7", done=cmp("inWork", ">", 0), num="0", label="of 1 load of gas", gives=(0, 0)),
+    dict(say="Build a turret next to the Beacon: press B, then 4", done=cmp(val("unitcount", unit=TURRET, player="P6"), ">=", 1), num="0", label="of 1 turret built", gives=(0, 0), new="New: walls, light and mines (B)",
          other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", 80)), "A turret costs 80 minerals and 30 gas. Mine some more"), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", 30)), "The refinery makes your gas. A turret needs 30")]),
     dict(say="Zerg! Defend the Beacon together with your turret", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),
-    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade: T", gives=(0, 0), new="New: Craft (V)"),
-    dict(say="Make your weapon stronger: press V, then 3", done=cmp("crafted", ">=", 1), num="0", label="of 1 tune-up: V, 3", gives=(25, 0)),
+    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade", gives=(0, 0), new="New: Craft (V)"),
+    dict(say="Make your weapon stronger: press V, then 3", done=cmp("crafted", ">=", 1), num="0", label="of 1 weapon tuned", gives=(25, 0)),
     dict(say="Night comes. Mine and build until then, and stay in the light at the Beacon", done=cmp("night", ">=", 2), num="phT / 16", label="sec. to night", gives=(20, 10),
          other=[(IN_NIGHT, "Night 1. Keep the Beacon alive until dawn")]),
     dict(say="Follow the ping and burn a Zerg nest. Each nest makes the nights worse", done=cmp("nestsDown", ">=", 1), num="nestsDown", label="of 1 nest burned", gives=(40, 15)),
     dict(say="Follow the ping: a survivor is trapped out there. Kill the guards", done=cmp("rescued", ">=", 1), num="rescued", label="of 1 survivor free", gives=(40, 15)),
-    dict(say="Follow a ping to a dead warp gate and press E. It is a way home, and a light", done=cmp("gatesOn", ">=", 2), num="gatesOn - 1", label="of 1 gate: E", gives=(50, 20)),
+    dict(say="Follow a ping to a dead warp gate and press E. It is a way home, and a light", done=cmp("gatesOn", ">=", 2), num="gatesOn - 1", label="of 1 gate awake", gives=(50, 20)),
 ]
 # What goes before the quest, the last one that is true: when, color, number, label, the line at the bottom.
 ALARMS = [
@@ -325,10 +325,10 @@ ALARMS = [
     ([cmp("night", ">=", 2), cmp("phase", "==", 1)], "\x11", "phT / 16", "sec. to night", "Night is close. Get back to the Beacon"),
     ([cmp("phase", "==", 2)], "\x08", "phT / 16", "sec. to dawn", "Night {night}: keep the Beacon alive until dawn"),
     ([cmp("phase", "==", 3)], "\x1f", "score[0]", "points", "The night is over. Press T for your upgrade"),
-    ([cmp("points", ">", 0), cmp("phase", "==", 0), cmp("night", ">=", 2)], "\x07", "points", "upgrades: T", "You have an upgrade. Press T and keep 1 of 3"),
+    ([cmp("points", ">", 0), cmp("phase", "==", 0), cmp("night", ">=", 2)], "\x07", "points", "upgrades to pick", "You have an upgrade. Press T and keep 1 of 3"),
     ([cmp("bossK", "!=", 0), BALIVE], "\x08", "bossHp * 100 / bossMax", "% boss left", "Kill {bossT}"),
-    ([cmp("dark", "==", 1), cmp("dread", ">", 250)], "\x08", "dread / 10", "% dark: go home", "The dark fills you, and at 100 it kills. Get to a light"),
-    ([cmp("beaconHp * 3", "<", "beaconMax"), cmp("phase", "!=", 2)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon: B, 8", "The Beacon is failing. Go there and press B, then 8"),
+    ([cmp("dark", "==", 1), cmp("dread", ">", 250)], "\x08", "dread / 10", "% darkness", "The dark fills you, and at 100 it kills. Get to a light"),
+    ([cmp("beaconHp * 3", "<", "beaconMax"), cmp("phase", "!=", 2)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is failing. Go there and press B, then 8"),
     ([cmp("alarmT", ">", 0)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is under attack. Go back"),
     ([cmp("deadT", ">", 0)], "\x08", "8 - deadT / 24", "sec. to return", "You are down. You come back at the Beacon"),
 ]
@@ -362,7 +362,7 @@ def screen(world):
              # A goal stays for three seconds, also when it is done already: else a few of them go by unread.
              [If([cmp("quest", "==", i), cmp("questN", ">=", 9), q["done"]], [put("tmp2", i + 1), give(*[n or None for n in q["gives"]]), snd("loot"), toast("\x07" + ("Done. " + q["new"] if q.get("new") else "Done.") + "".join("  +%d %s" % (n, w) for n, w in zip(q["gives"], ("minerals", "gas")) if n)),
                  If([cmp("quest", "==", LESSON_FIGHT), cmp("points", "==", 0)], inc("points")), put("dirty", 1)]) for i, q in enumerate(QUESTS)],
-             If(cmp("tmp2", ">", "quest"), [put("quest", "tmp2"), put("questN", 0), put("questT", 0), put("questK", "kills")]),
+             If(cmp("tmp2", ">", "quest"), [put("quest", "tmp2"), put("questN", 0), put("questT", 0), put("questK", "kills"), If([cmp("quest", "==", LESSONS), cmp("phT", ">", 40 * SEC)], put("phT", 40 * SEC))]),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN", "==", 2)], run("The first attack")),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN % 75", "==", 74)], run("The first attack")),
              IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, "\x04Survivors \x17{rescued}\x04 of %d   Gates \x17{gatesOn}\x04 of 5" % len(COMPANIONS)))),

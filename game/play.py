@@ -107,7 +107,7 @@ class Bot:
             self.menu("B", "7")
             self.mark("gas")
             return True
-        if not s["abil"] and self.ore >= 110 and self.gas >= 60:
+        if s["quest"] >= LESSONS and not s["abil"] and self.ore >= 110 and self.gas >= 60:
             self.menu("V", "2", "1" if self.seed % 2 else "3")
             self.mark("ability")
             return True
@@ -218,7 +218,7 @@ class Bot:
         if self.day != s["night"]:
             self.day, self.dawn = s["night"], s["mined"]
         first = s["mined"] - self.dawn < 75 + 20 * s["night"] and self.ore < 160      # a third of a day of work, then out
-        if first and rocks:
+        if (first or s["quest"] < LESSONS) and rocks:
             i = min(rocks)[1]
             return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
         c = [u for u in self.critters if self.dist(u) < 500 and reach(u["x"], u["y"])]

@@ -203,6 +203,7 @@ def corner_labels():
     """What the corner says is short enough for the line."""
     for color, text in cycle.corner_labels():
         ok(len(text) <= LABEL_MOST, text)
+        ok(":" not in text and not any(len(w) == 1 and w.isupper() for w in text.split()), "no keys in the corner, they are in the line at the bottom: " + text)
     for text in cycle.goal_lines():
         ok(len(text) <= 80, "the line at the bottom: " + text)
 

@@ -35,7 +35,7 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 13 of 24 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 12 of 24 |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
@@ -59,7 +59,7 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 
 ## The first day
 
-`QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, tune, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes.
+`QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, tune, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes, and comes at most 40 seconds after them. Three nodes stand at the refinery, and the first load of gas is made twice as fast, so all of it happens on one screen.
 
 ## A unit type for each player
 
@@ -69,7 +69,7 @@ The sparks of mining are a unit too (`SPARKLER`): a Scourge with the picture of 
 
 ## A line for each player (the corner board)
 
-In the top left corner each player sees one line, and nobody else's: how far the goal of now is, as a number and a label ("22 of 60 minerals"). The sentence for it stays at the bottom of the screen, in the line of the game's error messages. `QUESTS` in `cycle.py` has the goals; `ALARMS` go before them. `LABEL_MOST` is the room. To change it:
+In the top left corner each player sees one line, and nobody else's: how far the goal of now is, as a number and a label ("22 of 60 minerals"). Keys never go there. The sentence for it, with the keys, stays at the bottom of the screen, in the line of the game's error messages. `QUESTS` in `cycle.py` has the goals; `ALARMS` go before them. `LABEL_MOST` is the room. To change it:
 
 - **The label:** the trigger "The goal now" sets the text variable `cornerT`. The usual words are `BOARD_LABEL` in `tables.py`. Each computer has its own copy, so it can say something else to each player. Score and label have room for about 24 letters; a word that does not fit is left out.
 - **The number:** the list `show`, one for each player, from the `num` of the goal. The board follows within a second. The score (`points()` in `rules.py`: 1 a mineral mined, 2 an essence, and `SCORE_NIGHT`, `SCORE_BOSS` and `SCORE_NEST`) shows at dawn and at the end.
