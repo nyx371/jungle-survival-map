@@ -1503,6 +1503,14 @@
         },
         {
          "kind": "variable",
+         "name": "flow",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Near misses since the last hit, 5 at most: how strong Focus is"
+        },
+        {
+         "kind": "variable",
          "name": "focusT",
          "type": "number",
          "size": 8,
@@ -2822,7 +2830,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "pow * 5 / 4",
+             "value": "pow * (4 + flow) / 4",
              "var": "pow"
             }
            }
@@ -4181,7 +4189,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "100 + 74 * n + 6 * n * n",
+          "value": "100 + 84 * n + 8 * n * n",
           "var": "hpM"
          }
         },
@@ -8604,6 +8612,14 @@
                }
               },
               {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "flow"
+               }
+              },
+              {
                "type": "act.text.set",
                "args": {
                 "var": "toastT",
@@ -8670,10 +8686,35 @@
                   }
                  },
                  {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "flow",
+                      "cmp": "<",
+                      "b": "5"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "Add",
+                      "value": "1",
+                      "var": "flow"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "72",
+                   "value": "96",
                    "var": "focusT"
                   }
                  },
@@ -9043,9 +9084,9 @@
                     {
                      "type": "cond.compare",
                      "args": {
-                      "a": "toastN",
+                      "a": "flow",
                       "cmp": "==",
-                      "b": "0"
+                      "b": "1"
                      }
                     }
                    ],
@@ -9054,7 +9095,71 @@
                      "type": "act.text.set",
                      "args": {
                       "var": "toastT",
-                      "text": "\u0017Close! FOCUS: three seconds of faster, harder shots"
+                      "text": "\u0017Close! FOCUS: faster, harder shots. Dodge again for more"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "120",
+                      "var": "toastN"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "flow",
+                      "cmp": "==",
+                      "b": "3"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.set",
+                     "args": {
+                      "var": "toastT",
+                      "text": "\u0017FLOW x3: three near misses and no hit. Shots +75%"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "120",
+                      "var": "toastN"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "flow",
+                      "cmp": "==",
+                      "b": "5"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.set",
+                     "args": {
+                      "var": "toastT",
+                      "text": "\u0017FLOW x5! Shots more than twice as hard, until a shell hits you"
                      }
                     },
                     {
@@ -45216,9 +45321,17 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "phT % 2",
-             "cmp": "==",
-             "b": "1"
+             "a": "phT",
+             "cmp": ">",
+             "b": "48"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phT % 4",
+             "cmp": "!=",
+             "b": "0"
             }
            },
            {
@@ -45242,7 +45355,7 @@
             "args": {
              "a": "calm",
              "cmp": ">",
-             "b": "72"
+             "b": "48"
             }
            },
            {
@@ -45279,9 +45392,48 @@
             "type": "act.setvar",
             "args": {
              "mod": "Subtract",
-             "value": "1",
+             "value": "phT % 4",
              "var": "phT"
             }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "toastN",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u0011You are home. The dark comes sooner"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              },
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\ZOvTra00.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -58822,6 +58974,14 @@
          "args": {
           "mod": "Add",
           "value": "furyL * 128",
+          "var": "flags"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "flow * 4096",
           "var": "flags"
          }
         },
@@ -77802,6 +77962,386 @@
       },
       {
        "kind": "trigger",
+       "name": "Stragglers",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "phase",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "night",
+          "cmp": ">=",
+          "b": "2"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "phT",
+          "cmp": "==",
+          "b": "2184"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "hx",
+          "var": "cx"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "hy",
+          "var": "cy"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "430",
+          "var": "rMin"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "620",
+          "var": "rMax"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Find a spawn point"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "near1",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "6",
+             "var": "spP"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "2",
+             "var": "spG"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "2 + night / 3",
+             "var": "spN"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Pick a kind"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Spawn a pack"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A last pack of the night, so the day starts with a fight."
+      },
+      {
+       "kind": "trigger",
+       "name": "Quiet",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.anyof",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phase",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phase",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "7"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "12",
+          "var": "quiet"
+         }
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P7"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "quiet"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P8"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "quiet"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "How long no enemy was near by day. The next pack comes sooner for it."
+      },
+      {
+       "kind": "trigger",
        "name": "Roamers",
        "conditions": [
         {
@@ -77841,7 +78381,7 @@
               }
              },
              "cmp": ">",
-             "b": "480"
+             "b": "340"
             }
            },
            {
@@ -77855,7 +78395,7 @@
               }
              },
              "cmp": ">",
-             "b": "480"
+             "b": "340"
             }
            }
           ]
@@ -77870,9 +78410,17 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "t % 12",
-             "cmp": "==",
-             "b": "7"
+             "a": "quiet",
+             "cmp": ">",
+             "b": "48"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "roamT",
+             "cmp": ">",
+             "b": "1"
             }
            }
           ],
@@ -77880,223 +78428,10 @@
            {
             "type": "act.setvar",
             "args": {
-             "mod": "Add",
-             "value": "12",
-             "var": "quiet"
+             "mod": "SetTo",
+             "value": "1",
+             "var": "roamT"
             }
-           },
-           {
-            "type": "act.foreachunit",
-            "args": {
-             "unit": "229",
-             "player": "P7"
-            },
-            "lists": [
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": {
-                 "type": "val.unitprop",
-                 "args": {
-                  "unit": "the unit",
-                  "prop": "unitType"
-                 }
-                },
-                "var": "uT"
-               }
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "rowOf[uT]",
-                   "cmp": "!=",
-                   "b": "0"
-                  }
-                 },
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": {
-                    "type": "val.diff",
-                    "args": {
-                     "a": {
-                      "type": "val.unitprop",
-                      "args": {
-                       "unit": "the unit",
-                       "prop": "posX"
-                      }
-                     },
-                     "b": "hx"
-                    }
-                   },
-                   "cmp": "<=",
-                   "b": "420"
-                  }
-                 },
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": {
-                    "type": "val.diff",
-                    "args": {
-                     "a": {
-                      "type": "val.unitprop",
-                      "args": {
-                       "unit": "the unit",
-                       "prop": "posY"
-                      }
-                     },
-                     "b": "hy"
-                    }
-                   },
-                   "cmp": "<=",
-                   "b": "420"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "0",
-                   "var": "quiet"
-                  }
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.foreachunit",
-            "args": {
-             "unit": "229",
-             "player": "P8"
-            },
-            "lists": [
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": {
-                 "type": "val.unitprop",
-                 "args": {
-                  "unit": "the unit",
-                  "prop": "unitType"
-                 }
-                },
-                "var": "uT"
-               }
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "rowOf[uT]",
-                   "cmp": "!=",
-                   "b": "0"
-                  }
-                 },
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": {
-                    "type": "val.diff",
-                    "args": {
-                     "a": {
-                      "type": "val.unitprop",
-                      "args": {
-                       "unit": "the unit",
-                       "prop": "posX"
-                      }
-                     },
-                     "b": "hx"
-                    }
-                   },
-                   "cmp": "<=",
-                   "b": "420"
-                  }
-                 },
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": {
-                    "type": "val.diff",
-                    "args": {
-                     "a": {
-                      "type": "val.unitprop",
-                      "args": {
-                       "unit": "the unit",
-                       "prop": "posY"
-                      }
-                     },
-                     "b": "hy"
-                    }
-                   },
-                   "cmp": "<=",
-                   "b": "420"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "0",
-                   "var": "quiet"
-                  }
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quiet",
-                "cmp": ">",
-                "b": "96"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "roamT",
-                "cmp": ">",
-                "b": "1"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "1",
-                "var": "roamT"
-               }
-              }
-             ]
-            ]
            }
           ]
          ]
@@ -78165,7 +78500,7 @@
                "args": {
                 "a": "quiet",
                 "cmp": ">",
-                "b": "96"
+                "b": "48"
                }
               }
              ],
@@ -78222,7 +78557,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "hx",
+                "value": "hx * 121 - wx * 120",
                 "var": "cx"
                }
               },
@@ -78230,7 +78565,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "hy",
+                "value": "hy * 121 - wy * 120",
                 "var": "cy"
                }
               },
@@ -78238,7 +78573,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "480",
+                "value": "0",
                 "var": "rMin"
                }
               },
@@ -78246,7 +78581,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "900",
+                "value": "380",
                 "var": "rMax"
                }
               },
@@ -78255,6 +78590,61 @@
                "args": {
                 "trigger": "Find a spawn point"
                }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "near1",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "hx",
+                   "var": "cx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "hy",
+                   "var": "cy"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "430",
+                   "var": "rMin"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "660",
+                   "var": "rMax"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Find a spawn point"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.ifthen",
@@ -78420,6 +78810,74 @@
                }
               },
               {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "260",
+                "var": "tmp"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "phase",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.anyof",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "hx",
+                        "b": "3072"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "200"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "hy",
+                        "b": "3072"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "200"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1000",
+                   "var": "tmp"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
                "type": "act.ifthen",
                "lists": [
                 [
@@ -78446,7 +78904,7 @@
                     }
                    },
                    "cmp": "<=",
-                   "b": "260"
+                   "b": "tmp"
                   }
                  },
                  {
@@ -78466,7 +78924,7 @@
                     }
                    },
                    "cmp": "<=",
-                   "b": "260"
+                   "b": "tmp"
                   }
                  },
                  {
