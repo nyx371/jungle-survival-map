@@ -196,6 +196,13 @@ def jungle(world):
     travel = lambda i, x, y: [goto(L_STEP, x, y + 70), [If(alive("comp%d" % k), If(close("comp%d" % k, 420, "hero"), [act("unitlocation", where=L_POINT, unit="comp%d" % k), act("moveunit", count=1, unit=c["u"], player="P6", from_=L_POINT, to=L_STEP)])) for k, c in enumerate(COMPANIONS)],
                               act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), show_hero(L_STEP), put("menu", 0), put("btn", 0), put("dirty", 1), snd("step")]
     return folder("Jungle", [
+        trig("A click on a picture", [ALIVE, STARTED], If(ucmp("hero", "order", "==", FOLLOW), [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
+                 put("clN", up("aim", "unknown0x106")), put("clX", "rX[clN]"), put("clY", "rY[clN] + 18"), act("unitorderxy", unit="hero", order=WALK, x="clX", y="clY")]))]), If([ucmp("hero", "order", "==", WALK), Any(ucmp("hero", "orderTargetX", "!=", "clX"), ucmp("hero", "orderTargetY", "!=", "clY"))], [
+                 put("clX", up("hero", "orderTargetX")), put("clY", up("hero", "orderTargetY")), put("clN", 99),
+                 For(0, len(world["rocks"]) - 1, If([cmp("rA[counter]", ">", 0), near("rX[counter] + 12", "rY[counter]", 64, "clX", "clY + 26")], [put("tmp", 34), If(cmp("rK[counter]", "==", 1), put("tmp", 42)),
+                     IfElse(cmp("rK[counter]", "==", 1), [put("x", "rX[counter] + 12"), put("y", "rY[counter] - 26")], [put("x", "rX[counter]"), put("y", "rY[counter] - 4")]), If(near("x", "y", "tmp", "clX", "clY"), put("clN", "counter"))]))]),
+             If(cmp("clN", "!=", 99), IfElse(ucmp("hero", "order", "==", IDLE), If([cmp("rA[clN]", ">", 0), near("rX[clN]", "rY[clN]", NODE_AT + 20, up("hero", "posX"), up("hero", "posY"))], [put("wk", "clN"), put("clN", 99)]), If([ucmp("hero", "order", "!=", WALK), ucmp("hero", "order", "!=", GUARD)], put("clN", 99)))),
+             comment="A right-click on a node is a walk to it. The game takes a click on a node only on a solid pixel of its old, small picture: between two leaves it is a walk. So a walk that ends on the picture of a node is work there."),
         trig("Mine", [], put("j", 99), IfElse([ALIVE, STARTED], [
              If([ucmp("hero", "order", ">=", TO_NODE), ucmp("hero", "order", "<=", MINING)], [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
                  put("i", up("aim", "unknown0x106")), If(Any(Not(off("rX[i]", "rY[i]", NODE_AT)), ucmp("hero", "order", "!=", TO_NODE)), [put("wk", "i"), act("unitorderxy", unit="hero", order=1, x="hx", y="hy")])]))]),

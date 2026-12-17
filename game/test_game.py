@@ -129,6 +129,30 @@ def mining():
 
 
 @test
+def a_click_between_the_leaves():
+    """The game takes a click on a node only on a solid pixel of its small picture. Anywhere else on the picture is a walk for the game, and work for the hero."""
+    for kind, dx, dy in ((1, 34, -57), (1, 12, -30), (2, 10, -14), (0, -14, 8)):
+        g = Play()
+        i = next(i for i, q in enumerate(W["rocks"]) if q["kind"] == kind)
+        r = W["rocks"][i]
+        g.jump_near(r["x"], r["y"], 110)
+        g.step(4)
+        alone(g)
+        g("select", ids=[g.hero()["id"]])
+        g("right_click", x=r["x"] + dx, y=r["y"] + dy)
+        for n in range(90):
+            g.step(1)
+            alone(g)
+        eq(g.get("rk"), i, "a click %d, %d from the %s is work there" % (dx, dy, ROCKS[kind]["name"]))
+        g("right_click", x=r["x"] + 120, y=r["y"] + 40)
+        for n in range(70):
+            g.step(1)
+            alone(g)
+        ok(g.get("rk") != i, "a click on the ground beside it ends the work")
+        g.close()
+
+
+@test
 def node_runs_out():
     """An empty node goes, and the hero goes on with the next one. An order ends the work; it starts again after it."""
     g = Play()

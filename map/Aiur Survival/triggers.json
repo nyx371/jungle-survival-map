@@ -912,6 +912,27 @@
          "type": "number",
          "size": 8,
          "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "clX",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "clY",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "clN",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
         }
        ]
       },
@@ -25114,6 +25135,12 @@
        ],
        "actions": [
         {
+         "type": "act.raw",
+         "args": {
+          "code": "SetMemory(0x5187F8, Add, 0);"
+         }
+        },
+        {
          "type": "act.if",
          "lists": [
           [
@@ -30765,7 +30792,16 @@
          ]
         },
         {
-         "type": "act.refreshbuttons"
+         "type": "act.raw",
+         "args": {
+          "code": "SetMemory(0x5187F8, Add, 0);"
+         }
+        },
+        {
+         "type": "act.raw",
+         "args": {
+          "code": "CreateUnit(1, 94, 1, $P6); RemoveUnit(94, $P6);"
+         }
         },
         {
          "type": "act.setvar",
@@ -42123,6 +42159,14 @@
         "mod": "SetTo",
         "value": "99",
         "var": "wk"
+       }
+      },
+      {
+       "type": "act.setvar",
+       "args": {
+        "mod": "SetTo",
+        "value": "99",
+        "var": "clN"
        }
       },
       {
@@ -65391,6 +65435,535 @@
      "children": [
       {
        "kind": "trigger",
+       "name": "A click on a picture",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "49"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setunitvartarget",
+            "args": {
+             "unit": "hero",
+             "var": "aim"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "aim"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "aim",
+                   "prop": "unitType",
+                   "cmp": "==",
+                   "value": "176"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "aim",
+                     "prop": "unknown0x106"
+                    }
+                   },
+                   "var": "clN"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "rX[clN]",
+                   "var": "clX"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "rY[clN] + 18",
+                   "var": "clY"
+                  }
+                 },
+                 {
+                  "type": "act.unitorderxy",
+                  "args": {
+                   "unit": "hero",
+                   "order": "6",
+                   "x": "clX",
+                   "y": "clY"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "6"
+            }
+           },
+           {
+            "type": "cond.anyof",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "orderTargetX",
+                "cmp": "!=",
+                "value": "clX"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "orderTargetY",
+                "cmp": "!=",
+                "value": "clY"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "hero",
+               "prop": "orderTargetX"
+              }
+             },
+             "var": "clX"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "hero",
+               "prop": "orderTargetY"
+              }
+             },
+             "var": "clY"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "99",
+             "var": "clN"
+            }
+           },
+           {
+            "type": "act.forrange",
+            "args": {
+             "from": "0",
+             "to": "87"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "rA[counter]",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "clX",
+                     "b": "rX[counter] + 12"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "64"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "clY + 26",
+                     "b": "rY[counter]"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "64"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "34",
+                   "var": "tmp"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rK[counter]",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "42",
+                      "var": "tmp"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rK[counter]",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "rX[counter] + 12",
+                      "var": "x"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "rY[counter] - 26",
+                      "var": "y"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "rX[counter]",
+                      "var": "x"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "rY[counter] - 4",
+                      "var": "y"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "clX",
+                        "b": "x"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "tmp"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "clY",
+                        "b": "y"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "tmp"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "counter",
+                      "var": "clN"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "clN",
+             "cmp": "!=",
+             "b": "99"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "3"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "rA[clN]",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "hero",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "rX[clN]"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "66"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "hero",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "rY[clN]"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "66"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "clN",
+                   "var": "wk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "99",
+                   "var": "clN"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "order",
+                   "cmp": "!=",
+                   "value": "6"
+                  }
+                 },
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "order",
+                   "cmp": "!=",
+                   "value": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "99",
+                   "var": "clN"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A right-click on a node is a walk to it. The game takes a click on a node only on a solid pixel of its old, small picture: between two leaves it is a walk. So a walk that ends on the picture of a node is work there."
+      },
+      {
+       "kind": "trigger",
        "name": "Mine",
        "conditions": [
         {
@@ -77993,7 +78566,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "44",
+                "value": "2",
                 "var": "spU"
                }
               },
@@ -79229,7 +79802,7 @@
                   "args": {
                    "a": "uT",
                    "cmp": "!=",
-                   "b": "44"
+                   "b": "2"
                   }
                  }
                 ],

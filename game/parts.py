@@ -296,7 +296,11 @@ def definitions(world):
         # A place that is taken makes the game write "WARNING: Unit unplaceable!" on the screen, so the free lines are wiped after the tries.
         T("Build %s" % k, [], IfElse(cmp(val("unitcount", unit=u, player="P6"), ">=", most), toast("\x1eYou have the most you can have: %d" % most, "no"),
                                     buy(m, e, put("near1", 0), tries, [line(i, "") for i in (4, 5, 6, 7)], IfElse(cmp("near1", "==", 1), [more, inc("built"), toast("\x07%s" % name, "buy")], [give(m, e), toast("\x1eNo room here", "no")]))))
-    T("Draw the card", [], [card(), act("refreshbuttons"), put("dirty", 0)], comment="The nine buttons of the hero, from what they can do now.")
+    # StarCraft: Remastered keeps a copy of a button set and reads the set again only when its pointer is written: 0 is added to it.
+    touch = act("raw", code="SetMemory(0x%X, Add, 0);" % (0x5187EC + 12 * SET))
+    # It draws the card again when a unit of a player comes or goes. A unit of Player 12 can't be created, so it is one of the Beacon's player, gone at once.
+    again = act("raw", code="CreateUnit(1, %d, %d, $P6); RemoveUnit(%d, $P6);" % (REDRAW, L_HERO, REDRAW))
+    T("Draw the card", [], [touch, card(), touch, again, put("dirty", 0)], comment="The nine buttons of the hero, from what they can do now.")
     return d
 
 
@@ -324,7 +328,7 @@ def start(world):
         # Each player's hero has a unit type of its own, with the player's name on it.
         [[act("raw", code="v_nameT%d.insertf(0, \"{:n}\", $P%d); TrgUnit(%d).nameString = v_nameT%d.StringIndex;" % (i, i + 1, h["u"], i)), act("wireframe", unit=h["u"], to=h["wire"])] for i, h in enumerate(HEROES)],
         goto(L_BEACON, *cam, 160), act("createunitvar", unit=BEACON, where=L_BEACON, player="P6", var="beacon"), If(alive("beacon"), put("beaconUp", 1), put("beaconHp", BEACON_HP)),
-        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), act("createunit", n=1, unit=REFINERY, where=L_SPAWN, player="P6"), put("rk", 99), put("wk", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
+        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), act("createunit", n=1, unit=REFINERY, where=L_SPAWN, player="P6"), put("rk", 99), put("wk", 99), put("clN", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a node")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),
         act("setresources", mod="SetTo", n=40, res="Ore", player="P1"), act("setresources", mod="SetTo", n=0, res="Gas", player="P1"), act("clearmessages", to="P1"),
         act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nC: weapon special   R: ability   H: heal   Q: speed   D: stun\nV: craft   B: build   E: gate", to="P1"),

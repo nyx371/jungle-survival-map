@@ -7,7 +7,7 @@ STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNo
          "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW inWork refN refNear offT goalN questN task taskS taskN taskX taskY quietT").split()
 
 
-MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strW chain strikes sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1".split()
+MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strW chain strikes sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
 
 def mirror(world):

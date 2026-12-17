@@ -15,10 +15,12 @@ LOCATIONS = [("Hero", 64, 64), ("Point", 32, 32), ("Spawn", 160, 160), ("Beacon"
 HERO_HP = 120
 REWIND = 3 * SEC
 MINING, TO_NODE = 87, 85                    # orders of the game: at work on a mineral field, on the way to one
+WALK, GUARD, FOLLOW = 6, 2, 49              # the orders of a click on the ground, of the frame after the walk, and of a right-click on a node
 IDLE = 3                                    # the order of a hero of a player that stands
 NODE_AT = 46                                # how near to a node the work begins
 SPARKLER, SPARKLER_SPRITE, SPARKS = 47, 130, 526     # the unit that is the sparks of mining (a Scourge), its sprite, and the picture of what an SCV cuts
 MARK, GLOW, BLAST, ORB, BEAST, SHRINE = 60, 69, 12, 219, 89, 216     # the ring of a shell, a glow, the unit whose end is the blast, the overdrive orb, the golden beast, the blood shrine
+REDRAW = 94             # a Kakaru that is there for an instant, so the game draws the card again
 MARKS = 10              # most rings on the ground
 SHELL_T = 40            # frames from the ring to the blast
 OPEN_B, OPEN_ALL, OPEN_V, LESSONS = 1, 3, 5, 6     # the quest with which Build, all of its buttons, and Craft open; the last quest of the first day
@@ -217,7 +219,7 @@ def variables(world):
     num("Card and draft", [("btn", "The instant button or key of this cycle"), ("dirty=1", "1: draw the command card again"), ("menu=7", "0 none, 1 draft, 2 craft, 3 weapons, 4 abilities, 5 build, 6 gates, 7 first weapon"),
                            ("points", "Drafts to make"), ("drafts", "Essence thresholds passed"), ("bank", "Essence on the way to the next draft"), ("need=22", ""), ("pickN", "1 when a draft is on the table"), ("legN", "Drafts that offer legends"), ("a1", "The three upgrades of the draft"), ("a2", ""), ("a3", ""), ("shown", "")])
     num("Weapon", [("c=4", "The weapon in the hand"), ("tune", "The level of the weapons"), ("abil", "The ability: its row in the spells, 0 none"), ("wDmg", "The damage now"), ("wCd", ""), ("wRng", ""), ("wId", ""), ("pow", ""), ("shots", ""), ("gc", "Frames to the next shot"), ("gcWas", ""), ("dotT", "Frames that the corroded target has left")])
-    num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spP spG cx cy rMin rMax uT rk ox oy oN oD es hunt".split()])
+    num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spP spG cx cy rMin rMax uT rk ox oy oN oD es hunt clX clY clN".split()])
     num("World", [("poi", "The place that this cycle looks at"), ("poiN", "Places opened"), ("rescued", ""), ("gatesOn=1", ""), ("gateAt=99", "The gate that the hero stands at"), ("nestN", "Nests alive"), ("nestsDown", ""), ("critN", ""), ("hunted", ""), ("mined", "Minerals from rocks"), ("mineT", ""), ("built", ""), ("crafted", ""),
                   ("kills", ""), ("foeN", ""), ("quiet", "Frames by day without an enemy near the hero"), ("flareN", "1 when the Beacon has flared: once in a game"), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
     num("Light", [("talT", "Seconds to the next Tal'darim"), ("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])

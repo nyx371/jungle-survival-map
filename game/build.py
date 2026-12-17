@@ -219,10 +219,12 @@ def dat(project):
     # The Ghost moves by its flingy values, so the triggers can change its speed. Its animation sets the speed back to 1024 each frame, so the acceleration has to be large.
     fields("flingy", 74, {"Movement Control": 0, "Speed": 1080, "Acceleration": 1500, "Halt Distance": 1, "Turn Radius": 127})
     # All players' heroes are Ghosts, whatever the unit type was. The flag: it sees the burrowed. Right-click 4: a mineral field is an order to mine it.
+    # A right-click on a node is a walk to it (Right-click Action 1), and the triggers do the work. StarCraft: Remastered lets only a worker harvest, and a worker that harvests
+    # writes where a Ghost keeps its nuke target: the game crashes.
     ghost = get("units", GHOST)
     for h in HEROES:
         fields("units", h["u"], dict({k: v for k, v in ghost.items() if h["u"] != GHOST and k not in ("Unit Map String", "Broodwar Unit Flag", "Staredit Group Flags", "Staredit Availability Flags")},
-                                     **{"Sight Range": 11, "Special Ability Flags": ghost["Special Ability Flags"] | 1 << 15, "Right-click Action": 4, "Portrait": h["face"]}))
+                                     **{"Sight Range": 11, "Special Ability Flags": ghost["Special Ability Flags"] | 1 << 15, "Right-click Action": 1, "Portrait": h["face"]}))
     # Hit points, no shields, no power needed, no permanent cloak.
     flags = lambda u, off: field("units", u, "Special Ability Flags", get("units", u)["Special Ability Flags"] & ~off)
     for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:
