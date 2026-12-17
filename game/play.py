@@ -213,17 +213,6 @@ class Bot:
             if s["hpNow"] < s["hMax"] * .65 and not s["cdH"] and h["energy"] >= 20:
                 g.button("H")
                 return True
-            # Between two shots it steps back from what bites.
-            if s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
-                x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
-                if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
-                    away = math.atan2(CY - h["y"], CX - h["x"]) + .9
-                    x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
-                g.go(x, y)
-                g.step(min(10, s["gc"] - 2))
-                g.go(t["x"], t["y"], "attack")
-                g.step(4)
-                return True
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
             g.button("H")
             return True
@@ -259,6 +248,19 @@ class Bot:
             g.go(h["x"] + 150 * math.cos(a), h["y"] + 150 * math.sin(a))
             g.step(14)
             return True
+        if self.skill == 2:
+            # Between two shots it steps back from what bites.
+            t, away = near[0], math.atan2(h["y"] - near[0]["y"], h["x"] - near[0]["x"])
+            if s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
+                x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
+                if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
+                    away = math.atan2(CY - h["y"], CX - h["x"]) + .9
+                    x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
+                g.go(x, y)
+                g.step(min(10, s["gc"] - 2))
+                g.go(t["x"], t["y"], "attack")
+                g.step(4)
+                return True
 
     def goal(self):
         s, w = self.s, self.w
