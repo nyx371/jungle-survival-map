@@ -64,7 +64,9 @@ In the top left corner each player sees one line: their own custom score and a l
 How it works ("Corner board" in `cycle.py`): the leaderboard lists every human, so each computer takes the others for something else for the one frame in which the game fills the rows, then puts them back.
 
 - The game fills the rows two frames after Show a leaderboard, and showing it again starts that time again. Shown in every cycle, the board keeps its rows; it is let go for one cycle when a score changes.
-- The others are marked with 4, not 1 (computer): a computer's units think in that frame, and the game desyncs. Marked all the time, with any kind, it desyncs too.
-- Nothing else in that frame may ask whether a player is human. An SCV that arrives to place a building does, and desyncs: no SCV building in this map. The frame in which the fog is renewed is left out to be safe.
-- Tested with the engine of 1.17, three humans, a process each, compared every frame: 32 fights of 3000 frames on a small map and 6 games of 3000 frames on this one, none desynced. The comparison leaves out the pictures of units that each player remembers in the fog, which differ without the board too.
+- The others are marked with 7 (neutral). Marked all the time, the game desyncs. For one frame the kind matters: 1 (computer) makes units think, and 4 (rescuable) makes a unit that follows them walk in another way; both desync.
+- What still asks for the kind in that frame, from the source of the 1.17 engine: placing a building (an SCV that arrives to build), a new unit that a building finishes, rescuable units, and the fog. This map has no SCVs, cancels all training (its buttons), makes its units from triggers (after the kinds are put back) and has no rescuable players. The frame in which the fog is renewed is left out to be safe.
+- A player who leaves in that very frame is marked on all the computers that stay, so they still agree.
+- The label needs none of this: it is text on each computer, and can change in every frame.
+- Tested with the engine of 1.17, three humans, a process each, compared every frame: 24 fights of 3000 frames on a small map, 16 of them with 250 orders to follow another player's unit, and 6 games on this one, none desynced. The comparison leaves out the pictures of units that each player remembers in the fog, which differ without the board too.
 - Not yet tried in StarCraft: Remastered. `dist/Corner board test.scx` is for that.

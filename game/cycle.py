@@ -311,6 +311,7 @@ def screen(world):
 
 SEATS = range(5)                # the slots that people can have: Players 6 to 8 are the computer's
 KIND = 0x57EEE8                 # the kind of player of slot 1 (2 human), 36 bytes a slot: the low byte
+STAND_IN = 7                    # neutral. Not 1 (its units would think) and not 4 (others follow its units in another way)
 FRAMES = 0x57F23C               # the game's frames
 
 
@@ -323,10 +324,10 @@ def corner(world):
     """The line in the top left corner: each player sees one row, with their own custom score and a label that the triggers write.
 
     It is the leaderboard of custom scores. Its label is a text variable, and each computer has its own copy. The board lists every human, so each
-    computer takes the others for something else (4: not human, not computer) for the one frame in which the game fills the rows. That is two frames
+    computer takes the others for something else (STAND_IN) for the one frame in which the game fills the rows. That is two frames
     after Show a leaderboard, which also starts the time to the next fill again: shown in every cycle, the board keeps its rows until a score changes.
     What else the game does with the kind of a player must not happen in that frame: see README.md."""
-    fake = [If([cond("memoryx", addr="0x%X" % (KIND + 36 * i), cmp="Exactly", n=2, mask=255), cmp(val("localplayer"), "!=", i)], [lst("faked", i, 1), act("setmemoryx", mod="SetTo", n=4, addr="0x%X" % (KIND + 36 * i), mask=255)]) for i in SEATS]
+    fake = [If([cond("memoryx", addr="0x%X" % (KIND + 36 * i), cmp="Exactly", n=2, mask=255), cmp(val("localplayer"), "!=", i)], [lst("faked", i, 1), act("setmemoryx", mod="SetTo", n=STAND_IN, addr="0x%X" % (KIND + 36 * i), mask=255)]) for i in SEATS]
     say = lambda s: act("text.set", var="cornerT", text=s)
     each = lambda *a: B("act.foreachplayer", lists=[list(a)], players="AllPlayers")
     return folder("Corner board", [
