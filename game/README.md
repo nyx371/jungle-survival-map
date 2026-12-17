@@ -31,7 +31,15 @@ python test_game.py "<folder>/Jungle Commandos/Jungle Commandos_EUD.scx"
 python play.py "<folder>/Jungle Commandos/Jungle Commandos_EUD.scx" --seeds 1,2,3 --shots shots
 ```
 
-The seed also selects the first weapon. The bot plays like a careful beginner. At the last tuning it won 12 of 20 games: Railgun Carbine 4 of 5, Riot Incinerator 3 of 5, Storm Rifle 5 of 10.
+The seed also selects the first weapon. `--style` selects how the bot plays. At the last tuning:
+
+| Style | What it does | Won |
+| --- | --- | --- |
+| `normal` | A careful beginner: mines, builds, explores, burns nests | 16 of 24 (Storm Rifle 5 of 8, Riot Incinerator 6 of 8, Railgun Carbine 5 of 8) |
+| `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
+| `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
+
+Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. No person has played these numbers yet.
 
 ## Things that cost time
 
@@ -40,4 +48,8 @@ The seed also selects the first weapon. The bot plays like a careful beginner. A
 - A worker picks up minerals-like units, and the game stops when it dies with one. Drones have the worker flag off.
 - The requirement lists have 4260 bytes. Key presses stop working when they are full.
 - `stardraft-cli apply` changes the open document only. Save before the file is copied.
+- A building with more hit points than its most freezes the game at the next hit: the engine looks for one more place for a fire, for ever. "No friendly fire" limits what it gives back.
+- A hero one pixel inside a building does not move any more, whatever its order is. "Slip past" moves it to its own place, and that sets it free.
+- `NoCollide` does nothing for a unit that walks. `IsGathering` lets it go through units.
+- Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.

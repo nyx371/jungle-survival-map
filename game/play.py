@@ -1,6 +1,9 @@
 """A bot that plays the map in the game test tool, to balance the game and to find errors.
 
-    python play.py <map built with --test> [--seeds 1,2,3] [--minutes 45] [--shots folder] [-v]
+    python play.py <map built with --test> [--seeds 1,2,3] [--minutes 45] [--style normal] [--shots folder] [-v]
+
+Styles: normal; camper (buys and drafts, but never leaves the Beacon); idle (fights at the Beacon, buys and drafts nothing).
+A camper must do worse than a normal player, and an idle one must lose early: if not, the choices in the game do not matter.
 
 It plays like a careful beginner. By day it mines, hunts, opens places and burns nests; before dark it goes home, builds, and defends the Beacon.
 """
@@ -15,11 +18,13 @@ FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu
 
 
 class Bot:
-    def __init__(self, path, seed, minutes, verbose=False, shots=None):
+    def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal"):
         self.g, self.r, self.seed, self.v, self.shots = Game(path, seed), random.Random(seed), seed, verbose, shots
         self.w, self.limit = self.g.world, minutes * 60 * SEC
         self.log, self.deaths, self.trouble, self.marks, self.tries = [], [], [], {}, {}
+        self.style, self.tel, self.was, self.beat, self.gaps = style, {}, None, 0, []
         self.skip, self.low, self.first, self.fights = set(), 0, {}, {}
+        self.at, self.held = None, 0
 
     def read(self):
         self.s = self.g.state(*FIELDS)
@@ -30,6 +35,26 @@ class Bot:
         self.critters = [u for u in us if u["type"] == CRITTER and u["order"] != 0]
         r = next(q for q in self.g("players")["players"] if q.get("slot", q.get("player")) == 0)
         self.ore, self.gas = r["minerals"], r["gas"]
+
+    def measure(self):
+        """How tense each phase is, and how long nothing happens."""
+        s, now = self.s, (self.s["kills"], self.s["drafts"], self.s["mined"], self.s["hunted"], self.s["rescued"], self.s["nestsDown"], self.s["gatesOn"], self.s["tune"], self.s["fed"], self.s["abil"], len(self.mine))
+        row = self.tel.setdefault((s["night"], "day" if s["phase"] in (0, 1, 3) else "night"), dict(n=0, near=0, low=100, beacon=100, gap=0))
+        row["n"] += 1
+        hurt = self.was and s["hpNow"] < self.was[1] - 3
+        if self.h:
+            row["near"] += any(self.dist(u) < 320 for u in self.foes)
+            row["low"] = min(row["low"], s["hpNow"] * 100 // max(1, s["hMax"]))
+        row["beacon"] = min(row["beacon"], s["beaconHp"] * 100 // max(1, s["beaconMax"]))
+        if not self.was or now != self.was[0] or hurt:
+            self.beat = s["clock"]
+        row["gap"] = max(row["gap"], (s["clock"] - self.beat) // SEC)
+        self.was = (now, s["hpNow"])
+        # Held: an order to walk, nobody to fight, and no step.
+        if self.h and self.h["order"] in (6, 14) and self.at and self.dist(dict(x=self.at[0], y=self.at[1])) < 6 and not any(self.dist(u) < 320 for u in self.foes):
+            self.held = max(self.held, (s["clock"] - self.at[2]) // SEC)
+        else:
+            self.at = self.h and (self.h["x"], self.h["y"], s["clock"])
 
     def dist(self, u, x=None, y=None):
         return math.hypot(u["x"] - (self.h["x"] if x is None else x), u["y"] - (self.h["y"] if y is None else y))
@@ -75,16 +100,22 @@ class Bot:
             self.menu("B", "1")
             return True
         want = min(8, s["night"])
-        if home and self.count("turret") < want and self.ore >= 90 and self.gas >= 20:
-            a = self.count("turret") * 2.4
+        if home and self.count("turret") < want and self.ore >= 90 and self.gas >= 30:
+            a = (self.count("turret") + self.tries.get("turret", 0)) * 2.4
             self.walk(CX + 170 * math.cos(a), CY + 140 * math.sin(a), 60)
+            n = self.count("turret")
             self.menu("B", "4")
+            self.read()
+            self.tries["turret"] = self.tries.get("turret", 0) + (self.count("turret") == n)      # refused: another place next time
             self.mark("turret")
             return True
         if home and self.count("turret") >= 2 and self.count("wall") < min(10, s["night"] * 2) and self.ore >= 60:
-            a = self.count("wall") * .9
+            a = (self.count("wall") + self.tries.get("wall", 0)) * .9
             self.walk(CX + 330 * math.cos(a), CY + 260 * math.sin(a), 70)
+            n = self.count("wall")
             self.menu("B", "2")
+            self.read()
+            self.tries["wall"] = self.tries.get("wall", 0) + (self.count("wall") == n)
             return True
         if self.gas >= 100 + 30 * s["fed"] and s["fed"] <= s["night"] and s["night"] > 1:
             self.menu("V", "4")
@@ -149,6 +180,11 @@ class Bot:
         s, w = self.s, self.w
         home = ("home", CX, CY + 130)
         away = self.dist(dict(x=CX, y=CY))
+        if self.style != "normal":
+            return home
+        gate = next((i for i, (x, y) in enumerate(w["gates"]) if i and self.dist(dict(x=x, y=y)) < 700 and not self.g.get("gOn[%d]" % i) and "g%d" % i not in self.skip), 0)
+        if gate and s["phase"] < 2 and self.ore >= 50 and self.gas >= 20:
+            return ("g%d" % gate, w["gates"][gate][0], w["gates"][gate][1] + 60)
         if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + 12 * SEC:
             return home
         if s["phase"] == 3 or s["hpNow"] < s["hMax"] * .45:
@@ -169,11 +205,14 @@ class Bot:
             u = min(c, key=self.dist)
             return ("hunt", u["x"], u["y"], u["id"])
         todo = [(self.dist(p) * (1 if p["kind"] == 1 else .8), "p%d" % i, p["x"], p["y"] + 50) for i, p in enumerate(w["pois"]) if self.g.get("pState[%d]" % i) != 2]
+        far = []
         if s["night"] > 1:
             todo += [(self.dist(dict(x=x, y=y)), "n%d" % i, x, y + 60) for i, (x, y) in enumerate(w["nests"]) if self.g.get("nOn[%d]" % i)]
             if self.ore >= 50 and self.gas >= 20:
-                todo += [(self.dist(dict(x=x, y=y)), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
+                far += [(self.dist(dict(x=x, y=y)) * (.3 if s["quest"] == 8 else .9), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
         todo = [t for t in todo if t[1] not in self.skip and reach(t[2], t[3], 14)]
+        # A gate takes the hero home: only the way there counts.
+        todo += [t for t in far if t[1] not in self.skip and self.dist(dict(x=t[2], y=t[3])) / 100 + 22 < left]
         if todo:
             return min(todo)[1:]
         if rocks:
@@ -184,7 +223,7 @@ class Bot:
     def note(self):
         s = self.s
         row = dict(min=s["clock"] // 1440, night=s["night"], hp="%d/%d" % (s["hpNow"], s["hMax"]), dps=round(s["wDmg"] * 24 / max(1, s["wCd"])), kills=s["kills"], drafts=s["drafts"], ore=self.ore, gas=self.gas, foes=len(self.foes), nests=s["nestN"], beacon=s["beaconHp"], poi=s["poiN"], saved=s["rescued"], gates=s["gatesOn"],
-                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], low=self.low, dead=len(self.deaths))
+                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], low=self.low, dead=len(self.deaths), held=self.held)
         return row
 
     def run(self):
@@ -193,6 +232,7 @@ class Bot:
         phase, minute, where, since = -1, -1, None, 0
         while True:
             self.read()
+            self.measure()
             s, h = self.s, self.h
             if g("status")["eud_halted"]:
                 self.trouble.append("the triggers stopped")
@@ -202,6 +242,9 @@ class Bot:
                 if self.shots:
                     g.step(30)
                     g.shot(os.path.join(self.shots, "s%d_end.png" % self.seed))
+                break
+            if self.held >= 10:
+                self.trouble.append("held still for %d s at %d, %d" % (self.held, self.at[0], self.at[1]) if self.at else "held still")
                 break
             if s["clock"] > self.limit:
                 break
@@ -231,10 +274,10 @@ class Bot:
                 continue
             self.first["dead"] = 0
             self.low = min(self.low, s["hpNow"] * 100 // s["hMax"])
-            if self.draft() or self.fight():
+            if self.style != "idle" and self.draft() or self.fight():
                 continue
             near = [u for u in self.foes if self.dist(u) < 300]
-            if not near and s["calm"] > 40 and self.shop():
+            if self.style != "idle" and not near and s["calm"] > 40 and self.shop():
                 continue
             key, x, y, *more = self.goal()
             if key != where:
@@ -266,7 +309,7 @@ class Bot:
                     g.go(x, y)
                     g.step(10)
                 continue
-            if s["clock"] - since > 60 * SEC:
+            if s["clock"] - since > 60 * SEC and key != "home":
                 self.trouble.append("%s takes too long at %d, %d" % (key, h["x"], h["y"]))
                 self.skip.add(key)
             if d < 46:
@@ -274,6 +317,8 @@ class Bot:
                     g.step(24)
                 elif key[0] == "g":
                     g.button("E")
+                    if g.get("menu") == 6:
+                        g.button("1")
                 if near:
                     u = min(near, key=self.dist)
                     g.go(u["x"], u["y"], "attack")
@@ -294,7 +339,7 @@ class Bot:
 
 def one(a, seed):
     try:
-        return Bot(a.map, seed, a.minutes, a.v, a.shots).run()
+        return Bot(a.map, seed, a.minutes, a.v, a.shots, a.style).run()
     except Exception:
         import traceback
         return "seed %d: %s" % (seed, traceback.format_exc()[-1500:])
@@ -305,6 +350,7 @@ if __name__ == "__main__":
     p.add_argument("map")
     p.add_argument("--seeds", default="1")
     p.add_argument("--minutes", type=int, default=45)
+    p.add_argument("--style", default="normal", choices=("normal", "camper", "idle"))
     p.add_argument("--shots")
     p.add_argument("-v", action="store_true")
     a = p.parse_args()
@@ -322,3 +368,6 @@ if __name__ == "__main__":
             print("   last", " ".join("%s=%s" % kv for kv in n.items()), "| deaths:", ", ".join(b.deaths), "|", "; ".join(sorted(set(b.trouble)))[:300])
             print("   boss fights, seconds:", {k: (b_ - a_) // SEC for k, (a_, b_) in b.fights.items()}, "essence at dusk:", [r["gas"] for ph, r in b.log if ph == 2])
             print("   Beacon at each dusk:", [r["beacon"] for ph, r in b.log if ph == 2], "drafts", [r["drafts"] for ph, r in b.log if ph == 2], "dps", [r["dps"] for ph, r in b.log if ph == 2])
+            for part in ("day", "night"):
+                t = [v for k, v in sorted(b.tel.items()) if k[1] == part]
+                print("   %-5s fight%%" % part, [v["near"] * 100 // v["n"] for v in t], "low hp%", [v["low"] for v in t], "Beacon%", [v["beacon"] for v in t], "longest lull s", [v["gap"] for v in t])

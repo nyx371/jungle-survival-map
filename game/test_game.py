@@ -295,6 +295,21 @@ def building():
 
 
 @test
+def room_for_many_buildings():
+    """The hero can build eight barricades without a step: the near places fill up, then the ones further out serve."""
+    g = Play()
+    g.jump(CAMP[0] - 500, CAMP[1] + 300)
+    g.purse(2000, 2000)
+    wall = [s for s in STRUCTURES if s[0] == "wall"][0]
+    n = len(g.of(5, wall[1]))
+    for i in range(1, 9):
+        g.button("B"); g.button("2"); g.step(30)
+        eq(len(g.of(5, wall[1])), n + i, "barricades")
+        ok("unplaceable" not in str(g("text")), "the game's warning stays on the screen: %s" % g("text"))
+    g.close()
+
+
+@test
 def essence_and_draft():
     g = Play()
     g.jump(CAMP[0], CAMP[1] + 700)
@@ -592,6 +607,7 @@ def death():
     g.step(8 * 24)
     ok(g.hero(), "the hero is back")
     eq(g.hero()["hp"], HERO_HP, "hit points")
+    eq(g.purse(), (50, 20), "the pack does not come back on its own")
     g.jump(h["x"], h["y"] + 20)
     g.step(10)
     eq(g.purse(), (100, 40), "picked up again")
@@ -689,6 +705,134 @@ def drones_eat_buildings():
     g.step(240)
     ok(g.of(5, BEACON)[0]["hp"] < BEACON_HP, "the drones do nothing")
     g.close()
+
+
+@test
+def the_sky_mother_dives():
+    """She flies over a turret to the hero, and to the Beacon when the hero is away."""
+    g = Play(3)
+    g.phase(2, night=7)
+    g.step(4)
+    u = g.of(7, BOSSES[1]["u"])[0]["id"]
+    for k in range(4):
+        g.spawn(unit=TURRET, player=5, x=CAMP[0] + (330, -330, 0, 0)[k], y=CAMP[1] + (0, 0, 330, -330)[k], count=1)
+    ok(len(g.of(5, TURRET)) >= 2, "turrets stand")
+    best = 9999
+    for _ in range(90):
+        g.step(12)
+        g.command(2)
+        h, v = g.hero(), g.unit(u)
+        if h and v:
+            best = min(best, math.hypot(h["x"] - v["x"], h["y"] - v["y"]))
+    ok(best < 190, "she stays away: %d" % best)
+    g.close()
+
+
+@test
+def no_hit_points_above_the_most():
+    """A building with more than its most hit points freezes the game at the next hit: the engine looks for one more place for a fire."""
+    g = Play(2)
+    g.jump(CAMP[0] - 80, CAMP[1] + 300)
+    g.step(5)
+    h, most = g.hero(), STRUCTURES[3][8]
+    g.spawn(unit=TURRET, player=5, x=h["x"] - 46, y=h["y"] + 105, count=1)
+    g.step(10)
+    u = g.of(5, TURRET)[0]["id"]
+    g.heal()
+    g.cast("C", h["x"] - 20, h["y"] + 110)
+    hits = 0
+    for _ in range(100):
+        # As when the turret kills something in the cycle in which the hero's fire burns it.
+        g("set_unit", id=u, bKillCount=most // 8 + 2)
+        g.step(1)
+        v = g.unit(u)
+        ok(v and v["hp"] <= most, "the turret has %s of %d" % (v and v["hp"], most))
+        hits += v["kills"] == most // 8 + 2
+    ok(hits, "the fire did not burn it")
+    g.close()
+
+
+@test
+def barrier_holds():
+    """More than the 255 hit points of the game's shield. Half a hit point of each hit always goes through."""
+    g = Play()
+    g.poke("abil", SPELL["Kinetic Barrier"])
+    g.poke("aug[%d]" % AUG["vita"], 4)
+    g.command(2)
+    g.step(30)
+    g.button("R")
+    g.step(6)
+    full = g.hero()["hp"]
+    g.spawn(unit=ULTRA, player=6, x=g.hero()["x"] + 60, y=g.hero()["y"], count=3)
+    g.step(80)
+    ok(g.hero() and g.hero()["hp"] >= full - 9, "the shield is thin: %s of %s" % (g.hero() and g.hero()["hp"], full))
+    g.close()
+
+
+@test
+def same_ability_keeps_its_cooldown():
+    g = Play()
+    i = SPELL["Kinetic Barrier"]
+    g.poke("abil", i)
+    g.command(2)
+    g.step(30)
+    g.button("R")
+    g.step(12)
+    was = g.get("cd[1]")
+    ok(was > 60, "the ability was cast: %d" % was)
+    g.poke("ownAb[8]", 1)
+    g.button("V"); g.button("2"); g.button(str(ABILITIES.index(8) + 1))
+    eq(g.get("abil"), 8, "the other ability")
+    ok(g.get("cd[1]") > was - 40, "the swap makes it ready: %d" % g.get("cd[1]"))
+    g.close()
+
+
+@test
+def late_boss_makes_way():
+    g = Play(3)
+    g.phase(2, night=4)
+    g.step(4)
+    eq(g.get("bossK"), 1, "first boss")
+    g.phase(2, night=10)
+    g.step(6)
+    eq((g.get("bossK"), len(g.of(7, BOSSES[0]["u"])), len(g.of(7, BOSSES[2]["u"]))), (3, 0, 1), "the last boss comes, the first one is gone")
+    g.close()
+
+
+@test
+def slips_past_the_squad():
+    """Units all around the hero do not hold it."""
+    g = Play()
+    g.jump(CAMP[0], CAMP[1] + 300)
+    g.step(6)
+    h = g.hero()
+    for k in range(10):
+        a = k * math.pi / 5
+        g.spawn(unit=COMPANIONS[3]["u"], player=5, x=int(h["x"] + 26 * math.cos(a)), y=int(h["y"] + 26 * math.sin(a)), count=1)
+    g.step(6)
+    g.go(h["x"] + 260, h["y"])
+    g.step(90)
+    n = g.hero()
+    ok(n["x"] - h["x"] > 150, "held: moved %d" % (n["x"] - h["x"]))
+    g.close()
+
+
+@test
+def surge():
+    for night, there in ((1, 0), (3, 1), (4, 0)):
+        g = Play(3)
+        g.phase(2, night=night)
+        g.step(2)
+        eq(g.get("surgeT") > 0, bool(there), "a surge in night %d" % night)
+        if there:
+            g.step(g.get("surgeT") - SURGE_WARN * SEC + 4)
+            x, y = g.get("sgX"), g.get("sgY")
+            ok(700 < max(abs(x - CAMP[0]), abs(y - CAMP[1])) < 1400, "the side is known: %d, %d" % (x, y))
+            g.shot(os.path.join(os.path.dirname(MAP), "surge.png"))
+            g.step(SURGE_WARN * SEC)
+            n = sum(math.hypot(u["x"] - x, u["y"] - y) < 420 for u in g.units(6))
+            ok(n >= 8, "the surge came: %d" % n)
+        g.close()
 
 
 @test

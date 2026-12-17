@@ -72,8 +72,9 @@ def definitions(world):
         put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
-        put("wDmg", "cBase[c] * pow / 1000"), put("wCd", "cCd[c] * 100 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("wCd", "wCd * 100 / (100 + 20 * %s)" % aug("adren"))),
-        If(cmp("clockT", ">", 0), put("wCd", "wCd / 2")), If(cmp("burstT", ">", 0), put("wCd", "wCd / 3")), If(cmp("wCd", "<", 3), put("wCd", 3)),
+        # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
+        put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
+        If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
         put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("wId", "cId[c]"),
         [act("prop.weapon", weapon="wId", prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         [act("prop.unittype", type=GHOST, prop=p, mod="SetTo", value="wId") for p in ("groundWeapon", "airWeapon")],
@@ -105,7 +106,7 @@ def definitions(world):
 
     T("Apply the night", [], [
         put("n", "night - 1"), put("band", "n / 2"), [If(cmp("night", "==", i), put("tier", t)) for i, t in enumerate(TIER_OF_NIGHT, 1)],
-        put("hpM", "100 + 28 * n + 9 * n * n"), put("dmM", "100 + 18 * n + 3 * n * n / 2"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
+        put("hpM", "100 + 36 * n + 9 * n * n"), put("dmM", "100 + 18 * n + 3 * n * n / 2"), If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
         For(1, len(ROWS) - 1, [
             put("tmpU", "eType[counter]"), put("tmp", "hpM"), If(cmp("eKind[counter]", "==", 2), put("tmp", 100)),
             act("prop.unittype", type="tmpU", prop="maxHp", mod="SetTo", value="eHp[counter] * tmp / 100"), act("prop.unittype", type="tmpU", prop="armor", mod="SetTo", value="eAr[counter] + n / 3"),
@@ -135,12 +136,11 @@ def definitions(world):
     ], comment="es: essence for the hero. Enough of it opens a draft.")
 
     T("Enemy down", [cmp("rowOf[dType]", "!=", 0)], [
-        put("k", "rowOf[dType]"), If([cmp("eFly[k]", "==", 1), cmp("dBy", "==", 1)], put("dX", "hx"), put("dY", "hy")),
+        put("k", "rowOf[dType]"), If([cmp("dBy", "==", 1), cmp(aug("over"), ">", 0), cmp("oN", "<", BLASTS)], [lst("oX", "oN", "dX"), lst("oY", "oN", "dY"), inc("oN")]), If([cmp("eFly[k]", "==", 1), cmp("dBy", "==", 1)], put("dX", "hx"), put("dY", "hy")),
         If(cmp("dBy", "!=", 0), [
             inc("kills"), put("es", "eEs[k] + eEs[k] * (night - 1) / 13"), If([cmp("dBy", "==", 2), cmp(syn("Pack Leader"), "==", 0)], put("es", "(es + 1) / 2")), run("Earn essence"),
             If(cmp(aug("scav"), ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "10 + 10 * %s" % aug("scav")), give("2 + 2 * %s" % aug("scav")))]),
             If(cmp("dBy", "==", 1), [
-                If(cmp(aug("over"), ">", 0), [put("ox", "dX"), put("oy", "dY"), put("oN", 1)]),
                 If([cmp("c", "==", 1), ALIVE], setup("hero", "energy", 4, mod="Add")),
                 If(cmp("c", "==", 5), [rnd("roll", 1, 4), If(cmp("roll", "==", 1), give("4 + night"))]),
             ]),
@@ -167,7 +167,7 @@ def definitions(world):
 
     T("Pick a kind", [], [rnd("roll", 0, 9), put("spU", "pool[band * 10 + roll]"), If(cmp("heavy[spU]", "==", 1), put("spN", "1 + spN / 5")), If(cmp("spU", "==", BROOD), inc("spN", 2))], comment="The kind of a pack for this night, and fewer when it is a heavy one.")
     T("Spawn an elite", [], [rnd("roll", 0, 9), put("tmpU", "pool[band * 10 + roll]"), put("spU", "eliteOf[tmpU]"), If(cmp("spU", "==", 0), put("spU", ELITE_OF[LING])), put("spN", 1), run("Spawn a pack")])
-    T("Guards", [], [put("spP", 7), put("spG", STAY), put("spN", "3 + night / 2"), run("Pick a kind"), run("Spawn a pack"), put("spN", "2 + night / 2"), run("Pick a kind"), run("Spawn a pack"), If(cmp("night", ">=", 2), run("Spawn an elite"))], comment="Guards at x, y.")
+    T("Guards", [], [put("spP", 7), put("spG", STAY), put("spN", "3 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), put("spN", "2 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), If(cmp("night", ">=", 2), run("Spawn an elite"))], comment="Guards at x, y. No drones: they stand idle and the hero does not see them as a danger, so the place would stay shut.")
 
     T("Make a nest", [], [
         put("near1", 0), While(20, [cmp("near1", "==", 0)], [rnd("i", 0, len(world["nests"]) - 1), If([cmp("nOn[i]", "==", 0), off("nX[i]", "nY[i]", 700)], put("near1", 1))]),
@@ -192,22 +192,22 @@ def definitions(world):
     ], comment="q: the upgrade.")
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
-    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s C: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)]), put("flagsWas", 99), lst("cd", 0, 24), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
-    T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (R): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), lst("cd", 1, 24), run("Open the keys")], comment="abil: the ability.")
+    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s C: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)]), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
+    T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (R): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night"), put("es", "10 + 4 * night"), run("Earn essence"), rnd("roll", 1, 100), put("near1", 0),
         If(cmp("roll", "<=", 45), [While(14, [cmp("near1", "==", 0)], [rnd("q", 0, len(WEAPONS) - 1), If(cmp("own[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("own", "q", 1), choose("q", [(i, [toast("\x11" + "The crate has a %s! Craft menu (V): use it" % w["name"], "loot"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)])])]),
-        If([cmp("roll", ">", 45), cmp("roll", "<=", 75)], [While(14, [cmp("near1", "==", 0)], [rnd("q", ABILITIES[0], ABILITIES[-1]), If(cmp("ownAb[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("ownAb", "q", 1), If(cmp("abil", "==", 0), [put("abil", "q"), run("Use an ability")]), choose("q", [(i, toast("\x11" + "The crate has %s! (R, or the Craft menu)" % SPELLS[i]["name"], "loot")) for i in ABILITIES])])]),
+        If([cmp("roll", ">", 45), cmp("roll", "<=", 75)], [While(14, [cmp("near1", "==", 0)], [rnd("q", ABILITIES[0], ABILITIES[-1]), If(cmp("ownAb[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("ownAb", "q", 1), If(cmp("abil", "==", 0), [put("abil", "q"), run("Use an ability")]), choose("q", [(i, [toast("\x11" + "The crate has %s! (R, or the Craft menu)" % SPELLS[i]["name"], "loot"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES])])]),
         If(cmp("near1", "==", 0), [inc("points"), toast("\x11" + "The crate has a prototype: one more draft (T)", "loot")]), put("dirty", 1),
     ], comment="What a supply crate holds.")
 
     T("Make the hero", [], [
         goto(L_STEP, cam[0], cam[1] + 110), act("createunitvar", unit=GHOST, where=L_STEP, player="P1", var="hero"),
-        If(ALIVE, [run("Apply the hero"), setup("hero", "hp", "hMax"), setup("hero", "energy", 150), [act("unithotkey", unit="hero", player="P1", group=g, slot=0) for g in (1, 2, 3)], act("qgc.select", player="P1", unit="hero"), act("centerview", where=L_STEP, to="P1"), put("dread", 0), put("flagsWas", 99), put("vitWas", 0)]),
+        If(ALIVE, [put("hx", cam[0]), put("hy", cam[1] + 110), put("wx", "hx"), put("wy", "hy"), run("Apply the hero"), setup("hero", "hp", "hMax"), setup("hero", "energy", 150), [act("unithotkey", unit="hero", player="P1", group=g, slot=0) for g in (1, 2, 3)], act("qgc.select", player="P1", unit="hero"), act("centerview", where=L_STEP, to="P1"), put("dread", 0), put("flagsWas", 99), put("vitWas", 0)]),
     ], comment="A new hero at the Beacon, on the keys 1, 2 and 3. The panel of the screen shows it after one of them, or a click.")
 
     T("Boss appears", [], [
-        put("cx", cam[0]), put("cy", cam[1]), put("rMin", 900), put("rMax", 1400), run("Find a spawn point"),
+        put("cx", cam[0]), put("cy", cam[1]), put("rMin", 900), put("rMax", 1400), run("Find a spawn point"), Repeat(5, If(cmp("near1", "==", 0), [put("rMin", 700), put("rMax", 2600), run("Find a spawn point")])),
         If(cmp("near1", "==", 1), [goto(L_SPAWN, "x", "y"), put("tmpU", "kU[bossK]"), act("prop.unittype", type="tmpU", prop="groundWeapon", mod="SetTo", value="kW[bossK]"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P8", var="boss")]),
         IfElse([cmp("near1", "==", 1), BALIVE], [put("bT1", 0), put("bT2", 0), put("bT3", 0), put("bL", 0), put("bossMax", up("boss", "hp")), act("unitcolor", unit="boss", player="P5"), ping("x", "y"),
                            choose("bossK", [(i, [act("text.set", var="bossT", text=b["name"]), story("\x06" + b["says"], "boss")]) for i, b in enumerate(BOSSES, 1)])], put("bossK", 0)),
@@ -215,10 +215,11 @@ def definitions(world):
 
     for k, u, name, m, e, most, icon, says, hp in STRUCTURES:
         shift = lambda v, n: "%s + %d" % (v, n) if n >= 0 else "%s - %d" % (v, -n)
-        tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 72), (80, 0), (-80, 0), (0, -80), (80, 72), (-80, 72))]
+        tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 72), (80, 0), (-80, 0), (0, -80), (80, 72), (-80, 72), (0, 150), (160, 0), (-160, 0), (0, -150), (160, 110), (-160, 110), (160, -110), (-160, -110))]
         more = [goto(L_STEP, "hx", "hy + 40"), act("createunit", n=1, unit=u, where=L_STEP, player="P6")] if k == "mine" else None
+        # A place that is taken makes the game write "WARNING: Unit unplaceable!" on the screen, so the free lines are wiped after the tries.
         T("Build %s" % k, [], IfElse(cmp(val("unitcount", unit=u, player="P6"), ">=", most), toast("\x1eYou have the most you can have: %d" % most, "no"),
-                                    buy(m, e, put("near1", 0), tries, IfElse(cmp("near1", "==", 1), [more, inc("built"), toast("\x07%s" % name, "buy")], [give(m, e), toast("\x1eNo room here", "no")]))))
+                                    buy(m, e, put("near1", 0), tries, [line(i, "") for i in (4, 5, 6, 7)], IfElse(cmp("near1", "==", 1), [more, inc("built"), toast("\x07%s" % name, "buy")], [give(m, e), toast("\x1eNo room here", "no")]))))
     T("Draw the card", [], [card(), act("refreshbuttons"), put("dirty", 0)], comment="The nine buttons of the hero, from what they can do now.")
     return d
 
@@ -226,13 +227,13 @@ def definitions(world):
 # --- On map start -------------------------------------------------------------------------------------------------
 
 def start(world):
-    boss_lists = (("kU", "u"), ("kW", "w"), ("kSp", "sp"), ("kSpCd", "sp_cd"), ("kSpLen", "sp_len"), ("kAddCd", "add_cd"), ("kAddN", "add_n"), ("kAddU", "add_u"), ("kDash", "dash"), ("kHunts", "hunts"))
+    boss_lists = (("kU", "u"), ("kW", "w"), ("kSp", "sp"), ("kSpCd", "sp_cd"), ("kSpLen", "sp_len"), ("kAddCd", "add_cd"), ("kAddN", "add_n"), ("kAddU", "add_u"), ("kDash", "dash"), ("kHunts", "hunts"), ("kDive", "dive"))
     tables = [
         trig("Weapon table", [], [[lst("cId", i, w["id"]), lst("cBase", i, w["base"]), lst("cCd", i, w["cd"]), lst("cRng", i, w["rng"]), lst("cSpl", i, w["look"].get("Outer Splash Range", 0))] for i, w in enumerate(WEAPONS)]),
         trig("Upgrade table", [], [lst("augMax", i, a[3]) for i, a in enumerate(AUGMENTS)]),
         trig("Enemy table", [], [[lst("eType", i, e["u"]), lst("eHp", i, e["hp"]), lst("eDmg", i, e["dmg"]), lst("eW", i, e["w"]), lst("eEs", i, e["es"]), lst("eAr", i, e["ar"]), lst("eKind", i, e["kind"]), lst("eFly", i, e.get("fly", 0)), lst("rowOf", e["u"], i)] for i, e in enumerate(ROWS) if e],
              [lst("eliteOf", k, u) for k, u in ELITE_OF.items()], [lst("heavy", u, 1) for u in HEAVY], [lst("pool", i * 10 + j, u) for i, row in enumerate(POOLS) for j, u in enumerate(row)]),
-        trig("Boss table", [], [[lst(n, i, b[f]) for n, f in boss_lists] for i, b in enumerate(BOSSES, 1)]),
+        trig("Boss table", [], [[lst(n, i, b.get(f, 0)) for n, f in boss_lists] for i, b in enumerate(BOSSES, 1)]),
         trig("Spell table", [], [[lst("sW", i, w["id"]), lst("sE", i, w["energy"]), lst("sCd", i, w["cd"] * SEC), lst("sP", i, w["pct"])] for i, w in enumerate(SPELLS)], [act("tech", tech=t, state=1, player="P1") for o, t in CASTS.values()]),
         trig("Places", [], [[lst("pX", i, p["x"]), lst("pY", i, p["y"]), lst("pKind", i, p["kind"])] for i, p in enumerate(world["pois"])], [[lst("gX", i, x), lst("gY", i, y)] for i, (x, y) in enumerate(world["gates"])], [[lst("nX", i, x), lst("nY", i, y)] for i, (x, y) in enumerate(world["nests"])],
              [[lst("rX", i, r["x"]), lst("rY", i, r["y"]), lst("rK", i, r["kind"])] for i, r in enumerate(world["rocks"])], [[lst("rUnit", i, r["u"]), lst("rN", i, r["n"]), lst("rEvery", i, r["every"]), lst("rAmount", i, r["amount"])] for i, r in enumerate(ROCKS)], comment="Supply crates (kind 1) and trapped warriors (kinds 11 to 15), gates, nests and rocks."),

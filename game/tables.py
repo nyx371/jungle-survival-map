@@ -132,14 +132,14 @@ POOLS = [
 ]
 HEAVY = (LURKER, QUEEN, GUARD, DEFILER, ULTRA)      # they come in small packs
 
-# A boss changes its weapon every sp_cd frames for sp_len frames. add_*: the units that it calls.
+# A boss changes its weapon every sp_cd frames for sp_len frames. add_*: the units that it calls. dive: it flies over the walls and turrets to its target.
 BOSSES = [
     dict(night=4, u=48, name="The Crushing One", w=41, hp=2600, dmg=26, es=90, ar=3, sp=91, sp_dmg=16, sp_cd=170, sp_len=30,
          sp_look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 48, "Medium Splash Range": 64, "Outer Splash Range": 80, "Maximum Range": 224, "Weapon Cooldown": 30},
          add_cd=420, add_n=3, add_u=LING, dash=0, hunts=0, says="The trees are falling, one by one, in a line. The line points at the Beacon."),
-    dict(night=7, u=56, name="The Sky Mother", w=47, hp=1500, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
+    dict(night=7, u=56, name="The Sky Mother", w=47, hp=3200, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
          sp_look={"Graphics": 154, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 288, "Weapon Cooldown": 22},
-         add_cd=360, add_n=4, add_u=MUTA, dash=0, hunts=0, says="Something covers the stars. It has a brood, and it is bringing them."),
+         add_cd=360, add_n=3, add_u=MUTA, dash=0, hunts=0, dive=1, says="Something covers the stars. It has a brood, and it is bringing them."),
     dict(night=10, u=76, name="The Contact", w=71, hp=19000, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
          sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 256, "Weapon Cooldown": 18},
          add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="UNIDENTIFIED CONTACT: YOU BROUGHT A LIGHT TO THIS PLACE. WE HAVE COME TO PUT IT OUT."),
@@ -189,6 +189,9 @@ EVENTS = [
     (5, "Blood moon tonight. The horde is stronger, and its essence is double."),
     (6, "The horde is far away. Tonight will be calmer."),
 ]
+
+SURGE_FROM = 2         # the first night with a surge: a big pack from one side, with a warning
+SURGE_WARN = 10        # seconds
 
 STORY = [
     "Dispatch: You are the only one who walked out of the wreck. The Beacon still runs. Keep it lit for ten nights and we can find you.",
