@@ -401,6 +401,25 @@ def a_step_aside_gives_focus():
 
 
 @test
+def the_beacon_flares_once():
+    g = Play()
+    g.phase(2, night=5)
+    g.command(2)
+    b = g.of(5, BEACON)[0]
+    e = g.put(LING, 0, 200)
+    for n in (1, 2):
+        g("set_unit", id=b["id"], hp=g.get("beaconMax") // 5)
+        g.step(3)
+        hp = g.get("beaconHp") * 100 // g.get("beaconMax")
+        ok(hp > 35 if n == 1 else hp < 25, "flare %d: %d%%" % (n, hp))
+        eq(g.get("flareN"), 1, "once")
+        if n == 1:
+            u = g.unit(e["id"])
+            ok(not u or not u["hp"], "it burns what is near")
+    g.close()
+
+
+@test
 def no_shells_by_day_at_home():
     g = Play()
     g.poke("shellT", 1)

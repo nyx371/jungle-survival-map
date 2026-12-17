@@ -271,7 +271,7 @@ class Bot:
         gate = next((i for i, (x, y) in enumerate(w["gates"]) if i and self.dist(dict(x=x, y=y)) < 700 and not self.g.get("gOn[%d]" % i) and "g%d" % i not in self.skip), 0)
         if gate and s["phase"] < 2 and self.ore >= 50 and self.gas >= 20:
             return ("g%d" % gate, w["gates"][gate][0], w["gates"][gate][1] + 60)
-        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + (2, 12, 10)[self.skill] * SEC:
+        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + (2, 12, 18)[self.skill] * SEC:
             return home
         if s["phase"] == 3 or s["hpNow"] < s["hMax"] * (.2, .45, .4)[self.skill]:
             return home
