@@ -7,7 +7,7 @@
 import argparse, json, math, os, random, shutil, subprocess
 import game, terrain
 from rules import *
-from parts import TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
+from parts import PLAIN, TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
 from terrain import CAMP, BIOMES, CROSS, TILES, cli
 
 TITLE = "Aiur Survival"
@@ -151,27 +151,28 @@ COPY = ("Graphics", "Target Flags", "Weapon Behavior", "Remove After", "Explosio
 
 
 def tooltips():
-    """The texts of the command card. Those that the triggers write have room for the longest text."""
+    """The texts of the command card. Those that the triggers write have room for the longest text, and each starts as its own text:
+    equal texts share their bytes."""
     cap = lambda s: s[0].upper() + s[1:]
-    tips = {k: "\x01" + " " * 120 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
+    tips = {k: PLAIN + k + " " * 120 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
     for i, w in enumerate(SPELLS):
         k = SLOT_KEYS[w["slot"]]
         native = w["cast"] in ("unit", "point")
-        tips["spell%d" % i] = (k.lower() + "\x03" if native else "\x01") + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
+        tips["spell%d" % i] = (k.lower() + "\x03" if native else PLAIN) + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
     room = lambda s: s + " " * max(0, 100 - len(s))
     for i, w in enumerate(WEAPONS):
-        tips["weap%d" % i] = room("\x01%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]))
+        tips["weap%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]))
     for i in ABILITIES:
-        tips["abil%d" % i] = room("\x01%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
+        tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
-        tips["first%d" % i] = "\x01%s\n%s" % (WEAPONS[w]["name"], WEAPONS[w]["says"])
+        tips["first%d" % i] = PLAIN + "%s\n%s" % (WEAPONS[w]["name"], WEAPONS[w]["says"])
     for i, s in enumerate(STRUCTURES):
-        tips["build%d" % i] = "\x01%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
+        tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
-        tips["gate%d" % i] = "\x01Travel to " + n
-    tips.update(heal="\x01Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed="\x01Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft="\x01" + "Draft (T)\nKeep 1 of 3 upgrades.", craft="\x01" + "Craft (V)\nWeapons, abilities and tune-ups.",
-                build="\x01" + "Build (B)\nLight, walls, turrets, mines and gas.", back="\x01" + "Back (9)", reroll="\x01Three others (7)\n8 gas", weapons="\x01Weapons", abilities="\x01" + "Abilities", refine="\x01Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair="\x01Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake="\x01Wake the gate (E)\n50 minerals, 20 gas", travel="\x01Travel (E)", strike="\x01Clean strike (E)\nPress it when the node flashes: more minerals", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
+        tips["gate%d" % i] = PLAIN + "Travel to " + n
+    tips.update(heal=PLAIN + "Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (V)\nWeapons, abilities and tune-ups.",
+                build=PLAIN + "Build (B)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
+                wake=PLAIN + "Wake the gate (E)\n50 minerals, 20 gas", travel=PLAIN + "Travel (E)", strike=PLAIN + "Clean strike (E)\nPress it when the node flashes: more minerals", noab=PLAIN + "No ability yet (R)\nCraft one (V), or find one in a crate.")
     return tips
 
 
@@ -251,6 +252,9 @@ def dat(project):
         fields("units", r["u"], {"Staredit Availability Flags": 343, "Special Ability Flags": 545261568 & ~0x800})  # not a pick-up: the game would keep its place in the bytes where a mineral field has its queue, and freeze when the hero dies at it
     for u in SIGNALS.values():
         fields("units", u, {"Mineral Cost": 0, "Vespene Cost": 0, "Supply Required": 0, "Build Time": 30000})
+    # StarCraft keeps its own table of texts, so ours must fit in it: what buildings and upgrades ask for, which this map never shows, goes.
+    for i in [*range(500, 549), *range(700, 757)]:
+        ops.append({"op": "set_string", "index": i, "text": "-"})
     for k, text in tooltips().items():
         ops.append({"op": "set_string", "index": TIPS[k] - 1, "text": text})
     folder_ = os.path.join(os.path.dirname(project), "dat")

@@ -13343,7 +13343,7 @@
          "type": "act.settbl",
          "args": {
           "string": "594",
-          "text": "\u0001{augT}      ",
+          "text": "\u0001\u0001{augT}      ",
           "lang": "any"
          }
         },
@@ -13380,7 +13380,7 @@
          "type": "act.settbl",
          "args": {
           "string": "595",
-          "text": "\u0001{augT}      ",
+          "text": "\u0001\u0001{augT}      ",
           "lang": "any"
          }
         },
@@ -13417,7 +13417,7 @@
          "type": "act.settbl",
          "args": {
           "string": "596",
-          "text": "\u0001{augT}      ",
+          "text": "\u0001\u0001{augT}      ",
           "lang": "any"
          }
         }
@@ -14136,7 +14136,7 @@
             "type": "act.settbl",
             "args": {
              "string": "597",
-             "text": "\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
+             "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
              "lang": "any"
             }
            }
@@ -14183,7 +14183,7 @@
             "type": "act.settbl",
             "args": {
              "string": "598",
-             "text": "\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
+             "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
              "lang": "any"
             }
            }
@@ -14230,7 +14230,7 @@
             "type": "act.settbl",
             "args": {
              "string": "599",
-             "text": "\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
+             "text": "\u0001\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
              "lang": "any"
             }
            }
@@ -14277,7 +14277,7 @@
             "type": "act.settbl",
             "args": {
              "string": "600",
-             "text": "\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
+             "text": "\u0001\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
              "lang": "any"
             }
            }
@@ -14324,7 +14324,7 @@
             "type": "act.settbl",
             "args": {
              "string": "601",
-             "text": "\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
+             "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
              "lang": "any"
             }
            }
@@ -14371,7 +14371,7 @@
             "type": "act.settbl",
             "args": {
              "string": "602",
-             "text": "\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
+             "text": "\u0001\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
              "lang": "any"
             }
            }
@@ -14418,7 +14418,7 @@
             "type": "act.settbl",
             "args": {
              "string": "603",
-             "text": "\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
+             "text": "\u0001\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
              "lang": "any"
             }
            }
@@ -14465,7 +14465,7 @@
             "type": "act.settbl",
             "args": {
              "string": "604",
-             "text": "\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
+             "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
              "lang": "any"
             }
            }
@@ -14579,7 +14579,7 @@
             "type": "act.settbl",
             "args": {
              "string": "605",
-             "text": "\u0001Use Kinetic Barrier\nA shield that takes a lot of damage",
+             "text": "\u0001\u0001Use Kinetic Barrier\nA shield that takes a lot of damage",
              "lang": "any"
             }
            }
@@ -14626,7 +14626,7 @@
             "type": "act.settbl",
             "args": {
              "string": "606",
-             "text": "\u0001Use Emergency Medburst\nHeals you and your companions by half",
+             "text": "\u0001\u0001Use Emergency Medburst\nHeals you and your companions by half",
              "lang": "any"
             }
            }
@@ -14673,7 +14673,7 @@
             "type": "act.settbl",
             "args": {
              "string": "607",
-             "text": "\u0001Use Overclock Sprint\nDouble fire rate and more speed for 6 seconds",
+             "text": "\u0001\u0001Use Overclock Sprint\nDouble fire rate and more speed for 6 seconds",
              "lang": "any"
             }
            }
@@ -14720,7 +14720,7 @@
             "type": "act.settbl",
             "args": {
              "string": "608",
-             "text": "\u0001Use Shock Pulse\nA blast all around you",
+             "text": "\u0001\u0001Use Shock Pulse\nA blast all around you",
              "lang": "any"
             }
            }
@@ -14767,7 +14767,7 @@
             "type": "act.settbl",
             "args": {
              "string": "609",
-             "text": "\u0001Use Orbital Spike\nA strike from orbit that burns an area",
+             "text": "\u0001\u0001Use Orbital Spike\nA strike from orbit that burns an area",
              "lang": "any"
             }
            }
@@ -14814,7 +14814,7 @@
             "type": "act.settbl",
             "args": {
              "string": "610",
-             "text": "\u0001Use Toxic Cloud\nA cloud that hurts enemies and stops their attacks for 7 seconds",
+             "text": "\u0001\u0001Use Toxic Cloud\nA cloud that hurts enemies and stops their attacks for 7 seconds",
              "lang": "any"
             }
            }
@@ -14861,7 +14861,7 @@
             "type": "act.settbl",
             "args": {
              "string": "611",
-             "text": "\u0001Use Rewind\nPuts you back where you were 3 seconds ago, with the hit points you had",
+             "text": "\u0001\u0001Use Rewind\nPuts you back where you were 3 seconds ago, with the hit points you had",
              "lang": "any"
             }
            }
@@ -15090,7 +15090,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "597",
-                   "text": "\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
+                   "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
                    "lang": "any"
                   }
                  }
@@ -15137,7 +15137,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "598",
-                   "text": "\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
+                   "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
                    "lang": "any"
                   }
                  }
@@ -15184,7 +15184,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "599",
-                   "text": "\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
+                   "text": "\u0001\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
                    "lang": "any"
                   }
                  }
@@ -15231,7 +15231,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "600",
-                   "text": "\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
+                   "text": "\u0001\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
                    "lang": "any"
                   }
                  }
@@ -15278,7 +15278,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "601",
-                   "text": "\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
+                   "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
                    "lang": "any"
                   }
                  }
@@ -15325,7 +15325,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "602",
-                   "text": "\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
+                   "text": "\u0001\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
                    "lang": "any"
                   }
                  }
@@ -15372,7 +15372,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "603",
-                   "text": "\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
+                   "text": "\u0001\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
                    "lang": "any"
                   }
                  }
@@ -15419,7 +15419,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "604",
-                   "text": "\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
+                   "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
                    "lang": "any"
                   }
                  }
@@ -15601,7 +15601,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "605",
-                   "text": "\u0001Use Kinetic Barrier\nA shield that takes a lot of damage",
+                   "text": "\u0001\u0001Use Kinetic Barrier\nA shield that takes a lot of damage",
                    "lang": "any"
                   }
                  }
@@ -15648,7 +15648,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "606",
-                   "text": "\u0001Use Emergency Medburst\nHeals you and your companions by half",
+                   "text": "\u0001\u0001Use Emergency Medburst\nHeals you and your companions by half",
                    "lang": "any"
                   }
                  }
@@ -15695,7 +15695,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "607",
-                   "text": "\u0001Use Overclock Sprint\nDouble fire rate and more speed for 6 seconds",
+                   "text": "\u0001\u0001Use Overclock Sprint\nDouble fire rate and more speed for 6 seconds",
                    "lang": "any"
                   }
                  }
@@ -15742,7 +15742,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "608",
-                   "text": "\u0001Use Shock Pulse\nA blast all around you",
+                   "text": "\u0001\u0001Use Shock Pulse\nA blast all around you",
                    "lang": "any"
                   }
                  }
@@ -15789,7 +15789,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "609",
-                   "text": "\u0001Use Orbital Spike\nA strike from orbit that burns an area",
+                   "text": "\u0001\u0001Use Orbital Spike\nA strike from orbit that burns an area",
                    "lang": "any"
                   }
                  }
@@ -15836,7 +15836,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "610",
-                   "text": "\u0001Use Toxic Cloud\nA cloud that hurts enemies and stops their attacks for 7 seconds",
+                   "text": "\u0001\u0001Use Toxic Cloud\nA cloud that hurts enemies and stops their attacks for 7 seconds",
                    "lang": "any"
                   }
                  }
@@ -15883,7 +15883,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "611",
-                   "text": "\u0001Use Rewind\nPuts you back where you were 3 seconds ago, with the hit points you had",
+                   "text": "\u0001\u0001Use Rewind\nPuts you back where you were 3 seconds ago, with the hit points you had",
                    "lang": "any"
                   }
                  }
@@ -58314,7 +58314,7 @@
          "type": "act.settbl",
          "args": {
           "string": "591",
-          "text": "\u0001Ready in {tmp} s      ",
+          "text": "\u0001\u0001Ready in {tmp} s      ",
           "lang": "any"
          }
         },
@@ -58330,7 +58330,7 @@
          "type": "act.settbl",
          "args": {
           "string": "592",
-          "text": "\u0001Ready in {tmp} s      ",
+          "text": "\u0001\u0001Ready in {tmp} s      ",
           "lang": "any"
          }
         },
@@ -58346,7 +58346,7 @@
          "type": "act.settbl",
          "args": {
           "string": "593",
-          "text": "\u0001Ready in {tmp} s      ",
+          "text": "\u0001\u0001Ready in {tmp} s      ",
           "lang": "any"
          }
         },
@@ -58362,7 +58362,7 @@
          "type": "act.settbl",
          "args": {
           "string": "627",
-          "text": "\u0001Ready in {tmp} s      ",
+          "text": "\u0001\u0001Ready in {tmp} s      ",
           "lang": "any"
          }
         },
@@ -58378,7 +58378,7 @@
          "type": "act.settbl",
          "args": {
           "string": "629",
-          "text": "\u0001Ready in {tmp} s      ",
+          "text": "\u0001\u0001Ready in {tmp} s      ",
           "lang": "any"
          }
         },
@@ -58402,7 +58402,7 @@
          "type": "act.settbl",
          "args": {
           "string": "637",
-          "text": "\u0001Tune all weapons: +12% damage\n{tmp} minerals, {tmp2} gas    ",
+          "text": "\u0001\u0001Tune all weapons: +12% damage\n{tmp} minerals, {tmp2} gas    ",
           "lang": "any"
          }
         },
@@ -58418,7 +58418,7 @@
          "type": "act.settbl",
          "args": {
           "string": "638",
-          "text": "\u0001Feed the Beacon: +250 hit points, a hotter light\n{tmp} gas    ",
+          "text": "\u0001\u0001Feed the Beacon: +250 hit points, a hotter light\n{tmp} gas    ",
           "lang": "any"
          }
         },
@@ -58434,7 +58434,7 @@
          "type": "act.settbl",
          "args": {
           "string": "639",
-          "text": "\u0001Prototype: one more draft\n{tmp} gas    ",
+          "text": "\u0001\u0001Prototype: one more draft\n{tmp} gas    ",
           "lang": "any"
          }
         }

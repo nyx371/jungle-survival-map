@@ -9,13 +9,15 @@ SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
             + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike".split())
+# A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
+PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
 TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
 FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
 
 
 def tip(k, text):
-    return act("settbl", string=TIPS[k], text="\x01" + text, lang="any")
+    return act("settbl", string=TIPS[k], text=PLAIN + text, lang="any")
 
 
 def button(place, icon, do, what, text, off=None):

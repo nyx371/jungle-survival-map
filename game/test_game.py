@@ -2,10 +2,10 @@
 
     python test_game.py <map built with --test> [name ...]
 """
-import json, math, os, sys, traceback
+import json, math, os, struct, sys, traceback
 from concurrent.futures import ThreadPoolExecutor
 from harness import *
-import cycle
+import cycle, parts
 
 TESTS = []
 MAP = sys.argv[1]
@@ -1243,6 +1243,7 @@ def gates():
     eq(g.get("gOn[2]"), 1, "the gate is awake")
     g.button("E"); g.step(6)
     eq(g.get("menu"), 6, "the travel menu")
+    ok(any(t.startswith("Travel to") for t in card_texts(g).values()), "the travel buttons say %s" % card_texts(g))
     g.button("1")
     g.step(10)
     h = g.hero()
@@ -1588,6 +1589,62 @@ def long_run():
     ok(len(g.units()) < 260, "%d units" % len(g.units()))
     print("  ", g.state("night", "phase", "kills", "beaconHp", "drafts", "over"))
     g.close()
+
+
+def card_texts(g):
+    """{place: the tooltip} of the command card, read from the game's own table of texts as StarCraft reads it."""
+    word = lambda a: g("eud_read", addr=a)["value"] & 0xFFFFFFFF
+    raw = lambda a, n: b"".join(struct.pack("<I", word(x)) for x in range(a & ~3, a + n + 4, 4))[a & 3:][:n]
+    texts, out = word(0x6D5A30), {}
+    for k in range(word(0x5187E8 + 12)):
+        place, _, when, _, _, _, on, off = struct.unpack("<HHIIHHHH", raw(word(0x5187E8 + 16) + 20 * k, 20))
+        if when != parts.HIDDEN:
+            gray = when == parts.RESEARCHED
+            at = texts + struct.unpack("<H", raw(texts + 2 * (off if gray else on), 2))[0]
+            out[place] = raw(at, 150)[0 if gray else 2:].split(b"\0")[0].decode("utf-8", "replace").strip("\x01 ")    # an open button's first two bytes are not shown
+    return out
+
+
+@test
+def buttons_say_what_they_do():
+    g = Play()
+    g.poke("points", 0)
+    g.purse(100, 30)
+    g.step(30)
+    has = lambda want, menu: [ok(card.get(p, "").startswith(w), "%s, button %d says %r, not %r" % (menu, p, card.get(p), w)) for card in [card_texts(g)] for p, w in want.items()]
+    has({3: "No ability yet", 4: "Heal (H)", 5: "Speed (Q)", 6: "Stun (D)", 8: "Craft (V)", 9: "Build (B)"}, "the first card")
+    g.poke("points", 1)
+    g.step(12)
+    g.button("T")
+    g.step(8)
+    card = card_texts(g)
+    for i in (1, 2, 3):
+        ok(AUGMENTS[g.get("a%d" % i)][1] in card[i], "draft choice %d says %r" % (i, card[i]))
+    has({7: "Three others", 9: "Back"}, "the draft")
+    g.button("9")
+    g.button("B")
+    g.step(8)
+    has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Repair", 9: "Back"}, "the build menu")
+    g.button("9")
+    g.button("V")
+    g.step(30)
+    has({1: "Weapons", 2: "Abilities", 3: "Tune all", 4: "Feed", 5: "Prototype", 9: "Back"}, "the craft menu")
+    g.button("1")
+    g.step(8)
+    has({i + 1: w["name"] for i, w in enumerate(WEAPONS) if not g.get("own[%d]" % i)}, "the weapons")
+    g.close()
+
+
+@test
+def the_first_weapon_is_a_click():
+    for i, w in enumerate(START_WEAPONS):
+        g = Game(MAP, 1)
+        g.step(30)
+        ok(card_texts(g)[i + 1].startswith(WEAPONS[w]["name"]), "button %d says %r" % (i + 1, card_texts(g)[i + 1]))
+        g.button(str(i + 1))
+        g.step(5)
+        eq((g.get("started"), g.get("c"), g.get("menu")), (1, w, 0), "started, weapon, menu after a click on button %d" % (i + 1))
+        g.close()
 
 
 def one(f):
