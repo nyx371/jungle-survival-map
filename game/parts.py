@@ -72,10 +72,10 @@ def definitions(world):
         put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
-        If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * 5 / 4")),
+        If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * 5 / 4")),
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
-        If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
+        If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
         put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("wId", "cId[c]"),
         [act("prop.weapon", weapon="wId", prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         [act("prop.unittype", type=GHOST, prop=p, mod="SetTo", value="wId") for p in ("groundWeapon", "airWeapon")],
@@ -91,7 +91,7 @@ def definitions(world):
 
     T("Apply the hero", [], [
         put("beaconMax", "%d + 250 * fed" % BEACON_HP), act("prop.unittype", type=BEACON, prop="maxHp", mod="SetTo", value="beaconMax"),
-        put("tmp2", "hMax"), put("hMax", "%d + 30 * %s + 6 * (night - 1)" % (HERO_HP, aug("vita"))), act("prop.unittype", type=GHOST, prop="maxHp", mod="SetTo", value="hMax"), If([ALIVE, cmp("hMax", ">", "tmp2")], setup("hero", "hp", "hMax - tmp2", mod="Add")),
+        put("tmp2", "hMax"), put("hMax", "%d + 30 * %s + 6 * (night - 1)" % (HERO_HP, aug("vita"))), If(cmp(aug("glass"), "==", 1), put("hMax", "hMax * 2 / 3")), act("prop.unittype", type=GHOST, prop="maxHp", mod="SetTo", value="hMax"), If([ALIVE, cmp("hMax", ">", "tmp2")], setup("hero", "hp", "hMax - tmp2", mod="Add")),
         put("sMax", "20 * %s" % aug("plate")), If(cmp("sMax", ">", 0), act("prop.unittype", type=GHOST, prop="hasShield", mod="SetTo", value=1), act("prop.unittype", type=GHOST, prop="maxShield", mod="SetTo", value="sMax")),
         act("prop.unittype", type=GHOST, prop="armor", mod="SetTo", value=aug("plate")),
         put("energyM", 100), If(cmp(syn("Overcharge"), "==", 1), put("energyM", 67)),
@@ -126,8 +126,8 @@ def definitions(world):
     ], comment="Points the order of each key at the weapon of its spell.")
 
     T("Put something", [], [
-        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitgive", unit="made", player="P12")),
-    ], comment="A neutral tmpU at x, y.")
+        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), If(Any(cmp("tmpU", "==", MARK), cmp("tmpU", "==", GLOW)), setup("made", "statusFlags.NoCollide", 1)), act("unitgive", unit="made", player="P12")),
+    ], comment="A neutral tmpU at x, y. A ring or a glow is only a picture: nothing bumps into it.")
     T("Take something away", [], Each(229, "P12", If([ucmp(THE, "unitType", "==", "tmpU"), unear(THE, "x", "y", 40)], act("unitremove", unit=THE))), comment="Removes the neutral tmpU at x, y.")
     look = lambda k, r: [rnd("roll", 0, len(r["images"]) - 1), [If(cmp("roll", "==", j), act("prop.sprite", sprite=NODE_SPRITE + k, prop="image", mod="SetTo", value=n)) for j, n in enumerate(r["images"])]]
     T("Make a node", [], lst("rA", "i", "rAmount[rK[i]]"), put("k", "rK[i]"), put("x", "rX[i]"), put("y", "rY[i]"), put("tmpU", "rUnit[k]"), choose("k", [(k, look(k, r)) for k, r in enumerate(ROCKS)]), run("Put something"),
@@ -147,9 +147,9 @@ def definitions(world):
         If(cmp("dBy", "!=", 0), [
             inc("kills"), put("es", "eEs[k] + eEs[k] * (night - 1) / 13"), If([cmp("dBy", "==", 2), cmp(syn("Pack Leader"), "==", 0)], put("es", "(es + 1) / 2")), run("Earn essence"),
             If(cmp(aug("scav"), ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "10 + 10 * %s" % aug("scav")), give("2 + 2 * %s" % aug("scav")))]),
-            inc("orbK"), put("tmp", 80), If(cmp("eKind[k]", "==", 1), put("tmp", 30)), If([cmp("orbT", "==", 0), cmp("driveT", "==", 0), cmp("quest", ">=", LESSONS), cmp("orbK", ">=", "tmp")], [put("x", "dX"), put("y", "dY"), run("Drop an orb")]),
+            inc("orbK"), put("tmp", 80), If(cmp("eKind[k]", "==", 1), put("tmp", 30)), If(cmp(aug("engine"), "==", 1), put("tmp", "tmp / 2")), If([cmp("orbT", "==", 0), cmp("driveT", "==", 0), cmp("quest", ">=", LESSONS), cmp("orbK", ">=", "tmp")], [put("x", "dX"), put("y", "dY"), run("Drop an orb")]),
             If(cmp("dBy", "==", 1), [
-                inc("fury"), put("furyT", 4 * SEC), If(cmp("fury", ">", "furyB"), put("furyB", "fury")),
+                inc("fury"), put("furyT", "%d * (1 + %s)" % (4 * SEC, aug("hound"))), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1), ALIVE], heal("hero", "hMax / 30 + 1")), If(cmp("fury", ">", "furyB"), put("furyB", "fury")),
                 [If(cmp("fury", "==", n), [put("furyL", i), put("es", "(4 + night) * %d" % i), run("Earn essence"), toast("\x11" + "FURY %d: %d kills in a row! You shoot %d%% faster" % (i, n, 15 * i), "player_amplify")]) for i, n in enumerate(FURY, 1)],
                 If([cmp("c", "==", 1), ALIVE], setup("hero", "energy", 4, mod="Add")),
                 If(cmp("c", "==", 5), [rnd("roll", 1, 4), If(cmp("roll", "==", 1), give("4 + night"))]),
@@ -165,10 +165,11 @@ def definitions(world):
       comment="A ring at x, y. A shell falls there SHELL_T frames later.")
     T("Blast", [], [
         put("x", "mX[mk]"), put("y", "mY[mk]"), put("tmpU", MARK), run("Take something away"), goto(L_SPAWN, "x", "y"), act("createunitvar", unit=BLAST, where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitkill", unit="made")),
-        put("amt", "power * 12"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", 76)], hurt(THE, "amt")) for p in ("P7", "P8")],
+        put("amt", "power * 12 * (1 + %s)" % aug("mirror")), put("tmp2", "76 + 44 * %s" % aug("mirror")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", "tmp2")], hurt(THE, "amt")) for p in ("P7", "P8")],
         If(ALIVE, IfElse([cmp(val("diff", a="hx", b="x"), "<=", 50), cmp(val("diff", a="hy", b="y"), "<=", 36)],
-            [inc("hits"), put("fury", 0), put("furyL", 0), put("chain", 0), put("amt", "hMax * (18 + night) / 100"), harm("amt"), setup("hero", "ensnareTimer", 14), put("focusT", 0), toast("\x08" + "You stood in it. Step out of the red rings!", "player_hurt_02")],
-            If(near("x", "y", 140), [inc("dodges"), put("focusT", 3 * SEC), If(cmp("toastN", "==", 0), toast("\x17" + "Close! FOCUS: three seconds of faster, harder shots")), setup("hero", "energy", 8, mod="Add"), put("es", "1 + night / 3"), run("Earn essence")]))),
+            [inc("hits"), If(cmp(aug("hound"), "==", 0), [put("fury", 0), put("furyL", 0)]), put("chain", 0), put("amt", "hMax * (18 + night) / 100"), harm("amt"), setup("hero", "ensnareTimer", 14), put("focusT", 0), toast("\x08" + "You stood in it. Step out of the red rings!", "player_hurt_02")],
+            If(near("x", "y", 140), [inc("dodges"), put("focusT", 3 * SEC), If(cmp(aug("storm"), "==", 1), [put("amt", "power * 4"), snd("boom"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 170)], hurt(THE, "amt")) for p in ("P7", "P8")]]),
+                If(cmp(aug("layer"), "==", 1), If(cmp(val("unitcount", unit=MINE, player="P6"), "<", 24), [goto(L_STEP, "hx", "hy"), act("createunit", n=1, unit=MINE, where=L_STEP, player="P6")])), If(cmp("toastN", "==", 0), toast("\x17" + "Close! FOCUS: three seconds of faster, harder shots")), setup("hero", "energy", 8, mod="Add"), put("es", "1 + night / 3"), run("Earn essence")]))),
     ], comment="mk: the place in the list. The blast hurts whoever stands in the ring, the Zerg too: a hero who lures them into it has a big gun for nothing.")
     T("Drop an orb", [], [put("orbK", 0), put("orbX", "x"), put("orbY", "y"), put("orbT", 13 * SEC), put("tmpU", GLOW), run("Put something"), put("tmpU", ORB), run("Put something"), IfElse(alive("made"), toast("\x17" + "An orb! Touch it for OVERDRIVE before it fades", "step"), [put("orbT", 0), put("tmpU", GLOW), run("Take something away")])],
       comment="At x, y.")
@@ -225,17 +226,19 @@ def definitions(world):
     T("Companions return", [], [[If([cmp("joined[%d]" % i, "==", 1), Not(alive("comp%d" % i))], [goto(L_SPAWN, cam[0] - 96 + 48 * i, cam[1] + 110), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % i)]) for i, c in enumerate(COMPANIONS)]])
 
     T("Name an upgrade", [], choose("q", [(i, act("text.set", var="augT", text="\x1f%s\x04: %s" % (a[1], a[2]))) for i, a in enumerate(AUGMENTS)]), comment="q: the upgrade. Gives the text augT.")
-    last = len(AUGMENTS) - 1
+    last, all_ = NORMAL - 1, len(AUGMENTS) - 1
+    T("Offer legends", [], [rnd("a1", NORMAL, all_), While(60, [cmp("aug[a1]", ">=", 1)], rnd("a1", NORMAL, all_)), rnd("a2", NORMAL, all_), While(80, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", 1))], rnd("a2", NORMAL, all_)),
+        rnd("a3", NORMAL, all_), While(99, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", 1))], rnd("a3", NORMAL, all_))])
     T("Offer upgrades", [], [
         rnd("a1", 0, last), While(40, [cmp("aug[a1]", ">=", "augMax[a1]")], rnd("a1", 0, last)),
         rnd("a2", 0, last), While(60, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", "augMax[a2]"))], rnd("a2", 0, last)),
         rnd("a3", 0, last), While(80, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", "augMax[a3]"))], rnd("a3", 0, last)),
-        put("pickN", 1), put("dirty", 1),
+        If(cmp("legN", ">", 0), run("Offer legends")), put("pickN", 1), put("dirty", 1),
         [[put("q", "a%d" % i), run("Name an upgrade"), put("tmp", "aug[q]"), act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x1e(you have {tmp})" % i), tip("aug%d" % i, "{augT}      ")] for i in (1, 2, 3)],
     ], comment="Three different upgrades that are not at their most.")
     T("Check the synergies", [], [If([cmp(syn(n), "==", 0), cmp(aug(a), ">=", SYN_AT), cmp(aug(b), ">=", SYN_AT)], [lst("syn", i, 1), story("\x11SYNERGY: %s\x04 - %s" % (n, says), "player_amplify")]) for i, (n, a, b, says) in enumerate(SYNERGIES)])
     T("Take the upgrade", [], [
-        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), toast("{augT}", "level"),
+        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), If(cmp("q", ">=", NORMAL), dec("legN")), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), toast("{augT}", "level"),
         If(ALIVE, [If(cmp("q", "==", AUG["vita"]), setup("hero", "hp", "hMax")), If(cmp("q", "==", AUG["plate"]), setup("hero", "shield", "sMax"))]),
     ], comment="q: the upgrade.")
 

@@ -239,7 +239,7 @@ def dat(project):
     fields("images", SPARKS, {"Iscript ID": 374, "Use Full Iscript": 0})
     # Two more units that are only a picture: the ring of a shell that falls, and a glow.
     for u, sprite, image, anim in ((MARK, 487, 356, None), (GLOW, 196, 998, 374)):
-        fields("units", u, {"Elevation Level": 1, "Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
+        fields("units", u, {"Elevation Level": 1, "Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
                             "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0, "Shield Enable": 0})
         fields("sprites", sprite, {"Image File": image, "Health Bar": 0, "Sel.Circle Image": 0})
         if anim:

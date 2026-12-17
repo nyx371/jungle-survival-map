@@ -62,7 +62,7 @@ def day_and_night(world):
     nightfall = [put("phase", 2), put("phT", "(62 + 5 * night) * %d" % SEC), put("spawnT", 24), toast("\x08Night {night} of %d. They come for the light." % NIGHTS, "boss"),
                  [If(cmp("night", "==", b["night"]), [If([cmp("bossK", ">", 0), BALIVE], act("unitremove", unit="boss")), put("bossK", i), run("Boss appears")]) for i, b in enumerate(BOSSES, 1)], put("surgeT", 0), If([cmp("bossK", "==", 0), cmp("night", ">=", SURGE_FROM)], put("surgeT", "phT / 2")), run("Set the sight")]
     dawn = [
-        put("phase", 3), put("phT", DAWN), give("25 + 12 * night", "10 + 8 * night"), inc("points"), put("dirty", 1), points("%d * night" % SCORE_NIGHT), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
+        put("phase", 3), put("phT", DAWN), give("25 + 12 * night", "10 + 8 * night"), inc("points"), If(Any(*[cmp("night", "==", n) for n in LEGEND_NIGHTS]), inc("legN")), put("pickN", 0), put("dirty", 1), points("%d * night" % SCORE_NIGHT), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
         rnd("event", 1, 2 * len(EVENTS)), If(cmp("night", "==", 2), put("event", 2)), If(cmp("event", ">", len(EVENTS)), put("event", 1)), run("Apply the night"),
         For(0, n_rock - 1, If(cmp("rA[counter]", "==", 0), [rnd("roll", 1, 100), If(Any(cmp("roll", "<=", 80), cmp("event", "==", 4)), [put("i", "counter"), run("Make a node")])])),
         put("critN", val("countat", unit=CRITTER, player="P12", where=64)), put("tmp2", 8), If(cmp("event", "==", 3), put("tmp2", 18)), Repeat(12, If(cmp("critN", "<", "tmp2"), [inc("critN"), run("Make a critter")])),
@@ -121,7 +121,7 @@ def card_triggers(world):
         trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), IfElse(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)], buy(SPELLS[i]["m"], SPELLS[i]["e"], put("abil", i), run("Use an ability"), snd("buy"), inc("crafted"), put("menu", 0)))]) for n, i in enumerate(ABILITIES, 1)]),
         trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], [If([press(str(i)), cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL)], run("Build %s" % s[0])) for i, s in enumerate(STRUCTURES, 1)],
              If(press("7"), run("Refine")), If(press("8"), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no"))))),
-        trig("Draft", [STARTED, cmp("points", ">", 0), cmp("pickN", "==", 0)], run("Offer upgrades"), If(cmp("toastN", "==", 0), toast("\x07" + "A draft is ready. \x17T\x04: keep 1 of 3", "level"))),
+        trig("Draft", [STARTED, cmp("points", ">", 0), cmp("pickN", "==", 0)], run("Offer upgrades"), If(cmp("toastN", "==", 0), IfElse(cmp("legN", ">", 0), toast("\x11" + "A LEGEND waits. \x17T\x04: keep 1 of 3. It changes how you play", "player_amplify"), toast("\x07" + "A draft is ready. \x17T\x04: keep 1 of 3", "level")))),
         trig("Pick", [cmp("menu", "==", 1), cmp("pickN", "==", 1), cmp("btn", "!=", 0)], [If([press(str(i)), cmp("pickN", "==", 1)], [put("q", "a%d" % i), put("btn", 0), run("Take the upgrade")]) for i in (1, 2, 3)],
              If(press("7"), IfElse(has(0, 8), [take(0, 8), run("Offer upgrades"), snd("click")], toast("\x08Not enough gas", "no")))),
         trig("No more drafts", [cmp("menu", "==", 1), cmp("points", "==", 0)], put("menu", 0), put("dirty", 1)),
@@ -153,7 +153,7 @@ def hero(world):
         trig("Energy", ALIVE, put("eWas", up("hero", "energy")), put("eLow", 0), If(cmp("eWas", ">", 3), put("eLow", "eWas - 3"))),
         trig("Shots", [ALIVE, STARTED], put("gc", val("max", a=up("hero", "groundWeaponCooldown"), b=up("hero", "airWeaponCooldown"))), If(cmp("gc", ">", "gcWas"), [
             inc("shots"), put("amt", 0), act("setunitvartarget", unit="hero", var="aim"),
-            If([cmp("c", "==", 0), cmp("shots % 5", "==", 0)], put("amt", "wDmg")), If([cmp("c", "==", 2), cmp("shots % 2", "==", 0)], setup("hero", "energy", 1, mod="Add")),
+            If([cmp("c", "==", 0), cmp("shots % 5", "==", 0)], put("amt", "wDmg")), If([cmp(aug("echo"), "==", 1), cmp("shots % 3", "==", 0), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 70)], hurt(THE, "wDmg")) for p in ("P7", "P8")]]), If([cmp("c", "==", 2), cmp("shots % 2", "==", 0)], setup("hero", "energy", 1, mod="Add")),
             If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC)), If([cmp("c", "==", 4), cmp("shots % 5", "==", 0)], put("amt", "wDmg * 2")), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
             If(cmp(siph, ">", 0), [put("tmp", "(%s * 2 + wCd / 10) * wCd / 24 + 1" % siph), If([cmp(syn("Blood Engine"), "==", 1), cmp("lowHp", "==", 1)], put("tmp", "tmp * 3")), heal("hero", "tmp")]),
             If(alive("aim"), [put("tmpU", up("aim", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [
@@ -266,7 +266,7 @@ def skill(world):
         trig("Shells fall", [], For(0, MARKS - 1, If(cmp("mT[counter]", ">", 0), [lst("mT", "counter", 1, "Subtract"), If(cmp("mT[counter]", "==", 0), [put("mk", "counter"), run("Blast")])]))),
         trig("Kills in a row", cmp("furyT", ">", 0), dec("furyT"), If(cmp("furyT", "==", 0), [put("fury", 0), put("furyL", 0)])),
         trig("The orb", cmp("orbT", ">", 0), dec("orbT"), IfElse([ALIVE, near("orbX", "orbY", 52)], [
-             run("Take the orb away"), inc("orbs"), put("driveT", 8 * SEC), heal("hero", "hMax / 4"), toast("\x11" + "OVERDRIVE! Eight seconds: burn them all", "level"),
+             run("Take the orb away"), inc("orbs"), put("driveT", "%d + %d * %s" % (8 * SEC, 6 * SEC, aug("engine"))), heal("hero", "hMax / 4"), toast("\x11" + "OVERDRIVE! Burn them all", "level"),
              Repeat(2, [put("cx", "hx"), put("cy", "hy"), put("rMin", 430), put("rMax", 700), run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_HERO), put("spU", BROOD), put("spN", "6 + night / 2"), run("Spawn a pack")])])],
              If(cmp("orbT", "==", 0), run("Take the orb away"))), comment="Twice the fire rate and half as much damage again for 8 seconds, and a crowd to use it on."),
         trig("Sightings", [STARTED, ALIVE, cmp("over", "==", 0), cmp("night", ">=", 2)], IfElse(cmp("sgK", "==", 0), If([IN_DAY, cmp("phT", ">", 16 * SEC), Any(off(*cam, 420), cmp("phT", ">", DAY - 6 * SEC))], [If(cmp("sgC", ">", 0), dec("sgC")), If(cmp("sgC", "==", 0), run("A sighting"))]), [
@@ -340,7 +340,7 @@ def bosses(world):
     weapon = lambda k: [put("tmpU", "kU[bossK]"), act("prop.unittype", type="tmpU", prop="groundWeapon", mod="SetTo", value=k)]
     return folder("Bosses", [
         trig("Boss hit points", fights, put("bossHp", up("boss", "hp")), put("bossX", up("boss", "posX")), put("bossY", up("boss", "posY"))),
-        trig("The boss is dead", [cmp("bossK", "!=", 0), Not(BALIVE)], inc("bossKills"), points(SCORE_BOSS), inc("points", 2), put("dirty", 1), give("60 + 10 * night", 40), story("\x11It is down. Two drafts, and silence for a moment.", "level"), put("bossK", 0)),
+        trig("The boss is dead", [cmp("bossK", "!=", 0), Not(BALIVE)], inc("bossKills"), points(SCORE_BOSS), inc("points", 2), inc("legN"), put("pickN", 0), put("dirty", 1), give("60 + 10 * night", 40), story("\x11It is down. A LEGEND, an upgrade, and silence for a moment.", "level"), put("bossK", 0)),
         trig("Boss changes its weapon", fights, If(cmp("bL", ">", 0), [dec("bL"), If(cmp("bL", "==", 0), weapon("kW[bossK]"))]), inc("bT1"), If([cmp("bossHp", "<", "bossMax / 2"), cmp("t % 2", "==", 0)], inc("bT1")),
              If([cmp("bT1", ">=", "kSpCd[bossK]"), Any(close("boss", 340, "hero"), close("boss", 300, "beacon"))], [put("bT1", 0), put("bL", "kSpLen[bossK]"), weapon("kSp[bossK]"), setup("boss", "groundWeaponCooldown", 0), If(cmp("kDive[bossK]", "==", 1), act("unitorderat", unit="boss", order=14, where=L_HERO)), snd("boom")]),
              comment="Now and then the boss has its second weapon for a moment: shots that fly to where the target was, or a storm."),
@@ -419,7 +419,7 @@ def screen(world):
              IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, "\x04Survivors \x17{rescued}\x04 of %d   Gates \x17{gatesOn}\x04 of 5" % len(COMPANIONS)))),
         trig("The goal of the day", [shown, cmp("t % 24", "==", 21), cmp("taskS", "==", 1), cmp("night", ">=", 2)],
              IfElse([cmp("phase", ">=", 2), cmp("task", ">=", TASK["hunt"]), cmp("task", "!=", TASK["bounty"])], put("taskS", 3), [
-                 put("x", "taskX"), put("y", "taskY"), run("Say where"), act("text.set", var="leadT", text="{dirT}"), put("taskM", val("max", a=val("diff", a="taskX", b="hx"), b=val("diff", a="taskY", b="hy"))), put("taskM", "taskM / 8"),
+                 put("x", "taskX"), put("y", "taskY"), run("Say where"), act("text.set", var="leadT", text="{dirT}"), put("taskM", val("max", a=val("diff", a="taskX", b="hx"), b=val("diff", a="taskY", b="hy"))), put("taskM", "taskM / 8"), put("tmp2", 0),
                  run("Count the goal of the day"), put("taskN", "taskC - taskB"), put("tmp", 0), [If([cmp("task", "==", i), cmp("taskN", ">=", t["n"])], put("tmp", 1)) for i, t in enumerate(TASKS) if t and t["key"] not in ("bounty", "convoy")],
                  If([cmp("task", "==", TASK["bounty"]), Not(alive("leader"))], put("tmp", 1)),
                  If(cmp("task", "==", TASK["convoy"]), [put("taskN", val("unitcount", unit=DRONE, player="P7")), If([cmp("taskX", "==", 0), cmp("phT", "<", DAY - 20 * SEC), cmp("phase", "==", 0)], [run("The drones come"), put("taskN", "4 + night / 2"), put("tmp2", 1)]), If([cmp("taskX", "!=", 0), cmp("tmp2", "==", 0), cmp("taskN", "==", 0)], put("tmp", 1)), put("tmp2", 0)]),

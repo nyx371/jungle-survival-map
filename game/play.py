@@ -14,7 +14,7 @@ import argparse, math, os, random, sys
 from concurrent.futures import ThreadPoolExecutor
 from harness import *
 
-WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
+WANT = ["echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
           "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strW strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
@@ -103,7 +103,7 @@ class Bot:
         if s["points"] and s["pickN"]:
             if s["menu"] != 1:
                 g.button("T")
-            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 2)[self.skill])
+            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 8 if "D" in os.environ.get("OFF", "") else 2)[self.skill])
             g.button(str(best))
             return True
 
@@ -204,7 +204,7 @@ class Bot:
         if self.skill == 2 and near:
             t = near[0]
             away = math.atan2(h["y"] - t["y"], h["x"] - t["x"])
-            if s["leapW"]:
+            if s["leapW"] and "L" not in os.environ.get("OFF", ""):
                 if not s["cd[2]"] and h["energy"] >= 20 and self.r.random() < .3:
                     g.cast("D", t["x"], t["y"])
                 g.go(h["x"] + 160 * math.cos(away + 1), h["y"] + 160 * math.sin(away + 1))
@@ -214,7 +214,7 @@ class Bot:
                 g.button("H")
                 return True
             # Between two shots it steps back from what bites.
-            if s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
+            if "K" not in os.environ.get("OFF", "") and s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
                 x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
                 if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
                     away = math.atan2(CY - h["y"], CX - h["x"]) + .9

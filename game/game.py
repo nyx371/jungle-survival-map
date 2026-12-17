@@ -2,18 +2,18 @@
 from rules import *
 import parts, cycle
 
-POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
+POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
 STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
          "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW inWork refN refNear offT goalN questN task taskS taskN taskX taskY quietT").split()
 
 
-MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strW chain strikes sgK sgT sgPX sgPY sgN sgI shellT den".split()
+MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strW chain strikes sgK sgT sgPX sgPY sgN sgI shellT den focusT legN".split()
 
 
 def mirror(world):
     """Death counts of Players 10 and 11 that show the variables to the test tool."""
     m = {("P11", 94 + i): n for i, n in enumerate(STATE)}
-    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P10", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
+    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P9", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
             ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
     m.update({("P9", 20 + i): n for i, n in enumerate(MORE)})
     for p, base, name, items in rows:

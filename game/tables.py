@@ -83,6 +83,19 @@ AUGMENTS = [
     ("amp", "Psi Amplifier", "+20% ability damage", 6, 275),
     ("flux", "Flux Capacitor", "faster energy and cooldowns", 5, 384),
 ]
+NORMAL = len(AUGMENTS)
+# Legends: they change how the hero plays. One of each, and only now and then: see LEGEND_NIGHTS, and each boss leaves one.
+AUGMENTS += [
+    ("storm", "LEGEND Stormcaller", "a shell that just misses you strikes all near you with lightning", 1, 281),
+    ("hound", "LEGEND Bloodhound", "Fury lasts twice as long, and a hit does not end it", 1, 285),
+    ("engine", "LEGEND Orb Engine", "orbs come twice as often, and Overdrive lasts 14 seconds", 1, 249),
+    ("layer", "LEGEND Minelayer", "you leave a spider mine where a shell just missed you", 1, 260),
+    ("glass", "LEGEND Glass Cannon", "+60% damage, but a third less health", 1, 311),
+    ("mirror", "LEGEND Shell Mirror", "shells hurt the Zerg twice as much, in a larger ring", 1, 247),
+    ("stand", "LEGEND Last Stand", "under half health: kills heal you, and you shoot 30% faster", 1, 383),
+    ("echo", "LEGEND Echo Rounds", "every 3rd shot hits all enemies around the target", 1, 324),
+]
+LEGEND_NIGHTS = (1, 3, 6, 8)        # dawns that bring a legend
 AUG = {a[0]: i for i, a in enumerate(AUGMENTS)}
 SYN_AT = 2          # two of each open a synergy
 SYNERGIES = [

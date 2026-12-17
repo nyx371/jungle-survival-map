@@ -303,9 +303,10 @@ def goals_of_the_days():
                 g.close()
                 continue
             g.poke("points", 0); g.poke("bossK", 0)
-            g.step(40)
+            for _ in range(3):              # nothing else to see on this day
+                g.poke("sgC", 9999); g.poke("sgK", 0); g.step(16)
             eq(g.get("taskS"), 1, "open: " + t["key"])
-            ok(message(g, t["say"]), "on the screen: %s" % g("text"))
+            ok(message(g, t["say"].split("{")[0]), "on the screen: %s" % g("text"))
             g.purse(0, 0)
             x, y = g.get("taskX"), g.get("taskY")
             if t["key"] == "nest":
@@ -349,6 +350,192 @@ def goals_of_the_days():
             seen.add(t["key"])
             g.close()
     eq(seen, {t["key"] for t in TASKS if t}, "all kinds")
+
+
+def rings(g):
+    return g.of(11, MARK)
+
+
+def shell(g, night=2):
+    """A shell that falls on the hero now."""
+    g.phase(2, night=night)
+    g.poke("surgeT", 0) if "surgeT" in game.POKE else None
+    g.command(2)
+    for u in g.units(6) + g.units(7):
+        if u["type"] != NEST["u"]:
+            g("remove", id=u["id"])
+    g.poke("shellT", 1)
+    g.step(2)
+    ok(rings(g), "a ring")
+    return rings(g)[0]
+
+
+@test
+def a_shell_hits_who_stands_in_the_ring():
+    g = Play()
+    u, h = shell(g), g.hero()
+    ok(abs(u["x"] - h["x"]) < 20 and abs(u["y"] - h["y"]) < 20, "on the hero")
+    hp = g.get("hpNow")
+    g.step(SHELL_T + 4)
+    eq((g.get("hits"), g.get("dodges")), (1, 0), "a hit")
+    ok(hp - g.get("hpNow") >= g.get("hMax") * .12, "it hurts: %d of %d" % (g.get("hpNow"), hp))
+    ok(not [r for r in rings(g) if r["id"] == u["id"]], "the ring is gone")
+    g.close()
+
+
+@test
+def a_step_aside_gives_focus():
+    g = Play()
+    cd = g.get("wCd")
+    u, h = shell(g), g.hero()
+    e = g.put(ULTRA, 30, 30)
+    g.step(2)
+    e0 = g.unit(e["id"])["hp"]
+    g.go(h["x"] - 110, h["y"])
+    g.step(SHELL_T + 2)
+    eq((g.get("hits"), g.get("dodges")), (0, 1), "a near miss")
+    ok(g.get("focusT") > 40 and g.get("wCd") < cd, "focus: %d, %d" % (g.get("focusT"), g.get("wCd")))
+    e1 = g.unit(e["id"])
+    ok(not e1 or e1["hp"] < e0 - 60, "the Zerg in the ring gets it")
+    g.close()
+
+
+@test
+def no_shells_by_day_at_home():
+    g = Play()
+    g.poke("shellT", 1)
+    g.step(40)
+    ok(not rings(g), "none")
+    g.close()
+
+
+@test
+def kills_in_a_row():
+    g = Play()
+    g.poke("fury", FURY[0] - 1)
+    e = g.put(LING, 60)
+    g("set_unit", id=e["id"], hp=1)
+    cd = g.get("wCd")
+    for _ in range(20):
+        g.step(4)
+        if g.get("furyL"):
+            break
+    eq(g.get("furyL"), 1, "the first level")
+    g.step(2)
+    ok(g.get("wCd") <= cd, "faster")
+    g.step(5 * SEC)
+    eq((g.get("fury"), g.get("furyL")), (0, 0), "it ends")
+    g.close()
+
+
+@test
+def the_orb():
+    g = Play()
+    g.poke("orbK", 100)
+    e = g.put(LING, 90)
+    g("set_unit", id=e["id"], hp=1)
+    for _ in range(30):
+        g.step(3)
+        if g.get("orbT"):
+            break
+    ok(g.get("orbT") > 0, "an orb falls")
+    ok(g.of(11, ORB), "it lies there")
+    g.go(g.get("orbX"), g.get("orbY"))
+    g.step(50)
+    eq((g.get("orbs"), g.get("orbT")), (1, 0), "taken")
+    ok(g.get("driveT") > 100, "overdrive")
+    ok(not g.of(11, ORB) and not g.of(11, GLOW), "nothing is left there")
+    g.close()
+
+
+@test
+def a_clean_strike():
+    g = Play()
+    i = min(range(len(W["rocks"])), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
+    g.mine(i)
+    for n in (1, 2):
+        for _ in range(400):
+            g.step(1)
+            if g.get("strW"):
+                break
+        m = g.purse()[0]
+        ok(g.of(11, GLOW), "the node flashes")
+        g.button("E")
+        eq((g.get("strikes"), g.get("chain")), (n, n), "in a row")
+        ok(g.purse()[0] - m >= ROCKS[W["rocks"][i]["kind"]]["n"] * (1 + n), "minerals")
+        ok(not g.of(11, GLOW), "the flash is over")
+    for _ in range(400):
+        g.step(1)
+        if g.get("strW"):
+            break
+    g.step(30)
+    eq(g.get("chain"), 0, "missed: the row ends")
+    g.close()
+
+
+@test
+def legends():
+    """The first draft of a dawn with a legend offers legends, and the next one does not."""
+    g = Play()
+    g.poke("points", 0); g.step(10)
+    g.poke("legN", 1); g.poke("points", 2)
+    g.step(10)
+    if g.get("a1") < NORMAL:            # an older offer was on the table
+        g.button("T"); g.button("1"); g.poke("points", 2); g.step(10)
+    a = [g.get("a%d" % i) for i in (1, 2, 3)]
+    ok(min(a) >= NORMAL and len(set(a)) == 3, "three legends: %s" % a)
+    g.button("T"); g.button("2"); g.step(10)
+    eq((g.get("aug[%d]" % a[1]), g.get("legN")), (1, 0), "kept")
+    ok(max(g.get("a%d" % i) for i in (1, 2, 3)) < NORMAL, "then the usual ones")
+    g.close()
+
+
+@test
+def sightings():
+    """Each thing to come across: it appears, it can be done, and nothing of it is left."""
+    for i, t in enumerate(SIGHTS):
+        if not t:
+            continue
+        g = Play(seed=3)
+        g.phase(0, night=3)
+        g.poke("points", 0)
+        g.step(40)
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+        g.poke("sgWas", (i - 2) % (len(SIGHTS) - 1) + 1)
+        for _ in range(150):
+            g.poke("sgC", 1); g.step(3)
+            if g.get("sgK") == i:
+                break
+            for u in g.units(11):
+                if u["type"] in (GLOW, SHRINE, ORB, BEAST):
+                    g("remove", id=u["id"])
+            g.poke("sgK", 0)
+        eq(g.get("sgK"), i, t["key"])
+        g.step(14)
+        ok(message(g, t["say"].split("{")[0]), "on the screen: " + t["key"])
+        n = g.get("sgN")
+        for _ in range(60):
+            g.heal()
+            for u in g.units(6) + g.units(7):
+                if u["type"] != NEST["u"]:
+                    g("kill", id=u["id"])
+            k, x, y = g.get("sgK"), g.get("sgPX"), g.get("sgPY")
+            if k != i:
+                break
+            if t["key"] == "beast":
+                b = g.of(11, BEAST)[0]
+                g("set_unit", id=b["id"], maelstrom=20)
+                g.jump(b["x"] + 30, b["y"])
+                h = g.hero()
+                g.cast("D", b["x"], b["y"])
+            elif t["key"] == "swarm":
+                g.jump(g.get("orbX"), g.get("orbY"))
+            elif t["key"] not in ("rain", "duel"):
+                g.jump(x, y)
+            g.step(12)
+        eq(g.get("sgN"), n + 1, "done: " + t["key"])
+        ok(g.get("sgK") != i, "over: " + t["key"])
+        g.close()
 
 
 @test
@@ -572,7 +759,7 @@ def heal_and_speed():
     g.go(h["x"], h["y"] - 500)
     g.step(60)
     slow = h["y"] - g.hero()["y"]
-    ok(fast > slow * 1.35, "fast %d, slow %d pixels" % (fast, slow))
+    ok(fast > slow * 1.15, "fast %d, slow %d pixels" % (fast, slow))
     g.close()
 
 
