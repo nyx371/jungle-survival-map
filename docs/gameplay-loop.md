@@ -16,12 +16,23 @@ One goal at a time, with a count in the corner and a sentence at the bottom of t
 
 ## The goal of a day
 
-From day 2 on, each day has one goal, with minerals and gas for it: burn a nest, free a survivor, wake a gate, harvest two critters, kill a pack's leader, stop the drones that come for the buildings, or stock up before the last night. The leader and the drones give an upgrade too. Most days pick one of two, so games differ. A goal far away stays open for one more day.
+From day 2 on, each day has one goal, with minerals and gas for it: burn a nest, free a survivor, wake a gate, harvest two critters, kill a pack's leader, stop the drones that come for the buildings, or stock up before the last night. The leader and the drones give an upgrade too. Most days pick one of two, so games differ. A goal far away stays open for one more day. It comes as a lead and not as an order: a smell, a voice, a hum, and how far it is.
+
+## Things to come across
+
+A first one appears soon after dawn, off the screen, and more come while the hero is out. None of them is asked for, each goes after a while, and the next one is always of another kind: a rare beast, a wreck, a shrine, a swarm of orbs, a wisp to follow, a duel, a grave with a story, a rain of shells. They pay minerals and gas, and more each night.
+
+## Skill
+
+- **Shells.** A red ring marks where a shell falls a second and a quarter later, often on the hero. Standing still costs about a quarter of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, three seconds of faster and harder shots. The shell hurts the Zerg in the ring too, so a pack can be led into it.
+- **Fury.** 10, 25 and 50 kills in a row each make the hero shoot faster. It ends four seconds after the last kill, or at a hit from a shell.
+- **Orbs.** Many kills, or an elite, leave an orb for 13 seconds. Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
+- **Clean strikes.** While the hero mines, the node flashes. Strike (E) in that moment pays extra, and more for each in a row.
 
 ## A day
 
 1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Refine gas at the refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. Packs roam, and noise from the rich nodes calls more.
-2. **Sunset (8 seconds).** Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
+2. **Sunset (6 seconds).** From day 2 on, two packs follow the hero in the last 20 seconds of light. Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
 3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster. A hero who sees no enemy for 10 seconds gets a visit.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
 
@@ -30,6 +41,7 @@ From day 2 on, each day has one goal, with minerals and gas for it: burn a nest,
 - **Minerals** come from six kinds of nodes and from salvage. A second of work gives: bush 3, tree 6, rock 9, ore vein 14, crystal 20, magma rock 27 (it burns). The rich ones stand far from the camp, and all run out.
 - **Gas** is made: 40 minerals at a refinery become 30 gas, one each second. One refinery stands at the Beacon; more make it faster. Crates, bosses and the salvage at dawn have some too. Gas is half the price of weapons, abilities, tuning, turrets and gates.
 - **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
+- **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
 - **8 weapons** with a passive and a special (C). **7 abilities**, one in use (R). Heal (H), Speed (Q) and Stun (D) are always there.
 

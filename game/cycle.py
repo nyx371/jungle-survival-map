@@ -258,7 +258,7 @@ def skill(world):
         trig("Near a den", [STARTED, cmp("t % 24", "==", 3)], put("den", 0), If([IN_DAY, ALIVE, cmp("night", ">=", 2)], [For(0, len(world["nests"]) - 1, If([cmp("nOn[counter]", "==", 1), near("nX[counter]", "nY[counter]", 430)], put("den", 1))),
              For(0, len(world["pois"]) - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 400)], put("den", 1))), If([cmp("taskS", "==", 1), cmp("task", "==", TASK["bounty"]), near("taskX", "taskY", 420)], put("den", 1))])),
         trig("Shells", [STARTED, ALIVE, cmp("over", "==", 0), Any(IN_NIGHT, cmp("den", "==", 1)), cmp("stasT", "==", 0)], If(cmp("shellT", ">", 0), dec("shellT")), If(cmp("shellT", "==", 0), [
-             put("shellT", "190 - 8 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
+             put("shellT", "170 - 8 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
              put("x", "hx"), put("y", "hy"), run("Mark the ground"),
              If(cmp("night", ">=", 3), [put("x", "hx * 25 - wx * 24"), put("y", "hy * 25 - wy * 24"), If(off("hx", "hy", 60, "x", "y"), run("Mark the ground"))]),
              If(cmp("night", ">=", 6), [rnd("roll", 0, 3), put("x", "hx + 100"), put("y", "hy + 70"), If(cmp("roll % 2", "==", 1), put("x", "hx - 100")), If(cmp("roll", ">=", 2), put("y", "hy - 70")), run("Mark the ground")])]),

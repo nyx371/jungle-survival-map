@@ -12,6 +12,7 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 | `terrain.py`, `build.py` | The terrain, and the whole build |
 | `blocks.py`, `check_blocks.py` | Makers for StarDraft trigger blocks, and a check of the result |
 | `harness.py`, `test_game.py`, `play.py` | Control of the game test tool, the tests, and a bot that plays whole games |
+| `fun.py` | A scorecard of how the game plays, from many games of the bot |
 
 ## Build
 
@@ -53,6 +54,7 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 - `stardraft-cli apply` changes the open document only. Save before the file is copied.
 - A building with more hit points than its most freezes the game at the next hit: the engine looks for one more place for a fire, for ever. "No friendly fire" limits what it gives back.
 - A hero one pixel inside a building does not move any more, whatever its order is. "Slip past" moves it to its own place, and that sets it free.
+- A picture unit (the ring of a shell) shoves the hero out of itself, so a dodge went the wrong way. Its size is 0 and it has `NoCollide`.
 - `NoCollide` does nothing for a unit that walks. `IsGathering` lets it go through units.
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
