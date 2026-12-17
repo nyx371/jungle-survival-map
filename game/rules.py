@@ -1,0 +1,209 @@
+"""Names, numbers and small block makers that all parts of the game use, and the game's variables.
+
+The game runs one trigger cycle a frame (24 a second at Fastest). Times are in frames.
+"""
+import textwrap
+from blocks import *
+from tables import *
+
+SEC = 24
+DAY, DUSK, DAWN = 92 * SEC, 12 * SEC, 8 * SEC
+SIZE = 6144                                 # the map in pixels
+GHOST, CRITTER, BEACON, GATE, CRATE, DROP, WEB, CONTACT = 1, 90, 200, 189, 217, 218, 105, 61
+L_HERO, L_POINT, L_SPAWN, L_BEACON, L_AREA, L_STEP, L_NEAR = range(1, 8)
+LOCATIONS = [("Hero", 64, 64), ("Point", 32, 32), ("Spawn", 160, 160), ("Beacon", 160, 160), ("Area", 640, 576), ("Step", 32, 32), ("Near", 960, 768)]
+HERO_HP = 120
+REWIND = 3 * SEC
+BEACON_HP = 1600
+STAY, AT_BEACON, AT_HERO = 0, 1, 2          # what a pack goes for
+TIER_COLORS = (34, 5, 4, 0)                 # player colors of the tiers: black, brown, orange, red (Players 2 to 5 lend theirs)
+
+# All the enemy rows in one table: normal units, elites, bosses, the nest. Row 0 is empty.
+ROWS = [None] + [dict(e, kind=0, trait=0) for e in ENEMIES]
+BY_UNIT = {e["u"]: e for e in ENEMIES}
+for e in ELITES:
+    b = BY_UNIT[e["of"]]
+    ROWS.append(dict(e, names=b["names"], hp=b["hp"] * ELITE_HP, dmg=int(b["dmg"] * ELITE_DMG + .5), es=b["es"] * ELITE_ES, ar=b["ar"] + 1, fly=b.get("fly", 0), kind=1))
+for e in BOSSES:
+    ROWS.append(dict(e, names=(e["name"],) * 4, cd=None, kind=2, trait=0))
+ROWS.append(dict(NEST, cd=None, kind=3, trait=0))
+LEAPERS = (54, 53)                          # the elites that jump at the hero
+ELITE_OF = {e["of"]: e["u"] for e in ELITES}
+
+SIG = {k: i for i, k in enumerate(SIGNALS, 1)}
+GAME = "sound\\"
+OWN = "staredit\\wav\\"
+SND = dict(level=GAME + "Misc\\TRescue.wav", loot=GAME + "Misc\\PRescue.wav", no=GAME + "Misc\\Buzz.wav", buy=GAME + "Misc\\TBldgPlc.wav", boss=GAME + "Misc\\ZRescue.wav", talk=GAME + "Misc\\Transmission.wav",
+           step=GAME + "Misc\\PBldgPlc.wav", boom=GAME + "Misc\\ExploLrg.wav", small=GAME + "Misc\\ExploMed.wav", click=GAME + "Misc\\Button.wav", night=GAME + "Misc\\ZOvTra00.wav", stasis=GAME + "Misc\\PRescue.wav", elite=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
+           growl1=GAME + "Zerg\\Zergling\\ZZeYes00.wav", growl2=GAME + "Zerg\\Hydra\\ZHyYes00.wav", growl3=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
+           **{k: OWN + k + ".ogg" for k in ("stone1", "stone2", "stone3", "stone4", "eat1", "eat2", "pop", "heartbeat", "breath", "player_amplify", "player_hurt_01", "player_hurt_02", "player_hurt_03", "player_hurt_04")})
+OWN_SOUNDS = [k + ".ogg" for k, v in SND.items() if v.startswith(OWN)]
+
+
+def snd(k):
+    return act("playsound", sound=SND[k], to="P1")
+
+
+def line(n, text):
+    return act("showtext", text=text, where="line%d" % n, to="P1")
+
+
+def toast(text, sound=None):
+    """One line of news (line 8) for 5 seconds."""
+    return [act("text.set", var="toastT", text=text), put("toastN", 5 * SEC), snd(sound) if sound else None]
+
+
+FACES = dict({"Dispatch": 8}, **{c["name"]: c["u"] for c in COMPANIONS})
+
+
+def story(text, sound="talk"):
+    """One or two lines of story (lines 9 and 10) for 10 seconds. The portrait of the one who speaks ("Name: ...") talks."""
+    face = FACES.get(text.lstrip("\x1f\x06\x07\x11").split(":")[0])
+    rows = textwrap.wrap(text, 88, break_on_hyphens=False, drop_whitespace=True)
+    assert len(rows) < 3, text
+    color = text[0] if text[0] < " " else "\x04"
+    return [act("text.set", var="storyT", text=rows[0]), act("text.set", var="storyU", text=color + rows[1] if len(rows) > 1 else "\x04 "), put("storyN", 10 * SEC), snd(sound) if sound else None, act("portrait", unit=face, ms=4500) if face is not None else None]
+
+
+def key(k):
+    return cond("keydown", player="P1", key=k)
+
+
+def press(k):
+    """The key, or a click on its button of the command card (see the Card folder)."""
+    return cmp("btn", "==", SIG[k])
+
+
+def near(x, y, r, hx="hx", hy="hy"):
+    return [cmp(val("diff", a=hx, b=x), "<=", r), cmp(val("diff", a=hy, b=y), "<=", r)]
+
+
+def off(x, y, r, hx="hx", hy="hy"):
+    """Not near. The block Not means "none of these", so Not(near(...)) would need both axes to be far."""
+    return Any(cmp(val("diff", a=hx, b=x), ">", r), cmp(val("diff", a=hy, b=y), ">", r))
+
+
+def unear(u, x, y, r):
+    return near(x, y, r, up(u, "posX"), up(u, "posY"))
+
+
+def close(a, d, b):
+    return cond("near", a=a, d=d, b=b)
+
+
+def alive(u):
+    return cond("unitalive", unit=u)
+
+
+ALIVE, BALIVE = alive("hero"), alive("boss")
+STARTED, IN_DAY, IN_NIGHT = cmp("started", "==", 1), cmp("phase", "==", 0), cmp("phase", "==", 2)
+
+
+def lst(name, index, value, mod="SetTo"):
+    return act("listset", list=name, index=index, mod=mod, value=value)
+
+
+def goto(loc, x, y, size=None):
+    """Moves a location to a point. The block leaves it with no size; size gives it one again."""
+    return [act("setloc", where=loc, x=x, y=y), act("dilateloc", where=loc, x=size // 2, y=size // 2) if size else None]
+
+
+def ping(x, y):
+    return [goto(L_POINT, x, y), act("ping", where=L_POINT, to="P1")]
+
+
+def foes(p, c, *do):
+    """Each enemy of a player that has a row in the tables."""
+    return Each(229, p, put("uT", up(THE, "unitType")), If([cmp("rowOf[uT]", "!=", 0), c], do))
+
+
+def hurt(u, amount, by="P1"):
+    """Damage to an enemy that counts as the hero's (the kill gives essence)."""
+    return [setup(u, "lastAttackingPlayer", by), IfElse(ucmp(u, "hp", "<=", amount), act("unitkill", unit=u), setup(u, "hp", amount, mod="Subtract"))]
+
+
+def harm(amount):
+    """Damage to the hero."""
+    return If(cmp("stasT", "==", 0), IfElse(ucmp("hero", "hp", "<=", amount), IfElse(cmp("stasCd", "==", 0), setup("hero", "hp", 1), act("unitkill", unit="hero")), setup("hero", "hp", amount, mod="Subtract")))
+
+
+def heal(u, n):
+    return act("unitvital", mod=1, unit=u, vital=0, n=n)
+
+
+def choose(v, rows):
+    """rows: value -> blocks."""
+    return [If(cmp(v, "==", k), a) for k, a in rows]
+
+
+def ore(op, n):
+    return cmp(val("resources", res="Ore", player="P1"), op, n)
+
+
+def gas(op, n):
+    return cmp(val("resources", res="Gas", player="P1"), op, n)
+
+
+def has(m, e=0):
+    return [ore(">=", m) if m else None, gas(">=", e) if e else None]
+
+
+def give(m=None, e=None):
+    return [act("setresources", mod="Add", n=m, res="Ore", player="P1") if m else None, act("setresources", mod="Add", n=e, res="Gas", player="P1") if e else None]
+
+
+def take(m=None, e=None):
+    return [act("setresources", mod="Subtract", n=m, res="Ore", player="P1") if m else None, act("setresources", mod="Subtract", n=e, res="Gas", player="P1") if e else None]
+
+
+def buy(m, e, *do):
+    """Pays and does it, when the hero has enough and is not in the dark."""
+    return IfElse(cmp("dark", "==", 1), toast("\x08Too dark to work here. Go to a light.", "no"), IfElse(has(m, e), [take(m, e), do, put("dirty", 1)], toast("\x08Not enough minerals or essence", "no")))
+
+
+def aug(k):
+    return "aug[%d]" % AUG[k]
+
+
+def syn(k):
+    return "syn[%d]" % SYN[k]
+
+
+def bar(n, on, off, target):
+    """A bar of n marks in the text variable `target`; seg of them are full."""
+    return [act("text.add", var=target, text=on), Repeat(n, [If(cmp("counter", "==", "seg"), act("text.add", var=target, text=off)), act("text.add", var=target, text="|")])]
+
+
+def variables(world):
+    v = []
+
+    def num(group, names):
+        v.append(folder(group, [var(n.split("=")[0], initial=(n.split("=") + ["0"])[1], comment=c) for n, c in names]))
+    num("Clock", [("t", "Frames since the map started"), ("clock", "Frames since the game began (a weapon was selected)"), ("started", "1 when the game runs"),
+                  ("phase", "0 day, 1 dusk, 2 night, 3 dawn"), ("phT", "Frames that the phase has left"), ("night=1", "The night that comes, or that it is now"), ("tier=1", "The horde's tier: 1 black, 2 brown, 3 orange, 4 red"), ("band", "The row of the enemy pools"),
+                  ("hpM=100", "The enemies' hit points in percent"), ("dmM=100", "The enemies' damage in percent"), ("event", "What is different today: see EVENTS"), ("over", "1 won, 2 lost"), ("overT", ""), ("held", "1: the last night waits for the boss")])
+    num("Hero", [("hx", "The hero's place"), ("hy", ""), ("wx", "The place one cycle ago"), ("wy", ""), ("still", "Frames without a step"), ("moved", "Frames that the hero walked, and a moment after"), ("hMax=%d" % HERO_HP, "Most hit points"), ("sMax", "Most shields"), ("hpNow", ""),
+                 ("vit", "Hit points and shields"), ("vitWas", ""), ("calm", "Frames without damage"), ("deadT", "Frames since the hero died"), ("eWas", "The energy one cycle ago"), ("eLow", "eWas less 3: below it, a spell paid"), ("energyM=100", "The price of abilities in percent"),
+                 ("power=12", "The damage that abilities are based on"), ("cdH", "Cooldown of Heal"), ("cdQ", "Cooldown of Speed"), ("dashT", "Frames of Speed left"), ("clockT", "Frames of Overclock Sprint left"), ("burstT", "Frames of Burst Fire left"), ("spikeT", "Frames of the Twin-Spike's speed left"),
+                 ("flags", "What changes the weapon and the speed now"), ("flagsWas=99", ""), ("lowHp", "1 under half health"), ("hurtS", "Frames to the next cry"), ("stT", "Frames to the next Static Field"), ("stasT", "Frames of Resurrection Stasis left"), ("stasCd", "Frames until it is ready again"), ("bleedT", "Frames that the hero bleeds"), ("leapT", "Frames to the next jump of an elite"), ("leapW", "Frames until it lands"), ("leapX", "Where it lands"), ("leapY", ""), ("toxT", "Frames that the Toxic Cloud has left"), ("toxX", ""), ("toxY", "")])
+    num("Card and draft", [("btn", "The instant button or key of this cycle"), ("dirty=1", "1: draw the command card again"), ("menu=7", "0 none, 1 draft, 2 craft, 3 weapons, 4 abilities, 5 build, 6 gates, 7 first weapon"),
+                           ("points", "Drafts to make"), ("drafts", "Essence thresholds passed"), ("bank", "Essence on the way to the next draft"), ("need=22", ""), ("pickN", "1 when a draft is on the table"), ("a1", "The three upgrades of the draft"), ("a2", ""), ("a3", ""), ("shown", "")])
+    num("Weapon", [("c=4", "The weapon in the hand"), ("tune", "The level of the weapons"), ("abil", "The ability: its row in the spells, 0 none"), ("wDmg", "The damage now"), ("wCd", ""), ("wRng", ""), ("wId", ""), ("pow", ""), ("shots", ""), ("gc", "Frames to the next shot"), ("gcWas", ""), ("dotT", "Frames that the corroded target has left")])
+    num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spP spG cx cy rMin rMax uT rk ox oy oN oD es hunt".split()])
+    num("World", [("poi", "The place that this cycle looks at"), ("poiN", "Places opened"), ("rescued", ""), ("gatesOn=1", ""), ("gateAt=99", "The gate that the hero stands at"), ("nestN", "Nests alive"), ("nestsDown", ""), ("critN", ""), ("hunted", ""), ("mined", "Minerals from rocks"), ("mineT", ""), ("built", ""), ("crafted", ""),
+                  ("kills", ""), ("foeN", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
+    num("Light", [("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
+    num("Boss", [("bossK", "The boss that fights: 1 to 3, 0 none"), ("bossHp", ""), ("bossMax", ""), ("bossX", ""), ("bossY", ""), ("bT1", ""), ("bT2", ""), ("bT3", ""), ("bL", "Frames that the boss keeps its second weapon"), ("bossKills", "")])
+    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", "")])
+    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "aim", "dotU", "ghostly", "leapU")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
+    arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
+    v.append(folder("Lists", [
+        arr("aug", len(AUGMENTS), "Stacks of each upgrade"), arr("augMax", len(AUGMENTS)), arr("syn", len(SYNERGIES), "1 when the synergy is open"),
+        arr("own", len(WEAPONS), "1: the hero has the weapon"), arr("ownAb", len(SPELLS), "1: the hero has the ability"), arr("cId cBase cCd cRng cSpl", len(WEAPONS)),
+        arr("eType eHp eDmg eW eEs eAr eKind eFly", len(ROWS)), arr("rowOf", 228, "A unit type's row in the enemy lists"), arr("eliteOf", 228, "A unit type's elite"), arr("heavy", 228, "1: comes in small packs"),
+        arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("sW sE sCd sP", len(SPELLS)),
+        arr("kU kW kSp kSpCd kSpLen kAddCd kAddN kAddU kDash kHunts", len(BOSSES) + 1), arr("pX pY pKind pState", len(world["pois"])), arr("rX rY rK rA", len(world["rocks"])), arr("rUnit rN rEvery rAmount", len(ROCKS)),
+        arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("node", len(world["nodes"]), "Spawn points"),
+    ]))
+    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in (("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160))]))
+    return folder("Variables", v)

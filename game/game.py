@@ -1,0 +1,63 @@
+"""Puts the game's triggers together and writes triggers.json. With test=True, the map also shows its state to the game test tool."""
+from rules import *
+import parts, cycle
+
+POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
+STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
+         "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW").split()
+
+
+def mirror(world):
+    """Death counts of Players 10 and 11 that show the variables to the test tool."""
+    m = {("P11", 100 + i): n for i, n in enumerate(STATE)}
+    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P10", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES),
+            ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
+    for p, base, name, items in rows:
+        for i in items:
+            assert (p, base + i) not in m and base + i < 228, (name, i)
+            m[p, base + i] = "%s[%d]" % (name, i)
+    return m
+
+
+def test_hooks(world):
+    D = lambda u: val("deaths", unit=u, player="P11")
+    commands = trig("Commands of the test tool", [cond("deaths", player="P11", cmp="AtLeast", n=1, unit=90)],
+                    If(cmp(D(90), "==", 1), [goto(L_STEP, D(91), D(92)), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP)]),
+                    If(cmp(D(90), "==", 2), [run("Apply the night"), run("Open the keys"), put("flagsWas", 99), setup("hero", "hp", "hMax"), setup("hero", "energy", 200)]),
+                    If(cmp(D(90), "==", 3), run("Loot")),
+                    [If(cmp(D(90), "==", 10 + i), put(n, D(91))) for i, n in enumerate(POKE)], act("setdeaths", mod="SetTo", n=0, unit=90, player="P11"),
+                    comment="Deaths of Player 11 for unit 90: 1 moves the hero, 2 applies and heals, 3 opens a crate, 10 and up set a variable.")
+    return commands, trig("State for the test tool", [], [act("setdeaths", mod="SetTo", n=e, unit=u, player=p) for (p, u), e in mirror(world).items()])
+
+
+def in_order(triggers):
+    """A trigger that another one runs comes before it."""
+    by_name, out, seen = {t["name"]: t for t in triggers}, [], set()
+
+    def runs(x):
+        if isinstance(x, dict):
+            if x.get("type") == "act.runtrigger":
+                yield x["args"]["trigger"]
+            x = list(x.values())
+        if isinstance(x, list):
+            for v in x:
+                yield from runs(v)
+
+    def visit(n):
+        if n not in seen:
+            seen.add(n)
+            for m in runs(by_name[n]):
+                visit(m)
+            out.append(by_name[n])
+    for n in by_name:
+        visit(n)
+    return out
+
+
+def build(world, path, test=False):
+    defs = [variables(world), folder("Parts", in_order(parts.definitions(world)))]
+    cyc = cycle.every(world)
+    if test:
+        first, last = test_hooks(world)
+        cyc = [first] + cyc + [last]
+    dump(path, defs, parts.start(world), cyc)

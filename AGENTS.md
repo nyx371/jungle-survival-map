@@ -19,3 +19,4 @@
 - The site is both a design/planning page and source browser for the Jungle Commandos StarCraft map.
 - Keep Home/System visuals mobile-friendly and readable.
 - Prefer concrete gameplay diagrams, symbols, and visual callouts over plain text when explaining key systems.
+- The map is generated: edit `game/*.py`, build with `game/build.py`, test with `game/test_game.py`, and then copy the release build to `map/`. See `game/README.md`.

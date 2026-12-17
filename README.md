@@ -1,75 +1,31 @@
-# Jungle Commandos Map
+# Jungle Commandos
 
-Tactical co-op Ghost survival map concept for StarCraft/euddraft/epScript.
+A StarCraft: Remastered survival map. You are one Ghost with one Beacon in a hostile jungle. Keep the Beacon lit for ten nights.
 
-Players survive five escalating nights in the jungle by continuously mining minerals and vespene gas, crafting weapons, building lighted safe pockets, and fighting evolving Zerg-based mobs.
+- Site: <https://nyx371.github.io/jungle-survival-map/>
+- Map: [`map/Jungle Commandos.scx`](map/Jungle%20Commandos.scx). Put it in the StarCraft maps folder and start it with Use Map Settings.
 
-## Live site
+The map is for one player now. Co-op for up to five is planned.
 
-<https://nyx371.github.io/jungle-survival-map/>
+## What is in the repository
 
-## Current focus
+| Path | What it is |
+| --- | --- |
+| `map/Jungle Commandos.scx` | The built map, ready to play |
+| `map/Jungle Commandos/` | The StarDraft project: open `project.stardraft` to see and edit the triggers |
+| `game/` | The Python files that write the project, its tests and the playing bot: see [`game/README.md`](game/README.md) |
+| `docs/` | Design and system notes |
+| `snd/`, `assets/`, `data/`, `index.html` | Sounds and the site |
 
-This repo currently contains:
+`map/` is written by `game/build.py`. A change made in StarDraft is lost at the next build, so a lasting change belongs in `game/`.
 
-- a static GitHub Pages design site
-- gameplay loop and feature documentation
-- a code systems architecture map
-- a compiling epScript/euddraft project for the main gameplay systems
+## Docs
 
-The epScript source now compiles and builds cleanly end-to-end (`onPluginStart`/`beforeTriggerExec` across all systems) via `check-syntax.bat` / `jc.eds`, with a first working vertical slice: per-player hero creation and tracking, resource node placeholder replacement, a mining-order workaround with visual feedback, and debug screen output. Most individual systems still have real gameplay logic left as TODOs (see `docs/backlog.md`).
+- [`docs/gameplay-loop.md`](docs/gameplay-loop.md): how the game plays
+- [`docs/code-systems-map.md`](docs/code-systems-map.md): how it is built
 
-## Important docs
-
-- [`docs/gameplay-loop.md`](docs/gameplay-loop.md)
-- [`docs/implementation-plan.md`](docs/implementation-plan.md)
-- [`docs/code-systems-map.md`](docs/code-systems-map.md)
-- [`docs/important-systems.md`](docs/important-systems.md)
-- [`docs/backlog.md`](docs/backlog.md)
-- [`docs/dat-allocation-notes.md`](docs/dat-allocation-notes.md)
-
-## Source layout
-
-```text
-src/
-  main.eps
-  core/
-    constants.eps
-    dat_registry.eps
-    utils.eps
-  systems/
-    players.eps
-    day_night.eps
-    resources.eps
-    critters.eps
-    companions.eps
-    weapons.eps
-    upgrades.eps
-    abilities.eps
-    structures.eps
-    lights.eps
-    mobs.eps
-    mob_evolution.eps
-    menus.eps
-    transfers.eps
-    camera.eps
-    victory.eps
-```
-
-## Local preview
-
-Serve the static site locally:
+## Local preview of the site
 
 ```bash
-python3 -m http.server 8000
-```
-
-Then open <http://localhost:8000>.
-
-## epScript build check
-
-`check-syntax.bat` compiles `src/main.eps` through euddraft against an isolated copy of the source map (never the live one) and reports a clean build or the first compile/runtime error:
-
-```bash
-./check-syntax.bat
+python -m http.server 8000
 ```

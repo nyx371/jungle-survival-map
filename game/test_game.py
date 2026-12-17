@@ -1,0 +1,757 @@
+"""Checks each part of the map in the game test tool (GAME_TEST_TOOL).
+
+    python test_game.py <map built with --test> [name ...]
+"""
+import json, math, os, sys, traceback
+from concurrent.futures import ThreadPoolExecutor
+from harness import *
+
+TESTS = []
+MAP = sys.argv[1]
+W = json.load(open(os.path.join(os.path.dirname(MAP), "..", "world.json")))
+CAMP = W["camp"]
+
+
+def test(f):
+    TESTS.append(f)
+    return f
+
+
+def eq(a, b, what):
+    assert a == b, "%s: %s, not %s" % (what, a, b)
+
+
+def ok(c, what):
+    assert c, what
+
+
+class Play(Game):
+    def __init__(self, weapon=1, seed=1):
+        super().__init__(MAP, seed)
+        self.begin(weapon)
+
+    def purse(self, m=None, e=None):
+        if m is not None:
+            self("set_player", slot=0, minerals=m, gas=e)
+        r = next(q for q in self("players")["players"] if q.get("slot", q.get("player")) == 0)
+        return r["minerals"], r["gas"]
+
+    def of(self, player, type_):
+        return [u for u in self.units(player) if u["type"] == type_]
+
+    def put(self, type_, dx, dy=0, player=6):
+        h = self.hero()
+        old = {u["id"] for u in self.units(player)}
+        # Where a cliff is in the way, the first free place around the hero.
+        for x, y in [(dx, dy), (-dx, dy), (dx, -dy), (-dx, -dy), (dy, dx), (dy, -dx), (0, 120), (0, -120), (120, 0), (-120, 0)]:
+            r = self.spawn(unit=type_, player=player, x=h["x"] + x, y=h["y"] + y)
+            if r.get("ids"):
+                return [u for u in self.units(player) if u["id"] not in old][0]
+        ok(False, "spawn %d: %s" % (type_, r))
+
+    def jump_near(self, x, y, r=110):
+        """The hero to a free place about r from x, y."""
+        for dx, dy in [(0, r), (0, -r), (r, 0), (-r, 0), (r, r), (-r, r), (r, -r), (-r, -r)]:
+            self.jump(x + dx, y + dy)
+            h = self.hero()
+            if abs(h["x"] - x - dx) + abs(h["y"] - y - dy) < 60:
+                return
+        ok(False, "no free place at %d, %d" % (x, y))
+
+    def unit(self, id_):
+        return next((u for u in self.units() if u["id"] == id_), None)
+
+    def clear(self):
+        for p in (6, 7):
+            for u in self.units(p):
+                if u["type"] != NEST["u"]:
+                    self("remove", id=u["id"])
+
+    def still(self, n, health=True):
+        """Steps with a hero that nothing can kill."""
+        for _ in range(n // 10):
+            self.step(10)
+            if health:
+                self.command(2)
+
+
+@test
+def first_weapon():
+    for k, w in enumerate(START_WEAPONS, 1):
+        g = Play(k)
+        eq(g.state("started", "menu", "c"), {"started": 1, "menu": 0, "c": w}, "start with " + WEAPONS[w]["name"])
+        eq(g.hero()["hp"], HERO_HP, "hit points")
+        eq(g.get("nestN"), 5, "nests")
+        eq(len(g.of(5, BEACON)), 1, "the Beacon")
+        eq(g.of(5, BEACON)[0]["hp"], BEACON_HP, "the Beacon's hit points")
+        g.close()
+
+
+@test
+def mining():
+    for kind, r in enumerate(ROCKS):
+        g = Play()
+        i = next(i for i, q in enumerate(W["rocks"]) if q["kind"] == kind)
+        m = g.purse()[0]
+        g.jump(W["rocks"][i]["x"] + 24, W["rocks"][i]["y"] + 24)
+        hp = g.hero()["hp"]
+        for _ in range(24 + r["every"] * 3):
+            g.step(1)
+            for u in g.units(6) + g.units(7):
+                if u["type"] != NEST["u"]:
+                    g("remove", id=u["id"])
+        n = r["amount"] - g.get("rA[%d]" % i)
+        ok(2 <= n <= 4, "%s: %d chops" % (r["name"], n))
+        ok(g.purse()[0] - m >= n * r["n"], "minerals from the " + r["name"])
+        if kind == 4:
+            ok(g.hero()["hp"] < hp, "the volcanic rock burns")
+        g.close()
+    g = Play()
+    q = W["rocks"][0]
+    g.jump(q["x"] + 24, q["y"] + 24)
+    g.step(16 * 13)
+    eq(g.get("rA[0]"), 0, "an empty rock")
+    ok(not [u for u in g.of(11, ROCKS[q["kind"]]["u"]) if abs(u["x"] - q["x"]) + abs(u["y"] - q["y"]) < 60], "the empty rock is gone")
+    g.close()
+
+
+@test
+def weapons_hurt():
+    for i, w in enumerate(WEAPONS):
+        g = Play()
+        g.poke("c", i)
+        g.command(2)
+        g.step(4)
+        eq(g.get("wId"), w["id"], "entry of " + w["name"])
+        for t in (ULTRA, GUARD):
+            u = g.put(t, 80)
+            for _ in range(14):
+                g.step(10)
+                g.command(2)
+            v = g.unit(u["id"])
+            ok(v is None or v["hp"] < u["hp"], "%s does not hurt unit %d" % (w["name"], t))
+            print("   %-22s on unit %-3d %.0f damage a second" % (w["name"], t, (u["hp"] - (v["hp"] if v else 0)) / 6))
+            if v:
+                g("remove", id=u["id"])
+        g.close()
+
+
+@test
+def no_friendly_fire():
+    for k in ("riot", "demo"):
+        g = Play()
+        g.poke("c", [w["key"] for w in WEAPONS].index(k))
+        g.poke("aug[%d]" % AUG["boom"], 3)
+        g.command(2)
+        g.step(30)
+        b = g.of(5, BEACON)[0]
+        u = g.spawn(unit=ULTRA, player=6, x=b["x"], y=b["y"] + 75)["ids"][0]
+        g("set_unit", id=b["id"], hp=1500)
+        for _ in range(20):
+            g("set_unit", id=u, hp=300)
+            g.step(6)
+        ok(g.get("shots") > 2, "the hero shoots")
+        ok(g.unit(b["id"])["hp"] >= 1500, "%s hurts the Beacon" % k)
+        g.close()
+
+
+@test
+def spells():
+    for i, w in enumerate(SPELLS):
+        g = Play()
+        k = SLOT_KEYS[w["slot"]]
+        if w["slot"] == 0:
+            g.poke("c", i)
+        if w["slot"] == 1:
+            g.poke("abil", i)
+        g.command(2)
+        g.step(40)
+        eq(g.get("sp[%d]" % w["slot"]), i, "the spell on " + k)
+        u = g.put(ULTRA, 120)
+        g("set_unit", id=u["id"], hp=320)
+        e = g.hero()["energy"]
+        g("set_unit", id=g.hero()["id"], hp=65 if w["name"] == "Emergency Medburst" else 110)
+        if w["cast"] in ("now", "here"):
+            g.button(k)
+        elif w["cast"] == "unit":
+            g.cast(k, target=u["id"])
+        else:
+            g.cast(k, u["x"], u["y"])
+        best = wait = top = 0
+        for _ in range(30):
+            g.step(4)
+            best = max(best, e - g.hero()["energy"])
+            wait = max(wait, g.get("cd[%d]" % w["slot"]))
+            top = max(top, g.hero()["hp"])
+        ok(best >= w["energy"] - 12, "%s costs %d of %d" % (w["name"], best, w["energy"]))
+        ok(wait > (w["cd"] - 2) * SEC, w["name"] + " has no cooldown")
+        v = g.unit(u["id"])
+        lost = 320 - (v["hp"] if v else 0)
+        if w["pct"]:
+            ok(lost > 20, "%s hurts %d" % (w["name"], lost))
+        if w["name"] == "Emergency Medburst":
+            ok(top >= 110, "Medburst heals")
+        print("   %-20s energy %d, damage %d" % (w["name"], best, lost))
+        # While it is on cooldown it does nothing.
+        e = g.hero()["energy"]
+        if w["cast"] in ("now", "here") and g.get("cd[%d]" % w["slot"]) > 20:
+            g.button(k)
+            g.step(6)
+            ok(g.hero()["energy"] >= e, w["name"] + " works twice")
+        g.close()
+
+
+@test
+def heal_and_speed():
+    g = Play()
+    g("set_unit", id=g.hero()["id"], hp=40)
+    g.step(2)
+    g.press("H")
+    ok(g.hero()["hp"] >= 40 + 41, "Heal: %d" % g.hero()["hp"])
+    ok(g.get("cdH") > 300, "Heal's cooldown")
+    g.press("Q")
+    eq(g.get("dashT") > 60, True, "Speed")
+    h = g.hero()
+    g.go(h["x"], h["y"] + 500)
+    g.step(60)
+    fast = g.hero()["y"] - h["y"]
+    g.step(60)
+    h = g.hero()
+    g.go(h["x"], h["y"] - 500)
+    g.step(60)
+    slow = h["y"] - g.hero()["y"]
+    ok(fast > slow * 1.35, "fast %d, slow %d pixels" % (fast, slow))
+    g.close()
+
+
+@test
+def menus():
+    g = Play()
+    for k, m in (("V", 2), ("1", 3), ("9", 2), ("2", 4), ("9", 2), ("9", 0), ("B", 5), ("9", 0)):
+        g.button(k)
+        g.step(4)
+        eq(g.get("menu"), m, "menu after " + k)
+    for k, m in (("V", 2), ("1", 3), ("9", 2), ("9", 0)):
+        g.press(k)
+        eq(g.get("menu"), m, "menu after the key " + k)
+    g.close()
+
+
+@test
+def crafting():
+    g = Play()
+    for n, (menu, items, name) in enumerate((("1", WEAPONS, "c"), ("2", [SPELLS[i] for i in ABILITIES], "abil"))):
+        for i, w in enumerate(items):
+            if name == "c" and i == 4:
+                continue
+            g.purse(0, 0)
+            g.button("V"); g.button(menu); g.button(str(i + 1))
+            g.step(4)
+            want = i if name == "c" else ABILITIES[i]
+            ok(g.get(name) != want, w["name"] + " for nothing")
+            g.button("9"); g.button("9")
+            g.purse(w["m"], w["e"])
+            g.button("V"); g.button(menu); g.button(str(i + 1))
+            g.step(4)
+            eq(g.get(name), want, "crafted " + w["name"])
+            eq(g.purse(), (0, 0), "paid for " + w["name"])
+            eq(g.get("menu"), 0, "the menu is shut")
+    g.purse(1000, 1000)
+    d = g.get("wDmg")
+    g.button("V")
+    for _ in range(3):
+        g.button("3")
+        g.step(3)
+    eq(g.get("tune"), 3, "tuned")
+    ok(g.get("wDmg") > d, "tuning adds damage")
+    g.close()
+
+
+@test
+def building():
+    for i, s in enumerate(STRUCTURES, 1):
+        g = Play()
+        g.purse(1000, 1000)
+        before = len(g.of(5, s[1]))
+        g.button("B")
+        g.button(str(i))
+        g.step(6)
+        eq(len(g.of(5, s[1])), before + (2 if s[0] == "mine" else 1), s[2])
+        u = g.of(5, s[1])[0]
+        eq(u["hp"], s[8], s[2] + " hit points")
+        eq(g.purse(), (1000 - s[3], 1000 - s[4]), "paid for " + s[2])
+        if s[0] == "turret":
+            e = g.put(HYDRA, 60, 150)
+            g.step(72)
+            v = g.unit(e["id"])
+            ok(v is None or v["hp"] < e["hp"], "the turret shoots")
+        g.close()
+    g = Play()
+    g("set_unit", id=g.of(5, BEACON)[0]["id"], hp=500)
+    g.purse(40, 0)
+    g.button("B"); g.button("6"); g.step(4)
+    ok(g.of(5, BEACON)[0]["hp"] >= 795, "the repair")
+    g.close()
+
+
+@test
+def essence_and_draft():
+    g = Play()
+    g.jump(CAMP[0], CAMP[1] + 700)
+    g.poke("bank", g.get("need") - 1)
+    u = g.put(LING, 60)
+    g("set_unit", id=u["id"], hp=1)
+    g.step(40)
+    ok(g.purse()[1] >= 2, "essence from a kill: %d" % g.purse()[1])
+    eq(g.get("points"), 1, "a draft")
+    g.step(10)
+    a = [g.get("a%d" % i) for i in (1, 2, 3)]
+    eq(len(set(a)), 3, "three different upgrades")
+    g.button("T")
+    g.step(4)
+    eq(g.get("menu"), 1, "the draft is open")
+    g.step(20)
+    g.shot(os.path.join(os.path.dirname(MAP), "draft.png"))
+    g.button("2")
+    g.step(4)
+    eq(g.get("aug[%d]" % a[1]), 1, "the upgrade")
+    eq((g.get("points"), g.get("menu")), (0, 0), "the draft is done")
+    g.close()
+
+
+@test
+def upgrades():
+    """Each upgrade changes what it says."""
+    g = Play()
+    base = g.state("wDmg", "wCd", "wRng", "hMax", "sMax", "power")
+    for k, field, up_ in (("dmg", "wDmg", 1), ("rate", "wCd", -1), ("range", "wRng", 1), ("vita", "hMax", 1), ("plate", "sMax", 1), ("amp", "power", 1)):
+        g.poke("aug[%d]" % AUG[k], 3)
+        g.command(2)
+        g.step(3)
+        ok((g.get(field) - base[field]) * up_ > 0, "%s: %s from %d to %d" % (k, field, base[field], g.get(field)))
+    g.close()
+    for k in ("siphon", "static", "over", "scav", "boom"):
+        g = Play()
+        g.poke("aug[%d]" % AUG[k], 5 if k != "boom" else 4)
+        g.command(2)
+        us = [g.put(LING, 60 + 8 * i, 10 * i) for i in range(4)] + [g.put(ULTRA, 90, -40)]
+        g("set_unit", id=g.hero()["id"], hp=70)
+        m, e = g.purse()
+        g.step(90)
+        gone = sum(g.unit(u["id"]) is None for u in us)
+        print("   %-8s hp %s, %d of 5 dead, minerals +%d" % (k, (g.hero() or {}).get("hp"), gone, g.purse()[0] - m))
+        ok(gone > 0, k)
+        g.close()
+
+
+@test
+def synergy():
+    for i, (n, a, b, _) in enumerate(SYNERGIES):
+        g = Play()
+        g.poke("aug[%d]" % AUG[a], 2)
+        g.poke("aug[%d]" % AUG[b], 1)
+        g.poke("points", 1)
+        g.step(12)
+        g.button("T")
+        for _ in range(400):
+            q = [g.get("a%d" % j) for j in (1, 2, 3)]
+            if AUG[b] in q:
+                break
+            g.purse(0, 8)
+            g.button("7")
+            g.step(2)
+        g.button(str(q.index(AUG[b]) + 1))
+        g.step(4)
+        eq(g.get("syn[%d]" % i), 1, n)
+        g.close()
+
+
+@test
+def the_day_goes_round():
+    g = Play()
+    g.phase(1)
+    eq(g.get("phase"), 1, "dusk")
+    g.phase(2)
+    eq((g.get("phase"), g.get("night")), (2, 1), "night")
+    for _ in range(30):
+        g.step(20)
+        g.command(2)
+    ok(g.get("foeN") > 0 or g.get("kills") > 0, "the horde comes")
+    g.phase(3)
+    eq((g.get("phase"), g.get("night")), (3, 2), "dawn")
+    eq(g.get("points"), 1, "a draft for the night")
+    g.step(DAWN + 12 * 24)
+    eq(g.get("phase"), 0, "the next day")
+    eq(len(g.units(6)), 0, "the sun took the horde")
+    ok(g.get("crateOn") == 1, "the supply drop of day 2")
+    g.jump(g.get("crateX"), g.get("crateY"))
+    g.step(12)
+    eq(g.get("crateOn"), 0, "the crate is open")
+    g.close()
+
+
+@test
+def light_and_dark():
+    g = Play()
+    g.phase(2)
+    eq(g.get("dark"), 0, "light at the Beacon")
+    g.jump(W["nodes"][0] % 256 * 32, W["nodes"][0] // 256 * 32)
+    x, y = g.hero()["x"], g.hero()["y"]
+    g.step(16)
+    eq(g.get("dark"), 1, "dark in the jungle")
+    g.step(240)
+    ok(g.get("dread") > 300, "the dark fills the hero")
+    ok(g.get("bright") < 18, "the screen is dark")
+    h = g.hero()
+    g.put(LAMP, 90, 0, 5)
+    g.step(240)
+    eq((g.get("dark"), g.get("dread")), (0, 0), "a pylon makes light")
+    g.close()
+
+
+@test
+def rewind():
+    g = Play()
+    g.poke("abil", SPELL["Rewind"])
+    g.command(2)
+    g.step(90)
+    a = g.hero()
+    g.go(a["x"] + 400, a["y"] + 60)
+    g.step(60)
+    b = g.hero()
+    ok(b["x"] - a["x"] > 150, "the hero walked")
+    g("set_unit", id=b["id"], hp=70)
+    g.button("R")
+    g.step(4)
+    c = g.hero()
+    ok(abs(c["x"] - a["x"]) < 60, "it is back at the old place: %d, %d, %d" % (a["x"], b["x"], c["x"]))
+    ok(c["hp"] >= HERO_HP - 2, "with the old hit points")
+    g.close()
+
+
+@test
+def stasis():
+    g = Play()
+    g("set_unit", id=g.hero()["id"], hp=12)
+    g.step(4)
+    ok(g.get("stasT") > 0, "it starts")
+    u = [g.put(LING, 60, 20 * i) for i in range(4)]
+    g.step(60)
+    ok(g.hero() and g.hero()["hp"] > 20, "nothing hurts the hero")
+    g.step(90)
+    eq(g.get("stasT"), 0, "it ends")
+    ok(g.get("stasCd") > 200 * SEC, "and it needs time")
+    low = 100
+    for _ in range(12):
+        g.put(LING, 40, 0)
+        g("set_unit", id=g.hero()["id"], hp=100)
+        g.step(12)
+        low = min(low, g.hero()["hp"])
+    ok(low < 100, "the hero can be hurt again")
+    g.close()
+
+
+@test
+def elites_jump():
+    for dodge in (0, 1):
+        g = Play()
+        u = g.put(54, 220, 0)
+        g("set_unit", id=g.hero()["id"], hp=HERO_HP)
+        for _ in range(60):
+            g.step(1)
+            if g.get("leapW"):
+                break
+        ok(g.get("leapW") > 0, "it crouches")
+        if dodge:
+            h = g.hero()
+            g.go(h["x"] - 300, h["y"])
+        g.step(26)
+        eq(g.get("bleedT") > 0, not dodge, "the hero bleeds, dodge %d" % dodge)
+        if not dodge:
+            g.button("H")
+            g.step(3)
+            eq(g.get("bleedT"), 0, "Heal stops it")
+        g.close()
+
+
+@test
+def critters():
+    g = Play()
+    c = g.put(CRITTER, 130, 0, 11)
+    e = g.purse()[1]
+    g.step(60)
+    v = g.unit(c["id"])
+    h = g.hero()
+    ok(abs(v["x"] - h["x"]) > 170, "it flees")
+    g.command(2)
+    g.cast("D", v["x"], v["y"])
+    g.step(50)
+    v = g.unit(c["id"])
+    g.go(v["x"], v["y"])
+    for _ in range(30):
+        g.step(6)
+        if g.get("hunted"):
+            break
+    eq(g.get("hunted"), 1, "harvested")
+    ok(g.purse()[1] - e >= 11, "essence of the hunt")
+    g.close()
+
+
+def open_place(g, x, y):
+    """Jumps there, kills the guards and stands on it."""
+    g.jump(x, y + 60)
+    for _ in range(60):
+        g.step(10)
+        g.command(2)
+        for u in g.units(7) + g.units(6):
+            if math.hypot(u["x"] - x, u["y"] - y) < 900:
+                g("remove", id=u["id"])
+    g.jump(x, y + 50)
+    g.step(20)
+
+
+@test
+def rescue():
+    g = Play()
+    for i, p in enumerate(W["pois"][:5]):
+        g.jump(p["x"], p["y"] + 60)
+        g.step(40)
+        ok(len(g.units(7)) > 5, "guards at " + COMPANIONS[i]["name"])
+        open_place(g, p["x"], p["y"])
+        eq(g.get("rescued"), i + 1, "rescued " + COMPANIONS[i]["name"])
+        ok(g.of(5, COMPANIONS[i]["u"]), COMPANIONS[i]["name"] + " fights for you")
+    g.jump(CAMP[0], CAMP[1] + 200)
+    g.step(700)
+    far = [u for u in g.units(5) if u["type"] in [c["u"] for c in COMPANIONS] and math.hypot(u["x"] - CAMP[0], u["y"] - CAMP[1]) > 900]
+    print("   %d companions are still on the way" % len(far))
+    g.close()
+
+
+@test
+def crates():
+    g = Play()
+    for i, p in enumerate(W["pois"][5:], 1):
+        open_place(g, p["x"], p["y"])
+        eq(g.get("poiN"), i, "crates open")
+    print("  ", {n: g.get(n) for n in ["own[%d]" % i for i in range(8)] + ["ownAb[%d]" % i for i in ABILITIES]}, g.purse())
+    g.close()
+
+
+@test
+def gates():
+    g = Play()
+    x, y = W["gates"][2]
+    open_place(g, x, y + 20)
+    eq(g.get("gateAt"), 2, "at the gate")
+    g.purse(0, 0)
+    g.button("E"); g.step(4)
+    eq(g.get("gOn[2]"), 0, "a gate for nothing")
+    g.purse(50, 20)
+    g.button("E"); g.step(4)
+    eq(g.get("gOn[2]"), 1, "the gate is awake")
+    g.button("E"); g.step(6)
+    eq(g.get("menu"), 6, "the travel menu")
+    g.button("1")
+    g.step(10)
+    h = g.hero()
+    ok(math.hypot(h["x"] - W["gates"][0][0], h["y"] - W["gates"][0][1]) < 160, "home")
+    g.close()
+
+
+@test
+def nests():
+    g = Play()
+    n = next(u for u in g.units(7) if u["type"] == NEST["u"])
+    g.jump_near(n["x"], n["y"])
+    seen = 0
+    for _ in range(25):
+        g.step(10)
+        g.command(2)
+        seen = max(seen, len(g.units(6)))
+    ok(seen > 0, "the nest spawns")
+    g("set_unit", id=n["id"], hp=2) if g.unit(n["id"]) else None
+    h = g.hero()
+    for _ in range(30):
+        g.step(10)
+        g.command(2)
+    eq(g.get("nestsDown"), 1, "the nest is gone")
+    eq(g.get("nestN"), 4, "nests left")
+    g.close()
+
+
+@test
+def death():
+    g = Play()
+    g.jump(CAMP[0] + 500, CAMP[1])
+    g.step(4)
+    g.purse(100, 40)
+    h = g.hero()
+    g("kill", id=h["id"])
+    g.step(30)
+    eq(g.purse(), (50, 20), "half is lost")
+    g.step(8 * 24)
+    ok(g.hero(), "the hero is back")
+    eq(g.hero()["hp"], HERO_HP, "hit points")
+    g.jump(h["x"], h["y"] + 20)
+    g.step(10)
+    eq(g.purse(), (100, 40), "picked up again")
+    g.close()
+
+
+@test
+def bosses():
+    for i, b in enumerate(BOSSES, 1):
+        g = Play(3)
+        g.phase(2, night=b["night"])
+        g.step(4)
+        eq(g.get("bossK"), i, "boss of night %d" % b["night"])
+        u = g.of(7, b["u"])
+        eq(len(u), 1, b["name"])
+        eq(g.get("bossMax"), b["hp"], "hit points")
+        sp = 0
+        for _ in range(190):
+            if sp:
+                break
+            g.step(10)
+            g.command(2)
+            h, v = g.hero(), g.unit(u[0]["id"])
+            if h and v and math.hypot(h["x"] - v["x"], h["y"] - v["y"]) < 300 and not sp:
+                sp = 1
+                g("view", x=(h["x"] + v["x"]) // 2, y=(h["y"] + v["y"]) // 2, center=True)
+                g.step(8)
+                g.shot(os.path.join(os.path.dirname(MAP), "boss%d.png" % i))
+        ok(sp, b["name"] + " does not come")
+        p = g.get("points")
+        if g.unit(u[0]["id"]):
+            g("kill", id=u[0]["id"])
+        g.step(6)
+        eq((g.get("bossK"), g.get("bossKills")), (0, 1), "the boss is down")
+        ok(g.get("points") >= 2, "two drafts")
+        g.close()
+
+
+@test
+def the_contact_watches():
+    g = Play()
+    g.phase(2, night=3)
+    for _ in range(80):
+        g.step(10)
+        g.command(2)
+        g.clear()
+        if g.of(11, CONTACT):
+            break
+    u = g.of(11, CONTACT)
+    eq(len(u), 1, "the contact")
+    g("view", x=g.hero()["x"], y=g.hero()["y"], center=True)
+    g.step(8)
+    g.shot(os.path.join(os.path.dirname(MAP), "contact.png"))
+    g.step(130)
+    eq(len(g.of(11, CONTACT)), 0, "it is gone")
+    g.close()
+
+
+@test
+def every_enemy():
+    """Each enemy comes to the hero and does something."""
+    for r in ROWS[1:]:
+        if r["kind"] > 1:
+            continue
+        if r["u"] == DRONE:
+            continue
+        g = Play()
+        g.jump(CAMP[0], CAMP[1] + 480)
+        for i in range(1 if r["hp"] > 110 else 5):
+            u = g.put(r["u"], 150, 40 + 20 * i)
+        hp = HERO_HP
+        hurt_ = 0
+        for _ in range(26):
+            g.step(10)
+            h = g.hero()
+            for v in g.units(6):            # it lives long enough to show what it does
+                g("set_unit", id=v["id"], hp=r["hp"])
+            if not h:
+                hurt_ = 1
+                break
+            hurt_ = hurt_ or h["hp"] < hp - 1
+            g("set_unit", id=h["id"], hp=HERO_HP)
+        ok(hurt_ or r["dmg"] == 0, "%s does nothing" % r["names"][0])
+        ok(g.get("kills") >= 0, "state")
+        g.close()
+
+
+@test
+def drones_eat_buildings():
+    g = Play()
+    g.phase(2)
+    g("kill", id=g.hero()["id"])
+    g.step(30)
+    g.spawn(unit=DRONE, player=6, x=CAMP[0], y=CAMP[1] + 420, count=3)
+    g.step(240)
+    ok(g.of(5, BEACON)[0]["hp"] < BEACON_HP, "the drones do nothing")
+    g.close()
+
+
+@test
+def win():
+    g = Play()
+    g.phase(2, night=10)
+    g.step(5)
+    g.poke("phT", 1)
+    g.step(80)
+    eq((g.get("over"), g.get("phase")), (0, 2), "the night waits for the boss")
+    g("kill", id=g.of(7, BOSSES[2]["u"])[0]["id"])
+    g.step(100)
+    eq(g.get("over"), 1, "won")
+    g.step(60)
+    g.shot(os.path.join(os.path.dirname(MAP), "win.png"))
+    g.step(11 * 24)
+    s = g("status")
+    ok(s["victory"] != 0 or s["eud_halted"] is False and not s["running"], "victory: %s" % s)
+    g.close()
+
+
+@test
+def lose():
+    g = Play()
+    g("kill", id=g.of(5, BEACON)[0]["id"])
+    g.step(10)
+    eq(g.get("over"), 2, "lost")
+    g.step(12 * 24)
+    print("  ", g("status")["victory"])
+    g.close()
+
+
+@test
+def long_run():
+    """Two whole days with a hero that stands at the Beacon: no halt, no flood of units."""
+    g = Play(1, seed=7)
+    for _ in range(int((DAY * 2 + 70 * 24 * 2) / 50)):
+        g.step(50)
+        if g.get("points"):
+            g.button("T"); g.button("1")
+        if not g.hero():
+            g.step(200)
+    s = g("status")
+    ok(not s["eud_halted"], "the triggers stopped")
+    ok(len(g.units()) < 260, "%d units" % len(g.units()))
+    print("  ", g.state("night", "phase", "kills", "beaconHp", "drafts", "over"))
+    g.close()
+
+
+def one(f):
+    try:
+        f()
+        return f.__name__, None
+    except Exception as e:
+        return f.__name__, "%s\n%s" % (e, "".join(traceback.format_tb(e.__traceback__)[-2:]) if not isinstance(e, AssertionError) else "")
+
+
+if __name__ == "__main__":
+    todo = [f for f in TESTS if not sys.argv[2:] or f.__name__ in sys.argv[2:]]
+    bad = 0
+    with ThreadPoolExecutor(8) as pool:
+        for name, why in pool.map(one, todo):
+            bad += why is not None
+            print("ok  " if why is None else "BAD ", name, why or "", flush=True)
+    print("%d of %d passed" % (len(todo) - bad, len(todo)))
+    sys.exit(bad > 0)

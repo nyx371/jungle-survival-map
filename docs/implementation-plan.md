@@ -1,5 +1,7 @@
 # Jungle Commandos Implementation Plan
 
+> This page was written for the earlier epScript version. The map is now made with StarDraft triggers: see [`code-systems-map.md`](code-systems-map.md).
+
 ## Technical Direction
 
 Use epScript/euddraft for gameplay logic and DAT mutation. Use the GitHub Pages site as a human-readable balance dashboard fed by JSON exports.

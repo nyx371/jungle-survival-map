@@ -1,19 +1,59 @@
 [
   {
-    "label": "main.eps",
-    "path": "src/main.eps"
+    "label": "README.md",
+    "path": "game/README.md"
   },
   {
-    "label": "core/constants.eps",
-    "path": "src/core/constants.eps"
+    "label": "tables.py",
+    "path": "game/tables.py"
   },
   {
-    "label": "core/dat_registry.eps",
-    "path": "src/core/dat_registry.eps"
+    "label": "rules.py",
+    "path": "game/rules.py"
   },
   {
-    "label": "core/utils.eps",
-    "path": "src/core/utils.eps"
+    "label": "parts.py",
+    "path": "game/parts.py"
+  },
+  {
+    "label": "cycle.py",
+    "path": "game/cycle.py"
+  },
+  {
+    "label": "game.py",
+    "path": "game/game.py"
+  },
+  {
+    "label": "blocks.py",
+    "path": "game/blocks.py"
+  },
+  {
+    "label": "build.py",
+    "path": "game/build.py"
+  },
+  {
+    "label": "terrain.py",
+    "path": "game/terrain.py"
+  },
+  {
+    "label": "check_blocks.py",
+    "path": "game/check_blocks.py"
+  },
+  {
+    "label": "harness.py",
+    "path": "game/harness.py"
+  },
+  {
+    "label": "test_game.py",
+    "path": "game/test_game.py"
+  },
+  {
+    "label": "play.py",
+    "path": "game/play.py"
+  },
+  {
+    "label": "docs/code-systems-map.md",
+    "path": "docs/code-systems-map.md"
   },
   {
     "label": "docs/eudplib-trigger-notes.md",
@@ -22,69 +62,5 @@
   {
     "label": "docs/prior-map-eps-lessons.md",
     "path": "docs/prior-map-eps-lessons.md"
-  },
-  {
-    "label": "systems/abilities.eps",
-    "path": "src/systems/abilities.eps"
-  },
-  {
-    "label": "systems/camera.eps",
-    "path": "src/systems/camera.eps"
-  },
-  {
-    "label": "systems/critters.eps",
-    "path": "src/systems/critters.eps"
-  },
-  {
-    "label": "systems/companions.eps",
-    "path": "src/systems/companions.eps"
-  },
-  {
-    "label": "systems/day_night.eps",
-    "path": "src/systems/day_night.eps"
-  },
-  {
-    "label": "systems/lights.eps",
-    "path": "src/systems/lights.eps"
-  },
-  {
-    "label": "systems/menus.eps",
-    "path": "src/systems/menus.eps"
-  },
-  {
-    "label": "systems/mob_evolution.eps",
-    "path": "src/systems/mob_evolution.eps"
-  },
-  {
-    "label": "systems/mobs.eps",
-    "path": "src/systems/mobs.eps"
-  },
-  {
-    "label": "systems/players.eps",
-    "path": "src/systems/players.eps"
-  },
-  {
-    "label": "systems/resources.eps",
-    "path": "src/systems/resources.eps"
-  },
-  {
-    "label": "systems/structures.eps",
-    "path": "src/systems/structures.eps"
-  },
-  {
-    "label": "systems/transfers.eps",
-    "path": "src/systems/transfers.eps"
-  },
-  {
-    "label": "systems/upgrades.eps",
-    "path": "src/systems/upgrades.eps"
-  },
-  {
-    "label": "systems/victory.eps",
-    "path": "src/systems/victory.eps"
-  },
-  {
-    "label": "systems/weapons.eps",
-    "path": "src/systems/weapons.eps"
   }
 ]

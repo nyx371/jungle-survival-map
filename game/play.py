@@ -1,0 +1,324 @@
+"""A bot that plays the map in the game test tool, to balance the game and to find errors.
+
+    python play.py <map built with --test> [--seeds 1,2,3] [--minutes 45] [--shots folder] [-v]
+
+It plays like a careful beginner. By day it mines, hunts, opens places and burns nests; before dark it goes home, builds, and defends the Beacon.
+"""
+import argparse, math, os, random, sys
+from concurrent.futures import ThreadPoolExecutor
+from harness import *
+
+WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
+B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
+FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
+          "quest over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+
+
+class Bot:
+    def __init__(self, path, seed, minutes, verbose=False, shots=None):
+        self.g, self.r, self.seed, self.v, self.shots = Game(path, seed), random.Random(seed), seed, verbose, shots
+        self.w, self.limit = self.g.world, minutes * 60 * SEC
+        self.log, self.deaths, self.trouble, self.marks, self.tries = [], [], [], {}, {}
+        self.skip, self.low, self.first, self.fights = set(), 0, {}, {}
+
+    def read(self):
+        self.s = self.g.state(*FIELDS)
+        us = self.g.units()
+        self.h = next((u for u in us if u["player"] == 0 and u["type"] == GHOST), None)
+        self.foes = [u for u in us if u["player"] in (6, 7) and u["order"] != 0]
+        self.mine = [u for u in us if u["player"] == 5]
+        self.critters = [u for u in us if u["type"] == CRITTER and u["order"] != 0]
+        r = next(q for q in self.g("players")["players"] if q.get("slot", q.get("player")) == 0)
+        self.ore, self.gas = r["minerals"], r["gas"]
+
+    def dist(self, u, x=None, y=None):
+        return math.hypot(u["x"] - (self.h["x"] if x is None else x), u["y"] - (self.h["y"] if y is None else y))
+
+    def count(self, k):
+        return sum(u["type"] == B[k][1][1] for u in self.mine)
+
+    def mark(self, k):
+        self.marks.setdefault(k, round(self.s["clock"] / 1440, 1))
+
+    def menu(self, *keys):
+        for k in keys:
+            self.g.button(k)
+        self.g.step(2)
+        if self.g.get("menu") in (2, 3, 4, 5):
+            self.g.button("9")
+            if self.g.get("menu"):
+                self.g.button("9")
+
+    def draft(self):
+        g, s = self.g, self.s
+        if s["points"] and s["pickN"]:
+            if s["menu"] != 1:
+                g.button("T")
+            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * 8)
+            g.button(str(best))
+            return True
+
+    def shop(self):
+        """Buys one thing. At the Beacon, by the needs of the night."""
+        s = self.s
+        if s["dark"]:
+            return
+        home = self.dist(dict(x=CX, y=CY)) < 330
+        if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40:
+            self.menu("B", "6")
+            return True
+        if not s["abil"] and self.ore >= 110 and self.gas >= 60:
+            self.menu("V", "2", "1" if self.seed % 2 else "3")
+            self.mark("ability")
+            return True
+        if home and s["quest"] == 1 and self.ore >= 30:
+            self.menu("B", "1")
+            return True
+        want = min(8, s["night"])
+        if home and self.count("turret") < want and self.ore >= 90 and self.gas >= 20:
+            a = self.count("turret") * 2.4
+            self.walk(CX + 170 * math.cos(a), CY + 140 * math.sin(a), 60)
+            self.menu("B", "4")
+            self.mark("turret")
+            return True
+        if home and self.count("turret") >= 2 and self.count("wall") < min(10, s["night"] * 2) and self.ore >= 60:
+            a = self.count("wall") * .9
+            self.walk(CX + 330 * math.cos(a), CY + 260 * math.sin(a), 70)
+            self.menu("B", "2")
+            return True
+        if self.gas >= 100 + 30 * s["fed"] and s["fed"] <= s["night"] and s["night"] > 1:
+            self.menu("V", "4")
+            self.mark("fed")
+            return True
+        if self.gas >= 130 + 45 * s["protos"]:
+            self.menu("V", "5")
+            return True
+        if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 15 + 18 * s["tune"]:
+            self.menu("V", "3")
+            self.mark("tune")
+            return True
+
+    def walk(self, x, y, n):
+        for _ in range(n // 12):
+            h = self.g.hero()
+            if not h or math.hypot(h["x"] - x, h["y"] - y) < 30:
+                return
+            self.g.go(x, y)
+            self.g.step(12)
+
+    def fight(self):
+        s, g, h = self.s, self.g, self.h
+        near = sorted((u for u in self.foes if self.dist(u) < 280), key=self.dist)
+        if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
+            g.button("H")
+            return True
+        if not near:
+            return
+        e, big = h["energy"], next((u for u in near if u["type"] in [b["u"] for b in BOSSES]), None)
+        t = big or near[0]
+        q, crowd = SPELLS[s["sp[0]"]], len([u for u in near if self.dist(u) < 200])
+        if not s["cd[0]"] and e >= q["energy"] + 5 and (crowd >= 3 or big or t["hp"] > 10 * s["wDmg"]):
+            if q["cast"] == "now":
+                g.button("C")
+            elif q["cast"] == "unit":
+                g.cast("C", target=t["id"])
+            else:
+                g.cast("C", t["x"], t["y"])
+            g.step(8)
+            return True
+        if s["abil"] and not (SPELLS[s["abil"]]["name"] == "Rewind" and s["hpNow"] > s["hMax"] * .4) and not s["cd[1]"] and e >= 55 and (crowd >= 5 or big or s["hpNow"] < s["hMax"] * .55):
+            a = SPELLS[s["abil"]]
+            if a["cast"] == "point":
+                g.cast("R", t["x"], t["y"])
+            else:
+                g.button("R")
+            g.step(8)
+            return True
+        if not s["cd[2]"] and e >= 25 and crowd >= 4 and s["hpNow"] < s["hMax"] * .6 and not big:
+            g.cast("D", t["x"], t["y"])
+            g.step(6)
+            return True
+        # A step back from strong enemies.
+        if s["hpNow"] < s["hMax"] * .35 and crowd:
+            a = math.atan2(h["y"] - t["y"], h["x"] - t["x"]) + self.r.uniform(-.6, .6)
+            g.go(h["x"] + 150 * math.cos(a), h["y"] + 150 * math.sin(a))
+            g.step(14)
+            return True
+
+    def goal(self):
+        s, w = self.s, self.w
+        home = ("home", CX, CY + 130)
+        away = self.dist(dict(x=CX, y=CY))
+        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + 12 * SEC:
+            return home
+        if s["phase"] == 3 or s["hpNow"] < s["hMax"] * .45:
+            return home
+        left = s["phT"] / SEC
+        if s["dropM"] + s["dropE"] > 15 and self.dist(dict(x=s["dropX"], y=s["dropY"])) < left * 45:
+            return ("drop", s["dropX"], s["dropY"])
+        reach = lambda x, y, stay=10: (self.dist(dict(x=x, y=y)) + math.hypot(x - CX, y - CY)) / 100 + stay < left
+        if s["crateOn"] and reach(s["crateX"], s["crateY"]):
+            return ("crate", s["crateX"], s["crateY"])
+        rocks = [(self.dist(dict(x=r["x"], y=r["y"])) - 90 * r["kind"], i) for i, r in enumerate(w["rocks"]) if self.g.get("rA[%d]" % i) and r["kind"] < 4 and "r%d" % i not in self.skip and reach(r["x"], r["y"])]
+        first = s["mined"] < 45 or self.ore < (40 if s["night"] < 2 else 90)
+        if first and rocks:
+            i = min(rocks)[1]
+            return ("r%d" % i, w["rocks"][i]["x"] + 30, w["rocks"][i]["y"] + 26)
+        c = [u for u in self.critters if self.dist(u) < 500 and reach(u["x"], u["y"])]
+        if c and not s["cd[2]"] and self.h["energy"] >= 25 and self.tries.get("hunt", 0) < 30 * s["night"]:
+            u = min(c, key=self.dist)
+            return ("hunt", u["x"], u["y"], u["id"])
+        todo = [(self.dist(p) * (1 if p["kind"] == 1 else .8), "p%d" % i, p["x"], p["y"] + 50) for i, p in enumerate(w["pois"]) if self.g.get("pState[%d]" % i) != 2]
+        if s["night"] > 1:
+            todo += [(self.dist(dict(x=x, y=y)), "n%d" % i, x, y + 60) for i, (x, y) in enumerate(w["nests"]) if self.g.get("nOn[%d]" % i)]
+            if self.ore >= 50 and self.gas >= 20:
+                todo += [(self.dist(dict(x=x, y=y)), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
+        todo = [t for t in todo if t[1] not in self.skip and reach(t[2], t[3], 14)]
+        if todo:
+            return min(todo)[1:]
+        if rocks:
+            i = min(rocks)[1]
+            return ("r%d" % i, w["rocks"][i]["x"] + 30, w["rocks"][i]["y"] + 26)
+        return home
+
+    def note(self):
+        s = self.s
+        row = dict(min=s["clock"] // 1440, night=s["night"], hp="%d/%d" % (s["hpNow"], s["hMax"]), dps=round(s["wDmg"] * 24 / max(1, s["wCd"])), kills=s["kills"], drafts=s["drafts"], ore=self.ore, gas=self.gas, foes=len(self.foes), nests=s["nestN"], beacon=s["beaconHp"], poi=s["poiN"], saved=s["rescued"], gates=s["gatesOn"],
+                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], low=self.low, dead=len(self.deaths))
+        return row
+
+    def run(self):
+        g = self.g
+        g.begin(1 + self.seed % 3)
+        phase, minute, where, since = -1, -1, None, 0
+        while True:
+            self.read()
+            s, h = self.s, self.h
+            if g("status")["eud_halted"]:
+                self.trouble.append("the triggers stopped")
+                break
+            if s["over"]:
+                self.mark("WON" if s["over"] == 1 else "LOST")
+                if self.shots:
+                    g.step(30)
+                    g.shot(os.path.join(self.shots, "s%d_end.png" % self.seed))
+                break
+            if s["clock"] > self.limit:
+                break
+            if s["phase"] != phase:
+                phase = s["phase"]
+                if phase in (0, 2):
+                    self.log.append((phase, self.note()))
+                    self.low = 100
+                    if self.v:
+                        print("%s %s" % ("DAY  " if phase == 0 else "NIGHT", " ".join("%s=%s" % kv for kv in self.log[-1][1].items())), flush=True)
+            if s["clock"] // 480 != minute:
+                minute = s["clock"] // 480
+                if self.shots and h:
+                    g("view", x=h["x"], y=h["y"] + 30, center=True)
+                    g.step(9)
+                    g.shot(os.path.join(self.shots, "s%d_%03d.png" % (self.seed, minute)))
+            for c, n in ((s["drafts"], "draft 1"), (s["drafts"] >= 5, "draft 5"), (s["rescued"], "rescue 1"), (s["nestsDown"], "nest 1"), (s["gatesOn"] > 1, "gate 1"), (s["hunted"], "hunt 1"), *[(s["bossK"] == i, "boss %d" % i) for i in (1, 2, 3)], (s["kills"], "kill 1")):
+                if c:
+                    self.mark(n)
+            if s["bossK"]:
+                self.fights.setdefault(s["bossK"], [s["clock"], s["clock"]])[1] = s["clock"]
+            if not h:
+                if s["deadT"] == 0 or s["deadT"] < 30 and not self.first.get("dead"):
+                    self.first["dead"] = 1
+                    self.deaths.append("%s%d %s" % ("dxnd"[s["phase"]], s["night"], where))
+                g.step(20)
+                continue
+            self.first["dead"] = 0
+            self.low = min(self.low, s["hpNow"] * 100 // s["hMax"])
+            if self.draft() or self.fight():
+                continue
+            near = [u for u in self.foes if self.dist(u) < 300]
+            if not near and s["calm"] > 40 and self.shop():
+                continue
+            key, x, y, *more = self.goal()
+            if key != where:
+                where, since = key, s["clock"]
+            d = self.dist(dict(x=x, y=y))
+            if key == "home" and d < 420:
+                # Holds the light: goes at what comes near it.
+                at = [u for u in self.foes if self.dist(u, CX, CY) < 480]
+                if at:
+                    u = min(at, key=lambda u: self.dist(u, CX, CY) + self.dist(u) * .5)
+                    if self.dist(u) > s["wRng"] - 10:
+                        g.go((u["x"] * 2 + CX) / 3, (u["y"] * 2 + CY) / 3, "attack")
+                elif d > 60:
+                    g.go(x, y, "attack")
+                g.step(12)
+                continue
+            if key == "hunt":
+                self.tries["hunt"] = self.tries.get("hunt", 0) + 1
+                if d < 250:
+                    g.cast("D", x, y)
+                    g.step(26)
+                    for _ in range(14):
+                        u = next((u for u in g.units(11) if u["id"] == more[0]), None)
+                        if not u:
+                            break
+                        g.go(u["x"], u["y"])
+                        g.step(6)
+                else:
+                    g.go(x, y)
+                    g.step(10)
+                continue
+            if s["clock"] - since > 60 * SEC:
+                self.trouble.append("%s takes too long at %d, %d" % (key, h["x"], h["y"]))
+                self.skip.add(key)
+            if d < 46:
+                if key[0] == "r":
+                    g.step(24)
+                elif key[0] == "g":
+                    g.button("E")
+                if near:
+                    u = min(near, key=self.dist)
+                    g.go(u["x"], u["y"], "attack")
+                    g.step(12)
+                elif key[0] != "r":
+                    guard = [u for u in self.foes if self.dist(u) < 560]
+                    if guard:
+                        u = min(guard, key=self.dist)
+                        g.go(u["x"], u["y"], "attack")
+                    g.step(12)
+                continue
+            g.go(x, y, "move" if key == "home" and not near or key == "drop" and d < 200 else "attack")
+            g.step(12)
+        self.read()
+        g.close()
+        return self
+
+
+def one(a, seed):
+    try:
+        return Bot(a.map, seed, a.minutes, a.v, a.shots).run()
+    except Exception:
+        import traceback
+        return "seed %d: %s" % (seed, traceback.format_exc()[-1500:])
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("map")
+    p.add_argument("--seeds", default="1")
+    p.add_argument("--minutes", type=int, default=45)
+    p.add_argument("--shots")
+    p.add_argument("-v", action="store_true")
+    a = p.parse_args()
+    CX, CY = json.load(open(os.path.join(os.path.dirname(a.map), "..", "world.json")))["camp"]
+    sys.stdout.reconfigure(line_buffering=True)
+    if a.shots:
+        os.makedirs(a.shots, exist_ok=True)
+    with ThreadPoolExecutor(12) as ex:
+        for b in ex.map(lambda s: one(a, s), [int(s) for s in a.seeds.split(",")]):
+            if isinstance(b, str):
+                print(b)
+                continue
+            print("seed %d %s: %s" % (b.seed, WEAPONS[START_WEAPONS[b.seed % 3]]["name"], ", ".join("%s %s" % kv for kv in b.marks.items())))
+            n = b.note()
+            print("   last", " ".join("%s=%s" % kv for kv in n.items()), "| deaths:", ", ".join(b.deaths), "|", "; ".join(sorted(set(b.trouble)))[:300])
+            print("   boss fights, seconds:", {k: (b_ - a_) // SEC for k, (a_, b_) in b.fights.items()}, "essence at dusk:", [r["gas"] for ph, r in b.log if ph == 2])
+            print("   Beacon at each dusk:", [r["beacon"] for ph, r in b.log if ph == 2], "drafts", [r["drafts"] for ph, r in b.log if ph == 2], "dps", [r["dps"] for ph, r in b.log if ph == 2])

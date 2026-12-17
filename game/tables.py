@@ -1,0 +1,204 @@
+"""The game's content as rows. Add a row to add a weapon, an upgrade, an enemy, a rock or a structure."""
+
+NIGHTS = 10
+
+# --- Weapons ----------------------------------------------------------------------------------------------------
+# id: an entry of weapons.dat that no unit of the game uses, so the triggers can change it while the game runs. like: the entry that it starts from.
+# base: damage in tenths. cd: frames between two shots. rng: pixels. m, e: its price in minerals and essence. look: other weapons.dat fields.
+WEAPONS = [
+    dict(key="rail", name="Railgun Carbine", m=120, e=35, id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
+         says="Long range. Every 5th shot hits twice.", special="Charged Shot"),
+    dict(key="riot", name="Riot Incinerator", m=100, e=45, id=119, like=25, base=132, cd=14, rng=96, icon=323,
+         look={"Weapon Type": 3, "Weapon Behavior": 2, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56},
+         says="Burns a crowd at close range. Kills give energy back.", special="Ignite"),
+    dict(key="arc", name="Arc Autocannon", m=135, e=55, id=120, like=48, base=170, cd=20, rng=176, icon=345, look={},
+         says="Its shots jump to more enemies. Hits give energy back.", special="Chain Bolt"),
+    dict(key="acid", name="Corrosive Sprayer", m=110, e=60, id=118, like=38, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4},
+         says="The target corrodes for 3 seconds, and that heals you.", special="Residue"),
+    dict(key="storm", name="Storm Rifle", m=95, e=40, id=117, like=0, base=116, cd=8, rng=176, icon=323, look={"Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
+         says="Fast. Every 5th shot hits three times.", special="Burst Fire"),
+    dict(key="demo", name="Demolition Launcher", m=160, e=80, id=124, like=29, base=300, cd=32, rng=205, icon=337,
+         look={"Weapon Type": 3, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 20, "Medium Splash Range": 40, "Outer Splash Range": 60},
+         says="Its shots explode. Kills can drop minerals.", special="Delayed Warhead"),
+    dict(key="twin", name="Twin-Spike Driver", m=145, e=65, id=123, like=7, base=230, cd=24, rng=176, icon=332,
+         look={"Weapon Type": 4, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
+         says="It goes through small groups. Hits make you faster.", special="Paired Round"),
+    dict(key="snare", name="Lockdown Snare Gun", m=130, e=70, id=122, like=66, base=180, cd=20, rng=176, icon=354, look={"Weapon Type": 3, "Target Flags": 3},
+         says="Hits slow the target, and slow targets take more damage.", special="Stasis Net"),
+]
+START_WEAPONS = (4, 1, 0)
+
+# --- Abilities --------------------------------------------------------------------------------------------------
+# slot 0: the special of the weapon in the hand (C). slot 1: the ability that is equipped (R). slot 2: Stun (D).
+# cast: "unit" and "point" show the target cursor; "now" is instant. pct: damage in percent of the ability power.
+SPELLS = [
+    dict(slot=0, name="Charged Shot", says="One heavy shot at one enemy", id=30, energy=35, cd=8, pct=900, cast="unit", icon=251, look={"Graphics": 158, "Weapon Behavior": 0, "Explosion Type": 1}),
+    dict(slot=0, name="Ignite", says="Sets the ground on fire for 3 seconds", id=127, energy=30, cd=8, pct=150, cast="point", icon=245,
+         look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 40, "Medium Splash Range": 56, "Outer Splash Range": 76, "Maximum Range": 176}),
+    dict(slot=0, name="Chain Bolt", says="A bolt that jumps to three enemies", id=125, energy=25, cd=5, pct=650, cast="unit", icon=281, look={"Graphics": 165, "Weapon Behavior": 7, "Explosion Type": 1}),
+    dict(slot=0, name="Residue", says="Acid that eats the hit points of all in the area", id=60, energy=35, cd=10, pct=2600, cast="point", icon=265, look={"Graphics": 168, "Weapon Behavior": 4, "Explosion Type": 11}),
+    dict(slot=0, name="Burst Fire", says="Three times the fire rate for 3 seconds", id=130, energy=25, cd=9, pct=0, cast="now", icon=237),
+    dict(slot=0, name="Delayed Warhead", says="One slow shell with a very large blast", id=126, energy=45, cd=11, pct=1500, cast="point", icon=311,
+         look={"Graphics": 159, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 64, "Medium Splash Range": 104, "Outer Splash Range": 144}),
+    dict(slot=0, name="Paired Round", says="Two spikes through one enemy and all near it", id=128, energy=20, cd=5, pct=620, cast="unit", icon=380,
+         look={"Graphics": 145, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 32, "Medium Splash Range": 52, "Outer Splash Range": 76}),
+    dict(slot=0, name="Stasis Net", says="Stops all living things in the area", id=58, energy=30, cd=9, pct=0, cast="point", icon=267, look={"Graphics": 172, "Weapon Behavior": 4, "Explosion Type": 22}),
+    dict(slot=1, name="Kinetic Barrier", says="A shield that takes a lot of damage", m=90, e=45, id=130, energy=50, cd=24, pct=0, cast="now", icon=247),
+    dict(slot=1, name="Emergency Medburst", says="Heals you and your companions by half", m=80, e=60, id=130, energy=50, cd=26, pct=0, cast="now", icon=383),
+    dict(slot=1, name="Overclock Sprint", says="Double fire rate and more speed for 6 seconds", m=70, e=35, id=130, energy=50, cd=22, pct=0, cast="now", icon=237),
+    dict(slot=1, name="Shock Pulse", says="A blast all around you", m=110, e=55, id=33, energy=50, cd=14, pct=620, cast="here", icon=241,
+         look={"Graphics": 156, "Weapon Behavior": 4, "Explosion Type": 3, "Inner Splash Range": 80, "Medium Splash Range": 120, "Outer Splash Range": 160}),
+    dict(slot=1, name="Orbital Spike", says="A strike from orbit that burns an area", m=150, e=85, id=84, energy=50, cd=26, pct=300, cast="point", icon=275,
+         look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 72, "Medium Splash Range": 104, "Outer Splash Range": 136}),
+    dict(slot=1, name="Toxic Cloud", says="A cloud that hurts enemies and stops their attacks for 7 seconds", m=115, e=75, id=101, energy=50, cd=20, pct=0, cast="point", icon=285, look=None),
+    dict(slot=1, name="Rewind", says="Puts you back where you were 3 seconds ago, with the hit points you had", m=85, e=50, id=130, energy=45, cd=24, pct=0, cast="now", icon=255),
+    dict(slot=2, name="Stun", says="Stops all living things in the area. Use it to hunt critters", id=108, energy=20, cd=10, pct=0, cast="point", icon=240, look={"Graphics": 172, "Weapon Behavior": 4, "Explosion Type": 22}),
+]
+SPELL = {w["name"]: i for i, w in enumerate(SPELLS)}
+ABILITIES = [i for i, w in enumerate(SPELLS) if w["slot"] == 1]
+# Orders of the game that the spells use, and the technology that pays for each: slot, cast -> order, technology.
+CASTS = {(0, "unit"): (113, 8), (0, "point"): (122, 2), (1, "point"): (142, 19), (2, "point"): (146, 17)}
+SLOT_KEYS = "CRD"
+
+# --- The draft --------------------------------------------------------------------------------------------------
+# key, name, what it says, most stacks, icon of the command card
+AUGMENTS = [
+    ("dmg", "Kinetic Rounds", "+15% weapon damage", 8, 288),
+    ("rate", "Trigger Servos", "+10% fire rate", 6, 238),
+    ("range", "Long Barrel", "+24 range", 4, 290),
+    ("boom", "Volatile Rounds", "shots splash, +14 radius", 4, 287),
+    ("vita", "Vitality", "+30 hit points, full heal", 8, 283),
+    ("plate", "Plating", "+1 armor and +20 shields", 8, 292),
+    ("move", "Mobility", "+8% speed", 5, 307),
+    ("vision", "Night Vision", "+2 sight, and the dark fills you more slowly", 3, 372),
+    ("harv", "Harvest Efficiency", "+25% minerals from rocks, and faster", 5, 234),
+    ("ess", "Essence Yield", "+20% essence", 5, 256),
+    ("comp", "Companion Support", "companions and turrets: +30% damage, companions +30% hit points", 5, 379),
+    ("siphon", "Siphon Rounds", "each shot heals you", 5, 250),
+    ("static", "Static Field", "damage to you burns all near you", 5, 277),
+    ("over", "Overflow", "kills explode", 5, 285),
+    ("momen", "Momentum", "+12% damage while you move and just after", 5, 237),
+    ("scav", "Scavenger's Instinct", "kills drop minerals", 5, 232),
+    ("adren", "Adrenal Surge", "under half health: +20% damage and fire rate", 4, 287),
+    ("amp", "Psi Amplifier", "+20% ability damage", 6, 275),
+    ("flux", "Flux Capacitor", "faster energy and cooldowns", 5, 384),
+]
+AUG = {a[0]: i for i, a in enumerate(AUGMENTS)}
+SYN_AT = 2          # two of each open a synergy
+SYNERGIES = [
+    ("Stormheart", "static", "over", "Static Field and Overflow do double damage"),
+    ("Blood Engine", "siphon", "adren", "Siphon Rounds heal three times as much under half health"),
+    ("Slipstream", "move", "momen", "Speed is ready twice as fast"),
+    ("Gold Rush", "harv", "scav", "rocks also give essence"),
+    ("Overcharge", "amp", "flux", "abilities cost a third less energy"),
+    ("Pack Leader", "comp", "vita", "companion and turret kills give all their essence"),
+]
+SYN = {s[0]: i for i, s in enumerate(SYNERGIES)}
+
+# --- Enemies ----------------------------------------------------------------------------------------------------
+# Each family has four names, one for each tier: black, brown, orange, red. An elite is one tier up.
+# hp, dmg: on the first night. w: its weapons.dat entry. es: essence. cd: frames between two attacks (None: as in the game)
+TIER_NAMES = ("Black", "Brown", "Orange", "Red")
+TIER_OF_NIGHT = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4]
+ENEMIES = [
+    dict(u=40, key="broodling", names=("Hatchling", "Skulker", "Frenzy", "Berserker"), hp=20, dmg=3, w=42, cd=15, es=1, ar=0),
+    dict(u=37, key="zergling", names=("Skitter", "Chaser", "Ripper", "Slasher"), hp=34, dmg=4, w=35, cd=13, es=2, ar=0),
+    dict(u=38, key="hydralisk", names=("Spitter", "Piercer", "Needler", "Lancer"), hp=56, dmg=6, w=38, cd=18, es=4, ar=0),
+    dict(u=41, key="drone", names=("Forager", "Gnawer", "Stripper", "Ravager"), hp=44, dmg=11, w=43, cd=24, es=3, ar=0),
+    dict(u=103, key="lurker", names=("Burrower", "Trapper", "Impaler", "Skewer"), hp=105, dmg=11, w=109, cd=40, es=8, ar=1),
+    dict(u=45, key="queen", names=("Matron", "Warden", "Hexer", "Oracle"), hp=95, dmg=0, w=130, cd=None, es=8, ar=0, fly=1),
+    dict(u=43, key="mutalisk", names=("Wing", "Skirmisher", "Razorwing", "Stormwing"), hp=62, dmg=6, w=48, cd=30, es=5, ar=0, fly=1),
+    dict(u=44, key="guardian", names=("Siegewing", "Bulwark", "Shellwing", "Dreadwing"), hp=120, dmg=12, w=46, cd=30, es=9, ar=1, fly=1),
+    dict(u=46, key="defiler", names=("Bloater", "Gorger", "Plaguebearer", "Pestilence"), hp=78, dmg=0, w=130, cd=None, es=7, ar=0),
+    dict(u=39, key="ultralisk", names=("Crusher", "Juggernaut", "Mauler", "Behemoth"), hp=320, dmg=15, w=40, cd=15, es=16, ar=2),
+]
+# trait: 1 swift, 3 regenerates, 5 bursts
+ELITES = [
+    dict(of=37, u=54, w=36, cd=11, trait=1),
+    dict(of=38, u=53, w=39, cd=16, trait=3),
+    dict(of=43, u=55, w=49, cd=26, trait=1),
+    dict(of=46, u=52, w=130, cd=None, trait=5),
+]
+ELITE_HP, ELITE_DMG, ELITE_ES = 4, 1.5, 4
+NEST = dict(u=143, key="larva", names=("Spawnling nest", "Clutchling nest", "Molter nest", "Broodwell"), hp=240, dmg=0, w=130, es=20, ar=1)
+BROOD, LING, HYDRA, DRONE, LURKER, QUEEN, MUTA, GUARD, DEFILER, ULTRA = [e["u"] for e in ENEMIES]
+# Which enemies come, by pairs of nights: 10 places each.
+POOLS = [
+    [LING, LING, LING, LING, LING, BROOD, BROOD, BROOD, HYDRA, DRONE],
+    [LING, LING, LING, BROOD, HYDRA, HYDRA, HYDRA, DRONE, DRONE, MUTA],
+    [LING, LING, HYDRA, HYDRA, HYDRA, MUTA, MUTA, LURKER, DRONE, DEFILER],
+    [LING, HYDRA, HYDRA, MUTA, MUTA, LURKER, LURKER, QUEEN, DEFILER, ULTRA],
+    [LING, HYDRA, HYDRA, MUTA, GUARD, LURKER, QUEEN, DEFILER, ULTRA, ULTRA],
+]
+HEAVY = (LURKER, QUEEN, GUARD, DEFILER, ULTRA)      # they come in small packs
+
+# A boss changes its weapon every sp_cd frames for sp_len frames. add_*: the units that it calls.
+BOSSES = [
+    dict(night=4, u=48, name="The Crushing One", w=41, hp=2600, dmg=26, es=90, ar=3, sp=91, sp_dmg=16, sp_cd=170, sp_len=30,
+         sp_look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 48, "Medium Splash Range": 64, "Outer Splash Range": 80, "Maximum Range": 224, "Weapon Cooldown": 30},
+         add_cd=420, add_n=3, add_u=LING, dash=0, hunts=0, says="The trees are falling, one by one, in a line. The line points at the Beacon."),
+    dict(night=7, u=56, name="The Sky Mother", w=47, hp=1500, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
+         sp_look={"Graphics": 154, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 288, "Weapon Cooldown": 22},
+         add_cd=360, add_n=4, add_u=MUTA, dash=0, hunts=0, says="Something covers the stars. It has a brood, and it is bringing them."),
+    dict(night=10, u=76, name="The Contact", w=71, hp=19000, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
+         sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 256, "Weapon Cooldown": 18},
+         add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="UNIDENTIFIED CONTACT: YOU BROUGHT A LIGHT TO THIS PLACE. WE HAVE COME TO PUT IT OUT."),
+]
+
+# --- Rocks ------------------------------------------------------------------------------------------------------
+# u: the unit type that shows it (a carried thing of the game, with a new picture), image: that picture. n: minerals a chop. every: frames a chop. amount: chops.
+ROCKS = [
+    dict(name="Surface Scree", u=220, image=650, n=4, every=16, amount=10),
+    dict(name="Ore Boulder", u=221, image=649, n=9, every=34, amount=12),
+    dict(name="Dense Seam", u=222, image=651, n=20, every=72, amount=12),
+    dict(name="Crystalline Rock", u=223, image=607, n=15, every=40, amount=14),
+    dict(name="Volcanic Rock", u=224, image=600, n=24, every=40, amount=14),
+]
+
+# --- Structures --------------------------------------------------------------------------------------------------
+# key, unit type, name, minerals, essence, most, icon, what it says, hit points
+STRUCTURES = [
+    ("lamp", 156, "Light Pylon", 30, 0, 8, 282, "Light: you heal here at night, and the dark does not fill you", 160),
+    ("wall", 109, "Barricade", 20, 0, 16, 282, "Stops the horde for a time", 450),
+    ("regen", 172, "Regen Station", 70, 20, 3, 282, "Heals you and your companions near it, day and night", 220),
+    ("turret", 124, "Sentry Turret", 80, 30, 8, 282, "Shoots ground and air", 240),
+    ("mine", 13, "Spider Mines (2)", 25, 0, 14, 260, "Two mines that jump at the enemy", 20),
+]
+LAMP, WALL, REGEN, TURRET, MINE = [s[1] for s in STRUCTURES]
+TURRET_WEAPON = 96
+REPAIR = (40, 300)
+
+# --- Companions --------------------------------------------------------------------------------------------------
+# unit, name, hit points, weapon, damage, what they say
+COMPANIONS = [
+    dict(u=20, name="Corporal Dace", hp=110, w=1, dmg=9, says="Corporal Dace: They kept us alive. I don't want to know why. I'm with you."),
+    dict(u=34, name="Doc Imre", hp=90, w=130, dmg=0, says="Doc Imre: Hold still. No, really, hold still. Stay close and I'll keep you standing."),
+    dict(u=10, name="Brakk", hp=140, w=26, dmg=14, says="Brakk: Three days in that pod. Something out here is about to burn for it."),
+    dict(u=77, name="Orun", hp=190, w=65, dmg=14, says="Orun: The gates are older than the swarm, human. What woke them is older still."),
+    dict(u=17, name="Walker Unit 6", hp=210, w=9, dmg=15, w2=10, says="Walker Unit 6: Pilot deceased. Autonomy permitted. Escort protocol accepted."),
+]
+
+# Buttons of the card that act at once "train" a unit type that nothing else uses: the triggers find it in the hero's queue and clear it.
+SIGNALS = {"C": 91, "R": 92, "H": 93, "Q": 94, "T": 95, "V": 96, "B": 97, "E": 98, "1": 99, "2": 100, "3": 102, "4": 16, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
+
+EVENTS = [
+    (1, "A quiet morning."),
+    (2, "Supply drop! A crate came down in the jungle. Get there before they do."),
+    (3, "The critters are on the move. Good hunting today."),
+    (4, "The quakes opened rich veins: every rock gives half as much again today."),
+    (5, "Blood moon tonight. The horde is stronger, and its essence is double."),
+    (6, "The horde is far away. Tonight will be calmer."),
+]
+
+STORY = [
+    "Dispatch: You are the only one who walked out of the wreck. The Beacon still runs. Keep it lit for ten nights and we can find you.",
+    "Dispatch: One night. Good. The swarm goes where the light is, so the light is yours to defend.",
+    "Dispatch: We count a thing on the scanner that is not Zerg. It only watches. Do not go to it.",
+    "Dispatch: Heavy tremors north of you. Something big is coming tonight. Build walls.",
+    "Dispatch: You killed THAT? The old gates answered when it fell. Use them.",
+    "Dispatch: The contact was at the edge of your camp last night. It left no tracks.",
+    "Dispatch: The sky is wrong. Birds, we thought. They are not birds.",
+    "Dispatch: Halfway was days ago, Commando. The swarm is not hunting you. It is running from something.",
+    "Dispatch: The ships are two nights out. The contact knows. All of the swarm moves as one now.",
+    "Dispatch: Last night. It is coming itself. Keep the Beacon lit until dawn.",
+]

@@ -540,6 +540,16 @@
         "gas": 75,
         "energy": 50
       }
+    },
+    {
+      "title": "Rewind",
+      "body": "Puts you back where you were 3 seconds ago, with the hit points you had.",
+      "icon": "Recall",
+      "cost": {
+        "minerals": 85,
+        "gas": 50,
+        "energy": 45
+      }
     }
   ],
   "survival": [

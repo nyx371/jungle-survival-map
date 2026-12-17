@@ -1,0 +1,46 @@
+# StarDraft project. Build writes Jungle Commandos.eds for euddraft from this file.
+
+[project]
+name: Jungle Commandos
+map: Jungle Commandos.scx
+output: Jungle Commandos_EUD.scx
+
+[generated/sprites.eps]
+
+[generated/flingy.eps]
+
+[generated/weapons.eps]
+
+[generated/units.eps]
+
+[generated/triggers.eps]
+
+[generated/strings.eps]
+
+[generated/requirements.eps]
+
+[generated/buttons.eps]
+
+[MSQC]
+QCDebug : false
+KeyDown(1); NotTyping : msqc_KeyDown_1, 1
+KeyDown(2); NotTyping : msqc_KeyDown_2, 1
+KeyDown(3); NotTyping : msqc_KeyDown_3, 1
+KeyDown(4); NotTyping : msqc_KeyDown_4, 1
+KeyDown(5); NotTyping : msqc_KeyDown_5, 1
+KeyDown(6); NotTyping : msqc_KeyDown_6, 1
+KeyDown(7); NotTyping : msqc_KeyDown_7, 1
+KeyDown(8); NotTyping : msqc_KeyDown_8, 1
+KeyDown(9); NotTyping : msqc_KeyDown_9, 1
+KeyDown(B); NotTyping : msqc_KeyDown_B, 1
+KeyDown(C); NotTyping : msqc_KeyDown_C, 1
+KeyDown(E); NotTyping : msqc_KeyDown_E, 1
+KeyDown(H); NotTyping : msqc_KeyDown_H, 1
+KeyDown(Q); NotTyping : msqc_KeyDown_Q, 1
+KeyDown(R); NotTyping : msqc_KeyDown_R, 1
+KeyDown(T); NotTyping : msqc_KeyDown_T, 1
+KeyDown(V); NotTyping : msqc_KeyDown_V, 1
+
+[eudTurbo]
+
+[scripts/main.eps]

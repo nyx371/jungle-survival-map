@@ -1,5 +1,7 @@
 # Jungle Commandos Map Backlog
 
+> This page was written for the earlier epScript version. The map is now made with StarDraft triggers: see [`code-systems-map.md`](code-systems-map.md).
+
 ## Vision
 
 A cooperative commando-survival StarCraft map set in a jungle. Each player controls their own Ghost-style hero, harvests resources, upgrades over time, survives evolving mobs, and stays mobile while building/deconstructing temporary structures.

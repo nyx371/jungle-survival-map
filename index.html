@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Jungle Commandos Map</title>
-    <meta name="description" content="Feature roadmap and epScript source viewer for the Jungle Commandos StarCraft map." />
-    <link rel="stylesheet" href="styles.css?v=roguelike-1" />
+    <meta name="description" content="Play, read about and look inside Jungle Commandos, a StarCraft: Remastered survival map." />
+    <link rel="stylesheet" href="styles.css?v=play-1" />
   </head>
   <body>
     <main>
@@ -43,7 +43,7 @@
               <p class="eyebrow">Mission</p>
               <h2>Survive 10 nights</h2>
               <ul>
-                <li><strong>Players:</strong> 1–5 Ghost commandos</li>
+                <li><strong>Players:</strong> 1 Ghost commando now, co-op later</li>
                 <li><strong>Economy:</strong> minerals from rocks, essence from kills</li>
                 <li><strong>Growth:</strong> draft synergizing upgrades between fights</li>
                 <li><strong>Death:</strong> respawn and drop carried resources, keep drafted progression</li>
@@ -51,6 +51,22 @@
             </aside>
           </div>
         </div>
+
+        <section class="play-panel panel" aria-label="Play the map">
+          <div>
+            <p class="eyebrow">Playable now</p>
+            <h2>Keep the Beacon lit</h2>
+            <p>The first full version is here: ten nights, three bosses, about 35 minutes, for one player. Put the file in your StarCraft: Remastered maps folder and start it as a custom game with Use Map Settings.</p>
+            <a class="inline-cta" href="map/Jungle%20Commandos.scx" download>Download the map</a>
+            <p class="play-keys"><strong>Keys:</strong> 1 selects your Commando. H heal, Q speed, D stun, C weapon special, R ability, T draft, V craft, B build, E gate.</p>
+          </div>
+          <div class="play-shots">
+            <img src="assets/ingame/draft.jpg" alt="The draft: three upgrades to choose from on the command card" loading="lazy" width="640" height="480" />
+            <img src="assets/ingame/nest.jpg" alt="The squad fights next to a nest by day" loading="lazy" width="640" height="480" />
+            <img src="assets/ingame/night.jpg" alt="A night battle between the turrets" loading="lazy" width="640" height="480" />
+            <img src="assets/ingame/boss.jpg" alt="The last boss at the Beacon" loading="lazy" width="640" height="480" />
+          </div>
+        </section>
 
         <section class="draft-showcase panel" aria-label="Roguelike upgrade draft">
           <div class="draft-copy">
@@ -282,7 +298,7 @@ Development notes for field commands, weapon target abilities, passives, and exp
 
       <section id="source" class="tab-panel">
         <div class="source-layout panel">
-          <aside id="source-list" class="source-list" aria-label="EPS source files"></aside>
+          <aside id="source-list" class="source-list" aria-label="Source files"></aside>
           <article class="source-viewer">
             <div class="source-title-row">
               <h3 id="source-title">Select a source file</h3>

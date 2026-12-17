@@ -2298,3 +2298,10 @@ pre code .tok-function { color: #f4d35e; }
   font-size: 0.72rem; color: var(--muted);
   margin: 0 0 0.55rem;
 }
+
+/* Play panel */
+.play-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: center; margin-bottom: 24px; }
+.play-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.play-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+.play-keys { color: var(--muted); }
+@media (max-width: 760px) { .play-panel { grid-template-columns: minmax(0, 1fr); } }

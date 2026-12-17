@@ -1,0 +1,290 @@
+"""Builds the map: terrain, units, locations, .dat values and triggers, then the EUD build.
+
+    python build.py <new folder> [--test] [--terrain file.scx]
+
+--test adds one trigger that writes the game's state into death counts, for test_game.py. The map for players has none of it.
+"""
+import argparse, json, math, os, random, shutil, subprocess
+import game, terrain
+from rules import *
+from parts import TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
+from terrain import CAMP, BIOMES, CROSS, TILES, cli
+
+TITLE = "Jungle Commandos"
+SND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "snd")
+LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
+HERO_NAME = "Jungle Commando"
+R = random.Random(5)
+
+
+class Ground:
+    """Where a unit can walk, from the terrain."""
+
+    def __init__(self, rows):
+        ok = [[c != "#" for c in r] for r in rows]
+        self.tile = [[all(ok[y * 4 + j][x * 4 + i] for j in range(4) for i in range(4)) for x in range(TILES)] for y in range(TILES)]
+
+    def reach(self, x, y):
+        todo = [(x // 32, y // 32)]
+        seen = set(todo)
+        while todo:
+            x, y = todo.pop()
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n not in seen and 0 <= n[0] < TILES and 0 <= n[1] < TILES and self.tile[n[1]][n[0]]:
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+
+
+far = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
+
+
+def plan(ground):
+    reach = ground.reach(*CAMP)
+    wide = lambda tx, ty, n: all((tx + i, ty + j) in reach for i in range(-n, n + 1) for j in range(-n, n + 1))
+    free = [(x, y) for x, y in sorted(reach) if 4 < x < TILES - 5 and 4 < y < TILES - 5 and wide(x, y, 1)]
+    px = [(x * 32 + 16, y * 32 + 16) for x, y in free]
+    roomy = [p for p, t in zip(px, free) if wide(*t, 2)]
+    for n, p in list(BIOMES.items()) + list(CROSS.items()):
+        if min(far(p, q) for q in px) > 200:
+            raise SystemExit("no way from the camp to " + n)
+    stand = lambda x, y, of=roomy: min(of, key=lambda p: far(p, (x, y)))
+    gates = [stand(CAMP[0] - 290, CAMP[1] - 150)] + [stand(*p) for p in BIOMES.values()]
+    used = [CAMP] + gates
+
+    def spread(n, lo, hi, apart, of=roomy):
+        """n places, lo to hi from the camp, as far from each other as they can be."""
+        spots = [p for p in of if lo < far(p, CAMP) < hi and all(far(p, q) > apart for q in used)]
+        out = []
+        while len(out) < n:
+            best = max(spots, key=lambda p: min([far(p, q) for q in used + out]) + R.random() * 60)
+            out.append(best)
+        used.extend(out)
+        return out
+    people = spread(5, 1500, 2900, 600)
+    crates = spread(6, 1100, 3600, 500)
+    nests = spread(8, 1150, 2700, 450)
+    # The first warrior is the nearest one.
+    people.sort(key=lambda p: far(p, CAMP))
+    pois = [dict(x=p[0], y=p[1], kind=11 + i) for i, p in enumerate(people)] + [dict(x=p[0], y=p[1], kind=1) for p in crates]
+    rocks = []
+
+    def rock(kind, near_, lo, hi, n):
+        for _ in range(n):
+            spots = [p for p in px if lo < far(p, near_) < hi and all(far(p, (r["x"], r["y"])) > 130 for r in rocks) and all(far(p, q) > 170 for q in used)]
+            if spots:
+                p = R.choice(spots)
+                rocks.append(dict(x=p[0], y=p[1], kind=kind))
+    rock(0, CAMP, 330, 800, 9)
+    rock(1, CAMP, 480, 1150, 8)
+    rock(1, CAMP, 1100, 2300, 12)
+    rock(0, CAMP, 1100, 2600, 8)
+    for c in CROSS.values():
+        rock(2, c, 150, 800, 4)
+    for b, kinds in (("temple", (3, 3, 2)), ("mire", (3, 3, 2)), ("cinder", (4, 4, 2)), ("crater", (4, 4, 3))):
+        for k in kinds:
+            rock(k, BIOMES[b], 200, 800, 2)
+    nodes = [x + y * 256 for x, y in free if x % 5 == 2 and y % 5 == 2 and far((x * 32, y * 32), CAMP) > 620]
+    return dict(camp=list(CAMP), gates=gates, pois=pois, nests=nests, rocks=rocks, nodes=nodes)
+
+
+COLORS = ["Teal", "White", "Yellow", "Orange", "Red", "Blue", "Purple", "Brown"]
+PLAYERS = {1: ("human", "terran", 1), 6: ("computer", "terran", 2), 7: ("computer", "zerg", 3), 8: ("computer", "zerg", 3)}
+
+
+def fit(path, type_, x, y):
+    """The nearest place where the building fits."""
+    for r in range(0, 500, 48):
+        for i in range(12 if r else 1):
+            a = i * math.pi / 6
+            op = {"op": "place_unit", "type": type_, "player": 12, "x": round(x + r * math.cos(a)), "y": round(y + r * math.sin(a)), "correct": True}
+            p = subprocess.run([terrain.CLI, "apply", path, "-", "--dry-run"], capture_output=True, text=True, encoding="utf-8", input=json.dumps({"ops": [op]}))
+            d = json.loads(p.stdout)
+            if d.get("ok"):
+                return d["results"][0]["x"], d["results"][0]["y"]
+    raise SystemExit("no place for unit %d at %d, %d" % (type_, x, y))
+
+
+def furnish(path, world):
+    ops = []
+    unit = lambda t, p, x, y: ops.append({"op": "place_unit", "type": t, "player": p, "x": x, "y": y, "correct": True})
+    for p in range(1, 9):
+        c, r, f = PLAYERS.get(p, ("inactive", "terran", 4))
+        ops.append({"op": "set_player", "player": p, "controller": c, "race": r, "force": f, "color": COLORS[p - 1]})
+    for f, n in ((1, "Commandos"), (2, "The Beacon"), (3, "The jungle"), (4, "-")):
+        ops.append({"op": "set_force", "force": f, "name": n, "allies": True, "allied_victory": True, "shared_vision": f != 4, "random_start": False})
+    for p, (dx, dy) in {1: (0, 110), 6: (0, 0), 7: (64, 0), 8: (-64, 0)}.items():
+        unit(214, p, CAMP[0] + dx, CAMP[1] + dy)
+    for x, y in world["gates"]:
+        unit(GATE, 12, x, y)
+    for p in world["pois"]:
+        unit(CRATE if p["kind"] == 1 else COMPANIONS[p["kind"] - 11]["u"], 12, p["x"], p["y"])
+    for name, w, h in LOCATIONS:
+        x, y = CAMP
+        ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
+    names = {GHOST: HERO_NAME, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Unidentified Contact"}
+    names.update({s[1]: s[2].replace(" (2)", "") for s in STRUCTURES})
+    names.update({c["u"]: c["name"] for c in COMPANIONS})
+    names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
+    names.update({r["u"]: "%s %s" % (TIER_NAMES[r["kind"] == 1], r["names"][r["kind"] == 1]) for r in ROWS[1:] if r["kind"] != 2})
+    for u, n in names.items():
+        ops.append({"op": "set_unit_settings", "unit": u, "name": n})
+    ops.append({"op": "set_tech_settings", "tech": "Lockdown", "use_default": False, "available": False, "researched": False})
+    ops.append({"op": "set_scenario", "name": TITLE, "description": "Keep the Beacon lit for ten nights. Mine, hunt, build and craft by day. Hold the light by night. Kills give essence, and essence gives a draft: keep 1 of 3 upgrades."})
+    ops.append({"op": "set_briefings", "briefings": [{"players": [1], "actions": [
+        {"type": "objectives", "text": "Keep the Beacon lit for ten nights."},
+        {"type": "text", "text": "The dropship is gone. You are not. One Beacon still runs in the clearing, and everything in the jungle can see it. Ten nights, Commando.", "time": 12000}]}]})
+    cli("apply", path, "-", "--label", "furnish", inp=json.dumps({"ops": ops}))
+
+
+COPY = ("Graphics", "Target Flags", "Weapon Behavior", "Remove After", "Explosion Type", "Inner Splash Range", "Medium Splash Range", "Outer Splash Range", "Attack Angle", "Launch Spin", "Forward Offset", "Upward Offset", "Icon",
+        "Target Error Message", "Damage Upgrade")
+
+
+def tooltips():
+    """The texts of the command card. Those that the triggers write have room for the longest text."""
+    cap = lambda s: s[0].upper() + s[1:]
+    tips = {k: "\x01" + " " * 120 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
+    for i, w in enumerate(SPELLS):
+        k = SLOT_KEYS[w["slot"]]
+        native = w["cast"] in ("unit", "point")
+        tips["spell%d" % i] = (k.lower() + "\x03" if native else "\x01") + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
+    room = lambda s: s + " " * max(0, 100 - len(s))
+    for i, w in enumerate(WEAPONS):
+        tips["weap%d" % i] = room("\x01%s\n%s\n%d minerals, %d essence" % (w["name"], w["says"], w["m"], w["e"]))
+    for i in ABILITIES:
+        tips["abil%d" % i] = room("\x01%s\n%s\n%d minerals, %d essence" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
+    for i, w in enumerate(START_WEAPONS):
+        tips["first%d" % i] = "\x01%s\n%s" % (WEAPONS[w]["name"], WEAPONS[w]["says"])
+    for i, s in enumerate(STRUCTURES):
+        tips["build%d" % i] = "\x01%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d essence" % s[4] if s[4] else "")
+    for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
+        tips["gate%d" % i] = "\x01Travel to " + n
+    tips.update(heal="\x01Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed="\x01Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft="\x01" + "Draft (T)\nKeep 1 of 3 upgrades.", craft="\x01" + "Craft (V)\nWeapons, abilities and tune-ups.",
+                build="\x01" + "Build (B)\nLight, walls, turrets and mines.", back="\x01" + "Back (9)", reroll="\x01Three others (7)\n8 essence", weapons="\x01Weapons", abilities="\x01" + "Abilities", repair="\x01Repair the Beacon\n%d minerals" % REPAIR[0],
+                wake="\x01Wake the gate (E)\n50 minerals, 20 essence", travel="\x01Travel (E)", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
+    return tips
+
+
+def dat(project):
+    # set_string counts the game texts from 0, the game itself (labels, buttons, Change a game text) from 1.
+    get = lambda table, entry: {f["field"]: f["value"] for f in cli("project-data", project, table, "--entry", str(entry))["fields"]}
+    ops = []
+    field = lambda table, entry, name, value: ops.append({"op": "set_field", "table": table, "entry": entry, "field": name, "value": value})
+    fields = lambda table, entry, row: [field(table, entry, k, v) for k, v in row.items()]
+    for w, label in zip(WEAPONS, LABEL):
+        like = get("weapons", w["like"])
+        row = {k: like[k] for k in COPY if k in like}
+        row.update({"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": w["base"] // 10, "Weapon Cooldown": w["cd"], "Maximum Range": w["rng"], "Label": label})
+        row.update(w["look"])
+        ops.append({"op": "set_string", "index": label - 1, "text": w["name"]})
+        fields("weapons", w["id"], row)
+    for w in SPELLS:                                # type 4 ignores armor and size
+        if w["id"] != 130:
+            row = {"Target Flags": 3, "Minimum Range": 0, "Maximum Range": 320, "Damage Factor": 1, "Damage Bonus": 0, "Weapon Type": 4, "Remove After": 255, "Attack Angle": 128, "Damage Amount": 12 * w["pct"] // 100}
+            if w["look"] is None:
+                row = {"Maximum Range": 320}
+            row.update(w["look"] or {})
+            fields("weapons", w["id"], row)
+    for b in BOSSES:
+        row = {"Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Weapon Type": 4, "Remove After": 255, "Attack Angle": 64, "Damage Amount": b["sp_dmg"]}
+        row.update(b["sp_look"])
+        fields("weapons", b["sp"], row)
+    for f in (154, 166):                            # slow shots: a step to the side saves the hero
+        fields("flingy", f, {"Speed": 1700, "Acceleration": 400})
+    for r in ROWS[1:]:
+        if r["w"] != 130:
+            fields("weapons", r["w"], {"Damage Factor": 1, "Damage Bonus": 0})
+            if r.get("cd"):
+                field("weapons", r["w"], "Weapon Cooldown", r["cd"])
+    for c in COMPANIONS:
+        for w in {c["w"], c.get("w2", 130)} - {130}:
+            fields("weapons", w, {"Damage Factor": 1, "Damage Bonus": 0})
+    # The turret's weapon is an entry of its own, for ground and air.
+    like = get("weapons", 8)
+    fields("weapons", TURRET_WEAPON, dict({k: like[k] for k in COPY if k in like}, **{"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 10, "Weapon Cooldown": 16, "Maximum Range": 200, "Explosion Type": 1}))
+    for u in (TURRET, get("units", TURRET)["Subunit 1"]):
+        if u != 228:
+            fields("units", u, {"Ground Weapon": TURRET_WEAPON, "Air Weapon": TURRET_WEAPON, "Max Ground Hits": 1, "Max Air Hits": 1})
+    # The Ghost moves by its flingy values, so the triggers can change its speed. Its animation sets the speed back to 1024 each frame, so the acceleration has to be large.
+    fields("flingy", 74, {"Movement Control": 0, "Speed": 1080, "Acceleration": 1500, "Halt Distance": 1, "Turn Radius": 127})
+    fields("units", GHOST, {"Sight Range": 11, "Special Ability Flags": get("units", GHOST)["Special Ability Flags"] | 1 << 15})       # it sees the burrowed
+    # Hit points, no shields, no power needed, no permanent cloak.
+    flags = lambda u, off: field("units", u, "Special Ability Flags", get("units", u)["Special Ability Flags"] & ~off)
+    for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:
+        fields("units", u, {"Hit Points": hp, "Shield Enable": 0})
+        flags(u, 1 << 19)
+    flags(GATE, 1 << 19)
+    flags(CONTACT, 1 << 22)
+    flags(DRONE, 1 << 3)            # a worker takes rocks and packs with it, and the game stops when it dies with one
+    for b in BOSSES:
+        field("units", b["u"], "Shield Enable", 0)
+    field("units", COMPANIONS[3]["u"], "Shield Amount", 60)
+    for s, r in zip(range(292, 297), ROCKS):         # triggers can create only what the editor can place
+        field("sprites", s, "Image File", r["image"])
+        fields("units", r["u"], {"Staredit Availability Flags": 343, "Special Ability Flags": 545261568})
+    for u in SIGNALS.values():
+        fields("units", u, {"Mineral Cost": 0, "Vespene Cost": 0, "Supply Required": 0, "Build Time": 30000})
+    for k, text in tooltips().items():
+        ops.append({"op": "set_string", "index": TIPS[k] - 1, "text": text})
+    folder_ = os.path.join(os.path.dirname(project), "dat")
+    os.makedirs(folder_, exist_ok=True)
+    is_ghost = [0xFF02, GHOST]
+    lists = [{"kind": "tech use", "entry": t, "used": True, "ops": [is_ghost]} for t in sorted({t for o, t in CASTS.values()} | {10})] + [{"kind": "tech use", "entry": NEVER, "used": True, "ops": [[0xFF0F], is_ghost]}]
+    # The game has room for 4260 bytes of these lists, and a full block breaks the key presses: technologies that nobody has here give theirs.
+    lists += [{"kind": "tech use", "entry": t, "used": False, "ops": []} for t in (0, 1, 3, 5, 7, 11)]
+    lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
+    with open(os.path.join(folder_, "requirements.json"), "w", encoding="utf-8") as h:
+        json.dump({"version": 1, "lists": lists}, h)
+    first = [[1, 230, 0x428F30, 0x424380, 0, 0, 666, 0]] + [[i, 230, RESEARCHED, 0x424380, NEVER, 0, 666, 0] for i in range(2, 10)]
+    with open(os.path.join(folder_, "buttons.json"), "w", encoding="utf-8") as h:
+        json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}]}, h)
+    f = os.path.join(os.path.dirname(project), "dat-ops.json")
+    with open(f, "w", encoding="utf-8") as h:
+        json.dump(ops, h)
+    cli("project-data-apply", project, f)
+    os.remove(f)
+
+
+def make(folder, test=False, base=None):
+    os.makedirs(folder)
+    path = os.path.join(folder, "base.scx")
+    if base:
+        shutil.copyfile(base, path)
+        cli("open", path)
+    else:
+        terrain.make(path)
+    ground = Ground(cli("get", path, "walk")["walk"]["rows"])
+    if sum(map(sum, ground.tile)) > TILES * TILES * .95:
+        raise SystemExit("the terrain is blank: was it saved?")
+    world = plan(ground)
+    world["gates"] = [fit(path, GATE, *p) for p in world["gates"]]
+    furnish(path, world)
+    cli("save", path)
+    for s in OWN_SOUNDS:
+        cli("add-file", path, "staredit\\wav\\" + s, os.path.join(SND_DIR, s))
+    cli("project-new", folder, TITLE, path)
+    project = os.path.join(folder, TITLE, "project.stardraft")
+    dat(project)
+    game.build(world, os.path.join(folder, TITLE, "triggers.json"), test)
+    r = subprocess.run([terrain.CLI, "project-build", project], capture_output=True, text=True, encoding="utf-8")
+    d = json.loads(r.stdout)
+    out = os.path.join(folder, TITLE, TITLE + "_EUD.scx")
+    if not d.get("built") or not os.path.exists(out):
+        raise SystemExit(json.dumps(d, indent=1)[:8000])
+    for k in ("trigger_problems", "warnings"):
+        if d.get(k):
+            print(k, json.dumps(d[k])[:3000])
+    with open(os.path.join(folder, "world.json"), "w") as f:
+        json.dump(world, f)
+    return out, world
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("folder")
+    a.add_argument("--test", action="store_true")
+    a.add_argument("--terrain")
+    a = a.parse_args()
+    out, world = make(a.folder, a.test, a.terrain)
+    print(out, {k: len(v) for k, v in world.items()})

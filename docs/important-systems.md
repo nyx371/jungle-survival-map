@@ -1,5 +1,7 @@
 # Important Systems — Detailed Implementation Plan
 
+> This page was written for the earlier epScript version. The map is now made with StarDraft triggers: see [`code-systems-map.md`](code-systems-map.md).
+
 This file expands the systems that matter most for making Jungle Commandos feel like a real tactical survival map.
 
 ## 1. Day/Night Director

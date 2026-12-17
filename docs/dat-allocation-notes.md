@@ -1,5 +1,7 @@
 # DAT Allocation Notes
 
+> This page was written for the earlier epScript version. The map is now made with StarDraft triggers: see [`code-systems-map.md`](code-systems-map.md).
+
 ## Why unique DAT IDs per player?
 
 StarCraft DAT edits are global. If every player uses `Terran Ghost` and `C-10 Concussion Rifle`, then changing that unit or weapon changes it for everyone.
