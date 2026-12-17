@@ -36,11 +36,13 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day | 13 of 24 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day, dodges three shells of four | 27 of 32, over the last four builds |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
-Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. Deaths of the hero must climb from night to night without a jump: see `deaths` in what the bot writes. No person has played these numbers yet.
+`python fun.py "<map>" --seeds 8 --save new.json --old old.json` plays `normal` at three levels of skill (`--skill 0`, `1`, `2` in `play.py`) and prints a scorecard: quiet stretches, kinds of things to do, finds, new ground, close calls, moments of power, deaths, and wins for each skill, each with a target. Eight games for each skill take ten minutes and say little about wins: two builds that were nearly the same gave 88% and 38%. Compare wins over 12 games or more.
+
+Goals for a change of the balance: the other two styles lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. Deaths of the hero must climb from night to night without a jump: see `deaths` in what the bot writes. No person has played these numbers yet.
 
 ## Things that cost time
 

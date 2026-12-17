@@ -76,5 +76,6 @@
   {"id": 640, "text": "\u0001Refine (at a refinery)\n40 minerals become 30 gas, one each second"},
   {"id": 641, "text": "\u0001Wake the gate (E)\n50 minerals, 20 gas"},
   {"id": 642, "text": "\u0001Travel (E)"},
-  {"id": 643, "text": "\u0001No ability yet (R)\nCraft one (V), or find one in a crate."}
+  {"id": 643, "text": "\u0001No ability yet (R)\nCraft one (V), or find one in a crate."},
+  {"id": 644, "text": "\u0001Clean strike (E)\nPress it when the node flashes: more minerals"}
 ]}
