@@ -35,7 +35,7 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day | 15 of 24 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day | 13 of 24 |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 

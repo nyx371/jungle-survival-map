@@ -72763,6 +72763,169 @@
               {
                "type": "cond.compare",
                "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "4"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskP",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "99999",
+                "var": "tmpU"
+               }
+              },
+              {
+               "type": "act.foreachunit",
+               "args": {
+                "unit": "90",
+                "player": "P12"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "order",
+                      "cmp": "!=",
+                      "value": "0"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posX"
+                         }
+                        },
+                        "b": "hx"
+                       }
+                      },
+                      "var": "tmp2"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "Add",
+                      "value": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posY"
+                         }
+                        },
+                        "b": "hy"
+                       }
+                      },
+                      "var": "tmp2"
+                     }
+                    },
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "tmp2",
+                         "cmp": "<",
+                         "b": "tmpU"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "tmp2",
+                         "var": "tmpU"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": {
+                          "type": "val.unitprop",
+                          "args": {
+                           "unit": "the unit",
+                           "prop": "posX"
+                          }
+                         },
+                         "var": "taskX"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": {
+                          "type": "val.unitprop",
+                          "args": {
+                           "unit": "the unit",
+                           "prop": "posY"
+                          }
+                         },
+                         "var": "taskY"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "tmp2"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
                 "a": "taskX",
                 "cmp": "!=",
                 "b": "0"
@@ -74355,7 +74518,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0017Harvest two neural critters: stun one with D, then touch it"
+                "text": "\u0017Follow the ping to a critter, stun it with D and touch it. Harvest two"
                }
               }
              ]

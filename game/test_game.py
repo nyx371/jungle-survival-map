@@ -329,6 +329,10 @@ def goals_of_the_days():
                 eq(g.get("taskS"), 1, "still open")
                 for u in g.of(6, DRONE):
                     g("kill", id=u["id"])
+            elif t["key"] == "hunt":
+                g.step(100)
+                x, y = g.get("taskX"), g.get("taskY")
+                ok(any(math.dist((u["x"], u["y"]), (x, y)) < 250 for u in g.of(11, CRITTER)), "a critter is at the ping")
             elif t["key"] == "rescue":
                 ok(any(math.dist((p["x"], p["y"]), (x, y)) < 10 and p["kind"] >= 11 for p in W["pois"]), "a survivor is there")
             elif t["key"] == "gate":

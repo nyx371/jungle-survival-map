@@ -219,17 +219,18 @@ class Bot:
             self.day, self.dawn = s["night"], s["mined"]
         first = s["mined"] - self.dawn < 75 + 20 * s["night"] and self.ore < 160      # a third of a day of work, then out
         purse = s["night"] < 2 or self.ore >= 50           # some minerals first, then the goal of the day
-        if s["night"] > 1 and purse and s["taskS"] == 1 and s["taskX"] and "t%d" % s["night"] not in self.skip and reach(s["taskX"], s["taskY"], 12) and (TASKS[s["task"]]["key"] != "gate" or self.ore >= 50 and self.gas >= 20):
+        if s["night"] > 1 and purse and s["taskS"] == 1 and s["taskX"] and TASKS[s["task"]]["key"] != "hunt" and "t%d" % s["night"] not in self.skip and reach(s["taskX"], s["taskY"], 12) and (TASKS[s["task"]]["key"] != "gate" or self.ore >= 50 and self.gas >= 20):
             if TASKS[s["task"]]["key"] == "convoy":
                 return home
             return ("t%d" % s["night"], s["taskX"], s["taskY"] + 60)
+        hunting = s["night"] > 1 and s["taskS"] == 1 and TASKS[s["task"]]["key"] == "hunt"
+        c = [u for u in self.critters if self.dist(u) < (1200 if hunting else 500) and reach(u["x"], u["y"])]
+        if c and not s["cd[2]"] and self.h["energy"] >= 25 and (hunting or not (first and rocks) and self.tries.get("hunt", 0) < 30 * s["night"]):
+            u = min(c, key=self.dist)
+            return ("hunt", u["x"], u["y"], u["id"])
         if (first or s["quest"] < LESSONS) and rocks:
             i = min(rocks)[1]
             return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
-        c = [u for u in self.critters if self.dist(u) < 500 and reach(u["x"], u["y"])]
-        if c and not s["cd[2]"] and self.h["energy"] >= 25 and (self.tries.get("hunt", 0) < 30 * s["night"] or s["taskS"] == 1 and TASKS[s["task"]]["key"] == "hunt"):
-            u = min(c, key=self.dist)
-            return ("hunt", u["x"], u["y"], u["id"])
         todo = [(self.dist(p) * (1 if p["kind"] == 1 else .8), "p%d" % i, p["x"], p["y"] + 50) for i, p in enumerate(w["pois"]) if self.g.get("pState[%d]" % i) != 2]
         far = []
         if s["night"] > 1:
