@@ -4,7 +4,7 @@ NIGHTS = 10
 
 # --- Weapons ----------------------------------------------------------------------------------------------------
 # id: an entry of weapons.dat that no unit of the game uses, so the triggers can change it while the game runs. like: the entry that it starts from.
-# base: damage in tenths. cd: frames between two shots. rng: pixels. m, e: its price in minerals and essence. look: other weapons.dat fields.
+# base: damage in tenths. cd: frames between two shots. rng: pixels. m, e: its price in minerals and gas. look: other weapons.dat fields.
 WEAPONS = [
     dict(key="rail", name="Railgun Carbine", m=120, e=35, id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
          says="Long range. Every 5th shot hits twice.", special="Charged Shot"),
@@ -89,7 +89,7 @@ SYNERGIES = [
     ("Stormheart", "static", "over", "Static Field and Overflow do double damage"),
     ("Blood Engine", "siphon", "adren", "Siphon Rounds heal three times as much under half health"),
     ("Slipstream", "move", "momen", "Speed is ready twice as fast"),
-    ("Gold Rush", "harv", "scav", "rocks also give essence"),
+    ("Gold Rush", "harv", "scav", "mining also gives essence"),
     ("Overcharge", "amp", "flux", "abilities cost a third less energy"),
     ("Pack Leader", "comp", "vita", "companion and turret kills give all their essence"),
 ]
@@ -121,6 +121,8 @@ ELITES = [
 ]
 ELITE_HP, ELITE_DMG, ELITE_ES = 4, 1.5, 4
 NEST = dict(u=143, key="larva", names=("Spawnling nest", "Clutchling nest", "Molter nest", "Broodwell"), hp=240, dmg=0, w=130, es=20, ar=1)
+# It comes for a hero who is in the dark at night, and goes when the hero is in a light again.
+STALKER = dict(u=74, key="stalker", name="Tal'darim Stalker", hp=70, dmg=11, w=86, cd=30, es=12, ar=1, night=4, every=13, most=3)
 BROOD, LING, HYDRA, DRONE, LURKER, QUEEN, MUTA, GUARD, DEFILER, ULTRA = [e["u"] for e in ENEMIES]
 # Which enemies come, by pairs of nights: 10 places each.
 POOLS = [
@@ -140,31 +142,40 @@ BOSSES = [
     dict(night=7, u=56, name="The Sky Mother", w=47, hp=3200, dmg=18, es=120, ar=2, sp=92, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
          sp_look={"Graphics": 154, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 288, "Weapon Cooldown": 22},
          add_cd=360, add_n=3, add_u=MUTA, dash=0, hunts=0, dive=1, says="Something covers the stars. It has a brood, and it is bringing them."),
-    dict(night=10, u=76, name="The Contact", w=71, hp=19000, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
+    dict(night=10, u=76, name="The Xava'tor", w=71, hp=19000, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
          sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 256, "Weapon Cooldown": 18},
-         add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="UNIDENTIFIED CONTACT: YOU BROUGHT A LIGHT TO THIS PLACE. WE HAVE COME TO PUT IT OUT."),
+         add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="THE XAVA'TOR: YOU BROUGHT A LIGHT TO THIS PLACE. I HAVE COME TO PUT IT OUT."),
 ]
 
-# --- Rocks ------------------------------------------------------------------------------------------------------
-# u: the unit type that shows it (a carried thing of the game, with a new picture), image: that picture. n: minerals a chop. every: frames a chop. amount: chops.
+# --- Resource nodes ---------------------------------------------------------------------------------------------
+# All of them are mineral fields to the game (NODE), with the picture of a doodad, and all give minerals: what differs is how much.
+# u: the carried thing of the game that is made, with a new picture, and then becomes a mineral field. images: its pictures.
+# n: minerals each time. every: frames for it. amount: how many times. sound: of the work. rich: what the player reads.
+NODE = 176
 ROCKS = [
-    dict(name="Surface Scree", u=220, image=650, n=4, every=16, amount=10),
-    dict(name="Ore Boulder", u=221, image=649, n=9, every=34, amount=12),
-    dict(name="Dense Seam", u=222, image=651, n=20, every=72, amount=12),
-    dict(name="Crystalline Rock", u=223, image=607, n=15, every=40, amount=14),
-    dict(name="Volcanic Rock", u=224, image=600, n=24, every=40, amount=14),
+    dict(name="Bush", rich="poor", u=220, images=(618, 620, 622), n=6, every=48, amount=10, sound="grass"),
+    dict(name="Tree", rich="low", u=221, images=(632, 634, 636), n=12, every=48, amount=12, sound="wood"),
+    dict(name="Rock", rich="fair", u=222, images=(654, 655), n=22, every=60, amount=12, sound="stone"),
+    dict(name="Ore Vein", rich="good", u=223, images=(649, 650, 651), n=42, every=72, amount=10, sound="stone"),
+    dict(name="Crystal", rich="rich", u=224, images=(607, 608), n=70, every=84, amount=8, sound="stone"),
+    dict(name="Magma Rock", rich="very rich, but it burns", u=225, images=(600,), n=96, every=84, amount=8, sound="stone"),
 ]
+CHOP = 17               # frames between two sounds of the work
+MINE_REACH = 300        # when a node is empty, the Ghost goes on with the next one this near
 
 # --- Structures --------------------------------------------------------------------------------------------------
-# key, unit type, name, minerals, essence, most, icon, what it says, hit points
+# key, unit type, name, minerals, gas, most, icon, what it says, hit points
 STRUCTURES = [
     ("lamp", 156, "Light Pylon", 30, 0, 8, 282, "Light: you heal here at night, and the dark does not fill you", 160),
     ("wall", 109, "Barricade", 20, 0, 16, 282, "Stops the horde for a time", 450),
     ("regen", 172, "Regen Station", 70, 20, 3, 282, "Heals you and your companions near it, day and night", 220),
     ("turret", 124, "Sentry Turret", 80, 30, 8, 282, "Shoots ground and air", 240),
     ("mine", 13, "Spider Mines (2)", 25, 0, 14, 260, "Two mines that jump at the enemy", 20),
+    ("refinery", 123, "Refinery", 90, 0, 3, 282, "Makes gas out of minerals: go to one and refine", 420),
 ]
-LAMP, WALL, REGEN, TURRET, MINE = [s[1] for s in STRUCTURES]
+LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
+# Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
+REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
 TURRET_WEAPON = 96
 REPAIR = (40, 300)
 
@@ -174,7 +185,7 @@ COMPANIONS = [
     dict(u=20, name="Corporal Dace", hp=110, w=1, dmg=9, says="Corporal Dace: They kept us alive. I don't want to know why. I'm with you."),
     dict(u=34, name="Doc Imre", hp=90, w=130, dmg=0, says="Doc Imre: Hold still. No, really, hold still. Stay close and I'll keep you standing."),
     dict(u=10, name="Brakk", hp=140, w=26, dmg=14, says="Brakk: Three days in that pod. Something out here is about to burn for it."),
-    dict(u=77, name="Orun", hp=190, w=65, dmg=14, says="Orun: The gates are older than the swarm, human. What woke them is older still."),
+    dict(u=77, name="Orun", hp=190, w=65, dmg=14, says="Orun: I am Shel'na Kryhas, human: of those who remained. The gates are ours. What lives below them is not."),
     dict(u=17, name="Walker Unit 6", hp=210, w=9, dmg=15, w2=10, says="Walker Unit 6: Pilot deceased. Autonomy permitted. Escort protocol accepted."),
 ]
 
@@ -185,27 +196,31 @@ EVENTS = [
     (1, "A quiet morning."),
     (2, "Supply drop! A crate came down in the jungle. Get there before they do."),
     (3, "The critters are on the move. Good hunting today."),
-    (4, "The quakes opened rich veins: every rock gives half as much again today."),
-    (5, "Blood moon tonight. The horde is stronger, and its essence is double."),
-    (6, "The horde is far away. Tonight will be calmer."),
+    (4, "The quakes opened the ground: everything you mine gives half as much again today."),
+    (5, "Blood moon tonight. The swarm is stronger, and its essence is double."),
+    (6, "The swarm is far away. Tonight will be calmer."),
 ]
 
 SURGE_FROM = 1         # the first night with a surge: a big pack from one side, with a warning
 SURGE_WARN = 10        # seconds
 
+# Aiur, after the Overmind fell and the last warp gate closed behind the Protoss. The Zerg that stayed are feral. The Tal'darim of Aiur are Protoss
+# that stayed too: they live in the caverns, come up at night, trap Zerg and serve a Benefactor that they call the Xava'tor.
 STORY = [
-    "Dispatch: You are the only one who walked out of the wreck. The Beacon still runs. Keep it lit for ten nights and we can find you.",
-    "Dispatch: One night. Good. The swarm goes where the light is, so the light is yours to defend.",
-    "Dispatch: We count a thing on the scanner that is not Zerg. It only watches. Do not go to it.",
+    "Dispatch: Your dropship went down on Aiur. No one else answers. Keep the Beacon lit for ten nights and we can reach you.",
+    "Dispatch: The Overmind is dead, and these Zerg are feral. But they still come to a light. Defend it.",
+    "Dispatch: One contact on the scanner is not Zerg. Protoss, alone, at the edge of your camp. Do not go to it.",
     "Dispatch: Heavy tremors north of you. Something big is coming tonight. Build walls.",
-    "Dispatch: You killed THAT? The old gates answered when it fell. Use them.",
-    "Dispatch: The contact was at the edge of your camp last night. It left no tracks.",
+    "Dispatch: You killed THAT? The old Protoss warp gates answered when it fell. Use them.",
+    "Dispatch: They are Tal'darim. They live in the caverns and come up in the dark. Stay in the light.",
     "Dispatch: The sky is wrong. Birds, we thought. They are not birds.",
-    "Dispatch: Halfway was days ago, Commando. The swarm is not hunting you. It is running from something.",
-    "Dispatch: The ships are two nights out. The contact knows. All of the swarm moves as one now.",
-    "Dispatch: Last night. It is coming itself. Keep the Beacon lit until dawn.",
+    "Dispatch: The Tal'darim trap Zerg for a master, the Xava'tor. The swarm is not hunting you. It runs from him.",
+    "Dispatch: The ships are two nights out, and the Xava'tor knows. He drives all the Zerg at you now.",
+    "Dispatch: Last night. The Xava'tor is coming himself. Keep the Beacon lit until dawn.",
 ]
 
-# --- The score in the top left corner -----------------------------------------------------------------------------
-BOARD_LABEL = "Score"
+# --- The line in the top left corner -----------------------------------------------------------------------------
+# The score of the player and a label that tells what to do. The game shows about 24 letters, the score counted: LABEL_MOST for the label.
+BOARD_LABEL = "Aiur Survival"
+LABEL_MOST = 18
 SCORE_NIGHT, SCORE_BOSS, SCORE_NEST = 250, 500, 100     # a night survived, times the night; a boss; a nest. A mineral gathered is 1, essence 2

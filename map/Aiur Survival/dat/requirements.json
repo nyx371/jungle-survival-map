@@ -27,5 +27,6 @@
   {"kind": "tech use", "entry": 11, "used": false, "ops": []},
   {"kind": "tech use", "entry": 12, "used": true, "ops": [[65295], [65282, 1]]},
   {"kind": "tech use", "entry": 17, "used": true, "ops": [[65282, 1]]},
-  {"kind": "tech use", "entry": 19, "used": true, "ops": [[65282, 1]]}
+  {"kind": "tech use", "entry": 19, "used": true, "ops": [[65282, 1]]},
+  {"kind": "orders", "entry": 85, "used": true, "ops": [[65282, 1]]}
 ]}

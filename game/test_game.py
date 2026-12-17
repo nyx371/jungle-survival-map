@@ -87,31 +87,142 @@ def first_weapon():
         g.close()
 
 
+def alone(g):
+    """Takes the enemies away."""
+    for u in g.units(6) + g.units(7):
+        if u["type"] != NEST["u"]:
+            g("remove", id=u["id"])
+
+
 @test
 def mining():
+    """A right-click on each kind of node: the hero walks to it and works, and minerals come as the table says."""
+    rates = []
     for kind, r in enumerate(ROCKS):
         g = Play()
         i = next(i for i, q in enumerate(W["rocks"]) if q["kind"] == kind)
         m = g.purse()[0]
-        g.jump(W["rocks"][i]["x"] + 24, W["rocks"][i]["y"] + 24)
-        hp = g.hero()["hp"]
-        for _ in range(24 + r["every"] * 3):
+        g.jump_near(W["rocks"][i]["x"], W["rocks"][i]["y"], 90)
+        g.step(4)
+        ok(g.mine(i), "the %s is there" % r["name"])
+        hp, at = g.hero()["hp"], None
+        for n in range(60 + r["every"] * 3):
             g.step(1)
-            for u in g.units(6) + g.units(7):
-                if u["type"] != NEST["u"]:
-                    g("remove", id=u["id"])
+            alone(g)
+            if at is None and g.get("rk") == i:
+                at = n
+                g.aim(W["rocks"][i]["x"], W["rocks"][i]["y"]); g.shot(os.path.join(os.path.dirname(MAP), "node%d.png" % kind))
+        ok(at is not None, "the hero works at the " + r["name"])
         n = r["amount"] - g.get("rA[%d]" % i)
-        ok(2 <= n <= 4, "%s: %d chops" % (r["name"], n))
+        ok(2 <= n <= 4, "%s: %d times" % (r["name"], n))
         ok(g.purse()[0] - m >= n * r["n"], "minerals from the " + r["name"])
-        if kind == 4:
-            ok(g.hero()["hp"] < hp, "the volcanic rock burns")
+        eq(g.get("rk"), i, "still at work")
+        if kind == len(ROCKS) - 1:
+            ok(g.hero()["hp"] < hp, "the magma burns")
+        rates.append(r["n"] * 24 / r["every"])
         g.close()
+    ok(rates == sorted(rates), "the richer, the more: %s" % rates)
+
+
+@test
+def node_runs_out():
+    """An empty node goes, and the hero goes on with the next one. An order ends the work; it starts again after it."""
     g = Play()
-    q = W["rocks"][0]
-    g.jump(q["x"] + 24, q["y"] + 24)
-    g.step(16 * 13)
-    eq(g.get("rA[0]"), 0, "an empty rock")
-    ok(not [u for u in g.of(11, ROCKS[q["kind"]]["u"]) if abs(u["x"] - q["x"]) + abs(u["y"] - q["y"]) < 60], "the empty rock is gone")
+    near = lambda a: [k for k, b in enumerate(W["rocks"]) if k != a and max(abs(b["x"] - W["rocks"][a]["x"]), abs(b["y"] - W["rocks"][a]["y"])) < 240]
+    i = next(i for i, q in enumerate(W["rocks"]) if q["kind"] < 2 and near(i))
+    q = W["rocks"][i]
+    g.jump(q["x"] + 70, q["y"] + 40)
+    g.step(3)
+    g.mine(i)
+    g.step(90)
+    eq(g.get("rk"), i, "at work")
+    g.go(q["x"] + 150, q["y"] + 40)
+    g.step(60)
+    eq(g.get("rk"), 99, "an order ends the work")
+    g.mine(i)
+    for _ in range(100):
+        g.step(12)
+        alone(g)
+        if not g.get("rA[%d]" % i):
+            break
+    eq(g.get("rA[%d]" % i), 0, "an empty node")
+    g.step(14)
+    ok(g.node(i) is None, "the empty node is gone")
+    for _ in range(40):
+        g.step(6)
+        alone(g)
+        if g.get("rk") != 99:
+            break
+    ok(g.get("rk") not in (99, i), "it goes on with another: %d" % g.get("rk"))
+    g("kill", id=g.hero()["id"])
+    g.step(20)
+    eq(g.get("rk"), 99, "a dead hero does not mine")
+    g.step(400)
+    g.phase(3)
+    g.step(400)
+    ok(not g("status")["eud_halted"], "the game goes on")
+    g.close()
+
+
+@test
+def stalkers():
+    """A Tal'darim comes for a hero in the dark of a later night, and goes when the hero is in a light."""
+    g = Play()
+    u = STALKER["u"]
+    g.phase(2, 5)
+    g.jump(CAMP[0] - 900, CAMP[1])
+    seen = 0
+    for n in range(STALKER["every"] + 25):
+        g.step(24)
+        g.heal()
+        for e in g.units(6):
+            if e["type"] not in (u, NEST["u"]):
+                g("remove", id=e["id"])
+        if g.of(6, u):
+            seen = seen or n
+            break
+    ok(seen >= STALKER["every"] - 2, "a stalker comes, and not at once: %d" % seen)
+    h = g.hero()
+    g.aim(h["x"], h["y"]); g.shot(os.path.join(os.path.dirname(MAP), "stalker.png"))
+    g.jump(CAMP[0], CAMP[1] + 110)
+    for _ in range(40):
+        g.step(24)
+        g.heal()
+        if not g.of(6, u):
+            break
+    eq(len(g.of(6, u)), 0, "the light drives it off")
+    g.close()
+
+
+@test
+def corner_labels():
+    """What the corner says is short enough for the line."""
+    import cycle
+    for color, text in cycle.corner_labels():
+        ok(len(text.replace("{mined}", "45").replace("{night}", "10")) <= LABEL_MOST, text)
+
+
+@test
+def refinery():
+    """Minerals in, gas out: one each second for each refinery."""
+    g = Play()
+    r = g.of(5, REFINERY)
+    eq(len(r), 1, "a refinery at the Beacon")
+    g.purse(300, 0)
+    g.jump(W["camp"][0] - 320, W["camp"][1])
+    g.step(30)
+    g.button("B"); g.button("7"); g.step(4)
+    eq(g.get("inWork"), 0, "not from far away")
+    g.jump(r[0]["x"] - 40, r[0]["y"] + 90)
+    g.step(30)
+    eq(g.get("refNear"), 1, "at the refinery")
+    for _ in range(4):
+        g.button("7"); g.step(4)
+    g.shot(os.path.join(os.path.dirname(MAP), "refinery.png"))
+    ok(REFINE_MOST - 4 <= g.get("inWork") + g.purse()[1] <= REFINE_MOST, "three loads, not four")
+    eq(g.purse()[0], 300 - 3 * REFINE_M, "their price")
+    g.step(24 * REFINE_MOST + 30)
+    eq((g.get("inWork"), g.purse()[1]), (0, REFINE_MOST), "the gas")
     g.close()
 
 
@@ -315,7 +426,7 @@ def building():
     g = Play()
     g("set_unit", id=g.of(5, BEACON)[0]["id"], hp=500)
     g.purse(40, 0)
-    g.button("B"); g.button("6"); g.step(4)
+    g.button("B"); g.button("8"); g.step(4)
     ok(g.of(5, BEACON)[0]["hp"] >= 795, "the repair")
     g.close()
 
@@ -343,7 +454,7 @@ def essence_and_draft():
     u = g.put(LING, 60)
     g("set_unit", id=u["id"], hp=1)
     g.step(40)
-    ok(g.purse()[1] >= 2, "essence from a kill: %d" % g.purse()[1])
+    eq(g.purse()[1], 0, "a kill gives no gas")
     eq(g.get("points"), 1, "a draft")
     g.step(10)
     a = [g.get("a%d" % i) for i in (1, 2, 3)]
@@ -518,8 +629,10 @@ def elites_jump():
 @test
 def critters():
     g = Play()
+    g.jump(CAMP[0], CAMP[1] + 700)
+    g.step(4)
     c = g.put(CRITTER, 130, 0, 11)
-    e = g.purse()[1]
+    e = g.get("score[0]")
     g.step(60)
     v = g.unit(c["id"])
     h = g.hero()
@@ -534,7 +647,7 @@ def critters():
         if g.get("hunted"):
             break
     eq(g.get("hunted"), 1, "harvested")
-    ok(g.purse()[1] - e >= 11, "essence of the hunt")
+    ok(g.get("score[0]") - e >= 22, "essence of the hunt")
     g.close()
 
 
@@ -872,7 +985,9 @@ def corner_board():
     eq([p["type"] for p in g("players")["players"]][:8], [2, 0, 0, 0, 0, 1, 1, 1], "the kinds of players")
     ok(len(BOARD_LABEL) <= 16, "the label fits beside a long score")
     was = value()
-    g.jump(W["rocks"][0]["x"] + 24, W["rocks"][0]["y"] + 24)
+    g.jump(W["rocks"][0]["x"] + 60, W["rocks"][0]["y"] + 40)
+    g.step(3)
+    g.mine(0)
     g.step(160)
     g.jump(*W["camp"])
     g.step(60)

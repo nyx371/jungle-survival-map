@@ -14,7 +14,7 @@ from harness import *
 WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "quest over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 
 class Bot:
@@ -25,6 +25,7 @@ class Bot:
         self.style, self.tel, self.was, self.beat, self.gaps = style, {}, None, 0, []
         self.skip, self.low, self.first, self.fights = set(), 0, {}, {}
         self.at, self.held = None, 0
+        self.day, self.dawn = 0, 0
 
     def read(self):
         self.s = self.g.state(*FIELDS)
@@ -90,7 +91,11 @@ class Bot:
             return
         home = self.dist(dict(x=CX, y=CY)) < 330
         if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40:
-            self.menu("B", "6")
+            self.menu("B", "8")
+            return True
+        if s["refNear"] and s["quest"] > 1 and self.ore >= 75 and self.gas + s["inWork"] < 90 + 30 * s["night"] and s["inWork"] + REFINE_E <= REFINE_MOST * s["refN"]:
+            self.menu("B", "7")
+            self.mark("gas")
             return True
         if not s["abil"] and self.ore >= 110 and self.gas >= 60:
             self.menu("V", "2", "1" if self.seed % 2 else "3")
@@ -117,14 +122,14 @@ class Bot:
             self.read()
             self.tries["wall"] = self.tries.get("wall", 0) + (self.count("wall") == n)
             return True
-        if self.gas >= 100 + 30 * s["fed"] and s["fed"] <= s["night"] and s["night"] > 1:
+        if self.gas >= 15 + 8 * s["fed"] + 10 and s["fed"] <= s["night"] and s["night"] > 1:
             self.menu("V", "4")
             self.mark("fed")
             return True
-        if self.gas >= 130 + 45 * s["protos"]:
+        if self.gas >= 60 + 20 * s["protos"]:
             self.menu("V", "5")
             return True
-        if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 15 + 18 * s["tune"]:
+        if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 5 + 6 * s["tune"]:
             self.menu("V", "3")
             self.mark("tune")
             return True
@@ -195,11 +200,18 @@ class Bot:
         reach = lambda x, y, stay=10: (self.dist(dict(x=x, y=y)) + math.hypot(x - CX, y - CY)) / 100 + stay < left
         if s["crateOn"] and reach(s["crateX"], s["crateY"]):
             return ("crate", s["crateX"], s["crateY"])
-        rocks = [(self.dist(dict(x=r["x"], y=r["y"])) - 90 * r["kind"], i) for i, r in enumerate(w["rocks"]) if self.g.get("rA[%d]" % i) and r["kind"] < 4 and "r%d" % i not in self.skip and reach(r["x"], r["y"])]
-        first = s["mined"] < 45 or self.ore < (40 if s["night"] < 2 else 90)
+        def worth(r, n):
+            """Less is better: minus the minerals in a second, the walk counted."""
+            k = ROCKS[r["kind"]]
+            walk, work = self.dist(r) / 100, min(n * k["every"] / 24, 30)
+            return -k["n"] * 24 / k["every"] * work / (walk * 1.3 + work)
+        rocks = [(worth(r, n), i) for i, r in enumerate(w["rocks"]) for n in [self.g.get("rA[%d]" % i)] if n and (r["kind"] < 5 or s["hpNow"] > s["hMax"] * .7) and "r%d" % i not in self.skip and math.hypot(r["x"] - CX, r["y"] - CY) < 700 + 400 * s["night"] and reach(r["x"], r["y"])]
+        if self.day != s["night"]:
+            self.day, self.dawn = s["night"], s["mined"]
+        first = s["mined"] - self.dawn < 75 + 20 * s["night"] and self.ore < 160      # a third of a day of work, then out
         if first and rocks:
             i = min(rocks)[1]
-            return ("r%d" % i, w["rocks"][i]["x"] + 30, w["rocks"][i]["y"] + 26)
+            return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
         c = [u for u in self.critters if self.dist(u) < 500 and reach(u["x"], u["y"])]
         if c and not s["cd[2]"] and self.h["energy"] >= 25 and self.tries.get("hunt", 0) < 30 * s["night"]:
             u = min(c, key=self.dist)
@@ -209,7 +221,7 @@ class Bot:
         if s["night"] > 1:
             todo += [(self.dist(dict(x=x, y=y)), "n%d" % i, x, y + 60) for i, (x, y) in enumerate(w["nests"]) if self.g.get("nOn[%d]" % i)]
             if self.ore >= 50 and self.gas >= 20:
-                far += [(self.dist(dict(x=x, y=y)) * (.3 if s["quest"] == 8 else .9), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
+                far += [(self.dist(dict(x=x, y=y)) * (.3 if s["quest"] == 9 else .9), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
         todo = [t for t in todo if t[1] not in self.skip and reach(t[2], t[3], 14)]
         # A gate takes the hero home: only the way there counts.
         todo += [t for t in far if t[1] not in self.skip and self.dist(dict(x=t[2], y=t[3])) / 100 + 22 < left]
@@ -217,13 +229,13 @@ class Bot:
             return min(todo)[1:]
         if rocks:
             i = min(rocks)[1]
-            return ("r%d" % i, w["rocks"][i]["x"] + 30, w["rocks"][i]["y"] + 26)
+            return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
         return home
 
     def note(self):
         s = self.s
         row = dict(min=s["clock"] // 1440, night=s["night"], hp="%d/%d" % (s["hpNow"], s["hMax"]), dps=round(s["wDmg"] * 24 / max(1, s["wCd"])), kills=s["kills"], drafts=s["drafts"], ore=self.ore, gas=self.gas, foes=len(self.foes), nests=s["nestN"], beacon=s["beaconHp"], poi=s["poiN"], saved=s["rescued"], gates=s["gatesOn"],
-                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], low=self.low, dead=len(self.deaths), held=self.held)
+                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], mined=s["mined"], work=s["inWork"], quest=s["quest"], low=self.low, dead=len(self.deaths), held=self.held)
         return row
 
     def run(self):
@@ -309,12 +321,17 @@ class Bot:
                     g.go(x, y)
                     g.step(10)
                 continue
-            if s["clock"] - since > 60 * SEC and key != "home":
+            if s["clock"] - since > (110 if key[0] == "r" else 60) * SEC and key != "home":
                 self.trouble.append("%s takes too long at %d, %d" % (key, h["x"], h["y"]))
                 self.skip.add(key)
+            if key[0] == "r" and not near:
+                if s["rk"] != int(key[1:]) and (d > 70 or s["still"] > 24):
+                    g.mine(int(key[1:]))
+                g.step(24)
+                continue
             if d < 46:
                 if key[0] == "r":
-                    g.step(24)
+                    g.step(6)
                 elif key[0] == "g":
                     g.button("E")
                     if g.get("menu") == 6:

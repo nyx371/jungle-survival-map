@@ -87,7 +87,7 @@ Notes from K's previous advanced survival map EPS example. The attached source w
 - Use Alt+click or key-state variables to cycle selected abilities.
 - Implement target abilities by detecting a special order ID and reading `orderTargetUnit` / `orderTargetX/Y`.
 
-## Jungle Commandos implications
+## Aiur Survival implications
 
 - Keep the new project modular, but preserve these proven patterns:
   - PVariable/EUDArray state first

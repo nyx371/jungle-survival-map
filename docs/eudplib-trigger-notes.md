@@ -1,6 +1,6 @@
 # eudplib Trigger / CUnit / TrgUnit Notes
 
-Practical notes for implementing Jungle Commandos systems in epScript/eudplib.
+Practical notes for implementing Aiur Survival systems in epScript/eudplib.
 
 ## Module imports
 
@@ -49,7 +49,7 @@ Important properties include:
 - `baseProperty`, `groupFlags`, `availabilityFlags`
 - idle / attack order fields
 
-For Jungle Commandos:
+For Aiur Survival:
 
 - player-specific Ghost variants should be separate `TrgUnit` IDs when per-player stats/weapons need to diverge
 - mob tiers can be implemented by repurposed unit IDs with DAT changes
@@ -95,7 +95,7 @@ foreach(unit : EUDLoopPlayerCUnit(P1)) { ... }  // scan one player's linked unit
 foreach(unit : EUDLoopNewCUnit()) { ... }       // recently-created units
 ```
 
-## Applying this to Jungle Commandos
+## Applying this to Aiur Survival
 
 Use `TrgUnit` for definitions, upgrades, and DAT mutation. Use `CUnit` for live gameplay state.
 
@@ -126,7 +126,7 @@ Rule of thumb:
 - `GetUnitIndex`, `GetLocationIndex`, `GetStringIndex`, `GetSwitchIndex` are index helpers.
 - `UnitProperty(...)` builds property records for `CreateUnitWithProperties`.
 
-For Jungle Commandos, keep raw CHK/TRIG mutations rare; normal eudplib APIs are safer.
+For Aiur Survival, keep raw CHK/TRIG mutations rare; normal eudplib APIs are safer.
 
 ### Trigger conditions/actions
 

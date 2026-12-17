@@ -1,9 +1,11 @@
-# StarDraft project. Build writes Jungle Commandos.eds for euddraft from this file.
+# StarDraft project. Build writes Aiur Survival.eds for euddraft from this file.
 
 [project]
-name: Jungle Commandos
-map: Jungle Commandos.scx
-output: Jungle Commandos_EUD.scx
+name: Aiur Survival
+map: Aiur Survival.scx
+output: Aiur Survival_EUD.scx
+
+[generated/images.eps]
 
 [generated/sprites.eps]
 

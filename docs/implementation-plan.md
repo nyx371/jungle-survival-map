@@ -1,4 +1,4 @@
-# Jungle Commandos Implementation Plan
+# Aiur Survival Implementation Plan
 
 > This page was written for the earlier epScript version. The map is now made with StarDraft triggers: see [`code-systems-map.md`](code-systems-map.md).
 

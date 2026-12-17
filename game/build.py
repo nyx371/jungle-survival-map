@@ -10,10 +10,10 @@ from rules import *
 from parts import TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
 from terrain import CAMP, BIOMES, CROSS, TILES, cli
 
-TITLE = "Jungle Commandos"
+TITLE = "Aiur Survival"
 SND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "snd")
 LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
-HERO_NAME = "Jungle Commando"
+HERO_NAME = "Terran Ghost"
 R = random.Random(5)
 
 
@@ -71,19 +71,20 @@ def plan(ground):
 
     def rock(kind, near_, lo, hi, n):
         for _ in range(n):
-            spots = [p for p in px if lo < far(p, near_) < hi and all(far(p, (r["x"], r["y"])) > 130 for r in rocks) and all(far(p, q) > 170 for q in used)]
+            spots = [p for p in roomy if lo < far(p, near_) < hi and all(far(p, (r["x"], r["y"])) > 130 for r in rocks) and all(far(p, q) > 170 for q in used)]
             if spots:
                 p = R.choice(spots)
                 rocks.append(dict(x=p[0], y=p[1], kind=kind))
-    rock(0, CAMP, 330, 800, 9)
-    rock(1, CAMP, 480, 1150, 8)
-    rock(1, CAMP, 1100, 2300, 12)
-    rock(0, CAMP, 1100, 2600, 8)
+    # The poor ones are at the camp. The further out, the richer: ore at the crossroads, crystal and magma in the corners.
+    for kind, lo, hi, n in ((0, 280, 700, 7), (1, 330, 1000, 9), (2, 650, 1400, 8), (1, 1100, 2600, 7), (0, 1100, 2600, 4), (2, 1300, 2600, 10)):
+        rock(kind, CAMP, lo, hi, n)
     for c in CROSS.values():
-        rock(2, c, 150, 800, 4)
-    for b, kinds in (("temple", (3, 3, 2)), ("mire", (3, 3, 2)), ("cinder", (4, 4, 2)), ("crater", (4, 4, 3))):
+        rock(3, c, 100, 700, 3)
+        rock(2, c, 200, 900, 1)
+    for b, kinds in (("temple", (4, 4, 3)), ("mire", (4, 4, 3)), ("cinder", (5, 4, 3)), ("crater", (5, 5, 4))):
         for k in kinds:
-            rock(k, BIOMES[b], 200, 800, 2)
+            rock(k, BIOMES[b], 150, 800, 2)
+    assert len(rocks) < 99, len(rocks)
     nodes = [x + y * 256 for x, y in free if x % 5 == 2 and y % 5 == 2 and far((x * 32, y * 32), CAMP) > 620]
     return dict(camp=list(CAMP), gates=gates, pois=pois, nests=nests, rocks=rocks, nodes=nodes)
 
@@ -111,7 +112,7 @@ def furnish(path, world):
     for p in range(1, 9):
         c, r, f = PLAYERS.get(p, ("inactive", "terran", 4))
         ops.append({"op": "set_player", "player": p, "controller": c, "race": r, "force": f, "color": COLORS[p - 1]})
-    for f, n in ((1, "Commandos"), (2, "The Beacon"), (3, "The jungle"), (4, "-")):
+    for f, n in ((1, "Ghosts"), (2, "The Beacon"), (3, "Feral Zerg"), (4, "-")):
         ops.append({"op": "set_force", "force": f, "name": n, "allies": True, "allied_victory": True, "shared_vision": f != 4, "random_start": False})
     for p, (dx, dy) in {1: (0, 110), 6: (0, 0), 7: (64, 0), 8: (-64, 0)}.items():
         unit(214, p, CAMP[0] + dx, CAMP[1] + dy)
@@ -122,18 +123,19 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {GHOST: HERO_NAME, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Unidentified Contact"}
+    names = {GHOST: HERO_NAME, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in STRUCTURES})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
-    names.update({r["u"]: "%s %s" % (TIER_NAMES[r["kind"] == 1], r["names"][r["kind"] == 1]) for r in ROWS[1:] if r["kind"] != 2})
+    names[NODE] = "Resource"
+    names.update({r["u"]: "%s %s" % (TIER_NAMES[r["kind"] == 1], r["names"][r["kind"] == 1]) for r in ROWS[1:] if r["kind"] not in (2, 4)})
     for u, n in names.items():
         ops.append({"op": "set_unit_settings", "unit": u, "name": n})
     ops.append({"op": "set_tech_settings", "tech": "Lockdown", "use_default": False, "available": False, "researched": False})
-    ops.append({"op": "set_scenario", "name": TITLE, "description": "Keep the Beacon lit for ten nights. Mine, hunt, build and craft by day. Hold the light by night. Kills give essence, and essence gives a draft: keep 1 of 3 upgrades."})
+    ops.append({"op": "set_scenario", "name": TITLE, "description": "Aiur, after the Overmind fell. Your dropship is down in the jungle, the Zerg are feral, and the Tal'darim watch from the dark. Keep the Beacon lit for ten nights. Mine, refine, hunt and build by day. Hold the light by night."})
     ops.append({"op": "set_briefings", "briefings": [{"players": [1], "actions": [
         {"type": "objectives", "text": "Keep the Beacon lit for ten nights."},
-        {"type": "text", "text": "The dropship is gone. You are not. One Beacon still runs in the clearing, and everything in the jungle can see it. Ten nights, Commando.", "time": 12000}]}]})
+        {"type": "text", "text": "Aiur. The Overmind is dead, the Protoss are gone, and the Zerg they left behind are feral. Your dropship went down here with a squad of Ghosts. One Beacon still runs, and everything in the jungle can see it. Ten nights.", "time": 12000}]}]})
     cli("apply", path, "-", "--label", "furnish", inp=json.dumps({"ops": ops}))
 
 
@@ -151,18 +153,18 @@ def tooltips():
         tips["spell%d" % i] = (k.lower() + "\x03" if native else "\x01") + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
     room = lambda s: s + " " * max(0, 100 - len(s))
     for i, w in enumerate(WEAPONS):
-        tips["weap%d" % i] = room("\x01%s\n%s\n%d minerals, %d essence" % (w["name"], w["says"], w["m"], w["e"]))
+        tips["weap%d" % i] = room("\x01%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]))
     for i in ABILITIES:
-        tips["abil%d" % i] = room("\x01%s\n%s\n%d minerals, %d essence" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
+        tips["abil%d" % i] = room("\x01%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = "\x01%s\n%s" % (WEAPONS[w]["name"], WEAPONS[w]["says"])
     for i, s in enumerate(STRUCTURES):
-        tips["build%d" % i] = "\x01%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d essence" % s[4] if s[4] else "")
+        tips["build%d" % i] = "\x01%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = "\x01Travel to " + n
     tips.update(heal="\x01Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed="\x01Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft="\x01" + "Draft (T)\nKeep 1 of 3 upgrades.", craft="\x01" + "Craft (V)\nWeapons, abilities and tune-ups.",
-                build="\x01" + "Build (B)\nLight, walls, turrets and mines.", back="\x01" + "Back (9)", reroll="\x01Three others (7)\n8 essence", weapons="\x01Weapons", abilities="\x01" + "Abilities", repair="\x01Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake="\x01Wake the gate (E)\n50 minerals, 20 essence", travel="\x01Travel (E)", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
+                build="\x01" + "Build (B)\nLight, walls, turrets, mines and gas.", back="\x01" + "Back (9)", reroll="\x01Three others (7)\n8 gas", weapons="\x01Weapons", abilities="\x01" + "Abilities", refine="\x01Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair="\x01Repair the Beacon\n%d minerals" % REPAIR[0],
+                wake="\x01Wake the gate (E)\n50 minerals, 20 gas", travel="\x01Travel (E)", noab="\x01No ability yet (R)\nCraft one (V), or find one in a crate.")
     return tips
 
 
@@ -220,9 +222,12 @@ def dat(project):
     for b in BOSSES:
         field("units", b["u"], "Shield Enable", 0)
     field("units", COMPANIONS[3]["u"], "Shield Amount", 60)
-    for s, r in zip(range(292, 297), ROCKS):         # triggers can create only what the editor can place
-        field("sprites", s, "Image File", r["image"])
-        fields("units", r["u"], {"Staredit Availability Flags": 343, "Special Ability Flags": 545261568})
+    field("units", GHOST, "Right-click Action", 4)  # a right-click on a mineral field is an order to mine it
+    for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
+        field("sprites", s, "Image File", r["images"][0])
+        for n in r["images"]:
+            field("images", n, "Clickable", 1)
+        fields("units", r["u"], {"Staredit Availability Flags": 343, "Special Ability Flags": 545261568 & ~0x800})  # not a pick-up: the game would keep its place in the bytes where a mineral field has its queue, and freeze when the hero dies at it
     for u in SIGNALS.values():
         fields("units", u, {"Mineral Cost": 0, "Vespene Cost": 0, "Supply Required": 0, "Build Time": 30000})
     for k, text in tooltips().items():
@@ -234,6 +239,8 @@ def dat(project):
     # The game has room for 4260 bytes of these lists, and a full block breaks the key presses: technologies that nobody has here give theirs.
     lists += [{"kind": "tech use", "entry": t, "used": False, "ops": []} for t in (0, 1, 3, 5, 7, 11)]
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
+    # A right-click on a mineral field: the game asks this of the order it makes.
+    lists += [{"kind": "orders", "entry": 85, "used": True, "ops": [is_ghost]}]
     with open(os.path.join(folder_, "requirements.json"), "w", encoding="utf-8") as h:
         json.dump({"version": 1, "lists": lists}, h)
     first = [[1, 230, 0x428F30, 0x424380, 0, 0, 666, 0]] + [[i, 230, RESEARCHED, 0x424380, NEVER, 0, 666, 0] for i in range(2, 10)]

@@ -1,10 +1,10 @@
 # The map's source
 
-These files write the StarDraft project of Jungle Commandos: terrain, units, `.dat` values, command card and EUD triggers. There is no hand-written epScript.
+These files write the StarDraft project of Aiur Survival: terrain, units, `.dat` values, command card and EUD triggers. Only the line that shows the corner board is epScript.
 
 | File | What it holds |
 | --- | --- |
-| `tables.py` | All content and most balance numbers: weapons, abilities, upgrades, enemies, bosses, rocks, structures, events, story |
+| `tables.py` | All content and most balance numbers: weapons, abilities, upgrades, enemies, bosses, resource nodes, structures, events, story |
 | `rules.py` | Constants, small block makers, the list of variables |
 | `parts.py` | Triggers that other triggers run, and the command card |
 | `cycle.py` | What happens in every trigger cycle |
@@ -27,25 +27,28 @@ python build.py <new folder> --test    # with the hooks that the tests and the b
 Set `GAME_TEST_TOOL` to the game test tool, then:
 
 ```bash
-python test_game.py "<folder>/Jungle Commandos/Jungle Commandos_EUD.scx"
-python play.py "<folder>/Jungle Commandos/Jungle Commandos_EUD.scx" --seeds 1,2,3 --shots shots
+python test_game.py "<folder>/Aiur Survival/Aiur Survival_EUD.scx"
+python play.py "<folder>/Aiur Survival/Aiur Survival_EUD.scx" --seeds 1,2,3 --shots shots
 ```
 
 The seed also selects the first weapon. `--style` selects how the bot plays. At the last tuning:
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, builds, explores, burns nests | 16 of 24 (Storm Rifle 7 of 8, Riot Incinerator 3 of 8, Railgun Carbine 6 of 8) |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 12 of 24 |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
-Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. Deaths of the hero must climb from night to night without a jump: nights 4 to 10 had 12, 6, 12, 23, 17, 20 and 16 in those 24 games. No person has played these numbers yet.
+Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, a boss fight takes 15 to 75 seconds, the longest time in which nothing happens (`longest lull`) stays near a minute, and `held` (the hero has an order to walk and does not move) stays under 10 seconds. Deaths of the hero must climb from night to night without a jump: see `deaths` in what the bot writes. No person has played these numbers yet.
 
 ## Things that cost time
 
 - The block Not means "none of these is true". For "not near", use `off(...)` and not `Not(near(...))`.
 - Splash spares only the units of the player who shoots. The Beacon and the squad are Player 6's, so "No friendly fire" gives the hit points back.
 - A worker picks up minerals-like units, and the game stops when it dies with one. Drones have the worker flag off.
+- **How the Ghost mines.** A node is a mineral field with a doodad's picture: one of the units 220 to 225 is made with that picture and then gets the type 176. Right-click Action 4 and a requirement list of our own for order 85 let a Ghost take the order. The game only walks the hero there. Then "Mine" stops it and "Work" pays, because the game must never begin to mine: a Ghost keeps its nuke's target in the bytes where a worker keeps its mineral field, and the game freezes when the Ghost dies.
+- Units 216 to 227 are pick-ups (flag 0x800). The game writes the place where one was made into the bytes where a mineral field has its queue, so the nodes have the flag off.
+- Write what a node holds with "Set resources in fields", not as a property.
 - The requirement lists have 4260 bytes. Key presses stop working when they are full.
 - `stardraft-cli apply` changes the open document only. Save before the file is copied.
 - A building with more hit points than its most freezes the game at the next hit: the engine looks for one more place for a fire, for ever. "No friendly fire" limits what it gives back.
@@ -54,9 +57,9 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
 
-## A score for each player (the corner board)
+## A line for each player (the corner board)
 
-In the top left corner each player sees one line: their own custom score and a label, and nobody else's. To change it:
+In the top left corner each player sees one line, and nobody else's: their own custom score, and what to do now. `QUESTS` in `cycle.py` has the goal and the key for it, which take turns; `ALARMS` go before them. `LABEL_MOST` is the room. To change it:
 
 - **The label:** the trigger "Corner text" sets the text variable `cornerT`. The usual words are `BOARD_LABEL` in `tables.py`. Each computer has its own copy, so it can say something else to each player. Score and label have room for about 24 letters; a word that does not fit is left out.
 - **The number:** the list `score`, one for each player (`points()` in `rules.py`). Now: 1 a mineral mined, 2 an essence, and `SCORE_NIGHT`, `SCORE_BOSS` and `SCORE_NEST`. The board follows within a second.

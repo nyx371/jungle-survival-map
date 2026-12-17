@@ -132,5 +132,18 @@ class Game(Tool):
     def heal(self):
         self.command(2)
 
+    def node(self, i):
+        """The unit of a resource node."""
+        r = self.world["rocks"][i]
+        return next((u for u in self.units(11) if u["type"] == NODE and abs(u["x"] - r["x"]) + abs(u["y"] - r["y"]) < 60), None)
+
+    def mine(self, i):
+        """A right-click on a resource node, as a player does it."""
+        h, u = self.hero(), self.node(i)
+        if h and u:
+            self("select", ids=[h["id"]])
+            self("right_click", target=u["id"], x=u["x"], y=u["y"])
+            return u
+
     def spawn(self, **a):
         return self("spawn", **a)

@@ -14,6 +14,10 @@ L_HERO, L_POINT, L_SPAWN, L_BEACON, L_AREA, L_STEP, L_NEAR = range(1, 8)
 LOCATIONS = [("Hero", 64, 64), ("Point", 32, 32), ("Spawn", 160, 160), ("Beacon", 160, 160), ("Area", 640, 576), ("Step", 32, 32), ("Near", 960, 768)]
 HERO_HP = 120
 REWIND = 3 * SEC
+MINING, TO_NODE = 87, 85                    # orders of the game: at work on a mineral field, on the way to one
+IDLE = 3                                    # the order of a hero of a player that stands
+NODE_AT = 46                                # how near to a node the work begins
+NODE_SPRITE = 292                           # the sprite of the first kind of node (unit 220)
 BEACON_HP = 1600
 BLASTS = 8              # most explosions of Overflow in one cycle
 STAY, AT_BEACON, AT_HERO = 0, 1, 2          # what a pack goes for
@@ -28,6 +32,7 @@ for e in ELITES:
 for e in BOSSES:
     ROWS.append(dict(e, names=(e["name"],) * 4, cd=None, kind=2, trait=0))
 ROWS.append(dict(NEST, cd=None, kind=3, trait=0))
+ROWS.append(dict(STALKER, names=(STALKER["name"],) * 4, kind=4, trait=0))
 LEAPERS = (54, 53)                          # the elites that jump at the hero
 ELITE_OF = {e["of"]: e["u"] for e in ELITES}
 
@@ -37,7 +42,7 @@ OWN = "staredit\\wav\\"
 SND = dict(level=GAME + "Misc\\TRescue.wav", loot=GAME + "Misc\\PRescue.wav", no=GAME + "Misc\\Buzz.wav", buy=GAME + "Misc\\TBldgPlc.wav", boss=GAME + "Misc\\ZRescue.wav", talk=GAME + "Misc\\Transmission.wav",
            step=GAME + "Misc\\PBldgPlc.wav", boom=GAME + "Misc\\ExploLrg.wav", small=GAME + "Misc\\ExploMed.wav", click=GAME + "Misc\\Button.wav", night=GAME + "Misc\\ZOvTra00.wav", stasis=GAME + "Misc\\PRescue.wav", elite=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
            growl1=GAME + "Zerg\\Zergling\\ZZeYes00.wav", growl2=GAME + "Zerg\\Hydra\\ZHyYes00.wav", growl3=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
-           **{k: OWN + k + ".ogg" for k in ("stone1", "stone2", "stone3", "stone4", "eat1", "eat2", "pop", "heartbeat", "breath", "player_amplify", "player_hurt_01", "player_hurt_02", "player_hurt_03", "player_hurt_04")})
+           **{k: OWN + k + ".ogg" for k in ("grass1", "grass2", "grass3", "grass4", "wood1", "wood2", "wood3", "wood4", "stone1", "stone2", "stone3", "stone4", "eat1", "eat2", "pop", "heartbeat", "breath", "player_amplify", "player_hurt_01", "player_hurt_02", "player_hurt_03", "player_hurt_04")})
 OWN_SOUNDS = [k + ".ogg" for k, v in SND.items() if v.startswith(OWN)]
 
 
@@ -109,6 +114,11 @@ def goto(loc, x, y, size=None):
     return [act("setloc", where=loc, x=x, y=y), act("dilateloc", where=loc, x=size // 2, y=size // 2) if size else None]
 
 
+def holds(x, y, n):
+    """What the panel of the screen says that a node still has."""
+    return [goto(L_STEP, x, y, 32), act("modifyresource", count=0, player="P12", where=L_STEP, n=n)]
+
+
 def ping(x, y):
     return [goto(L_POINT, x, y), act("ping", where=L_POINT, to="P1")]
 
@@ -159,7 +169,7 @@ def take(m=None, e=None):
 
 def buy(m, e, *do):
     """Pays and does it, when the hero has enough and is not in the dark."""
-    return IfElse(cmp("dark", "==", 1), toast("\x08Too dark to work here. Go to a light.", "no"), IfElse(has(m, e), [take(m, e), do, put("dirty", 1)], toast("\x08Not enough minerals or essence", "no")))
+    return IfElse(cmp("dark", "==", 1), toast("\x08Too dark to work here. Go to a light.", "no"), IfElse(has(m, e), [take(m, e), do, put("dirty", 1)], toast("\x08Not enough minerals or gas", "no")))
 
 
 def points(n, seat=0):
@@ -198,9 +208,9 @@ def variables(world):
     num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spP spG cx cy rMin rMax uT rk ox oy oN oD es hunt".split()])
     num("World", [("poi", "The place that this cycle looks at"), ("poiN", "Places opened"), ("rescued", ""), ("gatesOn=1", ""), ("gateAt=99", "The gate that the hero stands at"), ("nestN", "Nests alive"), ("nestsDown", ""), ("critN", ""), ("hunted", ""), ("mined", "Minerals from rocks"), ("mineT", ""), ("built", ""), ("crafted", ""),
                   ("kills", ""), ("foeN", ""), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
-    num("Light", [("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
+    num("Light", [("talT", "Seconds to the next Tal'darim"), ("lit", "1 when the hero is in a light"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
     num("Boss", [("bossK", "The boss that fights: 1 to 3, 0 none"), ("bossHp", ""), ("bossMax", ""), ("bossX", ""), ("bossY", ""), ("bT1", ""), ("bT2", ""), ("bT3", ""), ("bL", "Frames that the boss keeps its second weapon"), ("bossKills", "")] + [("compH%d" % i, "Hit points one cycle ago: " + c["name"]) for i, c in enumerate(COMPANIONS)])
-    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", ""), ("boardF", "1 in the cycle before the game fills the corner board")])
+    num("Screen", [("toastN", ""), ("storyN", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
     v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "aim", "dotU", "ghostly", "leapU")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [

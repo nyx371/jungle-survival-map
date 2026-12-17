@@ -2,11 +2,11 @@
   "features": [
     {
       "title": "One Ghost, real decisions",
-      "body": "Each commando is a valuable field asset. Support units can extend an operation, but the loss of the Ghost remains the critical failure point."
+      "body": "Each Ghost is a valuable field asset. Support units can extend an operation, but the loss of the Ghost remains the critical failure point."
     },
     {
-      "title": "Kills are your economy",
-      "body": "Every mob you drop feeds combat essence. Bank enough and the field offers you an upgrade — the swarm literally pays for your build.",
+      "title": "Kills are your upgrades",
+      "body": "Every Zerg you drop gives essence. Enough of it and the field offers you three upgrades: keep one. The swarm pays for your build.",
       "icon": "Data Disc"
     },
     {
@@ -555,7 +555,7 @@
   "survival": [
     {
       "title": "Vitality",
-      "body": "Raises Ghost max health so a commando can survive surrounds, night collapses, and failed withdrawals long enough to recover or be rescued.",
+      "body": "Raises Ghost max health so a Ghost can survive surrounds, night collapses, and failed withdrawals long enough to recover or be rescued.",
       "icon": "Medic"
     },
     {
@@ -636,28 +636,36 @@
   ],
   "resources": [
     {
-      "title": "Surface Scree",
-      "body": "Loose rubble that mines fast for a small mineral trickle. Grab-and-go nodes for patrols on the move."
+      "title": "Bush",
+      "body": "3 minerals a second. All around the camp, and soon empty: the first two minutes of every run."
     },
     {
-      "title": "Ore Boulder",
-      "body": "The standard mineral rock — balanced yield against a moderate, exposed work window."
+      "title": "Tree",
+      "body": "6 minerals a second. Common, quiet, never far away."
     },
     {
-      "title": "Dense Seam",
-      "body": "A slow, high-yield mineral vein. Worth the trip, but the long harvest leaves a Ghost committed and vulnerable."
+      "title": "Rock",
+      "body": "9 minerals a second. The steady work between the camp and the crossroads."
     },
     {
-      "title": "Crystalline Rock",
-      "body": "A rich mineral formation, usually seated deeper in hostile ground where the swarm patrols."
+      "title": "Ore Vein",
+      "body": "14 minerals a second, at the crossroads. The noise can bring company."
     },
     {
-      "title": "Volcanic Rock",
-      "body": "Heavy mineral payload near dangerous terrain. High reward, high exposure — clear the area first."
+      "title": "Crystal",
+      "body": "20 minerals a second, only in the far corners of the jungle, where the nests are."
+    },
+    {
+      "title": "Magma Rock",
+      "body": "27 minerals a second, the richest of all. It burns the Ghost who works at it."
+    },
+    {
+      "title": "Refinery",
+      "body": "Turns 40 minerals into 30 gas, one a second. Gas pays for weapons, turrets and gates. Build more to go faster."
     },
     {
       "title": "Neural critters",
-      "body": "Mobile wildlife specimens. Stun or trap them, then harvest a burst of minerals before they bolt."
+      "body": "Stun one with D, then touch it: a burst of essence for your next upgrade."
     }
   ],
   "notes": [
