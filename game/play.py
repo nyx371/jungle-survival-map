@@ -103,7 +103,7 @@ class Bot:
         if s["points"] and s["pickN"]:
             if s["menu"] != 1:
                 g.button("T")
-            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 2)[self.skill])
+            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 8)[self.skill])
             g.button(str(best))
             return True
 
@@ -201,18 +201,6 @@ class Bot:
             # Slow: it shoots by itself, and uses a key now and then.
             if near and self.r.random() > .12:
                 return
-        if self.skill == 2 and near:
-            t = near[0]
-            away = math.atan2(h["y"] - t["y"], h["x"] - t["x"])
-            if s["leapW"]:
-                if not s["cd[2]"] and h["energy"] >= 20 and self.r.random() < .3:
-                    g.cast("D", t["x"], t["y"])
-                g.go(h["x"] + 160 * math.cos(away + 1), h["y"] + 160 * math.sin(away + 1))
-                g.step(6)
-                return True
-            if s["hpNow"] < s["hMax"] * .65 and not s["cdH"] and h["energy"] >= 20:
-                g.button("H")
-                return True
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
             g.button("H")
             return True
@@ -248,19 +236,6 @@ class Bot:
             g.go(h["x"] + 150 * math.cos(a), h["y"] + 150 * math.sin(a))
             g.step(14)
             return True
-        if self.skill == 2:
-            # Between two shots it steps back from what bites.
-            t, away = near[0], math.atan2(h["y"] - near[0]["y"], h["x"] - near[0]["x"])
-            if s["wCd"] >= 18 and s["gc"] > 8 and self.dist(t) < min(120, s["wRng"] * .7) and s["wRng"] > 120:
-                x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
-                if math.hypot(x - CX, y - CY) > 380 and s["phase"] == 2:          # in a circle, inside the light
-                    away = math.atan2(CY - h["y"], CX - h["x"]) + .9
-                    x, y = h["x"] + 90 * math.cos(away), h["y"] + 90 * math.sin(away)
-                g.go(x, y)
-                g.step(min(10, s["gc"] - 2))
-                g.go(t["x"], t["y"], "attack")
-                g.step(4)
-                return True
 
     def goal(self):
         s, w = self.s, self.w
@@ -273,9 +248,9 @@ class Bot:
         gate = next((i for i, (x, y) in enumerate(w["gates"]) if i and self.dist(dict(x=x, y=y)) < 700 and not self.g.get("gOn[%d]" % i) and "g%d" % i not in self.skip), 0)
         if gate and s["phase"] < 2 and self.ore >= 50 and self.gas >= 20:
             return ("g%d" % gate, w["gates"][gate][0], w["gates"][gate][1] + 60)
-        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + (2, 12, 18)[self.skill] * SEC:
+        if s["phase"] in (1, 2) or s["phase"] == 0 and s["phT"] < away / 3.4 + (2, 12, 12)[self.skill] * SEC:
             return home
-        if s["phase"] == 3 or s["hpNow"] < s["hMax"] * (.2, .45, .4)[self.skill]:
+        if s["phase"] == 3 or s["hpNow"] < s["hMax"] * (.2, .45, .45)[self.skill]:
             return home
         left = s["phT"] / SEC
         if s["dropM"] + s["dropE"] > 15 and self.dist(dict(x=s["dropX"], y=s["dropY"])) < left * 45:
@@ -394,7 +369,7 @@ class Bot:
             if self.style != "idle" and self.draft():
                 continue
             # The orb is worth a run.
-            if self.style == "normal" and s["orbT"] > 30 and s["still"] < 72 and s["hpNow"] > s["hMax"] * (.7, .4, .3)[self.skill] and self.dist(dict(x=s["orbX"], y=s["orbY"])) < min(700, s["orbT"] * 3.5):
+            if self.style == "normal" and s["orbT"] > 30 and s["still"] < 72 and s["hpNow"] > s["hMax"] * (.7, .4, .4)[self.skill] and self.dist(dict(x=s["orbX"], y=s["orbY"])) < min(700, s["orbT"] * 3.5):
                 self.doing = "orb"
                 g.go(s["orbX"], s["orbY"])
                 g.step(8)
