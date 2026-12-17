@@ -260,10 +260,10 @@ def first_day():
         if g.get("quest"):
             break
     eq(g.get("quest"), 1, "mined")
+    ok(message(g, "left") and message(g, "[") and message(g, "O"), "the harvest bar in the status text while the hero works: %s" % g("text"))
+    g.jump(CAMP[0] + 190, CAMP[1] + 130)
     g.step(30)
     say(1)
-    g.jump(CAMP[0] + 190, CAMP[1] + 130)
-    g.step(20)
     g.button("B"); g.step(4)
     eq(g.get("menu"), 5, "Build is open")
     g.purse(200, 0)
@@ -610,26 +610,38 @@ def a_pack_that_misses_hunts_on():
 
 @test
 def a_clean_strike():
+    """While the hero works, an O goes to and fro on the harvest bar. E in the green pays more, and more in a row; E outside it ends the row."""
     g = Play()
     i = min(range(len(W["rocks"])), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
     g.mine(i)
+    inside = lambda: g.get("hvZ") + 1 <= g.get("hvP") < g.get("hvZ") + g.get("hvN") - 1
+    for _ in range(200):
+        g.step(1)
+        if g.get("rk") == i:
+            break
+    eq(g.get("rk"), i, "at work")
+    seen = {g.get("hvP")}
+    for _ in range(30):
+        g.step(1)
+        seen.add(g.get("hvP"))
+    ok(len(seen) >= 10, "the O goes along the bar: %s" % sorted(seen))
     for n in (1, 2):
-        for _ in range(400):
+        for _ in range(200):
             g.step(1)
-            if g.get("strW"):
+            if inside():
                 break
         m = g.purse()[0]
-        ok(g.of(11, GLOW), "the node flashes")
         g.button("E")
-        eq((g.get("strikes"), g.get("chain")), (n, n), "in a row")
+        eq((g.get("strikes"), g.get("chain")), (n, n), "in the green: in a row")
         ok(g.purse()[0] - m >= ROCKS[W["rocks"][i]["kind"]]["n"] * (1 + n), "minerals")
-        ok(not g.of(11, GLOW), "the flash is over")
-    for _ in range(400):
+    ok(g.get("hvN") < 7 - W["rocks"][i]["kind"] // 2, "the green gets smaller: %d" % g.get("hvN"))
+    for _ in range(200):
         g.step(1)
-        if g.get("strW"):
+        if not g.get("hvZ") - 2 <= g.get("hvP") <= g.get("hvZ") + g.get("hvN") + 1:
             break
-    g.step(30)
-    eq(g.get("chain"), 0, "missed: the row ends")
+    g.button("E")
+    eq(g.get("chain"), 0, "outside the green: the row ends")
+    ok(g.get("strT") > 0, "and E rests for a moment")
     g.close()
 
 

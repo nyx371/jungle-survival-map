@@ -126,7 +126,7 @@
   {"id": 641, "text": "\u0001\u0001Wake the gate (E)\n50 minerals, 20 gas"},
   {"id": 642, "text": "\u0001\u0001Travel (E)"},
   {"id": 643, "text": "\u0001\u0001No ability yet (R)\nCraft one (V), or find one in a crate."},
-  {"id": 644, "text": "\u0001\u0001Clean strike (E)\nPress it when the node flashes: more minerals"},
+  {"id": 644, "text": "\u0001\u0001Clean strike (E)\nPress it in the green: more minerals"},
   {"id": 700, "text": "-"},
   {"id": 701, "text": "-"},
   {"id": 702, "text": "-"},

@@ -172,7 +172,7 @@ def tooltips():
         tips["gate%d" % i] = PLAIN + "Travel to " + n
     tips.update(heal=PLAIN + "Heal (H)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (Q)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (V)\nWeapons, abilities and tune-ups.",
                 build=PLAIN + "Build (B)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake=PLAIN + "Wake the gate (E)\n50 minerals, 20 gas", travel=PLAIN + "Travel (E)", strike=PLAIN + "Clean strike (E)\nPress it when the node flashes: more minerals", noab=PLAIN + "No ability yet (R)\nCraft one (V), or find one in a crate.")
+                wake=PLAIN + "Wake the gate (E)\n50 minerals, 20 gas", travel=PLAIN + "Travel (E)", strike=PLAIN + "Clean strike (E)\nPress it in the green: more minerals", noab=PLAIN + "No ability yet (R)\nCraft one (V), or find one in a crate.")
     return tips
 
 

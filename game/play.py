@@ -17,7 +17,7 @@ from harness import *
 WANT = ["echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strW strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 
 class Bot:
@@ -30,6 +30,9 @@ class Bot:
         self.at, self.held = None, 0
         self.day, self.dawn = 0, 0
         self.seen, self.flash = {}, None
+        if skill:        # a player who has seen a ring does not walk through it: it waits for the shell
+            walk, self.free = self.g.go, False
+            self.g.go = lambda x, y, order="move": walk(self.h["x"], self.h["y"]) if not self.free and getattr(self, "h", None) and self.ringed(x, y) else walk(x, y, order)
         self.skill, self.doing, self.line, self.cells, self.danger, self.saves = skill, "", [], {}, 0, {}
 
     def read(self):
@@ -172,25 +175,49 @@ class Bot:
             self.g.go(x, y)
             self.g.step(12)
 
+    def ringed(self, x, y):
+        """A ring that it has seen is on the way from the hero to x, y."""
+        h = self.h
+        if not h:
+            return False
+        for k in range(1, 5):
+            px, py = h["x"] + (x - h["x"]) * k / 4, h["y"] + (y - h["y"]) * k / 4
+            if any(self.seen.get((u["id"], u["x"], u["y"])) and abs(u["x"] - px) < 64 and abs(u["y"] - py) < 50 for u in self.rings):
+                return True
+
     def dodge(self):
         """Out of a red ring, when it sees it in time."""
         h = self.h
-        bad = [u for u in self.rings if self.seen.setdefault(u["id"], self.r.random() < (.35, .75, .97)[self.skill])]
+        bad = [u for u in self.rings if self.seen.setdefault((u["id"], u["x"], u["y"]), self.r.random() < (.35, .75, .97)[self.skill])]
         inside = lambda x, y, m: any(abs(u["x"] - x) < 50 + m and abs(u["y"] - y) < 36 + m for u in bad)
         if not inside(h["x"], h["y"], 8):
-            if self.skill and inside(h["x"], h["y"], 50) and any(self.dist(u) < self.s["wRng"] + 10 for u in self.foes):        # it stands next to the ring and shoots, until the shell is down
-                self.g.go(h["x"], h["y"], "attack")
+            near = [u for u in self.foes if self.dist(u) < self.s["wRng"] + 10]
+            if self.skill and inside(h["x"], h["y"], 50) and near:        # it stands next to the ring and shoots at what is in range, until the shell is down: an attack-move would walk into it
+                self.g("order", id=h["id"], target=min(near, key=self.dist)["id"], order="attack")
                 self.g.step(6)
                 return True
             return
+        keep, ring = getattr(self, "escape", None), tuple(sorted((u["id"], u["x"], u["y"]) for u in bad))
+        moved = keep and math.hypot(keep[3] - h["x"], keep[4] - h["y"]) > 6
+        if self.skill and keep and keep[2] == ring and moved and not inside(keep[0], keep[1], 14) and math.hypot(keep[0] - h["x"], keep[1] - h["y"]) > 20:        # it keeps to the way out it chose: a new one each time goes around in the ring
+            self.escape = keep[:3] + (h["x"], h["y"])
+            self.free = True
+            self.g.go(keep[0], keep[1])
+            self.free = False
+            self.g.step(9)
+            return True
+        block = (keep[0], keep[1]) if keep and keep[2] == ring and not moved else None        # it got nowhere that way: a building is there
         out = []
         for i in range(12):
             a = i * math.pi / 6
             x, y = h["x"] + 105 * math.cos(a), h["y"] + 90 * math.sin(a)
             # Away from what bites, and not far from the light at night.
-            out.append((inside(x, y, 14), sum(self.dist(u, x, y) < 80 for u in self.foes) * 60 + max(0, math.hypot(x - CX, y - CY) - 300) * (self.s["phase"] == 2) / 4 + self.r.random() * 20, x, y))
+            out.append((inside(x, y, 14) or bool(block) and math.hypot(x - block[0], y - block[1]) < 60, sum(self.dist(u, x, y) < 80 for u in self.foes) * 60 + max(0, math.hypot(x - CX, y - CY) - 300) * (self.s["phase"] == 2) / 4 + self.r.random() * 20, x, y))
         b, c, x, y = min(out)
+        self.escape = (x, y, ring, h["x"], h["y"])
+        self.free = True
         self.g.go(x, y)
+        self.free = False
         self.g.step(9)
         return True
 
@@ -362,7 +389,8 @@ class Bot:
             self.low = min(self.low, s["hpNow"] * 100 // s["hMax"])
             if self.style != "idle" and self.rings and self.dodge():
                 continue
-            if self.style == "normal" and s["rk"] != 99 and s["strW"] and self.flash != s["strikes"] + s["strW"] // 99:
+            if self.style == "normal" and s["rk"] != 99 and not s["strT"] and s["hvZ"] <= s["hvP"] < s["hvZ"] + s["hvN"] - 1 and self.flash != (s["strikes"], s["hvZ"]):
+                self.flash = (s["strikes"], s["hvZ"])        # one try for each green
                 if self.r.random() < (.1, .4, .7)[self.skill]:
                     g.button("E")
                     continue
@@ -392,8 +420,14 @@ class Bot:
                 at = [u for u in self.foes if self.dist(u, CX, CY) < 480]
                 if at:
                     u = min(at, key=lambda u: self.dist(u, CX, CY) + self.dist(u) * .5)
-                    if self.dist(u) > s["wRng"] - 10:
-                        g.go((u["x"] * 2 + CX) / 3, (u["y"] * 2 + CY) / 3, "attack")
+                    tx, ty = (u["x"] * 2 + CX) / 3, (u["y"] * 2 + CY) / 3
+                    if self.dist(u) <= s["wRng"] - 10:
+                        if self.skill:        # in range: it shoots from where it stands, and an attack-move would not walk it into a ring
+                            g("order", id=h["id"], target=u["id"], order="attack")
+                    elif self.skill and self.ringed(tx, ty):
+                        g.go(h["x"], h["y"])        # the way is red: it waits for the shell
+                    else:
+                        g.go(tx, ty, "attack")
                 elif d > 60:
                     g.go(x, y, "attack")
                 g.step(12)

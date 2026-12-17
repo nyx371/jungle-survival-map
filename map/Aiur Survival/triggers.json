@@ -933,6 +933,13 @@
          "type": "number",
          "size": 8,
          "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "inRing",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
         }
        ]
       },
@@ -1550,16 +1557,8 @@
          "name": "strT",
          "type": "number",
          "size": 8,
-         "initial": "48",
-         "comment": "Frames to the next flash of a node"
-        },
-        {
-         "kind": "variable",
-         "name": "strW",
-         "type": "number",
-         "size": 8,
          "initial": "0",
-         "comment": "Frames that the flash lasts"
+         "comment": "Frames that E does nothing after a strike outside the green"
         },
         {
          "kind": "variable",
@@ -1578,17 +1577,59 @@
         },
         {
          "kind": "variable",
-         "name": "strX",
+         "name": "hvP",
          "type": "number",
          "size": 8,
-         "initial": "0"
+         "initial": "0",
+         "comment": "Where the O of the harvest bar is: 0 to BAR - 1"
         },
         {
          "kind": "variable",
-         "name": "strY",
+         "name": "hvD",
          "type": "number",
          "size": 8,
-         "initial": "0"
+         "initial": "1",
+         "comment": "Its way: 1 or -1"
+        },
+        {
+         "kind": "variable",
+         "name": "hvZ",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The first mark of the green"
+        },
+        {
+         "kind": "variable",
+         "name": "hvN",
+         "type": "number",
+         "size": 8,
+         "initial": "6",
+         "comment": "Marks of green"
+        },
+        {
+         "kind": "variable",
+         "name": "gain",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Minerals of the last stroke"
+        },
+        {
+         "kind": "variable",
+         "name": "gainT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames that the status text shows them"
+        },
+        {
+         "kind": "variable",
+         "name": "hvS",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "What they were: 0 work, 1 a clean strike, 2 a miss"
         }
        ]
       },
@@ -2663,6 +2704,13 @@
          "name": "goalT",
          "type": "text",
          "size": 180,
+         "initial": ""
+        },
+        {
+         "kind": "variable",
+         "name": "mineS",
+         "type": "text",
+         "size": 200,
          "initial": ""
         },
         {
@@ -6185,6 +6233,84 @@
         }
        ],
        "comment": "i: the place. The unit gets its picture from its sprite when it is made. Then it becomes a mineral field, so the game lets the hero mine it. It keeps its place in a byte that the game does not use."
+      },
+      {
+       "kind": "trigger",
+       "name": "Green",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "7 - rK[rk] / 2 - chain / 2",
+          "var": "hvN"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "hvN",
+             "cmp": "<",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "3",
+             "var": "hvN"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.random",
+         "args": {
+          "var": "hvZ",
+          "lo": "1",
+          "hi": "18"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "hvZ + hvN",
+             "cmp": ">",
+             "b": "24"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "25 - 1 - hvN",
+             "var": "hvZ"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A new green on the harvest bar: smaller on a richer node and with each clean strike in a row."
       },
       {
        "kind": "trigger",
@@ -58839,6 +58965,95 @@
          ]
         },
         {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "inRing"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "stuckT",
+             "cmp": ">=",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.forrange",
+            "args": {
+             "from": "0",
+             "to": "9"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "mT[counter]",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hx",
+                     "b": "mX[counter]"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "60"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hy",
+                     "b": "mY[counter]"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "60"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "inRing"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
          "type": "act.ifthen",
          "lists": [
           [
@@ -58848,6 +59063,31 @@
              "a": "stuckT",
              "cmp": ">=",
              "b": "16"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "inRing"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "inRing",
+             "cmp": "==",
+             "b": "1"
             }
            },
            {
@@ -58881,7 +59121,7 @@
          ]
         }
        ],
-       "comment": "The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do."
+       "comment": "The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."
       },
       {
        "kind": "trigger",
@@ -66332,6 +66572,36 @@
              "value": "0",
              "var": "chopT"
             }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "hvP"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "hvD"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "strT"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Green"
+            }
            }
           ]
          ]
@@ -67235,36 +67505,28 @@
             }
            },
            {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "toastN",
-                "cmp": "<",
-                "b": "40"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "toastT",
-                "text": "\u001f+{amt} minerals"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "30",
-                "var": "toastN"
-               }
-              }
-             ]
-            ]
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "amt",
+             "var": "gain"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "30",
+             "var": "gainT"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "hvS"
+            }
            },
            {
             "type": "act.ifthen",
@@ -67543,61 +67805,6 @@
               {
                "type": "cond.compare",
                "args": {
-                "a": "strW",
-                "cmp": ">",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "0",
-                "var": "strW"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "strX",
-                "var": "x"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "strY",
-                "var": "y"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "69",
-                "var": "tmpU"
-               }
-              },
-              {
-               "type": "act.runtrigger",
-               "args": {
-                "trigger": "Take something away"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
                 "a": "still",
                 "cmp": "==",
                 "b": "0"
@@ -67619,13 +67826,119 @@
           ],
           [
            {
-            "type": "act.if",
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "t % 2",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "chain",
+                   "cmp": ">=",
+                   "b": "3"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Add",
+                "value": "hvD",
+                "var": "hvP"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "hvP",
+                   "cmp": ">=",
+                   "b": "24"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "24",
+                   "var": "hvP"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "-1",
+                   "var": "hvD"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "hvP",
+                   "cmp": "<=",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "hvP"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "hvD"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
             "lists": [
              [
               {
                "type": "cond.compare",
                "args": {
-                "a": "strW",
+                "a": "strT",
                 "cmp": ">",
                 "b": "0"
                }
@@ -67637,7 +67950,32 @@
                "args": {
                 "mod": "Subtract",
                 "value": "1",
-                "var": "strW"
+                "var": "strT"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "btn",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "btn"
                }
               },
               {
@@ -67647,29 +67985,29 @@
                  {
                   "type": "cond.compare",
                   "args": {
-                   "a": "btn",
+                   "a": "strT",
                    "cmp": "==",
-                   "b": "8"
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "hvP",
+                   "cmp": ">=",
+                   "b": "hvZ"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "hvP",
+                   "cmp": "<",
+                   "b": "hvZ + hvN"
                   }
                  }
                 ],
                 [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "0",
-                   "var": "btn"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "0",
-                   "var": "strW"
-                  }
-                 },
                  {
                   "type": "act.setvar",
                   "args": {
@@ -67745,10 +68083,11 @@
                   }
                  },
                  {
-                  "type": "act.text.set",
+                  "type": "act.setvar",
                   "args": {
-                   "var": "toastT",
-                   "text": "\u0017Clean strike x{chain}: +{amt} minerals"
+                   "mod": "SetTo",
+                   "value": "amt",
+                   "var": "gain"
                   }
                  },
                  {
@@ -67756,139 +68095,25 @@
                   "args": {
                    "mod": "SetTo",
                    "value": "40",
-                   "var": "toastN"
+                   "var": "gainT"
                   }
                  },
                  {
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "strX",
-                   "var": "x"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "strY",
-                   "var": "y"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "69",
-                   "var": "tmpU"
+                   "value": "1",
+                   "var": "hvS"
                   }
                  },
                  {
                   "type": "act.runtrigger",
                   "args": {
-                   "trigger": "Take something away"
-                  }
-                 },
-                 {
-                  "type": "act.random",
-                  "args": {
-                   "var": "strT",
-                   "lo": "40",
-                   "hi": "80"
+                   "trigger": "Green"
                   }
                  }
                 ],
                 [
-                 {
-                  "type": "act.ifthen",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": "strW",
-                      "cmp": "==",
-                      "b": "0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "0",
-                      "var": "chain"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "strX",
-                      "var": "x"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "strY",
-                      "var": "y"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "69",
-                      "var": "tmpU"
-                     }
-                    },
-                    {
-                     "type": "act.runtrigger",
-                     "args": {
-                      "trigger": "Take something away"
-                     }
-                    },
-                    {
-                     "type": "act.random",
-                     "args": {
-                      "var": "strT",
-                      "lo": "40",
-                      "hi": "80"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ]
-               ]
-              }
-             ],
-             [
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "btn",
-                   "cmp": "==",
-                   "b": "8"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "0",
-                   "var": "btn"
-                  }
-                 },
                  {
                   "type": "act.setvar",
                   "args": {
@@ -67901,7 +68126,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "70",
+                   "value": "24",
                    "var": "strT"
                   }
                  },
@@ -67911,12 +68136,401 @@
                    "sound": "sound\\Misc\\Buzz.wav",
                    "to": "P1"
                   }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "24",
+                   "var": "gainT"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "2",
+                   "var": "hvS"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Green"
+                  }
                  }
                 ]
                ]
-              },
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "While the hero works, an O goes to and fro on the harvest bar in the status text. E while it is in the green gives minerals on top, and more with each one in a row; the green gets smaller and the O faster. E outside it ends the row, and E does nothing for a second."
+      },
+      {
+       "kind": "trigger",
+       "name": "The harvest bar",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "over",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "rk",
+          "cmp": "!=",
+          "b": "99"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 2",
+          "cmp": "==",
+          "b": "1"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "rK[rk]",
+          "var": "k"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "rA[rk] * rN[k]",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Bush \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Tree \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Rock \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Ore Vein \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Crystal \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "mineS",
+             "text": "\u0004Magma Rock \u001e{tmp} left   "
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "gainT",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "2",
+             "var": "gainT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
               {
-               "type": "act.ifthen",
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u001f+{gain}"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017+{gain} x{chain}"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008miss"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "chain",
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017E\u001e in the green: x{chain}"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017E\u001e in the green"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.text.add",
+         "args": {
+          "var": "mineS",
+          "text": "\n\u001e["
+         }
+        },
+        {
+         "type": "act.repeat",
+         "args": {
+          "n": "25"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "counter",
+                "cmp": "==",
+                "b": "hvP"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
                "lists": [
                 [
                  {
@@ -67930,89 +68544,62 @@
                 ],
                 [
                  {
-                  "type": "act.setvar",
+                  "type": "act.text.add",
                   "args": {
-                   "mod": "Subtract",
-                   "value": "1",
-                   "var": "strT"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "strT",
-                   "cmp": "==",
-                   "b": "0"
+                   "var": "mineS",
+                   "text": "\u0008O"
                   }
                  }
                 ],
                 [
                  {
-                  "type": "act.setvar",
+                  "type": "act.text.add",
                   "args": {
-                   "mod": "SetTo",
-                   "value": "24",
-                   "var": "strW"
+                   "var": "mineS",
+                   "text": "\u0004O"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "counter",
+                   "cmp": ">=",
+                   "b": "hvZ"
                   }
                  },
                  {
-                  "type": "act.setvar",
+                  "type": "cond.compare",
                   "args": {
-                   "mod": "SetTo",
-                   "value": "rX[rk]",
-                   "var": "strX"
+                   "a": "counter",
+                   "cmp": "<",
+                   "b": "hvZ + hvN"
                   }
-                 },
+                 }
+                ],
+                [
                  {
-                  "type": "act.setvar",
+                  "type": "act.text.add",
                   "args": {
-                   "mod": "SetTo",
-                   "value": "rY[rk]",
-                   "var": "strY"
+                   "var": "mineS",
+                   "text": "\u0007-"
                   }
-                 },
+                 }
+                ],
+                [
                  {
-                  "type": "act.setvar",
+                  "type": "act.text.add",
                   "args": {
-                   "mod": "SetTo",
-                   "value": "strX",
-                   "var": "x"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "strY",
-                   "var": "y"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "69",
-                   "var": "tmpU"
-                  }
-                 },
-                 {
-                  "type": "act.runtrigger",
-                  "args": {
-                   "trigger": "Put something"
-                  }
-                 },
-                 {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\Button.wav",
-                   "to": "P1"
+                   "var": "mineS",
+                   "text": "\u001e-"
                   }
                  }
                 ]
@@ -68023,9 +68610,24 @@
            }
           ]
          ]
+        },
+        {
+         "type": "act.text.add",
+         "args": {
+          "var": "mineS",
+          "text": "\u001e]"
+         }
+        },
+        {
+         "type": "act.showtext",
+         "args": {
+          "text": "{mineS}",
+          "where": "middle",
+          "to": "P1"
+         }
         }
        ],
-       "comment": "Now and then the node flashes for a second. E in that moment gives minerals on top, and more with each one in a row. Too early ends the row."
+       "comment": "The status text while the hero works: the node, what it still has and the last stroke, and below it the bar."
       },
       {
        "kind": "trigger",
@@ -68250,41 +68852,37 @@
              ],
              [
               {
-               "type": "act.foreachunit",
+               "type": "act.setvar",
                "args": {
-                "unit": "176",
-                "player": "P12"
-               },
-               "lists": [
-                [
-                 {
-                  "type": "act.ifthen",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.unitprop",
-                     "args": {
-                      "unit": "the unit",
-                      "prop": "unknown0x106",
-                      "cmp": "==",
-                      "value": "j"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.unitorderunit",
-                     "args": {
-                      "unit": "hero",
-                      "order": "85",
-                      "target": "the unit"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ]
-               ]
+                "mod": "SetTo",
+                "value": "j",
+                "var": "clN"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "rX[j]",
+                "var": "clX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "rY[j] + 18",
+                "var": "clY"
+               }
+              },
+              {
+               "type": "act.unitorderxy",
+               "args": {
+                "unit": "hero",
+                "order": "6",
+                "x": "clX",
+                "y": "clY"
+               }
               }
              ]
             ]
@@ -68293,7 +68891,7 @@
          ]
         }
        ],
-       "comment": "The hero first lets go of it, then it goes, and the work goes on at the nearest one."
+       "comment": "The hero first lets go of it, then walks to the nearest one, and the work goes on there. A walk, not the game's order to mine: see A click on a picture."
       },
       {
        "kind": "trigger",
@@ -85840,21 +86438,13 @@
                    "cmp": "!=",
                    "b": "99"
                   }
-                 },
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "strW",
-                   "cmp": ">",
-                   "b": "0"
-                  }
                  }
                 ],
                 [
                  {
                   "type": "act.showtext",
                   "args": {
-                   "text": "\u0017NOW! Press E",
+                   "text": "",
                    "where": "line7",
                    "to": "P1"
                   }
@@ -85906,223 +86496,38 @@
                      "lists": [
                       [
                        {
-                        "type": "cond.compare",
+                        "type": "cond.unitalive",
                         "args": {
-                         "a": "rk",
-                         "cmp": "!=",
-                         "b": "99"
+                         "unit": "hero"
+                        }
+                       },
+                       {
+                        "type": "cond.memory",
+                        "args": {
+                         "addr": "6456504",
+                         "cmp": "Exactly",
+                         "n": "0"
                         }
                        }
                       ],
                       [
                        {
-                        "type": "act.setvar",
+                        "type": "act.showtext",
                         "args": {
-                         "mod": "SetTo",
-                         "value": "rK[rk]",
-                         "var": "k"
+                         "text": "\u001ePress \u00171\u001e, or click your Ghost, to see the command card",
+                         "where": "line7",
+                         "to": "P1"
                         }
-                       },
-                       {
-                        "type": "act.setvar",
-                        "args": {
-                         "mod": "SetTo",
-                         "value": "rA[rk] * rN[k]",
-                         "var": "tmp"
-                        }
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "0"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Bush\u001e (poor), +6 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "1"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Tree\u001e (low), +12 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "2"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Rock\u001e (fair), +22 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "3"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Ore Vein\u001e (good), +42 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "4"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Crystal\u001e (rich), +70 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
-                       },
-                       {
-                        "type": "act.ifthen",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.compare",
-                           "args": {
-                            "a": "k",
-                            "cmp": "==",
-                            "b": "5"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001eMining: \u0017Magma Rock\u001e (very rich, but it burns), +96 each time. Left: {tmp}. \u0017E\u001e when it flashes: more",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
                        }
                       ],
                       [
                        {
-                        "type": "act.if",
-                        "lists": [
-                         [
-                          {
-                           "type": "cond.unitalive",
-                           "args": {
-                            "unit": "hero"
-                           }
-                          },
-                          {
-                           "type": "cond.memory",
-                           "args": {
-                            "addr": "6456504",
-                            "cmp": "Exactly",
-                            "n": "0"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "\u001ePress \u00171\u001e, or click your Ghost, to see the command card",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ],
-                         [
-                          {
-                           "type": "act.showtext",
-                           "args": {
-                            "text": "",
-                            "where": "line7",
-                            "to": "P1"
-                           }
-                          }
-                         ]
-                        ]
+                        "type": "act.showtext",
+                        "args": {
+                         "text": "",
+                         "where": "line7",
+                         "to": "P1"
+                        }
                        }
                       ]
                      ]
@@ -87692,12 +88097,29 @@
             ]
            },
            {
-            "type": "act.showtext",
-            "args": {
-             "text": "{goalT}",
-             "where": "middle",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rk",
+                "cmp": "==",
+                "b": "99"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.showtext",
+               "args": {
+                "text": "{goalT}",
+                "where": "middle",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
