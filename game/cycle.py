@@ -56,7 +56,9 @@ def clock(world):
 def day_and_night(world):
     cam = world["camp"]
     n_rock = len(world["rocks"])
-    dusk = [put("phase", 1), put("phT", DUSK), toast("\x11Sunset. Go to the Beacon, or stay out in the dark for more essence.", "night")]
+    dusk = [put("phase", 1), put("phT", DUSK), toast("\x11Sunset. Go to the Beacon, or stay out in the dark for more essence.", "night"),
+            # Scouts, so the fight begins before the night does.
+            put("cx", cam[0]), put("cy", cam[1]), put("rMin", 700), put("rMax", 1100), run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_BEACON), put("spN", "3 + night / 3"), run("Pick a kind"), run("Spawn a pack")])]
     nightfall = [put("phase", 2), put("phT", "(62 + 5 * night) * %d" % SEC), put("spawnT", 24), toast("\x08Night {night} of %d. They come for the light." % NIGHTS, "boss"),
                  [If(cmp("night", "==", b["night"]), [If([cmp("bossK", ">", 0), BALIVE], act("unitremove", unit="boss")), put("bossK", i), run("Boss appears")]) for i, b in enumerate(BOSSES, 1)], put("surgeT", 0), If([cmp("bossK", "==", 0), cmp("night", ">=", SURGE_FROM)], put("surgeT", "phT / 2")), run("Set the sight")]
     dawn = [
@@ -67,7 +69,7 @@ def day_and_night(world):
         If(cmp("night % 2", "==", 1), run("Make a nest")), If(cmp("nestN", "<", 3), run("Make a nest")), run("Companions return"), If(cmp("beaconUp", "==", 1), heal("beacon", 160)), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))),
     ]
     supply = [If(cmp("crateOn", "==", 1), [put("x", "crateX"), put("y", "crateY"), put("tmpU", CRATE), run("Take something away"), put("crateOn", 0)]), put("cx", cam[0]), put("cy", cam[1]), put("rMin", 900), put("rMax", 1800), run("Find a spawn point"), If(cmp("near1", "==", 1), [put("crateX", "x"), put("crateY", "y"), put("crateOn", 1), put("tmpU", CRATE), run("Put something"), ping("x", "y")])]
-    morning = [put("phase", 0), put("phT", DAY), put("roamT", 10 * SEC), [If(cmp("night", "==", i), IfElse(cmp("bossK", ">", 0), story("\x06" + "Dispatch: It still lives. Finish it, before the next one comes."), story("\x1f" + s)) if i > 1 else story("\x1f" + s)) for i, s in enumerate(STORY, 1)], [If(cmp("event", "==", i), toast("\x1f" + text)) for i, text in EVENTS], If(cmp("event", "==", 2), supply)]
+    morning = [put("phase", 0), put("phT", DAY), put("roamT", 10 * SEC), [If(cmp("night", "==", i), IfElse(cmp("bossK", ">", 0), story("\x06" + "Dispatch: It still lives. Finish it, before the next one comes."), story("\x1f" + s)) if i > 1 else story("\x1f" + s)) for i, s in enumerate(STORY, 1)], [If(cmp("event", "==", i), toast("\x1f" + text)) for i, text in EVENTS], If(cmp("event", "==", 2), supply), IfElse([cmp("taskS", "==", 1), cmp("taskD", "==", "night - 1")], [put("taskP", 4), toast("\x1f" + "Yesterday's goal is still open, for this day only.")], run("Set the goal of the day"))]
     sunlit = Any(cmp("phase", "==", 3), cmp("phT", ">", DAY - 12 * SEC))
     return folder("Day and night", [
         trig("The phase ends", [STARTED, cmp("phT", ">", 0), cmp("over", "==", 0)], dec("phT"), If(cmp("phT % 48", "==", 0), act("timer", mod="SetTo", s="phT / 16")),
@@ -254,6 +256,9 @@ def horde(world):
             rnd("roll", 1, 100), IfElse(Any(cmp("roll", "<=", 55), Not(ALIVE)), [put("spG", AT_BEACON), around(cam[0], cam[1], 800, 1400)], [put("spG", AT_HERO), around("hx", "hy", 480, 1000)]),
             run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spN", "2 + night / 2"), If(cmp("night", "==", 1), inc("spN")), run("Pick a kind"), run("Spawn a pack"), rnd("roll", 1, 100), If([cmp("roll", "<=", "3 * night"), cmp("night", ">=", 2)], run("Spawn an elite"))])])]),
             comment="More nests make the packs come faster."),
+        trig("No quiet night", [IN_NIGHT, cmp("over", "==", 0), ALIVE, cmp("bossK", "==", 0)], inc("quietT"), If(cmp("t % 12", "==", 5), foes("P7", [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 420)], put("quietT", 0))),
+             If(cmp("quietT", ">=", QUIET * SEC), [put("quietT", 0), around("hx", "hy", 440, 800), run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_HERO), put("spN", "2 + night / 3"), run("Pick a kind"), run("Spawn a pack")])]),
+             comment="A pack goes for a hero who has seen no enemy for a while."),
         trig("The surge", [IN_NIGHT, cmp("over", "==", 0), cmp("surgeT", ">", 0)], dec("surgeT"),
              If(cmp("surgeT", "==", SURGE_WARN * SEC), [around(cam[0], cam[1], 900, 1300), run("Find a spawn point"), IfElse(cmp("near1", "==", 1), [
                  put("sgX", "x"), put("sgY", "y"), ping("sgX", "sgY"), IfElse(cmp(val("diff", a="x", b=cam[0]), ">", val("diff", a="y", b=cam[1])),
@@ -315,13 +320,11 @@ QUESTS = [
     dict(say="Make your weapon stronger: press V, then 3", done=cmp("crafted", ">=", 1), num="0", label="of 1 weapon tuned", gives=(25, 0)),
     dict(say="Night comes. Mine and build until then, and stay in the light at the Beacon", done=cmp("night", ">=", 2), num="phT / 16", label="sec. to night", gives=(20, 10),
          other=[(IN_NIGHT, "Night 1. Keep the Beacon alive until dawn")]),
-    dict(say="Follow the ping and burn a Zerg nest. Each nest makes the nights worse", done=cmp("nestsDown", ">=", 1), num="nestsDown", label="of 1 nest burned", gives=(40, 15)),
-    dict(say="Follow the ping: a survivor is trapped out there. Kill the guards", done=cmp("rescued", ">=", 1), num="rescued", label="of 1 survivor free", gives=(40, 15)),
-    dict(say="Follow a ping to a dead warp gate and press E. It is a way home, and a light", done=cmp("gatesOn", ">=", 2), num="gatesOn - 1", label="of 1 gate awake", gives=(50, 20)),
 ]
 # What goes before the quest, the last one that is true: when, color, number, label, the line at the bottom.
 ALARMS = [
-    ([cmp("quest", ">=", len(QUESTS)), cmp("phase", "==", 0)], "\x04", "nestN", "Zerg nests left", "Day {night}: mine, upgrade and burn nests before it gets dark"),
+    ([cmp("quest", ">=", len(QUESTS)), cmp("phase", "==", 0)], "\x04", "nestN", "Zerg nests left", "Done for today: mine, upgrade and burn nests before it gets dark"),
+    *[([cmp("night", ">=", 2), cmp("phase", "==", 0), cmp("taskS", "==", 1), cmp("task", "==", i)], "\x17", "taskN", t["label"], t["say"]) for i, t in enumerate(TASKS) if t],
     ([cmp("night", ">=", 2), cmp("phase", "==", 1)], "\x11", "phT / 16", "sec. to night", "Night is close. Get back to the Beacon"),
     ([cmp("phase", "==", 2)], "\x08", "phT / 16", "sec. to dawn", "Night {night}: keep the Beacon alive until dawn"),
     ([cmp("phase", "==", 3)], "\x1f", "score[0]", "points", "The night is over. Press T for your upgrade"),
@@ -346,10 +349,8 @@ def goal_lines():
 def screen(world):
     cam = world["camp"]
     shown = [STARTED, cmp("over", "==", 0)]
-    first = next(p for p in world["pois"] if p["kind"] >= 11)
     rock = min(world["rocks"], key=lambda r: abs(r["x"] - cam[0]) + abs(r["y"] - cam[1]))
-    find_nest = For(0, len(world["nests"]) - 1, If(cmp("nOn[counter]", "==", 1), [put("x", "nX[counter]"), put("y", "nY[counter]")]))
-    pings = {0: ping(rock["x"], rock["y"]), 1: ping(cam[0] + 190, cam[1] + 40), 7: [find_nest, ping("x", "y")], 8: ping(first["x"], first["y"]), 9: [ping(x, y) for x, y in world["gates"][1:]]}
+    pings = {0: ping(rock["x"], rock["y"]), 1: ping(cam[0] + 190, cam[1] + 40)}
     phases = ("\x07" + "Day {night}\x04 of %d" % NIGHTS, "\x11Sunset {night}\x04 of %d" % NIGHTS, "\x08Night {night}\x04 of %d" % NIGHTS, "\x1f" + "Dawn")
     return folder("Screen", [
         trig("Status lines", [shown, cmp("t % 8", "==", 0)], [If(cmp("phase", "==", i), act("text.set", var="hud1", text=s)) for i, s in enumerate(phases)],
@@ -366,6 +367,13 @@ def screen(world):
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN", "==", 2)], run("The first attack")),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN % 75", "==", 74)], run("The first attack")),
              IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, "\x04Survivors \x17{rescued}\x04 of %d   Gates \x17{gatesOn}\x04 of 5" % len(COMPANIONS)))),
+        trig("The goal of the day", [shown, cmp("t % 24", "==", 21), cmp("taskS", "==", 1), cmp("night", ">=", 2)],
+             IfElse([cmp("phase", ">=", 2), cmp("task", ">=", TASK["hunt"]), cmp("task", "!=", TASK["bounty"])], put("taskS", 3), [
+                 run("Count the goal of the day"), put("taskN", "taskC - taskB"), put("tmp", 0), [If([cmp("task", "==", i), cmp("taskN", ">=", t["n"])], put("tmp", 1)) for i, t in enumerate(TASKS) if t and t["key"] not in ("bounty", "convoy")],
+                 If([cmp("task", "==", TASK["bounty"]), Not(alive("leader"))], put("tmp", 1)),
+                 If(cmp("task", "==", TASK["convoy"]), [put("taskN", val("unitcount", unit=DRONE, player="P7")), If([cmp("taskX", "==", 0), cmp("phT", "<", DAY - 20 * SEC), cmp("phase", "==", 0)], [run("The drones come"), put("taskN", "4 + night / 2"), put("tmp2", 1)]), If([cmp("taskX", "!=", 0), cmp("tmp2", "==", 0), cmp("taskN", "==", 0)], put("tmp", 1)), put("tmp2", 0)]),
+                 If([cmp("taskX", "!=", 0), cmp("taskP", "==", 0)], [ping("taskX", "taskY"), put("taskP", 12)]), If(cmp("taskP", ">", 0), dec("taskP")),
+                 If(cmp("tmp", "==", 1), [put("taskS", 2), give("20 + 8 * night", "10 + 3 * night"), points("10 * night"), snd("loot"), put("dirty", 1), IfElse(Any(*[cmp("task", "==", i) for i, t in enumerate(TASKS) if t and t.get("draft")]), [inc("points"), toast("\x07The goal of the day is done: minerals, gas and an upgrade (T)")], toast("\x07The goal of the day is done: minerals and gas"))])])),
         trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "7: three others for 8 gas   9: later"), put("shown", 1)], [If(cmp("shown", "==", 1), [[line(i, "") for i in (4, 5, 6)], put("shown", 0)]),
              IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "E\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "E\x04: wake it for 50 minerals and 20 gas")), IfElse([cmp("refNear", "==", 1), cmp("rk", "==", 99), cmp("quest", ">=", LESSONS)], line(7, "\x04" + "A refinery. \x17" + "B\x04, then \x17" + "7\x04: %d minerals for %d gas. In work: {inWork}" % (REFINE_M, REFINE_E)), IfElse(cmp("rk", "!=", 99), [put("k", "rK[rk]"), put("tmp", "rA[rk] * rN[k]"), choose("k", [(k, line(7, "\x1eMining: \x17%s\x1e (%s), +%d each time. Left: {tmp}" % (r["name"], r["rich"], r["n"]))) for k, r in enumerate(ROCKS)])], IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1ePress \x171\x1e, or click your Ghost, to see the command card"), line(7, "")))))])),
         trig("News", [cmp("t % 8", "==", 3), shown], [[IfElse(cmp(n, ">", 0), [IfElse(cmp(n, ">", 8), dec(n, 8), put(n, 0)), [line(ln, "{%s}" % tx) for tx, ln in rows]], [line(ln, "") for tx, ln in rows])] for n, rows in (("toastN", [("toastT", 8)]), ("storyN", [("storyT", 9), ("storyU", 10)]))]),

@@ -287,6 +287,99 @@ def first_sunset():
 
 
 @test
+def goals_of_the_days():
+    """Every kind of goal for a day: it shows, it can be reached, and it pays once."""
+    seen = set()
+    for night, pair in DAYS.items():
+        for seed in range(1, 12):
+            if set(pair) <= seen:
+                break
+            g = Play(seed=seed)
+            g.phase(2, night=night - 1)
+            g.poke("phase", 3); g.poke("night", night); g.poke("phT", 2)
+            g.step(30); g.heal()
+            t = TASKS[g.get("task")]
+            if t["key"] in seen:
+                g.close()
+                continue
+            g.poke("points", 0); g.poke("bossK", 0)
+            g.step(40)
+            eq(g.get("taskS"), 1, "open: " + t["key"])
+            ok(message(g, t["say"]), "on the screen: %s" % g("text"))
+            g.purse(0, 0)
+            x, y = g.get("taskX"), g.get("taskY")
+            if t["key"] == "nest":
+                n = min(g.of(7, NEST["u"]), key=lambda u: math.dist((u["x"], u["y"]), (x, y)))
+                ok(math.dist((n["x"], n["y"]), (x, y)) < 100, "a nest is where it says")
+                g.jump_near(x, y)
+                for _ in range(30):
+                    if g.unit(n["id"]):
+                        g("set_unit", id=n["id"], hp=2)
+                    g.step(10); g.command(2)
+                g.purse(0, 0) if g.get("taskS") == 1 else None
+            elif t["key"] == "bounty":
+                lead = [u for u in g.units(7) if u["type"] in ELITE_OF.values() and math.dist((u["x"], u["y"]), (x, y)) < 200]
+                ok(lead, "the leader is there")
+                for u in lead:
+                    g("kill", id=u["id"])
+            elif t["key"] == "convoy":
+                g.poke("phT", DAY - 21 * 24)
+                g.step(60)
+                ok(len(g.of(6, DRONE)) >= 4, "drones on the way")
+                eq(g.get("taskS"), 1, "still open")
+                for u in g.of(6, DRONE):
+                    g("kill", id=u["id"])
+            elif t["key"] == "rescue":
+                ok(any(math.dist((p["x"], p["y"]), (x, y)) < 10 and p["kind"] >= 11 for p in W["pois"]), "a survivor is there")
+            elif t["key"] == "gate":
+                g.purse(50, 20)
+                g.jump(x, y + 60); g.step(20); g.clear(); g.button("E"); g.step(10)
+            if t["key"] in ("rescue", "hunt", "ore"):
+                seen.add(t["key"])          # the rest of these is in the tests of their own parts
+                g.close()
+                continue
+            g.step(80)
+            eq(g.get("taskS"), 2, "done: " + t["key"])
+            ok(g.purse()[0] >= 20 + 8 * night and g.purse()[1] >= 10 + 3 * night, "paid: %s" % (g.purse(),))
+            ok(g.get("points") >= t.get("draft", 0), "the upgrade")
+            seen.add(t["key"])
+            g.close()
+    eq(seen, {t["key"] for t in TASKS if t}, "all kinds")
+
+
+@test
+def a_goal_stays_one_more_day():
+    g = Play()
+    morning = lambda n: (g.poke("phase", 3), g.poke("night", n), g.poke("phT", 2), g.step(30), g.heal())
+    g.phase(2, night=1)
+    morning(2)
+    eq((TASKS[g.get("task")]["key"], g.get("taskS")), ("nest", 1), "day 2")
+    g.poke("phase", 2); g.poke("phT", 2000); g.step(30)
+    eq(g.get("taskS"), 1, "open at night")
+    morning(3)
+    eq((TASKS[g.get("task")]["key"], g.get("taskS")), ("nest", 1), "still the same on day 3")
+    morning(4)
+    ok(TASKS[g.get("task")]["key"] in DAYS[4], "a new one on day 4")
+    g.close()
+
+
+@test
+def no_quiet_night():
+    """A hero who sees nobody for a while gets a visit."""
+    g = Play()
+    g.phase(2, night=2)
+    g.clear()
+    g.poke("spawnT", 5000) if "spawnT" in game.POKE else None
+    g.jump(CAMP[0], CAMP[1] + 130)
+    most = 0
+    for _ in range(40):
+        g.step(12); g.heal()
+        most = max(most, g.get("quietT"))
+    ok(most <= QUIET * 24, "never longer than that: %d" % most)
+    g.close()
+
+
+@test
 def sparks():
     """The sparks of an SCV are on the node while the hero works, and nowhere after."""
     g = Play()

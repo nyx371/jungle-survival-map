@@ -1477,6 +1477,85 @@
         },
         {
          "kind": "variable",
+         "name": "task",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The goal of the day, a row of TASKS"
+        },
+        {
+         "kind": "variable",
+         "name": "taskS",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "0 none, 1 open, 2 done, 3 too late"
+        },
+        {
+         "kind": "variable",
+         "name": "taskN",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "How far it is"
+        },
+        {
+         "kind": "variable",
+         "name": "taskB",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The counter when it began"
+        },
+        {
+         "kind": "variable",
+         "name": "taskC",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The counter now"
+        },
+        {
+         "kind": "variable",
+         "name": "taskD",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The day that it began"
+        },
+        {
+         "kind": "variable",
+         "name": "taskX",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Where it is, 0: nowhere"
+        },
+        {
+         "kind": "variable",
+         "name": "taskY",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "taskP",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Seconds to the next ping"
+        },
+        {
+         "kind": "variable",
+         "name": "quietT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames of the night without an enemy near the hero"
+        },
+        {
+         "kind": "variable",
          "name": "selN",
          "type": "number",
          "size": 8,
@@ -1521,6 +1600,13 @@
         {
          "kind": "variable",
          "name": "made",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "leader",
          "type": "unit",
          "size": 8,
          "initial": "0"
@@ -11063,6 +11149,1744 @@
         }
        ],
        "comment": "The sparks of an SCV on the node that the hero works at: a unit that is only their picture, and that nothing can select, hit or block."
+      },
+      {
+       "kind": "trigger",
+       "name": "Count the goal of the day",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "taskC"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "nestsDown",
+             "var": "taskC"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "rescued",
+             "var": "taskC"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "gatesOn",
+             "var": "taskC"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hunted",
+             "var": "taskC"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "7"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "mined",
+             "var": "taskC"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "taskC: the counter that this goal looks at."
+      },
+      {
+       "kind": "trigger",
+       "name": "Set the goal of the day",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.random",
+         "args": {
+          "var": "roll",
+          "lo": "0",
+          "hi": "1"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "6",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "4",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "6"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "7"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "4",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "6",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "8"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "9"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "6",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "night",
+             "cmp": "==",
+             "b": "10"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "roll",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "7",
+                "var": "task"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "taskX"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "taskY"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "taskN"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "1",
+          "var": "taskS"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "4",
+          "var": "taskP"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "night",
+          "var": "taskD"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[0]",
+                "cmp": "!=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2256",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "4400",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[1]",
+                "cmp": "!=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3056",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "784",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[2]",
+                "cmp": "!=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "592",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3056",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[3]",
+                "cmp": "!=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5552",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3056",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[4]",
+                "cmp": "!=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3056",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5968",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "gOn[4]",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5008",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "4992",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "gOn[1]",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "720",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1248",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "gOn[2]",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5168",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "960",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "gOn[3]",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "944",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5184",
+                "var": "taskY"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "99999",
+             "var": "tmpU"
+            }
+           },
+           {
+            "type": "act.forrange",
+            "args": {
+             "from": "0",
+             "to": "7"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "nOn[counter]",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "nX[counter]",
+                     "b": "3072"
+                    }
+                   },
+                   "var": "tmp"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "Add",
+                   "value": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "nY[counter]",
+                     "b": "3072"
+                    }
+                   },
+                   "var": "tmp"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "tmp",
+                      "cmp": "<",
+                      "b": "tmpU"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "tmp",
+                      "var": "tmpU"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "nX[counter]",
+                      "var": "taskX"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "nY[counter]",
+                      "var": "taskY"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "5",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "3072",
+             "var": "cx"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "3072",
+             "var": "cy"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "750",
+             "var": "rMin"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1250",
+             "var": "rMax"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Find a spawn point"
+            }
+           },
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "near1",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "x",
+                "var": "taskX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "y",
+                "var": "taskY"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Guards"
+               }
+              },
+              {
+               "type": "act.random",
+               "args": {
+                "var": "roll",
+                "lo": "0",
+                "hi": "9"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "pool[band * 10 + roll]",
+                "var": "tmpU"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "eliteOf[tmpU]",
+                "var": "spU"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "spU",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "54",
+                   "var": "spU"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "3",
+                "x": "taskX",
+                "y": "taskY"
+               }
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "spU",
+                "where": "3",
+                "player": "P8",
+                "var": "leader"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "leader"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitcolor",
+                  "args": {
+                   "unit": "leader",
+                   "player": "P7"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "4",
+                "var": "task"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.repeat",
+            "args": {
+             "n": "6"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cx"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cy"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "420",
+                "var": "rMin"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1000",
+                "var": "rMax"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Find a spawn point"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "near1",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "90",
+                   "var": "tmpU"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Put something"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Count the goal of the day"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "taskC",
+          "var": "taskB"
+         }
+        }
+       ],
+       "comment": "What to do on this day, and where. When a kind has nothing left, there is a leader to kill."
+      },
+      {
+       "kind": "trigger",
+       "name": "The drones come",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "3072",
+          "var": "cx"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "3072",
+          "var": "cy"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "1500",
+          "var": "rMin"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "2400",
+          "var": "rMax"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Find a spawn point"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "near1",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "x",
+             "var": "taskX"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "y",
+             "var": "taskY"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "taskP"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "6",
+             "var": "spP"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "spG"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "41",
+             "var": "spU"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "4 + night / 2",
+             "var": "spN"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Spawn a pack"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1 + night / 3",
+             "var": "spN"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Pick a kind"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Spawn a pack"
+            }
+           },
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        }
+       ]
       },
       {
        "kind": "trigger",
@@ -34316,6 +36140,12 @@
      ],
      "actions": [
       {
+       "type": "act.raw",
+       "args": {
+        "code": "randomize();"
+       }
+      },
+      {
        "type": "act.setcurplayer",
        "args": {
         "player": "P1"
@@ -37992,6 +39822,97 @@
                 "sound": "sound\\Misc\\ZOvTra00.wav",
                 "to": "P1"
                }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cx"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cy"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "700",
+                "var": "rMin"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1100",
+                "var": "rMax"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Find a spawn point"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "near1",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "6",
+                   "var": "spP"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "spG"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "3 + night / 3",
+                   "var": "spN"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Pick a kind"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Spawn a pack"
+                  }
+                 }
+                ]
+               ]
               }
              ],
              [
@@ -40288,6 +42209,62 @@
                           }
                          ]
                         ]
+                       }
+                      ]
+                     ]
+                    },
+                    {
+                     "type": "act.if",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "taskS",
+                         "cmp": "==",
+                         "b": "1"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "taskD",
+                         "cmp": "==",
+                         "b": "night - 1"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "4",
+                         "var": "taskP"
+                        }
+                       },
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "toastT",
+                         "text": "\u001fYesterday's goal is still open, for this day only."
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "120",
+                         "var": "toastN"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.runtrigger",
+                        "args": {
+                         "trigger": "Set the goal of the day"
+                        }
                        }
                       ]
                      ]
@@ -64228,6 +66205,285 @@
       },
       {
        "kind": "trigger",
+       "name": "No quiet night",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "phase",
+          "cmp": "==",
+          "b": "2"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "over",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "bossK",
+          "cmp": "==",
+          "b": "0"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "quietT"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "t % 12",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "229",
+             "player": "P7"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "the unit",
+                  "prop": "unitType"
+                 }
+                },
+                "var": "uT"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "rowOf[uT]",
+                   "cmp": "!=",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "order",
+                   "cmp": "!=",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "420"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "420"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "quietT"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "quietT",
+             "cmp": ">=",
+             "b": "240"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "quietT"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hx",
+             "var": "cx"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hy",
+             "var": "cy"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "440",
+             "var": "rMin"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "800",
+             "var": "rMax"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Find a spawn point"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "near1",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "6",
+                "var": "spP"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "spG"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2 + night / 3",
+                "var": "spN"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Pick a kind"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Spawn a pack"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A pack goes for a hero who has seen no enemy for a while."
+      },
+      {
+       "kind": "trigger",
        "name": "The surge",
        "conditions": [
         {
@@ -69766,372 +72022,6 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "quest",
-             "cmp": "==",
-             "b": "7"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "questN",
-             "cmp": ">=",
-             "b": "9"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "nestsDown",
-             "cmp": ">=",
-             "b": "1"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "8",
-             "var": "tmp2"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "40",
-             "res": "Ore",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "15",
-             "res": "Gas",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PRescue.wav",
-             "to": "P1"
-            }
-           },
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "toastT",
-             "text": "\u0007Done.  +40 minerals  +15 gas"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "120",
-             "var": "toastN"
-            }
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": "==",
-                "b": "3"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "points",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "Add",
-                "value": "1",
-                "var": "points"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "1",
-             "var": "dirty"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": "==",
-             "b": "8"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "questN",
-             "cmp": ">=",
-             "b": "9"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "rescued",
-             "cmp": ">=",
-             "b": "1"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "9",
-             "var": "tmp2"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "40",
-             "res": "Ore",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "15",
-             "res": "Gas",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PRescue.wav",
-             "to": "P1"
-            }
-           },
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "toastT",
-             "text": "\u0007Done.  +40 minerals  +15 gas"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "120",
-             "var": "toastN"
-            }
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": "==",
-                "b": "3"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "points",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "Add",
-                "value": "1",
-                "var": "points"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "1",
-             "var": "dirty"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": "==",
-             "b": "9"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "questN",
-             "cmp": ">=",
-             "b": "9"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "gatesOn",
-             "cmp": ">=",
-             "b": "2"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "10",
-             "var": "tmp2"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "50",
-             "res": "Ore",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "20",
-             "res": "Gas",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PRescue.wav",
-             "to": "P1"
-            }
-           },
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "toastT",
-             "text": "\u0007Done.  +50 minerals  +20 gas"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "120",
-             "var": "toastN"
-            }
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": "==",
-                "b": "3"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "points",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "Add",
-                "value": "1",
-                "var": "points"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "1",
-             "var": "dirty"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
              "a": "tmp2",
              "cmp": ">",
              "b": "quest"
@@ -70278,7 +72168,7 @@
             "args": {
              "a": "quest",
              "cmp": "<",
-             "b": "10"
+             "b": "7"
             }
            }
           ],
@@ -70368,191 +72258,6 @@
                  }
                 ]
                ]
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": "==",
-                   "b": "7"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.forrange",
-                  "args": {
-                   "from": "0",
-                   "to": "7"
-                  },
-                  "lists": [
-                   [
-                    {
-                     "type": "act.ifthen",
-                     "lists": [
-                      [
-                       {
-                        "type": "cond.compare",
-                        "args": {
-                         "a": "nOn[counter]",
-                         "cmp": "==",
-                         "b": "1"
-                        }
-                       }
-                      ],
-                      [
-                       {
-                        "type": "act.setvar",
-                        "args": {
-                         "mod": "SetTo",
-                         "value": "nX[counter]",
-                         "var": "x"
-                        }
-                       },
-                       {
-                        "type": "act.setvar",
-                        "args": {
-                         "mod": "SetTo",
-                         "value": "nY[counter]",
-                         "var": "y"
-                        }
-                       }
-                      ]
-                     ]
-                    }
-                   ]
-                  ]
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "x",
-                   "y": "y"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": "==",
-                   "b": "8"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "2256",
-                   "y": "4400"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": "==",
-                   "b": "9"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "720",
-                   "y": "1248"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "5168",
-                   "y": "960"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "944",
-                   "y": "5184"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "2",
-                   "x": "5008",
-                   "y": "4992"
-                  }
-                 },
-                 {
-                  "type": "act.ping",
-                  "args": {
-                   "where": "2",
-                   "to": "P1"
-                  }
-                 }
-                ]
-               ]
               }
              ]
             ]
@@ -70599,6 +72304,669 @@
              "where": "line2",
              "to": "P1"
             }
+           }
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "trigger",
+       "name": "The goal of the day",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "over",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 24",
+          "cmp": "==",
+          "b": "21"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "taskS",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "night",
+          "cmp": ">=",
+          "b": "2"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phase",
+             "cmp": ">=",
+             "b": "2"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": ">=",
+             "b": "4"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "task",
+             "cmp": "!=",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "3",
+             "var": "taskS"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Count the goal of the day"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "taskC - taskB",
+             "var": "taskN"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "tmp"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskN",
+                "cmp": ">=",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskN",
+                "cmp": ">=",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "3"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskN",
+                "cmp": ">=",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "4"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskN",
+                "cmp": ">=",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "7"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskN",
+                "cmp": ">=",
+                "b": "150"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "5"
+               }
+              },
+              {
+               "type": "cond.not",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "leader"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "6"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitcount",
+                 "args": {
+                  "unit": "41",
+                  "player": "P7"
+                 }
+                },
+                "var": "taskN"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "taskX",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "phT",
+                   "cmp": "<",
+                   "b": "1728"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "phase",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "The drones come"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "4 + night / 2",
+                   "var": "taskN"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "tmp2"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "taskX",
+                   "cmp": "!=",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "tmp2",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "taskN",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "tmp"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "tmp2"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskX",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskP",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "2",
+                "x": "taskX",
+                "y": "taskY"
+               }
+              },
+              {
+               "type": "act.ping",
+               "args": {
+                "where": "2",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "12",
+                "var": "taskP"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskP",
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Subtract",
+                "value": "1",
+                "var": "taskP"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "taskS"
+               }
+              },
+              {
+               "type": "act.setresources",
+               "args": {
+                "mod": "Add",
+                "n": "20 + 8 * night",
+                "res": "Ore",
+                "player": "P1"
+               }
+              },
+              {
+               "type": "act.setresources",
+               "args": {
+                "mod": "Add",
+                "n": "10 + 3 * night",
+                "res": "Gas",
+                "player": "P1"
+               }
+              },
+              {
+               "type": "act.listset",
+               "args": {
+                "list": "score",
+                "index": "0",
+                "mod": "Add",
+                "value": "10 * night"
+               }
+              },
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PRescue.wav",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "dirty"
+               }
+              },
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.anyof",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "task",
+                      "cmp": "==",
+                      "b": "5"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "task",
+                      "cmp": "==",
+                      "b": "6"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "Add",
+                   "value": "1",
+                   "var": "points"
+                  }
+                 },
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "toastT",
+                   "text": "\u0007The goal of the day is done: minerals, gas and an upgrade (T)"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "120",
+                   "var": "toastN"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "toastT",
+                   "text": "\u0007The goal of the day is done: minerals and gas"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "120",
+                   "var": "toastN"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -71702,125 +74070,8 @@
                "type": "cond.compare",
                "args": {
                 "a": "quest",
-                "cmp": "==",
-                "b": "7"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "nestsDown",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 nest burned"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0004Follow the ping and burn a Zerg nest. Each nest makes the nights worse"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": "==",
-                "b": "8"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "rescued",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 survivor free"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0004Follow the ping: a survivor is trapped out there. Kill the guards"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": "==",
-                "b": "9"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "gatesOn - 1",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 gate awake"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0004Follow a ping to a dead warp gate and press E. It is a way home, and a light"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
                 "cmp": ">=",
-                "b": "10"
+                "b": "7"
                }
               },
               {
@@ -71852,7 +74103,448 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Day {night}: mine, upgrade and burn nests before it gets dark"
+                "text": "\u0004Done for today: mine, upgrade and burn nests before it gets dark"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 1 nest burned"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Follow the ping and burn a Zerg nest. Each one makes the nights worse"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 1 survivor free"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Follow the ping: a survivor is trapped out there. Kill the guards"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "3"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 1 gate awake"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Follow the ping to a dead warp gate and press E. It is a way home, and a light"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 2 critters"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Harvest two neural critters: stun one with D, then touch it"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "5"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 1 leader killed"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Follow the ping and kill the purple leader of the pack"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "6"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017drones left"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Drones are on their way to eat your walls and turrets. Stop them all"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "night",
+                "cmp": ">=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "phase",
+                "cmp": "==",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "taskS",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "task",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "taskN",
+                "var": "goalN"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0017of 150 minerals"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "goalT",
+                "text": "\u0017Last day to stock up. Mine 150 minerals before dark"
                }
               }
              ]

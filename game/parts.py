@@ -210,6 +210,23 @@ def definitions(world):
     T("Sparks", [], [act("removeall", unit=SPARKLER, player="P6"), put("sparkAt", "rk"), If(cmp("rk", "!=", 99), [goto(L_STEP, "rX[rk]", "rY[rk] - 4"), act("createunit", n=1, unit=SPARKLER, where=L_STEP, player="P6")])],
       comment="The sparks of an SCV on the node that the hero works at: a unit that is only their picture, and that nothing can select, hit or block.")
 
+    count_task = choose("task", [(TASK["nest"], put("taskC", "nestsDown")), (TASK["rescue"], put("taskC", "rescued")), (TASK["gate"], put("taskC", "gatesOn")), (TASK["hunt"], put("taskC", "hunted")), (TASK["ore"], put("taskC", "mined"))])
+    T("Count the goal of the day", [], [put("taskC", 0), count_task], comment="taskC: the counter that this goal looks at.")
+    out = lambda lo, hi: [put("cx", cam[0]), put("cy", cam[1]), put("rMin", lo), put("rMax", hi), run("Find a spawn point")]
+    T("Set the goal of the day", [], [
+        rnd("roll", 0, 1), [If(cmp("night", "==", n), IfElse(cmp("roll", "==", 0), put("task", TASK[a]), put("task", TASK[b]))) for n, (a, b) in DAYS.items()],
+        put("taskX", 0), put("taskY", 0), put("taskN", 0), put("taskS", 1), put("taskP", 4), put("taskD", "night"),
+        If(cmp("task", "==", TASK["rescue"]), [[If([cmp("taskX", "==", 0), cmp("pState[%d]" % i, "!=", 2)], [put("taskX", p["x"]), put("taskY", p["y"])]) for i, p in sorted(((i, p) for i, p in enumerate(world["pois"]) if p["kind"] >= 11), key=lambda q: abs(q[1]["x"] - cam[0]) + abs(q[1]["y"] - cam[1]))], If(cmp("taskX", "==", 0), put("task", TASK["bounty"]))]),
+        If(cmp("task", "==", TASK["gate"]), [[If([cmp("taskX", "==", 0), cmp("gOn[%d]" % i, "==", 0)], [put("taskX", x), put("taskY", y)]) for i, (x, y) in sorted(enumerate(world["gates"]), key=lambda q: abs(q[1][0] - cam[0]) + abs(q[1][1] - cam[1])) if i], If(cmp("taskX", "==", 0), put("task", TASK["bounty"]))]),
+        If(cmp("task", "==", TASK["nest"]), [put("tmpU", 99999), For(0, len(world["nests"]) - 1, If(cmp("nOn[counter]", "==", 1), [put("tmp", val("diff", a="nX[counter]", b=cam[0])), inc("tmp", val("diff", a="nY[counter]", b=cam[1])), If(cmp("tmp", "<", "tmpU"), [put("tmpU", "tmp"), put("taskX", "nX[counter]"), put("taskY", "nY[counter]")])])), If(cmp("taskX", "==", 0), put("task", TASK["bounty"]))]),
+        If(cmp("task", "==", TASK["bounty"]), [out(750, 1250), IfElse(cmp("near1", "==", 1), [
+            put("taskX", "x"), put("taskY", "y"), run("Guards"), rnd("roll", 0, 9), put("tmpU", "pool[band * 10 + roll]"), put("spU", "eliteOf[tmpU]"), If(cmp("spU", "==", 0), put("spU", ELITE_OF[LING])),
+            goto(L_SPAWN, "taskX", "taskY"), act("createunitvar", unit="spU", where=L_SPAWN, player="P8", var="leader"), If(alive("leader"), act("unitcolor", unit="leader", player="P7"))], put("task", TASK["hunt"]))]),
+        If(cmp("task", "==", TASK["hunt"]), Repeat(6, [out(420, 1000), If(cmp("near1", "==", 1), [put("tmpU", CRITTER), run("Put something")])])),
+        run("Count the goal of the day"), put("taskB", "taskC"),
+    ], comment="What to do on this day, and where. When a kind has nothing left, there is a leader to kill.")
+    T("The drones come", [], [out(1500, 2400), If(cmp("near1", "==", 1), [put("taskX", "x"), put("taskY", "y"), put("taskP", 0), put("spP", 6), put("spG", AT_BEACON), put("spU", DRONE), put("spN", "4 + night / 2"), run("Spawn a pack"), put("spN", "1 + night / 3"), run("Pick a kind"), run("Spawn a pack"), snd("growl3")])])
+
     T("The first attack", [], [put("cx", cam[0]), put("cy", cam[1]), put("rMin", 700), put("rMax", 1100), Repeat(2, [run("Find a spawn point"), If(cmp("near1", "==", 1), [put("spP", 6), put("spG", AT_BEACON), put("spU", LING), put("spN", 4), run("Spawn a pack"), ping("x", "y")])]), snd("growl3")],
       comment="Eight of them, from two sides: the player's first fight at the Beacon.")
 
@@ -253,6 +270,7 @@ def start(world):
     ]
     cam = world["camp"]
     begin = trig("Begin", [], [
+        act("raw", code="randomize();"),          # without it, every game has the same random numbers
         act("setcurplayer", player="P1"), [act("alliance", who=a, player=b, status="AlliedVictory") for a, b in (("P1", "P6"), ("P6", "P1"))], [act("alliance", who=a, player=b, status="Ally") for a, b in (("P7", "P8"), ("P8", "P7"))],
         [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"),
         [act("prop.player", player="P%d" % (i + 2), prop="unitColor", mod="SetTo", value=n) for i, n in enumerate(TIER_COLORS)],

@@ -14,13 +14,15 @@ One goal at a time, with a count in the corner and a sentence at the bottom of t
 6. Tune the weapon.
 7. Get ready, and hold night 1. It comes at most 40 seconds later.
 
-After that the goals lead outside: a nest, a survivor, a warp gate. Then each day and night has its own line.
+## The goal of a day
+
+From day 2 on, each day has one goal, with minerals and gas for it: burn a nest, free a survivor, wake a gate, harvest two critters, kill a pack's leader, stop the drones that come for the buildings, or stock up before the last night. The leader and the drones give an upgrade too. Most days pick one of two, so games differ. A goal far away stays open for one more day.
 
 ## A day
 
 1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Refine gas at the refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. Packs roam, and noise from the rich nodes calls more.
-2. **Sunset (8 seconds).** Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
-3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster.
+2. **Sunset (8 seconds).** Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
+3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster. A hero who sees no enemy for 10 seconds gets a visit.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
 
 ## Growth

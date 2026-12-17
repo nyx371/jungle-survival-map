@@ -14,7 +14,7 @@ from harness import *
 WANT = ["dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk inWork refN refNear quest over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 
 class Bot:
@@ -218,11 +218,16 @@ class Bot:
         if self.day != s["night"]:
             self.day, self.dawn = s["night"], s["mined"]
         first = s["mined"] - self.dawn < 75 + 20 * s["night"] and self.ore < 160      # a third of a day of work, then out
+        purse = s["night"] < 2 or self.ore >= 50           # some minerals first, then the goal of the day
+        if s["night"] > 1 and purse and s["taskS"] == 1 and s["taskX"] and "t%d" % s["night"] not in self.skip and reach(s["taskX"], s["taskY"], 12) and (TASKS[s["task"]]["key"] != "gate" or self.ore >= 50 and self.gas >= 20):
+            if TASKS[s["task"]]["key"] == "convoy":
+                return home
+            return ("t%d" % s["night"], s["taskX"], s["taskY"] + 60)
         if (first or s["quest"] < LESSONS) and rocks:
             i = min(rocks)[1]
             return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
         c = [u for u in self.critters if self.dist(u) < 500 and reach(u["x"], u["y"])]
-        if c and not s["cd[2]"] and self.h["energy"] >= 25 and self.tries.get("hunt", 0) < 30 * s["night"]:
+        if c and not s["cd[2]"] and self.h["energy"] >= 25 and (self.tries.get("hunt", 0) < 30 * s["night"] or s["taskS"] == 1 and TASKS[s["task"]]["key"] == "hunt"):
             u = min(c, key=self.dist)
             return ("hunt", u["x"], u["y"], u["id"])
         todo = [(self.dist(p) * (1 if p["kind"] == 1 else .8), "p%d" % i, p["x"], p["y"] + 50) for i, p in enumerate(w["pois"]) if self.g.get("pState[%d]" % i) != 2]
@@ -230,7 +235,7 @@ class Bot:
         if s["night"] > 1:
             todo += [(self.dist(dict(x=x, y=y)), "n%d" % i, x, y + 60) for i, (x, y) in enumerate(w["nests"]) if self.g.get("nOn[%d]" % i)]
             if self.ore >= 50 and self.gas >= 20:
-                far += [(self.dist(dict(x=x, y=y)) * (.3 if s["quest"] == 9 else .9), "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
+                far += [(self.dist(dict(x=x, y=y)) * .9, "g%d" % i, x, y + 60) for i, (x, y) in enumerate(w["gates"]) if i and not self.g.get("gOn[%d]" % i)]
         todo = [t for t in todo if t[1] not in self.skip and reach(t[2], t[3], 14)]
         # A gate takes the hero home: only the way there counts.
         todo += [t for t in far if t[1] not in self.skip and self.dist(dict(x=t[2], y=t[3])) / 100 + 22 < left]

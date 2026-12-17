@@ -207,6 +207,7 @@ EVENTS = [
 
 SURGE_FROM = 1         # the first night with a surge: a big pack from one side, with a warning
 SURGE_WARN = 10        # seconds
+QUIET = 10             # seconds of a night without an enemy near, then a pack comes for the hero
 
 # Aiur, after the Overmind fell and the last warp gate closed behind the Protoss. The Zerg that stayed are feral. The Tal'darim of Aiur are Protoss
 # that stayed too: they live in the caverns, come up at night, trap Zerg and serve a Benefactor that they call the Xava'tor.
@@ -222,6 +223,20 @@ STORY = [
     "Dispatch: The ships are two nights out, and the Xava'tor knows. He drives all the Zerg at you now.",
     "Dispatch: Last night. The Xava'tor is coming himself. Keep the Beacon lit until dawn.",
 ]
+
+# The goal of a day, from day 2 on. n: how many. say: the line at the bottom. label: the corner, after the number. draft: an upgrade on top of the pay.
+TASKS = [None,
+    dict(key="nest", n=1, label="of 1 nest burned", say="Follow the ping and burn a Zerg nest. Each one makes the nights worse"),
+    dict(key="rescue", n=1, label="of 1 survivor free", say="Follow the ping: a survivor is trapped out there. Kill the guards"),
+    dict(key="gate", n=1, label="of 1 gate awake", say="Follow the ping to a dead warp gate and press E. It is a way home, and a light"),
+    dict(key="hunt", n=2, label="of 2 critters", say="Harvest two neural critters: stun one with D, then touch it"),
+    dict(key="bounty", n=1, label="of 1 leader killed", say="Follow the ping and kill the purple leader of the pack", draft=1),
+    dict(key="convoy", n=0, label="drones left", say="Drones are on their way to eat your walls and turrets. Stop them all", draft=1),
+    dict(key="ore", n=150, label="of 150 minerals", say="Last day to stock up. Mine 150 minerals before dark"),
+]
+TASK = {t["key"]: i for i, t in enumerate(TASKS) if t}
+# Two goals for each day: the map picks one of them, so two games are not the same.
+DAYS = {2: ("nest", "nest"), 3: ("rescue", "rescue"), 4: ("convoy", "hunt"), 5: ("gate", "gate"), 6: ("bounty", "rescue"), 7: ("hunt", "convoy"), 8: ("nest", "bounty"), 9: ("convoy", "bounty"), 10: ("ore", "bounty")}
 
 # --- The line in the top left corner -----------------------------------------------------------------------------
 # The score of the player and a label that tells what to do. The game shows about 24 letters, the score counted: LABEL_MOST for the label.

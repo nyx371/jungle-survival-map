@@ -35,7 +35,7 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests | 12 of 24 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day | 15 of 24 |
 | `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
 | `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
 
@@ -60,6 +60,12 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 ## The first day
 
 `QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, tune, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes, and comes at most 40 seconds after them. Three nodes stand at the refinery, and the first load of gas is made twice as fast, so all of it happens on one screen.
+
+## The goal of a day
+
+From day 2 on, `TASKS` and `DAYS` in `tables.py` give each day a goal: "Set the goal of the day" in `parts.py` picks one of two and puts it in the world, "The goal of the day" in `cycle.py` counts and pays. A trip (nest, survivor, gate, leader) stays open for one more day.
+
+"Begin" calls `randomize()`. Without it, the random numbers are the same in every game.
 
 ## A unit type for each player
 
