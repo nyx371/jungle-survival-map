@@ -204,7 +204,7 @@ def variables(world):
         arr("eType eHp eDmg eW eEs eAr eKind eFly", len(ROWS)), arr("rowOf", 228, "A unit type's row in the enemy lists"), arr("eliteOf", 228, "A unit type's elite"), arr("heavy", 228, "1: comes in small packs"),
         arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("sW sE sCd sP", len(SPELLS)),
         arr("kU kW kSp kSpCd kSpLen kAddCd kAddN kAddU kDash kHunts kDive", len(BOSSES) + 1), arr("pX pY pKind pState", len(world["pois"])), arr("rX rY rK rA", len(world["rocks"])), arr("rUnit rN rEvery rAmount", len(ROCKS)),
-        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("node", len(world["nodes"]), "Spawn points"),
+        arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
     ]))
-    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in (("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160))]))
+    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in (("toastT", 160), ("storyT", 130), ("storyU", 130), ("hud1", 220), ("hud2", 200), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160), ("cornerT", 60))]))
     return folder("Variables", v)

@@ -1961,6 +1961,14 @@
         },
         {
          "kind": "variable",
+         "name": "faked",
+         "type": "array",
+         "size": 5,
+         "initial": "0",
+         "comment": "1: this computer took the slot for no human for a frame"
+        },
+        {
+         "kind": "variable",
          "name": "node",
          "type": "array",
          "size": 466,
@@ -2048,6 +2056,13 @@
          "name": "darkS",
          "type": "text",
          "size": 160,
+         "initial": ""
+        },
+        {
+         "kind": "variable",
+         "name": "cornerT",
+         "type": "text",
+         "size": 60,
          "initial": ""
         }
        ]
@@ -31580,6 +31595,185 @@
    "id": "trigger_cycle",
    "name": "On every trigger cycle",
    "children": [
+    {
+     "kind": "trigger",
+     "name": "Corner board: undo",
+     "conditions": [
+      {
+       "type": "cond.always"
+      }
+     ],
+     "actions": [
+      {
+       "type": "act.forrange",
+       "args": {
+        "from": "0",
+        "to": "4"
+       },
+       "lists": [
+        [
+         {
+          "type": "act.ifthen",
+          "lists": [
+           [
+            {
+             "type": "cond.compare",
+             "args": {
+              "a": "faked[counter]",
+              "cmp": "==",
+              "b": "1"
+             }
+            }
+           ],
+           [
+            {
+             "type": "act.listset",
+             "args": {
+              "list": "faked",
+              "index": "counter",
+              "mod": "SetTo",
+              "value": "0"
+             }
+            },
+            {
+             "type": "act.ifthen",
+             "lists": [
+              [
+               {
+                "type": "cond.compare",
+                "args": {
+                 "a": "counter",
+                 "cmp": "==",
+                 "b": "0"
+                }
+               }
+              ],
+              [
+               {
+                "type": "act.setmemoryx",
+                "args": {
+                 "mod": "SetTo",
+                 "n": "2",
+                 "addr": "0x57EEE8",
+                 "mask": "255"
+                }
+               }
+              ]
+             ]
+            },
+            {
+             "type": "act.ifthen",
+             "lists": [
+              [
+               {
+                "type": "cond.compare",
+                "args": {
+                 "a": "counter",
+                 "cmp": "==",
+                 "b": "1"
+                }
+               }
+              ],
+              [
+               {
+                "type": "act.setmemoryx",
+                "args": {
+                 "mod": "SetTo",
+                 "n": "2",
+                 "addr": "0x57EF0C",
+                 "mask": "255"
+                }
+               }
+              ]
+             ]
+            },
+            {
+             "type": "act.ifthen",
+             "lists": [
+              [
+               {
+                "type": "cond.compare",
+                "args": {
+                 "a": "counter",
+                 "cmp": "==",
+                 "b": "2"
+                }
+               }
+              ],
+              [
+               {
+                "type": "act.setmemoryx",
+                "args": {
+                 "mod": "SetTo",
+                 "n": "2",
+                 "addr": "0x57EF30",
+                 "mask": "255"
+                }
+               }
+              ]
+             ]
+            },
+            {
+             "type": "act.ifthen",
+             "lists": [
+              [
+               {
+                "type": "cond.compare",
+                "args": {
+                 "a": "counter",
+                 "cmp": "==",
+                 "b": "3"
+                }
+               }
+              ],
+              [
+               {
+                "type": "act.setmemoryx",
+                "args": {
+                 "mod": "SetTo",
+                 "n": "2",
+                 "addr": "0x57EF54",
+                 "mask": "255"
+                }
+               }
+              ]
+             ]
+            },
+            {
+             "type": "act.ifthen",
+             "lists": [
+              [
+               {
+                "type": "cond.compare",
+                "args": {
+                 "a": "counter",
+                 "cmp": "==",
+                 "b": "4"
+                }
+               }
+              ],
+              [
+               {
+                "type": "act.setmemoryx",
+                "args": {
+                 "mod": "SetTo",
+                 "n": "2",
+                 "addr": "0x57EF78",
+                 "mask": "255"
+                }
+               }
+              ]
+             ]
+            }
+           ]
+          ]
+         }
+        ]
+       ]
+      }
+     ],
+     "comment": "Before all else in the cycle after the fake: everybody is human again."
+    },
     {
      "kind": "folder",
      "name": "Clock",
@@ -64668,6 +64862,730 @@
              "where": "line10",
              "to": "P1"
             }
+           }
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "folder",
+     "name": "Corner board",
+     "children": [
+      {
+       "kind": "trigger",
+       "name": "Corner text",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "7"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "started",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "cornerT",
+             "text": "\u0017Take a weapon: 1 2 3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "deadT",
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "cornerT",
+                "text": "\u0008You are down"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "points",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "cornerT",
+                   "text": "\u0007Draft ready: press T"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "lowHp",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.set",
+                     "args": {
+                      "var": "cornerT",
+                      "text": "\u0008You are hurt. Heal: H"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.if",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "dropM + dropE",
+                         "cmp": ">",
+                         "b": "0"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "cornerT",
+                         "text": "\u001fFetch your pack"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.if",
+                        "lists": [
+                         [
+                          {
+                           "type": "cond.compare",
+                           "args": {
+                            "a": "t % 240",
+                            "cmp": "<",
+                            "b": "120"
+                           }
+                          }
+                         ],
+                         [
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "0"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Railgun Carbine \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "1"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Riot Incinerator \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "2"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Arc Autocannon \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "3"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Corrosive Sprayer \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "4"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Storm Rifle \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "5"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Demolition Launcher \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "6"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Twin-Spike Driver \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          },
+                          {
+                           "type": "act.ifthen",
+                           "lists": [
+                            [
+                             {
+                              "type": "cond.compare",
+                              "args": {
+                               "a": "c",
+                               "cmp": "==",
+                               "b": "7"
+                              }
+                             }
+                            ],
+                            [
+                             {
+                              "type": "act.text.set",
+                              "args": {
+                               "var": "cornerT",
+                               "text": "\u0004Lockdown Snare Gun \u0007+{tune}"
+                              }
+                             }
+                            ]
+                           ]
+                          }
+                         ],
+                         [
+                          {
+                           "type": "act.text.set",
+                           "args": {
+                            "var": "cornerT",
+                            "text": "\u0004Kills: \u0017{kills}"
+                           }
+                          }
+                         ]
+                        ]
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "trigger",
+       "name": "Corner board: rows",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t",
+          "cmp": "==",
+          "b": "1"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setscore",
+         "args": {
+          "mod": "SetTo",
+          "n": "1",
+          "score": "Custom",
+          "player": "P1"
+         }
+        },
+        {
+         "type": "act.setscore",
+         "args": {
+          "mod": "SetTo",
+          "n": "2",
+          "score": "Custom",
+          "player": "P2"
+         }
+        },
+        {
+         "type": "act.setscore",
+         "args": {
+          "mod": "SetTo",
+          "n": "3",
+          "score": "Custom",
+          "player": "P3"
+         }
+        },
+        {
+         "type": "act.setscore",
+         "args": {
+          "mod": "SetTo",
+          "n": "4",
+          "score": "Custom",
+          "player": "P4"
+         }
+        },
+        {
+         "type": "act.setscore",
+         "args": {
+          "mod": "SetTo",
+          "n": "5",
+          "score": "Custom",
+          "player": "P5"
+         }
+        },
+        {
+         "type": "act.lb.computers",
+         "args": {
+          "state": "Disable"
+         }
+        }
+       ],
+       "comment": "The number in the row is the player's."
+      },
+      {
+       "kind": "trigger",
+       "name": "Corner board: show",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t",
+          "cmp": "!=",
+          "b": "3"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.raw",
+         "args": {
+          "code": "LeaderBoardScore(Custom, v_cornerT.StringIndex)"
+         }
+        }
+       ],
+       "comment": "The block for it takes fixed words only."
+      },
+      {
+       "kind": "trigger",
+       "name": "Corner board: fake",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t",
+          "cmp": "==",
+          "b": "3"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.foreachplayer",
+         "args": {
+          "players": "AllPlayers"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.local",
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.memoryx",
+                  "args": {
+                   "addr": "0x57EEE8",
+                   "cmp": "Exactly",
+                   "n": "2",
+                   "mask": "255"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.localplayer"
+                   },
+                   "cmp": "!=",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.listset",
+                  "args": {
+                   "list": "faked",
+                   "index": "0",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.setmemoryx",
+                  "args": {
+                   "mod": "SetTo",
+                   "n": "4",
+                   "addr": "0x57EEE8",
+                   "mask": "255"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.memoryx",
+                  "args": {
+                   "addr": "0x57EF0C",
+                   "cmp": "Exactly",
+                   "n": "2",
+                   "mask": "255"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.localplayer"
+                   },
+                   "cmp": "!=",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.listset",
+                  "args": {
+                   "list": "faked",
+                   "index": "1",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.setmemoryx",
+                  "args": {
+                   "mod": "SetTo",
+                   "n": "4",
+                   "addr": "0x57EF0C",
+                   "mask": "255"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.memoryx",
+                  "args": {
+                   "addr": "0x57EF30",
+                   "cmp": "Exactly",
+                   "n": "2",
+                   "mask": "255"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.localplayer"
+                   },
+                   "cmp": "!=",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.listset",
+                  "args": {
+                   "list": "faked",
+                   "index": "2",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.setmemoryx",
+                  "args": {
+                   "mod": "SetTo",
+                   "n": "4",
+                   "addr": "0x57EF30",
+                   "mask": "255"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.memoryx",
+                  "args": {
+                   "addr": "0x57EF54",
+                   "cmp": "Exactly",
+                   "n": "2",
+                   "mask": "255"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.localplayer"
+                   },
+                   "cmp": "!=",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.listset",
+                  "args": {
+                   "list": "faked",
+                   "index": "3",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.setmemoryx",
+                  "args": {
+                   "mod": "SetTo",
+                   "n": "4",
+                   "addr": "0x57EF54",
+                   "mask": "255"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.memoryx",
+                  "args": {
+                   "addr": "0x57EF78",
+                   "cmp": "Exactly",
+                   "n": "2",
+                   "mask": "255"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.localplayer"
+                   },
+                   "cmp": "!=",
+                   "b": "4"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.listset",
+                  "args": {
+                   "list": "faked",
+                   "index": "4",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.setmemoryx",
+                  "args": {
+                   "mod": "SetTo",
+                   "n": "4",
+                   "addr": "0x57EF78",
+                   "mask": "255"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
            }
           ]
          ]

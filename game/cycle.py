@@ -309,5 +309,34 @@ def screen(world):
     ])
 
 
+SEATS = range(5)                # the slots that people can have: Players 6 to 8 are the computer's
+KIND = 0x57EEE8                 # the kind of player of slot 1 (2 human), 36 bytes a slot: the low byte
+ROWS_AT = 3                     # the cycle that makes the rows of the corner board
+
+
+def corner_undo(world):
+    return trig("Corner board: undo", [], For(0, len(SEATS) - 1, If(cmp("faked[counter]", "==", 1), [lst("faked", "counter", 0), [If(cmp("counter", "==", i), act("setmemoryx", mod="SetTo", n=2, addr="0x%X" % (KIND + 36 * i), mask=255)) for i in SEATS]])),
+                comment="Before all else in the cycle after the fake: everybody is human again.")
+
+
+def corner(world):
+    """A line in the top left corner that is another one for each player: the leaderboard's label, a text variable (each computer has its own copy).
+
+    The board lists every human, so for one frame each computer takes the others for something else (4: not human, not computer). The game fills the
+    rows two frames after Show a leaderboard, which also sets the time to the next fill back. Shown again in each cycle, the board keeps its rows for
+    ever, and the one frame is enough. Players who stay changed, or who become a computer's (1), make the game desync."""
+    fake = [If([cond("memoryx", addr="0x%X" % (KIND + 36 * i), cmp="Exactly", n=2, mask=255), cmp(val("localplayer"), "!=", i)], [lst("faked", i, 1), act("setmemoryx", mod="SetTo", n=4, addr="0x%X" % (KIND + 36 * i), mask=255)]) for i in SEATS]
+    say = lambda s: act("text.set", var="cornerT", text=s)
+    return folder("Corner board", [
+        # The game shows about 24 letters, and leaves out a word that does not fit.
+        trig("Corner text", cmp("t % 12", "==", 7), IfElse(cmp("started", "==", 0), say("\x17Take a weapon: 1 2 3"), IfElse(cmp("deadT", ">", 0), say("\x08You are down"), IfElse(cmp("points", ">", 0), say("\x07" + "Draft ready: press T"),
+             IfElse(cmp("lowHp", "==", 1), say("\x08You are hurt. Heal: H"), IfElse([cmp("dropM + dropE", ">", 0)], say("\x1f" + "Fetch your pack"),
+             IfElse(cmp("t % 240", "<", 120), [If(cmp("c", "==", i), say("\x04%s \x07+{tune}" % w["name"])) for i, w in enumerate(WEAPONS)], say("\x04Kills: \x17{kills}")))))))),
+        trig("Corner board: rows", cmp("t", "==", 1), [act("setscore", mod="SetTo", n=i + 1, score="Custom", player="P%d" % (i + 1)) for i in SEATS], act("lb.computers", state="Disable"), comment="The number in the row is the player's."),
+        trig("Corner board: show", cmp("t", "!=", ROWS_AT), act("raw", code="LeaderBoardScore(Custom, v_cornerT.StringIndex)"), comment="The block for it takes fixed words only."),
+        trig("Corner board: fake", cmp("t", "==", ROWS_AT), B("act.foreachplayer", lists=[[B("act.local", lists=[fake])]], players="AllPlayers")),
+    ])
+
+
 def every(world):
-    return [f(world) for f in (clock, day_and_night, card_triggers, hero, jungle, horde, bosses, screen)]
+    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, jungle, horde, bosses, screen, corner)]

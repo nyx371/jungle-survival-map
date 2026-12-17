@@ -862,6 +862,25 @@ def surge():
 
 
 @test
+def corner_board():
+    """The leaderboard in the corner: the hero's player alone, its rows filled once and kept, every player human again."""
+    g = Play()
+    rows = lambda: [int.from_bytes(bytes.fromhex(g("read", va=0x6CA6D8, size=64)["hex"])[i:i + 4], "little", signed=True) for i in range(0, 64, 8)]
+    eq(rows(), [0] + [-1] * 7, "the rows")
+    eq([p["type"] for p in g("players")["players"]][:8], [2, 0, 0, 0, 0, 1, 1, 1], "the kinds of players")
+    for i, w in enumerate(WEAPONS):
+        ok(len(w["name"]) <= 20, "%s fits with its level" % w["name"])
+    g.poke("c", 5)
+    g.step(260)
+    g.shot(os.path.join(os.path.dirname(MAP), "corner.png"))
+    g.poke("points", 1)
+    g.step(40)
+    g.shot(os.path.join(os.path.dirname(MAP), "corner2.png"))
+    eq(rows(), [0] + [-1] * 7, "the rows later")
+    g.close()
+
+
+@test
 def win():
     g = Play()
     g.phase(2, night=10)

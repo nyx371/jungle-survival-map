@@ -53,3 +53,13 @@ Goals for a change of the balance: `normal` wins 50 to 70%, the other two lose, 
 - `NoCollide` does nothing for a unit that walks. `IsGathering` lets it go through units.
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
+
+## A line for each player (the corner board)
+
+The leaderboard's label is a text variable, and each computer has its own copy, so each player reads another line in the top left corner ("Corner board" in `cycle.py`). Tested with three humans, a process each, compared every frame:
+
+- The board lists every human. To show one row, each computer marks the other humans as something else. Kept that way, the game desyncs.
+- The game fills the rows two frames after Show a leaderboard, and showing it again starts that time again. So the other players are marked for one frame at the start, and the board is then shown in every cycle: its rows stay as they are, and only the label changes.
+- Mark them with 4, not 1 (computer): a computer's units think in that frame, and 5 of 30 games desynced. With 4, none of 30 did.
+- The label has room for about 24 letters. A word that does not fit is left out. The number in the row stays as it was when the rows were made.
+- Not yet tried in StarCraft: Remastered.
