@@ -132,7 +132,7 @@ def definitions(world):
     ], comment="Points the order of each key at the weapon of its spell.")
 
     T("Put something", [], [
-        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), If(Any(cmp("tmpU", "==", MARK), cmp("tmpU", "==", GLOW), cmp("tmpU", "==", TENT)), setup("made", "statusFlags.NoCollide", 1)), act("unitgive", unit="made", player="P12")),
+        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), If(Any(cmp("tmpU", "==", MARK), cmp("tmpU", "==", GLOW), cmp("tmpU", "==", TENT), cmp("tmpU", "==", BLOOD)), setup("made", "statusFlags.NoCollide", 1)), act("unitgive", unit="made", player="P12")),
     ], comment="A neutral tmpU at x, y. A ring or a glow is only a picture: nothing bumps into it.")
     T("Take something away", [], Each(229, "P12", If([ucmp(THE, "unitType", "==", "tmpU"), unear(THE, "x", "y", 40)], act("unitremove", unit=THE))), comment="Removes the neutral tmpU at x, y.")
     look = lambda k, r: [rnd("roll", 0, len(r["images"]) - 1), [If(cmp("roll", "==", j), act("prop.sprite", sprite=NODE_SPRITE + k, prop="image", mod="SetTo", value=n)) for j, n in enumerate(r["images"])]]
@@ -286,7 +286,7 @@ def definitions(world):
 
     T("Make the hero", [], [
         goto(L_STEP, cam[0], cam[1] + 110), act("createunitvar", unit=GHOST, where=L_STEP, player="P1", var="hero"),
-        If(ALIVE, [put("hx", cam[0]), put("hy", cam[1] + 110), put("wx", "hx"), put("wy", "hy"), run("Apply the hero"), setup("hero", "hp", "hMax"), setup("hero", "energy", 150), [act("unithotkey", unit="hero", player="P1", group=g, slot=0) for g in (1, 2, 3)], act("qgc.select", player="P1", unit="hero"), If(cmp("started", "==", 1), show_hero(L_STEP), show_hero(L_STEP, False)), put("dread", 0), put("flagsWas", 99), put("vitWas", 0)]),
+        If(ALIVE, [snd("breath"), put("hx", cam[0]), put("hy", cam[1] + 110), put("wx", "hx"), put("wy", "hy"), run("Apply the hero"), setup("hero", "hp", "hMax"), setup("hero", "energy", 150), [act("unithotkey", unit="hero", player="P1", group=g, slot=0) for g in (1, 2, 3)], act("qgc.select", player="P1", unit="hero"), If(cmp("started", "==", 1), show_hero(L_STEP), show_hero(L_STEP, False)), put("dread", 0), put("flagsWas", 99), put("vitWas", 0)]),
     ], comment="A new hero at the Beacon, on the keys 1, 2 and 3. The panel of the screen shows it after one of them, or a click.")
 
     T("Boss appears", [], [

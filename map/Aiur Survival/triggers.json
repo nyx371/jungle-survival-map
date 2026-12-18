@@ -1231,6 +1231,80 @@
         },
         {
          "kind": "variable",
+         "name": "stepT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames to the next footstep"
+        },
+        {
+         "kind": "variable",
+         "name": "bloodI",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The slot of the next drop of blood"
+        },
+        {
+         "kind": "variable",
+         "name": "bl0T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl1T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl2T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl3T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl4T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl5T",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "beatT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames to the next heartbeat"
+        },
+        {
+         "kind": "variable",
+         "name": "stepL",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The last footstep sound: never twice in a row"
+        },
+        {
+         "kind": "variable",
          "name": "edge",
          "type": "number",
          "size": 8,
@@ -2074,6 +2148,48 @@
         {
          "kind": "variable",
          "name": "duel",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl0",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl1",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl2",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl3",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl4",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bl5",
          "type": "unit",
          "size": 8,
          "initial": "0"
@@ -5602,6 +5718,14 @@
                    "a": "tmpU",
                    "cmp": "==",
                    "b": "82"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "tmpU",
+                   "cmp": "==",
+                   "b": "15"
                   }
                  }
                 ]
@@ -18246,6 +18370,13 @@
            }
           ],
           [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "staredit\\wav\\breath.ogg",
+             "to": "P1"
+            }
+           },
            {
             "type": "act.setvar",
             "args": {
@@ -65643,11 +65774,1223 @@
               }
              ]
             ]
+           },
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "3",
+             "x": "hx",
+             "y": "hy"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl0"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl0"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl0",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl0",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl0T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl1"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl1",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl1",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl1T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl2"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl2"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl2",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl2",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl2T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "3"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl3"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl3"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl3",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl3",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl3T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl4"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl4"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl4"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl4"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl4",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl4",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl4T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": "==",
+                "b": "5"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl5"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitremove",
+                  "args": {
+                   "unit": "bl5"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.createunitvar",
+               "args": {
+                "unit": "15",
+                "where": "3",
+                "player": "P6",
+                "var": "bl5"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "bl5"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "bl5",
+                   "prop": "statusFlags.NoCollide",
+                   "mod": "SetTo",
+                   "value": "1"
+                  }
+                 },
+                 {
+                  "type": "act.unitgive",
+                  "args": {
+                   "unit": "bl5",
+                   "player": "P12"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "144",
+                   "var": "bl5T"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "1",
+             "var": "bloodI"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bloodI",
+                "cmp": ">=",
+                "b": "6"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "bloodI"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
         }
        ]
+      },
+      {
+       "kind": "trigger",
+       "name": "The blood fades",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl0T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl0T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl0T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl0"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl1T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl1T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl1T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl2T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl2T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl2T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl2"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl3T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl3T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl3T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl3"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl4T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl4T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl4T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl4"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bl5T",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "bl5T"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bl5T",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "bl5"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A trail of blood behind a bleeding hero. Each drop fades by its own picture, and goes before that ends."
+      },
+      {
+       "kind": "trigger",
+       "name": "Heartbeat",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "hpNow * 100",
+          "cmp": "<=",
+          "b": "hMax * 30"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "beatT",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "beatT"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "beatT",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "48",
+             "var": "beatT"
+            }
+           },
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "staredit\\wav\\heartbeat.ogg",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "Under 30% health the hero hears its heart, as in the first map."
+      },
+      {
+       "kind": "trigger",
+       "name": "Footsteps",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.anyof",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "6"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "14"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "stepT",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "stepT"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "stepT",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "7",
+             "var": "stepT"
+            }
+           },
+           {
+            "type": "act.random",
+            "args": {
+             "var": "tmp",
+             "lo": "0",
+             "hi": "4"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": ">=",
+                "b": "stepL"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Add",
+                "value": "1",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "tmp",
+             "var": "stepL"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_01.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_02.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_03.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "3"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_04.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_05.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "5"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_step_grass_06.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "Grass under the hero's feet while it walks, as in the first map: six steps, never the same one twice."
       },
       {
        "kind": "trigger",

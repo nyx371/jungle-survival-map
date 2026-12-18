@@ -1265,10 +1265,38 @@ def elites_jump():
         g.step(26)
         eq(g.get("bleedT") > 0, not dodge, "the hero bleeds, dodge %d" % dodge)
         if not dodge:
+            h = g.hero()
+            g.go(h["x"] + 200, h["y"])
+            g.step(60)
+            blood = lambda: [u for u in g.units(11) if u["type"] == BLOOD]
+            ok(len(blood()) >= 2, "a trail of blood")
             g.button("Z")
             g.step(3)
             eq(g.get("bleedT"), 0, "Heal stops it")
+            g.step(BLOOD_LIFE + 30)
+            eq(blood(), [], "the blood fades")
+            g.step(400)
         g.close()
+
+
+@test
+def footsteps():
+    """Grass under the feet while the hero walks, never the same sound twice in a row; quiet when it stands."""
+    g = Play()
+    h = g.hero()
+    g.go(h["x"] + 600, h["y"])
+    seen = []
+    for _ in range(16):
+        g.step(7)
+        seen.append(g.get("stepL"))
+    eq(all(a != b for a, b in zip(seen, seen[1:])), True, "never twice in a row: %s" % seen)
+    ok(len(set(seen)) >= 4, "several sounds")
+    g.go(g.hero()["x"], g.hero()["y"])
+    g.step(60)
+    t = g.get("stepL"), g.get("stepT")
+    g.step(30)
+    eq((g.get("stepL"), g.get("stepT") > 0), (t[0], t[1] > 0), "quiet when it stands")
+    g.close()
 
 
 @test
