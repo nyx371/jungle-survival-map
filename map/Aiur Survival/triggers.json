@@ -73272,6 +73272,61 @@
                 "sound": "staredit\\wav\\grass2.ogg",
                 "to": "P1"
                }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "night",
+                   "cmp": ">=",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "6",
+                   "var": "spP"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "2",
+                   "var": "spG"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "spN"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "37",
+                   "var": "spU"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Spawn a pack"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -73280,7 +73335,7 @@
          ]
         }
        ],
-       "comment": "Pacing: a day never goes quiet for long. After STIR_AFTER seconds with no kill, find, hunt or sight, a critter rustles out of the brush nearby."
+       "comment": "Pacing: a day never goes quiet for long. After STIR_AFTER seconds with no kill, find, hunt or sight, a critter rustles out of the brush nearby, and from day 2 a lone Zergling with it, for the hero."
       },
       {
        "kind": "trigger",
