@@ -76,7 +76,7 @@ def definitions(world):
         put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
-        If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * (4 + flow) / 4")),
+        If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * (4 + flow) / 4")), If(cmp("edge", ">", 0), put("pow", "pow * (100 + 5 * edge) / 100")),
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
         If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),

@@ -700,6 +700,7 @@ def a_perfect_strike():
                 lag = d
                 break
         eq(g.get("perfects"), n, "in the middle: perfect")
+        eq(g.get("edge"), min(n, 5), "each perfect hones the edge")
         ok(g.purse()[0] - m >= ROCKS[r["kind"]]["n"] * (1 + min(n, 5)) * 2, "twice as much")
         found += g.purse()[1] > e
         g.step(1)

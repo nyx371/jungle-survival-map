@@ -62,7 +62,7 @@ def day_and_night(world):
     nightfall = [put("phase", 2), put("phT", "(62 + 5 * night) * %d" % SEC), put("spawnT", 24), toast("\x08Night {night} of %d. They come for the light." % NIGHTS, "boss"),
                  [If(cmp("night", "==", b["night"]), [If([cmp("bossK", ">", 0), BALIVE], act("unitremove", unit="boss")), put("bossK", i), run("Boss appears")]) for i, b in enumerate(BOSSES, 1)], put("surgeT", 0), If([cmp("bossK", "==", 0), cmp("night", ">=", SURGE_FROM)], put("surgeT", "phT / 2")), run("Set the sight")]
     dawn = [
-        put("phase", 3), put("phT", DAWN), give("25 + 12 * night", "10 + 8 * night"), inc("points"), If(Any(*[cmp("night", "==", n) for n in LEGEND_NIGHTS]), inc("legN")), put("pickN", 0), put("dirty", 1), points("%d * night" % SCORE_NIGHT), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
+        put("phase", 3), put("phT", DAWN), put("edge", 0), give("25 + 12 * night", "10 + 8 * night"), inc("points"), If(Any(*[cmp("night", "==", n) for n in LEGEND_NIGHTS]), inc("legN")), put("pickN", 0), put("dirty", 1), points("%d * night" % SCORE_NIGHT), toast("\x07Night {night} survived. Salvage, and a draft (T).", "level"), inc("night"), put("seenT", 0),
         rnd("event", 1, 2 * len(EVENTS)), If(cmp("night", "==", 2), put("event", 2)), If(cmp("event", ">", len(EVENTS)), put("event", 1)), run("Apply the night"),
         For(0, n_rock - 1, If(cmp("rA[counter]", "==", 0), [rnd("roll", 1, 100), If(Any(cmp("roll", "<=", 80), cmp("event", "==", 4)), [put("i", "counter"), run("Make a node")])])),
         put("critN", val("countat", unit=CRITTER, player="P12", where=64)), put("tmp2", 8), If(cmp("event", "==", 3), put("tmp2", 18)), Repeat(12, If(cmp("critN", "<", "tmp2"), [inc("critN"), run("Make a critter")])),
@@ -153,7 +153,7 @@ def hero(world):
              put("inRing", 0), If(cmp("stuckT", ">=", 4), For(0, MARKS - 1, If([cmp("mT[counter]", ">", 0), near("mX[counter]", "mY[counter]", 60)], put("inRing", 1)))),
              If(cmp("stuckT", ">=", 16), put("inRing", 1)), If([cmp("inRing", "==", 1), cmp("slipT", "==", 0)], [put("slipT", 36), setup("hero", "statusFlags.IsGathering", 1)]),
              comment="The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."),
-        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64), ("focusT", 2048))], inc("flags", "furyL * 128"), inc("flags", "flow * 4096"), put("stride", 0), If([IN_DAY, cmp("calm", ">", 3 * SEC)], put("stride", 1)), inc("flags", "stride * 1024"), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
+        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64), ("focusT", 2048))], inc("flags", "furyL * 128"), inc("flags", "flow * 4096"), inc("flags", "edge * 65536"), put("stride", 0), If([IN_DAY, cmp("calm", ">", 3 * SEC)], put("stride", 1)), inc("flags", "stride * 1024"), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
         trig("H Heal", [press("Z"), STARTED, ALIVE], IfElse(cmp("hpNow", ">=", "hMax"), toast("\x1eNo damage to heal", "no"), ready("cdH", "20 * energyM / 100", heal("hero", "hMax * 35 / 100"), put("bleedT", 0), put("cdH", "%d / (100 + 12 * %s)" % (15 * SEC * 100, aug("flux"))), snd("player_amplify")))),
         trig("Q Speed", [press("X"), STARTED, ALIVE], ready("cdQ", "12 * energyM / 100", put("dashT", 4 * SEC), setup("hero", "ensnareTimer", 0), put("cdQ", "%d / (100 + 12 * %s)" % (11 * SEC * 100, aug("flux"))), If(cmp(syn("Slipstream"), "==", 1), put("cdQ", "cdQ / 2")), snd("breath"))),
         [spell_triggers(s, k) for s, k in enumerate(SLOT_KEYS)],
@@ -230,7 +230,7 @@ def jungle(world):
              If(press("R"), [put("btn", 0), IfElse([cmp("strT", "==", 0), cmp("hvP", ">=", "hvZ"), cmp("hvP", "<", "hvZ + hvN")], [
                  inc("strikes"), If(cmp("chain", "<", 5), inc("chain")), put("amt", "rN[rK[rk]] * (1 + chain)"), put("hvS", 1),
                  # The middle of the green is a perfect strike: twice as much, and from a rich node now and then gas too.
-                 If(cmp("hvP", "==", "hvZ + hvN / 2"), [put("hvS", 3), inc("perfects"), put("amt", "amt * 2"), rnd("roll", 1, 100), If(cmp("roll", "<=", "15 + 12 * rK[rk]"), [inc("finds"), give(None, "2 + 2 * rK[rk]"), snd("buy")])]),
+                 If(cmp("hvP", "==", "hvZ + hvN / 2"), [put("hvS", 3), inc("perfects"), put("amt", "amt * 2"), If(cmp("edge", "<", 5), inc("edge")), rnd("roll", 1, 100), If(cmp("roll", "<=", "15 + 12 * rK[rk]"), [inc("finds"), give(None, "2 + 2 * rK[rk]"), snd("buy")])]),
                  give("amt"), points("amt"), inc("mined", "amt"), snd("loot"), put("gain", "amt"), put("gainT", 40), run("Green")],
                  [put("chain", 0), put("strT", SEC), snd("no"), put("gainT", SEC), put("hvS", 2), run("Green")])])]),
              comment="While the hero works, a white square goes to and fro on the harvest bar in the status text, faster on a richer node and with the row. E while it is in the green gives minerals on top, and more with each one in a row; in the middle of the green twice as much, and sometimes gas. E outside it ends the row, and E does nothing for a second."),
@@ -244,6 +244,8 @@ def jungle(world):
                      IfElse([cmp("counter", ">=", "hvZ"), cmp("counter", "<", "hvZ + hvN")], act("text.add", var="mineS", text="\x07\u25a0"), act("text.add", var="mineS", text="\x1e\u25a1"))))),
              act("text.add", var="mineS", text="  "),
              Repeat(5, IfElse(cmp("counter", "<", "chain"), act("text.add", var="mineS", text="\x17\u25cf"), act("text.add", var="mineS", text="\x1e\u25cb"))),
+             act("text.add", var="mineS", text="  "),
+             Repeat(5, IfElse(cmp("counter", "<", "edge"), act("text.add", var="mineS", text="\x04\u25c6"), act("text.add", var="mineS", text="\x1e\u25c7"))),
              act("showtext", text="{mineS}", where="middle", to="P1"),
              comment="The status text while the hero works: the node, the bar and the row of clean strikes. The bar: hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), the green zone with its yellow middle, and the white target, red after a miss while R rests."),
         trig("The sparks", cmp("sparkAt", "!=", "rk"), run("Sparks")),

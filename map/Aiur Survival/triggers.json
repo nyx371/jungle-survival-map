@@ -1215,6 +1215,14 @@
         },
         {
          "kind": "variable",
+         "name": "edge",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Honed edge: perfect strikes this day, each 5% harder shots until dawn"
+        },
+        {
+         "kind": "variable",
          "name": "labT",
          "type": "number",
          "size": 8,
@@ -2946,6 +2954,31 @@
             "args": {
              "mod": "SetTo",
              "value": "pow * (4 + flow) / 4",
+             "var": "pow"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "edge",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "pow * (100 + 5 * edge) / 100",
              "var": "pow"
             }
            }
@@ -46452,6 +46485,14 @@
                         }
                        },
                        {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "0",
+                         "var": "edge"
+                        }
+                       },
+                       {
                         "type": "act.setresources",
                         "args": {
                          "mod": "Add",
@@ -59962,6 +60003,14 @@
         {
          "type": "act.setvar",
          "args": {
+          "mod": "Add",
+          "value": "edge * 65536",
+          "var": "flags"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
           "mod": "SetTo",
           "value": "0",
           "var": "stride"
@@ -68865,6 +68914,31 @@
                      }
                     },
                     {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "edge",
+                         "cmp": "<",
+                         "b": "5"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "Add",
+                         "value": "1",
+                         "var": "edge"
+                        }
+                       }
+                      ]
+                     ]
+                    },
+                    {
                      "type": "act.random",
                      "args": {
                       "var": "roll",
@@ -70060,6 +70134,56 @@
                "args": {
                 "var": "mineS",
                 "text": "\u001e\u25cb"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.text.add",
+         "args": {
+          "var": "mineS",
+          "text": "  "
+         }
+        },
+        {
+         "type": "act.repeat",
+         "args": {
+          "n": "5"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "counter",
+                "cmp": "<",
+                "b": "edge"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004\u25c6"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.add",
+               "args": {
+                "var": "mineS",
+                "text": "\u001e\u25c7"
                }
               }
              ]

@@ -9,6 +9,8 @@ STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNo
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
+MORE2 = "edge".split()          # Player 9 has no room left from 20 on: these go from 150 on
+
 
 def mirror(world):
     """Death counts of Players 10 and 11 that show the variables to the test tool."""
@@ -16,6 +18,7 @@ def mirror(world):
     rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P9", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
             ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
     m.update({("P9", 20 + i): n for i, n in enumerate(MORE)})
+    m.update({("P9", 150 + i): n for i, n in enumerate(MORE2)})
     for p, base, name, items in rows:
         for i in items:
             assert (p, base + i) not in m and base + i < 228, (name, i)
