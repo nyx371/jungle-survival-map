@@ -10965,7 +10965,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "sightT",
-                "text": "\u0017Something golden moves in the brush, {dirT}. Stun it (D) and touch it"
+                "text": "\u0017Something golden moves in the brush, {dirT}. Stun it (E) and touch it"
                }
               }
              ]
@@ -14751,7 +14751,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Kinetic Barrier\u0004 (R): A shield that takes a lot of damage."
+             "text": "\u0007Kinetic Barrier\u0004 (W): A shield that takes a lot of damage."
             }
            },
            {
@@ -14798,7 +14798,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Emergency Medburst\u0004 (R): Heals you and your companions by half."
+             "text": "\u0007Emergency Medburst\u0004 (W): Heals you and your companions by half."
             }
            },
            {
@@ -14845,7 +14845,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Overclock Sprint\u0004 (R): Double fire rate and more speed for 6 seconds."
+             "text": "\u0007Overclock Sprint\u0004 (W): Double fire rate and more speed for 6 seconds."
             }
            },
            {
@@ -14892,7 +14892,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Shock Pulse\u0004 (R): A blast all around you."
+             "text": "\u0007Shock Pulse\u0004 (W): A blast all around you."
             }
            },
            {
@@ -14939,7 +14939,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Orbital Spike\u0004 (R): A strike from orbit that burns an area."
+             "text": "\u0007Orbital Spike\u0004 (W): A strike from orbit that burns an area."
             }
            },
            {
@@ -14986,7 +14986,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Toxic Cloud\u0004 (R): A cloud that hurts enemies and stops their attacks for 7 seconds."
+             "text": "\u0007Toxic Cloud\u0004 (W): A cloud that hurts enemies and stops their attacks for 7 seconds."
             }
            },
            {
@@ -15033,7 +15033,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Rewind\u0004 (R): Puts you back where you were 3 seconds ago, with the hit points you had."
+             "text": "\u0007Rewind\u0004 (W): Puts you back where you were 3 seconds ago, with the hit points you had."
             }
            },
            {
@@ -15262,7 +15262,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Railgun Carbine! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Railgun Carbine! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15309,7 +15309,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Riot Incinerator! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Riot Incinerator! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15356,7 +15356,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Arc Autocannon! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Arc Autocannon! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15403,7 +15403,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Corrosive Sprayer! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Corrosive Sprayer! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15450,7 +15450,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Storm Rifle! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Storm Rifle! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15497,7 +15497,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Demolition Launcher! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Demolition Launcher! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15544,7 +15544,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Twin-Spike Driver! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Twin-Spike Driver! Craft menu (C): use it"
                   }
                  },
                  {
@@ -15591,7 +15591,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "toastT",
-                   "text": "\u0011The crate has a Lockdown Snare Gun! Craft menu (V): use it"
+                   "text": "\u0011The crate has a Lockdown Snare Gun! Craft menu (C): use it"
                   }
                  },
                  {
@@ -25331,8 +25331,16 @@
             "type": "act.btnreplace",
             "args": {
              "set": "1",
-             "index": "0",
-             "button": "1,230,4362032,4342656,0,0,666,0"
+             "index": "3",
+             "button": "4,230,4362032,4342656,0,0,666,0"
+            }
+           },
+           {
+            "type": "act.btnreplace",
+            "args": {
+             "set": "1",
+             "index": "4",
+             "button": "5,229,4359104,4338672,0,0,665,0"
             }
            },
            {
@@ -25367,8 +25375,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,251,4358864,4341616,0,8,575,0"
+                   "index": "0",
+                   "button": "1,251,4358864,4341616,0,8,575,0"
                   }
                  }
                 ],
@@ -25377,8 +25385,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,251,4363488,4341616,12,8,575,591"
+                   "index": "0",
+                   "button": "1,251,4363488,4341616,12,8,575,591"
                   }
                  }
                 ]
@@ -25419,8 +25427,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,245,4358864,4341616,0,2,576,0"
+                   "index": "0",
+                   "button": "1,245,4358864,4341616,0,2,576,0"
                   }
                  }
                 ],
@@ -25429,8 +25437,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,245,4363488,4341616,12,2,576,591"
+                   "index": "0",
+                   "button": "1,245,4363488,4341616,12,2,576,591"
                   }
                  }
                 ]
@@ -25471,8 +25479,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,281,4358864,4341616,0,8,577,0"
+                   "index": "0",
+                   "button": "1,281,4358864,4341616,0,8,577,0"
                   }
                  }
                 ],
@@ -25481,8 +25489,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,281,4363488,4341616,12,8,577,591"
+                   "index": "0",
+                   "button": "1,281,4363488,4341616,12,8,577,591"
                   }
                  }
                 ]
@@ -25523,8 +25531,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,265,4358864,4341616,0,2,578,0"
+                   "index": "0",
+                   "button": "1,265,4358864,4341616,0,2,578,0"
                   }
                  }
                 ],
@@ -25533,8 +25541,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,265,4363488,4341616,12,2,578,591"
+                   "index": "0",
+                   "button": "1,265,4363488,4341616,12,2,578,591"
                   }
                  }
                 ]
@@ -25575,8 +25583,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,237,4358864,4338864,0,91,579,0"
+                   "index": "0",
+                   "button": "1,237,4358864,4338864,0,91,579,0"
                   }
                  }
                 ],
@@ -25585,8 +25593,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,237,4363488,4338864,12,91,579,591"
+                   "index": "0",
+                   "button": "1,237,4363488,4338864,12,91,579,591"
                   }
                  }
                 ]
@@ -25627,8 +25635,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,311,4358864,4341616,0,2,580,0"
+                   "index": "0",
+                   "button": "1,311,4358864,4341616,0,2,580,0"
                   }
                  }
                 ],
@@ -25637,8 +25645,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,311,4363488,4341616,12,2,580,591"
+                   "index": "0",
+                   "button": "1,311,4363488,4341616,12,2,580,591"
                   }
                  }
                 ]
@@ -25679,8 +25687,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,380,4358864,4341616,0,8,581,0"
+                   "index": "0",
+                   "button": "1,380,4358864,4341616,0,8,581,0"
                   }
                  }
                 ],
@@ -25689,8 +25697,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,380,4363488,4341616,12,8,581,591"
+                   "index": "0",
+                   "button": "1,380,4363488,4341616,12,8,581,591"
                   }
                  }
                 ]
@@ -25731,8 +25739,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,267,4358864,4341616,0,2,582,0"
+                   "index": "0",
+                   "button": "1,267,4358864,4341616,0,2,582,0"
                   }
                  }
                 ],
@@ -25741,8 +25749,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "1",
-                   "button": "2,267,4363488,4341616,12,2,582,591"
+                   "index": "0",
+                   "button": "1,267,4363488,4341616,12,2,582,591"
                   }
                  }
                 ]
@@ -25769,8 +25777,8 @@
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "2",
-                "button": "3,275,4363488,4338864,12,92,644,644"
+                "index": "1",
+                "button": "2,275,4363488,4338864,12,92,644,644"
                }
               }
              ],
@@ -25807,8 +25815,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,247,4358864,4338864,0,92,583,0"
+                      "index": "1",
+                      "button": "2,247,4358864,4338864,0,92,583,0"
                      }
                     }
                    ],
@@ -25817,8 +25825,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,247,4363488,4338864,12,92,583,592"
+                      "index": "1",
+                      "button": "2,247,4363488,4338864,12,92,583,592"
                      }
                     }
                    ]
@@ -25859,8 +25867,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,383,4358864,4338864,0,92,584,0"
+                      "index": "1",
+                      "button": "2,383,4358864,4338864,0,92,584,0"
                      }
                     }
                    ],
@@ -25869,8 +25877,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,383,4363488,4338864,12,92,584,592"
+                      "index": "1",
+                      "button": "2,383,4363488,4338864,12,92,584,592"
                      }
                     }
                    ]
@@ -25911,8 +25919,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,237,4358864,4338864,0,92,585,0"
+                      "index": "1",
+                      "button": "2,237,4358864,4338864,0,92,585,0"
                      }
                     }
                    ],
@@ -25921,8 +25929,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,237,4363488,4338864,12,92,585,592"
+                      "index": "1",
+                      "button": "2,237,4363488,4338864,12,92,585,592"
                      }
                     }
                    ]
@@ -25963,8 +25971,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,241,4358864,4338864,0,92,586,0"
+                      "index": "1",
+                      "button": "2,241,4358864,4338864,0,92,586,0"
                      }
                     }
                    ],
@@ -25973,8 +25981,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,241,4363488,4338864,12,92,586,592"
+                      "index": "1",
+                      "button": "2,241,4363488,4338864,12,92,586,592"
                      }
                     }
                    ]
@@ -26015,8 +26023,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,275,4358864,4341616,0,19,587,0"
+                      "index": "1",
+                      "button": "2,275,4358864,4341616,0,19,587,0"
                      }
                     }
                    ],
@@ -26025,8 +26033,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,275,4363488,4341616,12,19,587,592"
+                      "index": "1",
+                      "button": "2,275,4363488,4341616,12,19,587,592"
                      }
                     }
                    ]
@@ -26067,8 +26075,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,285,4358864,4341616,0,19,588,0"
+                      "index": "1",
+                      "button": "2,285,4358864,4341616,0,19,588,0"
                      }
                     }
                    ],
@@ -26077,8 +26085,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,285,4363488,4341616,12,19,588,592"
+                      "index": "1",
+                      "button": "2,285,4363488,4341616,12,19,588,592"
                      }
                     }
                    ]
@@ -26119,8 +26127,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,255,4358864,4338864,0,92,589,0"
+                      "index": "1",
+                      "button": "2,255,4358864,4338864,0,92,589,0"
                      }
                     }
                    ],
@@ -26129,8 +26137,8 @@
                      "type": "act.btnreplace",
                      "args": {
                       "set": "1",
-                      "index": "2",
-                      "button": "3,255,4363488,4338864,12,92,589,592"
+                      "index": "1",
+                      "button": "2,255,4363488,4338864,12,92,589,592"
                      }
                     }
                    ]
@@ -26174,8 +26182,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "5",
-                   "button": "6,240,4358864,4341616,0,17,590,0"
+                   "index": "2",
+                   "button": "3,240,4358864,4341616,0,17,590,0"
                   }
                  }
                 ],
@@ -26184,8 +26192,8 @@
                   "type": "act.btnreplace",
                   "args": {
                    "set": "1",
-                   "index": "5",
-                   "button": "6,240,4363488,4341616,12,17,590,593"
+                   "index": "2",
+                   "button": "3,240,4363488,4341616,12,17,590,593"
                   }
                  }
                 ]
@@ -26212,8 +26220,8 @@
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "3",
-                "button": "4,383,4358864,4338864,0,93,626,0"
+                "index": "6",
+                "button": "7,383,4358864,4338864,0,93,626,0"
                }
               }
              ],
@@ -26222,8 +26230,8 @@
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "3",
-                "button": "4,383,4363488,4338864,12,93,626,627"
+                "index": "6",
+                "button": "7,383,4363488,4338864,12,93,626,627"
                }
               }
              ]
@@ -26247,149 +26255,8 @@
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "4",
-                "button": "5,237,4358864,4338864,0,94,628,0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.btnreplace",
-               "args": {
-                "set": "1",
-                "index": "4",
-                "button": "5,237,4363488,4338864,12,94,628,629"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.if",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "gateAt",
-                "cmp": "!=",
-                "b": "99"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "gOn[gateAt]",
-                   "cmp": "==",
-                   "b": "1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "6",
-                   "button": "7,245,4358864,4338864,0,98,643,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "6",
-                   "button": "7,245,4358864,4338864,0,98,642,0"
-                  }
-                 }
-                ]
-               ]
-              }
-             ],
-             [
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "rk",
-                   "cmp": "!=",
-                   "b": "99"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "6",
-                   "button": "7,234,4358864,4338864,0,98,645,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": "points",
-                      "cmp": ">",
-                      "b": "0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "6",
-                      "button": "7,249,4358864,4338864,0,95,630,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "6",
-                      "button": "7,230,4359296,4338864,0,0,0,0"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.if",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "quest",
-                "cmp": ">=",
-                "b": "5"
+                "index": "7",
+                "button": "8,237,4358864,4338864,0,94,628,0"
                }
               }
              ],
@@ -26399,17 +26266,7 @@
                "args": {
                 "set": "1",
                 "index": "7",
-                "button": "8,234,4358864,4338864,0,96,631,0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.btnreplace",
-               "args": {
-                "set": "1",
-                "index": "7",
-                "button": "8,230,4359296,4338864,0,0,0,0"
+                "button": "8,237,4363488,4338864,12,94,628,629"
                }
               }
              ]
@@ -26433,8 +26290,33 @@
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "8",
-                "button": "9,282,4358864,4338864,0,97,632,0"
+                "index": "5",
+                "button": "6,282,4358864,4338864,0,97,632,0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.btnreplace",
+               "args": {
+                "set": "1",
+                "index": "5",
+                "button": "6,230,4359296,4338864,0,0,0,0"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "quest",
+                "cmp": ">=",
+                "b": "5"
                }
               }
              ],
@@ -26444,8 +26326,45 @@
                "args": {
                 "set": "1",
                 "index": "8",
-                "button": "9,230,4359296,4338864,0,0,0,0"
+                "button": "9,234,4358864,4338864,0,96,631,0"
                }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "points",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "8",
+                   "button": "9,249,4358864,4338864,0,95,630,0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "8",
+                   "button": "9,230,4359296,4338864,0,0,0,0"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -28743,12 +28662,39 @@
                ]
               },
               {
-               "type": "act.btnreplace",
-               "args": {
-                "set": "1",
-                "index": "5",
-                "button": "6,230,4359296,4338864,0,0,0,0"
-               }
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "points",
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "5",
+                   "button": "6,249,4358864,4338864,0,95,630,0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "5",
+                   "button": "6,230,4359296,4338864,0,0,0,0"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.btnreplace",
@@ -51487,7 +51433,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "93"
+                "type": "79"
                }
               }
              ],
@@ -51517,7 +51463,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "94"
+                "type": "98"
                }
               }
              ],
@@ -51547,7 +51493,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "95"
+                "type": "81"
                }
               }
              ],
@@ -51577,7 +51523,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "96"
+                "type": "93"
                }
               }
              ],
@@ -51607,7 +51553,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "97"
+                "type": "94"
                }
               }
              ],
@@ -51637,7 +51583,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "98"
+                "type": "95"
                }
               }
              ],
@@ -51667,7 +51613,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "19"
+                "type": "96"
                }
               }
              ],
@@ -51697,7 +51643,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "29"
+                "type": "97"
                }
               }
              ],
@@ -51727,7 +51673,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "102"
+                "type": "19"
                }
               }
              ],
@@ -51757,7 +51703,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "23"
+                "type": "29"
                }
               }
              ],
@@ -51787,7 +51733,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "21"
+                "type": "102"
                }
               }
              ],
@@ -51817,7 +51763,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "22"
+                "type": "23"
                }
               }
              ],
@@ -51847,7 +51793,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "27"
+                "type": "21"
                }
               }
              ],
@@ -51877,7 +51823,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "28"
+                "type": "22"
                }
               }
              ],
@@ -51907,7 +51853,7 @@
                "type": "cond.trains",
                "args": {
                 "unit": "hero",
-                "type": "105"
+                "type": "27"
                }
               }
              ],
@@ -51917,6 +51863,66 @@
                "args": {
                 "mod": "SetTo",
                 "value": "17",
+                "var": "btn"
+               }
+              },
+              {
+               "type": "act.unitclearq",
+               "args": {
+                "unit": "hero"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.trains",
+               "args": {
+                "unit": "hero",
+                "type": "28"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "18",
+                "var": "btn"
+               }
+              },
+              {
+               "type": "act.unitclearq",
+               "args": {
+                "unit": "hero"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.trains",
+               "args": {
+                "unit": "hero",
+                "type": "105"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "19",
                 "var": "btn"
                }
               },
@@ -51948,7 +51954,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "C"
+             "key": "Q"
             }
            }
           ],
@@ -51980,7 +51986,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "R"
+             "key": "W"
             }
            }
           ],
@@ -52012,7 +52018,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "H"
+             "key": "E"
             }
            }
           ],
@@ -52044,7 +52050,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "Q"
+             "key": "R"
             }
            }
           ],
@@ -52076,7 +52082,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "T"
+             "key": "F"
             }
            }
           ],
@@ -52108,7 +52114,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "V"
+             "key": "Z"
             }
            }
           ],
@@ -52140,7 +52146,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "B"
+             "key": "X"
             }
            }
           ],
@@ -52172,7 +52178,7 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "E"
+             "key": "T"
             }
            }
           ],
@@ -52182,6 +52188,70 @@
             "args": {
              "mod": "SetTo",
              "value": "8",
+             "var": "btn"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "btn",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.keydown",
+            "args": {
+             "player": "P1",
+             "key": "C"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "9",
+             "var": "btn"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "btn",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.keydown",
+            "args": {
+             "player": "P1",
+             "key": "D"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "10",
              "var": "btn"
             }
            }
@@ -52221,7 +52291,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "9",
+             "value": "11",
              "var": "btn"
             }
            }
@@ -52261,7 +52331,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "10",
+             "value": "12",
              "var": "btn"
             }
            }
@@ -52301,7 +52371,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "11",
+             "value": "13",
              "var": "btn"
             }
            }
@@ -52341,7 +52411,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "12",
+             "value": "14",
              "var": "btn"
             }
            }
@@ -52381,7 +52451,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "13",
+             "value": "15",
              "var": "btn"
             }
            }
@@ -52421,7 +52491,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "14",
+             "value": "16",
              "var": "btn"
             }
            }
@@ -52461,7 +52531,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "15",
+             "value": "17",
              "var": "btn"
             }
            }
@@ -52501,7 +52571,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "16",
+             "value": "18",
              "var": "btn"
             }
            }
@@ -52541,7 +52611,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "17",
+             "value": "19",
              "var": "btn"
             }
            }
@@ -52607,7 +52677,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            }
           ],
@@ -52720,7 +52790,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            }
           ],
@@ -52833,7 +52903,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            }
           ],
@@ -53043,7 +53113,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "17"
+             "b": "19"
             }
            }
           ],
@@ -53171,7 +53241,7 @@
                "args": {
                 "a": "btn",
                 "cmp": "==",
-                "b": "6"
+                "b": "9"
                }
               }
              ],
@@ -53236,7 +53306,7 @@
                "args": {
                 "a": "btn",
                 "cmp": "==",
-                "b": "7"
+                "b": "10"
                }
               }
              ],
@@ -53301,7 +53371,7 @@
                "args": {
                 "a": "btn",
                 "cmp": "==",
-                "b": "5"
+                "b": "8"
                }
               }
              ],
@@ -53376,7 +53446,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            }
           ],
@@ -53565,7 +53635,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "12"
+             "b": "14"
             }
            }
           ],
@@ -53740,7 +53810,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "13"
+             "b": "15"
             }
            }
           ],
@@ -53900,7 +53970,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            }
           ],
@@ -53948,7 +54018,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            }
           ],
@@ -54020,7 +54090,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            }
           ],
@@ -54251,7 +54321,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            }
           ],
@@ -54482,7 +54552,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            }
           ],
@@ -54713,7 +54783,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "12"
+             "b": "14"
             }
            }
           ],
@@ -54944,7 +55014,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "13"
+             "b": "15"
             }
            }
           ],
@@ -55175,7 +55245,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "14"
+             "b": "16"
             }
            }
           ],
@@ -55406,7 +55476,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "15"
+             "b": "17"
             }
            }
           ],
@@ -55637,7 +55707,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "16"
+             "b": "18"
             }
            }
           ],
@@ -55892,7 +55962,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            }
           ],
@@ -56123,7 +56193,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            }
           ],
@@ -56354,7 +56424,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            }
           ],
@@ -56585,7 +56655,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "12"
+             "b": "14"
             }
            }
           ],
@@ -56816,7 +56886,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "13"
+             "b": "15"
             }
            }
           ],
@@ -57047,7 +57117,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "14"
+             "b": "16"
             }
            }
           ],
@@ -57278,7 +57348,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "15"
+             "b": "17"
             }
            }
           ],
@@ -57539,7 +57609,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            },
            {
@@ -57570,7 +57640,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            },
            {
@@ -57601,7 +57671,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            },
            {
@@ -57632,7 +57702,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "12"
+             "b": "14"
             }
            },
            {
@@ -57663,7 +57733,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "13"
+             "b": "15"
             }
            },
            {
@@ -57694,7 +57764,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "14"
+             "b": "16"
             }
            },
            {
@@ -57725,7 +57795,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "15"
+             "b": "17"
             }
            }
           ],
@@ -57748,7 +57818,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "16"
+             "b": "18"
             }
            }
           ],
@@ -57998,6 +58068,399 @@
       },
       {
        "kind": "trigger",
+       "name": "Interact",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "menu",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "btn",
+          "cmp": "!=",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "gateAt",
+          "cmp": "==",
+          "b": "99"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "rk",
+          "cmp": "==",
+          "b": "99"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "btn",
+             "cmp": "==",
+             "b": "4"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "refNear",
+             "cmp": "==",
+             "b": "1"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "quest",
+             "cmp": ">=",
+             "b": "6"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "btn"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Refine"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "btn",
+             "cmp": "==",
+             "b": "5"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hx",
+               "b": "3072"
+              }
+             },
+             "cmp": "<=",
+             "b": "260"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hy",
+               "b": "3072"
+              }
+             },
+             "cmp": "<=",
+             "b": "260"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "btn"
+            }
+           },
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "beaconHp",
+                "cmp": ">=",
+                "b": "beaconMax"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "toastT",
+                "text": "\u001eThe Beacon has no damage"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              },
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\Buzz.wav",
+                "to": "P1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hx",
+                     "b": "3072"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "260"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hy",
+                     "b": "3072"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "260"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "dark",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.text.set",
+                     "args": {
+                      "var": "toastT",
+                      "text": "\u0008Too dark to work here. Go to a light."
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "120",
+                      "var": "toastN"
+                     }
+                    },
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Misc\\Buzz.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.if",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.resources",
+                          "args": {
+                           "res": "Ore",
+                           "player": "P1"
+                          }
+                         },
+                         "cmp": ">=",
+                         "b": "40"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setresources",
+                        "args": {
+                         "mod": "Subtract",
+                         "n": "40",
+                         "res": "Ore",
+                         "player": "P1"
+                        }
+                       },
+                       {
+                        "type": "act.unitvital",
+                        "args": {
+                         "mod": "1",
+                         "unit": "beacon",
+                         "vital": "0",
+                         "n": "300"
+                        }
+                       },
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "toastT",
+                         "text": "\u0007The Beacon is repaired"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "120",
+                         "var": "toastN"
+                        }
+                       },
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "sound\\Misc\\TBldgPlc.wav",
+                         "to": "P1"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "1",
+                         "var": "dirty"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "toastT",
+                         "text": "\u0008Not enough minerals or gas"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "120",
+                         "var": "toastN"
+                        }
+                       },
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "sound\\Misc\\Buzz.wav",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "toastT",
+                   "text": "\u001eGo to the Beacon to repair it"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "120",
+                   "var": "toastN"
+                  }
+                 },
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\Buzz.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "R does what there is to do where the hero is: a gate travels or wakes, a node strikes, a refinery refines. F is the second thing: at the Beacon it repairs it."
+      },
+      {
+       "kind": "trigger",
        "name": "Draft",
        "conditions": [
         {
@@ -58153,7 +58616,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            },
            {
@@ -58200,7 +58663,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            },
            {
@@ -58247,7 +58710,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            },
            {
@@ -58294,7 +58757,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "15"
+             "b": "17"
             }
            }
           ],
@@ -59480,7 +59943,7 @@
          "args": {
           "a": "btn",
           "cmp": "==",
-          "b": "3"
+          "b": "6"
          }
         },
         {
@@ -59691,7 +60154,7 @@
          "args": {
           "a": "btn",
           "cmp": "==",
-          "b": "4"
+          "b": "7"
          }
         },
         {
@@ -59879,7 +60342,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Instant C",
+       "name": "Instant Q",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -60059,7 +60522,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Cast C, unit",
+       "name": "Cast Q, unit",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -60235,7 +60698,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Cast C, point",
+       "name": "Cast Q, point",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -60411,7 +60874,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Instant R",
+       "name": "Instant W",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -61140,7 +61603,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Cast R, point",
+       "name": "Cast W, point",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -61316,7 +61779,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Cast D, point",
+       "name": "Cast E, point",
        "conditions": [
         {
          "type": "cond.unitalive",
@@ -68121,7 +68584,7 @@
                "args": {
                 "a": "btn",
                 "cmp": "==",
-                "b": "8"
+                "b": "4"
                }
               }
              ],
@@ -70262,7 +70725,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u001eShot to pieces: {es} essence. Stun it (D) first for more."
+             "text": "\u001eShot to pieces: {es} essence. Stun it (E) first for more."
             }
            },
            {
@@ -71917,7 +72380,7 @@
          "args": {
           "a": "btn",
           "cmp": "==",
-          "b": "8"
+          "b": "4"
          }
         },
         {
@@ -72234,7 +72697,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "9"
+             "b": "11"
             }
            },
            {
@@ -72596,7 +73059,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "10"
+             "b": "12"
             }
            },
            {
@@ -72958,7 +73421,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
+             "b": "13"
             }
            },
            {
@@ -73320,7 +73783,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "12"
+             "b": "14"
             }
            },
            {
@@ -73682,7 +74145,7 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "13"
+             "b": "15"
             }
            },
            {
@@ -82632,7 +83095,7 @@
                      "type": "act.text.set",
                      "args": {
                       "var": "toastT",
-                      "text": "\u0008It opens you up. You bleed: Heal (H) stops it."
+                      "text": "\u0008It opens you up. You bleed: Heal (Z) stops it."
                      }
                     },
                     {
@@ -82663,7 +83126,7 @@
          ]
         }
        ],
-       "comment": "One second of warning, then it lands where the hero was: it hurts, slows and makes the hero bleed. Stun (D) stops it."
+       "comment": "One second of warning, then it lands where the hero was: it hurts, slows and makes the hero bleed. Stun (E) stops it."
       },
       {
        "kind": "trigger",
@@ -84590,7 +85053,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Done. New: Build (B)"
+             "text": "\u0007Done. New: Build (D)"
             }
            },
            {
@@ -84804,7 +85267,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Done. New: walls, light and mines (B)"
+             "text": "\u0007Done. New: walls, light and mines (D)"
             }
            },
            {
@@ -85030,7 +85493,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Done. New: Craft (V)"
+             "text": "\u0007Done. New: Craft (C)"
             }
            },
            {
@@ -86678,7 +87141,7 @@
                  {
                   "type": "act.showtext",
                   "args": {
-                   "text": "\u0004A warp gate. \u0017E\u0004: travel",
+                   "text": "\u0004A warp gate. \u0017R\u0004: travel",
                    "where": "line7",
                    "to": "P1"
                   }
@@ -86688,7 +87151,7 @@
                  {
                   "type": "act.showtext",
                   "args": {
-                   "text": "\u0004A dead warp gate. \u0017E\u0004: wake it for 50 minerals and 20 gas",
+                   "text": "\u0004A dead warp gate. \u0017R\u0004: wake it for 50 minerals and 20 gas",
                    "where": "line7",
                    "to": "P1"
                   }
@@ -86755,7 +87218,7 @@
                     {
                      "type": "act.showtext",
                      "args": {
-                      "text": "\u0004A refinery. \u0017B\u0004, then \u00177\u0004: 40 minerals for 30 gas. In work: {inWork}",
+                      "text": "\u0004A refinery. \u0017R\u0004: 40 minerals for 30 gas. In work: {inWork}",
                       "where": "line7",
                       "to": "P1"
                      }

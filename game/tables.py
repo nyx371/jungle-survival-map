@@ -29,7 +29,7 @@ WEAPONS = [
 START_WEAPONS = (4, 1, 0)
 
 # --- Abilities --------------------------------------------------------------------------------------------------
-# slot 0: the special of the weapon in the hand (C). slot 1: the ability that is equipped (R). slot 2: Stun (D).
+# slot 0: the special of the weapon in the hand (Q). slot 1: the ability that is equipped (W). slot 2: Stun (E).
 # cast: "unit" and "point" show the target cursor; "now" is instant. pct: damage in percent of the ability power.
 SPELLS = [
     dict(slot=0, name="Charged Shot", says="One heavy shot at one enemy", id=30, energy=35, cd=8, pct=900, cast="unit", icon=251, look={"Graphics": 158, "Weapon Behavior": 0, "Explosion Type": 1}),
@@ -58,7 +58,7 @@ SPELL = {w["name"]: i for i, w in enumerate(SPELLS)}
 ABILITIES = [i for i, w in enumerate(SPELLS) if w["slot"] == 1]
 # Orders of the game that the spells use, and the technology that pays for each: slot, cast -> order, technology.
 CASTS = {(0, "unit"): (113, 8), (0, "point"): (122, 2), (1, "point"): (142, 19), (2, "point"): (146, 17)}
-SLOT_KEYS = "CRD"
+SLOT_KEYS = "QWE"
 
 # --- The draft --------------------------------------------------------------------------------------------------
 # key, name, what it says, most stacks, icon of the command card
@@ -207,7 +207,7 @@ COMPANIONS = [
 HEROES = [dict(u=1, wire=1, face=1), dict(u=16, wire=1, face=12), dict(u=99, wire=1, face=94), dict(u=104, wire=1, face=93), dict(u=100, wire=1, face=1)]
 
 # Buttons of the card that act at once "train" a unit type that nothing else uses: the triggers find it in the hero's queue and clear it.
-SIGNALS = {"C": 91, "R": 92, "H": 93, "Q": 94, "T": 95, "V": 96, "B": 97, "E": 98, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
+SIGNALS = {"Q": 91, "W": 92, "E": 79, "R": 98, "F": 81, "Z": 93, "X": 94, "T": 95, "C": 96, "D": 97, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
 
 EVENTS = [
     (1, "A quiet morning."),
@@ -239,7 +239,7 @@ STORY = [
 
 # What a player can come across by day. say: the line at the bottom, with the direction. sec: how long it stays. first: from which day on.
 SIGHTS = [None,
-    dict(key="beast", sec=32, first=2, say="Something golden moves in the brush, {dirT}. Stun it (D) and touch it"),
+    dict(key="beast", sec=32, first=2, say="Something golden moves in the brush, {dirT}. Stun it (E) and touch it"),
     dict(key="wreck", sec=45, first=2, say="Smoke {dirT}. A wreck, and something is picking at it"),
     dict(key="shrine", sec=40, first=2, say="A low red light {dirT}. It wants blood, and it pays"),
     dict(key="swarm", sec=30, first=2, say="The ground trembles {dirT}. A swarm is crossing, around an orb"),

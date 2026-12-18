@@ -244,7 +244,7 @@ def first_day():
     corner = lambda: int.from_bytes(bytes.fromhex(g("read", va=0x6CA6DC, size=4)["hex"]), "little", signed=True)
     g.step(40)
     say(0)
-    for k in "VB":
+    for k in "CD":
         g.button(k); g.step(4)
         eq(g.get("menu"), 0, k + " is shut on the first day")
     g.purse(0, 0)
@@ -264,7 +264,7 @@ def first_day():
     g.jump(CAMP[0] + 190, CAMP[1] + 130)
     g.step(30)
     say(1)
-    g.button("B"); g.step(4)
+    g.button("D"); g.step(4)
     eq(g.get("menu"), 5, "Build is open")
     g.purse(200, 0)
     g.button("1"); g.step(4)
@@ -291,7 +291,7 @@ def first_day():
     g.step(80)
     eq(g.get("quest"), 5, "drafted")
     g.purse(100, 50)
-    g.button("V"); g.button("3"); g.button("9"); g.step(90)
+    g.button("C"); g.button("3"); g.button("9"); g.step(90)
     eq(g.get("quest"), 6, "crafted")
     eq((g.get("night"), g.get("phase")), (1, 0), "still the first day")
     g.close()
@@ -362,7 +362,7 @@ def goals_of_the_days():
                 ok(any(math.dist((p["x"], p["y"]), (x, y)) < 10 and p["kind"] >= 11 for p in W["pois"]), "a survivor is there")
             elif t["key"] == "gate":
                 g.purse(50, 20)
-                g.jump(x, y + 60); g.step(20); g.clear(); g.button("E"); g.step(10)
+                g.jump(x, y + 60); g.step(20); g.clear(); g.button("R"); g.step(10)
             if t["key"] in ("rescue", "hunt", "ore"):
                 seen.add(t["key"])          # the rest of these is in the tests of their own parts
                 g.close()
@@ -557,13 +557,13 @@ def the_view_is_the_players_in_single_player():
         h = g.hero(); g("set_unit", id=h["id"], energy=200)
         g.go(h["x"] + 300, h["y"]); g.step(50)
         ok(g.hero()["x"] > h["x"] + 100, "the hero walked")
-        g.button("R"); g.step(6)
+        g.button("W"); g.step(6)
         ok(g.hero()["x"] < h["x"] + 60, "Rewind")
         n.append(seen())
         x, y = W["gates"][2]
         open_place(g, x, y + 20)
         g.purse(50, 20)
-        for k in "EE1":
+        for k in "RR1":
             g.button(k); g.step(10)
         ok(math.dist((g.hero()["x"], g.hero()["y"]), (x, y)) > 500, "it travels")
         n.append(seen())
@@ -631,7 +631,7 @@ def a_clean_strike():
             if inside():
                 break
         m = g.purse()[0]
-        g.button("E")
+        g.button("R")
         eq((g.get("strikes"), g.get("chain")), (n, n), "in the green: in a row")
         ok(g.purse()[0] - m >= ROCKS[W["rocks"][i]["kind"]]["n"] * (1 + n), "minerals")
     ok(g.get("hvN") < 7 - W["rocks"][i]["kind"] // 2, "the green gets smaller: %d" % g.get("hvN"))
@@ -639,7 +639,7 @@ def a_clean_strike():
         g.step(1)
         if not g.get("hvZ") - 2 <= g.get("hvP") <= g.get("hvZ") + g.get("hvN") + 1:
             break
-    g.button("E")
+    g.button("R")
     eq(g.get("chain"), 0, "outside the green: the row ends")
     ok(g.get("strT") > 0, "and E rests for a moment")
     g.close()
@@ -667,7 +667,7 @@ def a_perfect_strike():
                 if not g.get("strT") and 0 < mid - d * g.get("hvD") < 24 and g.get("hvP") == mid - d * g.get("hvD"):
                     break
             m, e = g.purse()
-            g.button("E")
+            g.button("R")
             if g.get("perfects") == n:
                 lag = d
                 break
@@ -735,7 +735,7 @@ def sightings():
                 g("set_unit", id=b["id"], maelstrom=20)
                 g.jump(b["x"] + 30, b["y"])
                 h = g.hero()
-                g.cast("D", b["x"], b["y"])
+                g.cast("E", b["x"], b["y"])
             elif t["key"] == "swarm":
                 g.jump(g.get("orbX"), g.get("orbY"))
             elif t["key"] not in ("rain", "duel"):
@@ -821,7 +821,7 @@ def refinery():
     g.purse(300, 0)
     g.jump(W["camp"][0] - 320, W["camp"][1])
     g.step(30)
-    g.button("B"); g.button("7"); g.step(4)
+    g.button("D"); g.button("7"); g.step(4)
     eq(g.get("inWork"), 0, "not from far away")
     g.jump(r[0]["x"] - 40, r[0]["y"] + 90)
     g.step(30)
@@ -953,10 +953,10 @@ def heal_and_speed():
     g = Play()
     g("set_unit", id=g.hero()["id"], hp=40)
     g.step(2)
-    g.press("H")
+    g.press("Z")
     ok(g.hero()["hp"] >= 40 + 41, "Heal: %d" % g.hero()["hp"])
     ok(g.get("cdH") > 300, "Heal's cooldown")
-    g.press("Q")
+    g.press("X")
     eq(g.get("dashT") > 60, True, "Speed")
     h = g.hero()
     g.go(h["x"], h["y"] + 500)
@@ -974,11 +974,11 @@ def heal_and_speed():
 @test
 def menus():
     g = Play()
-    for k, m in (("V", 2), ("1", 3), ("9", 2), ("2", 4), ("9", 2), ("9", 0), ("B", 5), ("9", 0)):
+    for k, m in (("C", 2), ("1", 3), ("9", 2), ("2", 4), ("9", 2), ("9", 0), ("D", 5), ("9", 0)):
         g.button(k)
         g.step(4)
         eq(g.get("menu"), m, "menu after " + k)
-    for k, m in (("V", 2), ("1", 3), ("9", 2), ("9", 0)):
+    for k, m in (("C", 2), ("1", 3), ("9", 2), ("9", 0)):
         g.press(k)
         eq(g.get("menu"), m, "menu after the key " + k)
     g.close()
@@ -992,20 +992,20 @@ def crafting():
             if name == "c" and i == 4:
                 continue
             g.purse(0, 0)
-            g.button("V"); g.button(menu); g.button(str(i + 1))
+            g.button("C"); g.button(menu); g.button(str(i + 1))
             g.step(4)
             want = i if name == "c" else ABILITIES[i]
             ok(g.get(name) != want, w["name"] + " for nothing")
             g.button("9"); g.button("9")
             g.purse(w["m"], w["e"])
-            g.button("V"); g.button(menu); g.button(str(i + 1))
+            g.button("C"); g.button(menu); g.button(str(i + 1))
             g.step(4)
             eq(g.get(name), want, "crafted " + w["name"])
             eq(g.purse(), (0, 0), "paid for " + w["name"])
             eq(g.get("menu"), 0, "the menu is shut")
     g.purse(1000, 1000)
     d = g.get("wDmg")
-    g.button("V")
+    g.button("C")
     for _ in range(3):
         g.button("3")
         g.step(3)
@@ -1020,7 +1020,7 @@ def building():
         g = Play()
         g.purse(1000, 1000)
         before = len(g.of(5, s[1]))
-        g.button("B")
+        g.button("D")
         g.button(str(i))
         g.step(6)
         eq(len(g.of(5, s[1])), before + (2 if s[0] == "mine" else 1), s[2])
@@ -1036,7 +1036,7 @@ def building():
     g = Play()
     g("set_unit", id=g.of(5, BEACON)[0]["id"], hp=500)
     g.purse(40, 0)
-    g.button("B"); g.button("8"); g.step(4)
+    g.button("D"); g.button("8"); g.step(4)
     ok(g.of(5, BEACON)[0]["hp"] >= 795, "the repair")
     g.close()
 
@@ -1050,7 +1050,7 @@ def room_for_many_buildings():
     wall = [s for s in STRUCTURES if s[0] == "wall"][0]
     n = len(g.of(5, wall[1]))
     for i in range(1, 9):
-        g.button("B"); g.button("2"); g.step(30)
+        g.button("D"); g.button("2"); g.step(30)
         eq(len(g.of(5, wall[1])), n + i, "barricades")
         ok("unplaceable" not in str(g("text")), "the game's warning stays on the screen: %s" % g("text"))
     g.close()
@@ -1183,7 +1183,7 @@ def rewind():
     b = g.hero()
     ok(b["x"] - a["x"] > 150, "the hero walked")
     g("set_unit", id=b["id"], hp=70)
-    g.button("R")
+    g.button("W")
     g.step(4)
     c = g.hero()
     ok(abs(c["x"] - a["x"]) < 60, "it is back at the old place: %d, %d, %d" % (a["x"], b["x"], c["x"]))
@@ -1230,7 +1230,7 @@ def elites_jump():
         g.step(26)
         eq(g.get("bleedT") > 0, not dodge, "the hero bleeds, dodge %d" % dodge)
         if not dodge:
-            g.button("H")
+            g.button("Z")
             g.step(3)
             eq(g.get("bleedT"), 0, "Heal stops it")
         g.close()
@@ -1248,7 +1248,7 @@ def critters():
     h = g.hero()
     ok(abs(v["x"] - h["x"]) > 170, "it flees")
     g.command(2)
-    g.cast("D", v["x"], v["y"])
+    g.cast("E", v["x"], v["y"])
     g.step(50)
     v = g.unit(c["id"])
     g.go(v["x"], v["y"])
@@ -1308,12 +1308,12 @@ def gates():
     open_place(g, x, y + 20)
     eq(g.get("gateAt"), 2, "at the gate")
     g.purse(0, 0)
-    g.button("E"); g.step(4)
+    g.button("R"); g.step(4)
     eq(g.get("gOn[2]"), 0, "a gate for nothing")
     g.purse(50, 20)
-    g.button("E"); g.step(4)
+    g.button("R"); g.step(4)
     eq(g.get("gOn[2]"), 1, "the gate is awake")
-    g.button("E"); g.step(6)
+    g.button("R"); g.step(6)
     eq(g.get("menu"), 6, "the travel menu")
     ok(any(t.startswith("Travel to") for t in card_texts(g).values()), "the travel buttons say %s" % card_texts(g))
     g.button("1")
@@ -1489,7 +1489,7 @@ def no_hit_points_above_the_most():
     g.step(10)
     u = g.of(5, TURRET)[0]["id"]
     g.heal()
-    g.cast("C", h["x"] - 20, h["y"] + 110)
+    g.cast("Q", h["x"] - 20, h["y"] + 110)
     hits = 0
     for _ in range(100):
         # As when the turret kills something in the cycle in which the hero's fire burns it.
@@ -1510,7 +1510,7 @@ def barrier_holds():
     g.poke("aug[%d]" % AUG["vita"], 4)
     g.command(2)
     g.step(30)
-    g.button("R")
+    g.button("W")
     g.step(6)
     full = g.hero()["hp"]
     g.spawn(unit=ULTRA, player=6, x=g.hero()["x"] + 60, y=g.hero()["y"], count=3)
@@ -1526,12 +1526,12 @@ def same_ability_keeps_its_cooldown():
     g.poke("abil", i)
     g.command(2)
     g.step(30)
-    g.button("R")
+    g.button("W")
     g.step(12)
     was = g.get("cd[1]")
     ok(was > 60, "the ability was cast: %d" % was)
     g.poke("ownAb[8]", 1)
-    g.button("V"); g.button("2"); g.button(str(ABILITIES.index(8) + 1))
+    g.button("C"); g.button("2"); g.button(str(ABILITIES.index(8) + 1))
     eq(g.get("abil"), 8, "the other ability")
     ok(g.get("cd[1]") > was - 40, "the swap makes it ready: %d" % g.get("cd[1]"))
     g.close()
@@ -1684,7 +1684,7 @@ def buttons_say_what_they_do():
     g.purse(100, 30)
     g.step(30)
     has = lambda want, menu: [ok(card.get(p, "").startswith(w), "%s, button %d says %r, not %r" % (menu, p, card.get(p), w)) for card in [card_texts(g)] for p, w in want.items()]
-    has({3: "No ability yet", 4: "Heal (H)", 5: "Speed (Q)", 6: "Stun (D)", 8: "Craft (V)", 9: "Build (B)"}, "the first card")
+    has({2: "No ability yet", 3: "Stun (E)", 6: "Build (D)", 7: "Heal (Z)", 8: "Speed (X)", 9: "Craft (C)"}, "the first card")
     g.poke("points", 1)
     g.step(12)
     g.button("T")
@@ -1694,11 +1694,11 @@ def buttons_say_what_they_do():
         ok(AUGMENTS[g.get("a%d" % i)][1] in card[i], "draft choice %d says %r" % (i, card[i]))
     has({7: "Three others", 9: "Back"}, "the draft")
     g.button("9")
-    g.button("B")
+    g.button("D")
     g.step(8)
     has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Repair", 9: "Back"}, "the build menu")
     g.button("9")
-    g.button("V")
+    g.button("C")
     g.step(30)
     has({1: "Weapons", 2: "Abilities", 3: "Tune all", 4: "Feed", 5: "Prototype", 9: "Back"}, "the craft menu")
     g.button("1")

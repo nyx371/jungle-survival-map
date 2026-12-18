@@ -34,14 +34,16 @@ KeyDown(6); NotTyping : msqc_KeyDown_6, 1
 KeyDown(7); NotTyping : msqc_KeyDown_7, 1
 KeyDown(8); NotTyping : msqc_KeyDown_8, 1
 KeyDown(9); NotTyping : msqc_KeyDown_9, 1
-KeyDown(B); NotTyping : msqc_KeyDown_B, 1
 KeyDown(C); NotTyping : msqc_KeyDown_C, 1
+KeyDown(D); NotTyping : msqc_KeyDown_D, 1
 KeyDown(E); NotTyping : msqc_KeyDown_E, 1
-KeyDown(H); NotTyping : msqc_KeyDown_H, 1
+KeyDown(F); NotTyping : msqc_KeyDown_F, 1
 KeyDown(Q); NotTyping : msqc_KeyDown_Q, 1
 KeyDown(R); NotTyping : msqc_KeyDown_R, 1
 KeyDown(T); NotTyping : msqc_KeyDown_T, 1
-KeyDown(V); NotTyping : msqc_KeyDown_V, 1
+KeyDown(W); NotTyping : msqc_KeyDown_W, 1
+KeyDown(X); NotTyping : msqc_KeyDown_X, 1
+KeyDown(Z); NotTyping : msqc_KeyDown_Z, 1
 
 [eudTurbo]
 

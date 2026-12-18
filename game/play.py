@@ -117,10 +117,10 @@ class Bot:
             return
         home = self.dist(dict(x=CX, y=CY)) < 330
         if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40:
-            self.menu("B", "8")
+            self.menu("D", "8")
             return True
         if s["quest"] < LESSONS:                # the first day: what the goal asks for, and nothing else is open
-            do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "B", "7"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "V", "3")}.get(s["quest"])
+            do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "D", "7"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "C", "3")}.get(s["quest"])
             if do and do[0]:
                 self.menu(*do[2:])
                 self.mark(do[1])
@@ -130,11 +130,11 @@ class Bot:
         if s["quest"] == 2 and not (home and self.ore >= 80 and self.gas >= 30):
             return
         if s["refNear"] and s["quest"] > LESSONS - 1 and self.ore >= 75 and self.gas + s["inWork"] < 90 + 30 * s["night"] and s["inWork"] + REFINE_E <= REFINE_MOST * s["refN"]:
-            self.menu("B", "7")
+            self.menu("D", "7")
             self.mark("gas")
             return True
         if s["quest"] >= LESSONS and not s["abil"] and self.ore >= 110 and self.gas >= 60:
-            self.menu("V", "2", "1" if self.seed % 2 else "3")
+            self.menu("C", "2", "1" if self.seed % 2 else "3")
             self.mark("ability")
             return True
         want = min(8, s["night"])
@@ -142,7 +142,7 @@ class Bot:
             a = (self.count("turret") + self.tries.get("turret", 0)) * 2.4
             self.walk(CX + 170 * math.cos(a), CY + 140 * math.sin(a), 60)
             n = self.count("turret")
-            self.menu("B", "4")
+            self.menu("D", "4")
             self.read()
             self.tries["turret"] = self.tries.get("turret", 0) + (self.count("turret") == n)      # refused: another place next time
             self.mark("turret")
@@ -151,19 +151,19 @@ class Bot:
             a = (self.count("wall") + self.tries.get("wall", 0)) * .9
             self.walk(CX + 330 * math.cos(a), CY + 260 * math.sin(a), 70)
             n = self.count("wall")
-            self.menu("B", "2")
+            self.menu("D", "2")
             self.read()
             self.tries["wall"] = self.tries.get("wall", 0) + (self.count("wall") == n)
             return True
         if self.gas >= 15 + 8 * s["fed"] + 10 and s["fed"] <= s["night"] and s["night"] > 1:
-            self.menu("V", "4")
+            self.menu("C", "4")
             self.mark("fed")
             return True
         if self.gas >= 60 + 20 * s["protos"]:
-            self.menu("V", "5")
+            self.menu("C", "5")
             return True
         if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 5 + 6 * s["tune"]:
-            self.menu("V", "3")
+            self.menu("C", "3")
             self.mark("tune")
             return True
 
@@ -229,7 +229,7 @@ class Bot:
             if near and self.r.random() > .12:
                 return
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
-            g.button("H")
+            g.button("Z")
             return True
         if not near:
             return
@@ -238,23 +238,23 @@ class Bot:
         q, crowd = SPELLS[s["sp[0]"]], len([u for u in near if self.dist(u) < 200])
         if not s["cd[0]"] and e >= q["energy"] + 5 and (crowd >= 3 or big or t["hp"] > 10 * s["wDmg"]):
             if q["cast"] == "now":
-                g.button("C")
+                g.button("Q")
             elif q["cast"] == "unit":
-                g.cast("C", target=t["id"])
+                g.cast("Q", target=t["id"])
             else:
-                g.cast("C", t["x"], t["y"])
+                g.cast("Q", t["x"], t["y"])
             g.step(8)
             return True
         if s["abil"] and not (SPELLS[s["abil"]]["name"] == "Rewind" and s["hpNow"] > s["hMax"] * .4) and not s["cd[1]"] and e >= 55 and (crowd >= 5 or big or s["hpNow"] < s["hMax"] * .55):
             a = SPELLS[s["abil"]]
             if a["cast"] == "point":
-                g.cast("R", t["x"], t["y"])
+                g.cast("W", t["x"], t["y"])
             else:
-                g.button("R")
+                g.button("W")
             g.step(8)
             return True
         if not s["cd[2]"] and e >= 25 and crowd >= 4 and s["hpNow"] < s["hMax"] * .6 and not big:
-            g.cast("D", t["x"], t["y"])
+            g.cast("E", t["x"], t["y"])
             g.step(6)
             return True
         # A step back from strong enemies.
@@ -392,7 +392,7 @@ class Bot:
             if self.style == "normal" and s["rk"] != 99 and not s["strT"] and s["hvZ"] <= s["hvP"] < s["hvZ"] + s["hvN"] - 1 and self.flash != (s["strikes"], s["hvZ"]):
                 self.flash = (s["strikes"], s["hvZ"])        # one try for each green
                 if self.r.random() < (.1, .4, .7)[self.skill]:
-                    g.button("E")
+                    g.button("R")
                     continue
             if self.style != "idle" and self.draft():
                 continue
@@ -435,7 +435,7 @@ class Bot:
             if key == "hunt":
                 self.tries["hunt"] = self.tries.get("hunt", 0) + 1
                 if d < 250:
-                    g.cast("D", x, y)
+                    g.cast("E", x, y)
                     g.step(26)
                     for _ in range(14):
                         u = next((u for u in g.units(11) if u["id"] == more[0]), None)
@@ -459,7 +459,7 @@ class Bot:
                 if key[0] == "r":
                     g.step(6)
                 elif key[0] == "g":
-                    g.button("E")
+                    g.button("R")
                     if g.get("menu") == 6:
                         g.button("1")
                 if near:

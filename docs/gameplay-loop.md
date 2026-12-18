@@ -27,7 +27,7 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **Shells.** A red ring marks where a shell falls a second and a half later, often on the hero. Standing still costs more than a third of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, six seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
 - **Fury.** 10, 25 and 50 kills in a row each make the hero shoot faster. It ends four seconds after the last kill, or at a hit from a shell.
 - **Orbs.** Many kills, or an elite, leave an orb for 13 seconds. Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
-- **Clean strikes.** While the hero mines, a white square goes to and fro on the harvest bar in the status text. E while it is in the green pays extra, and more for each in a row; the green is smaller and the square faster on a richer node and in a long row. The middle of the green is a perfect strike: twice as much, the bar flashes, and now and then gas (more often on a rich node). E outside it ends the row.
+- **Clean strikes.** While the hero mines, a white square goes to and fro on the harvest bar in the status text. R while it is in the green pays extra, and more for each in a row; the green is smaller and the square faster on a richer node and in a long row. The middle of the green is a perfect strike: twice as much, the bar flashes, and now and then gas (more often on a rich node). R outside it ends the row.
 
 ## A day
 
@@ -43,7 +43,8 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
 - **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
-- **8 weapons** with a passive and a special (C). **7 abilities**, one in use (R). Heal (H), Speed (Q) and Stun (D) are always there.
+- **8 weapons** with a passive and a special (Q). **7 abilities**, one in use (W). Stun (E), Heal (Z) and Speed (X) are always there.
+- **The keys** are the grid of the command card: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node, a refinery), F the second thing (repair the Beacon at it), T opens a draft.
 
 ## Danger
 

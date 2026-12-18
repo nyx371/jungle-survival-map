@@ -41,25 +41,27 @@ def card():
         return IfElse(has(m, e), signal(p, icon, k, TIPS[t]), signal(p, icon, k, TIPS[t], TIPS[t]))
     menus = {
         1: [[choose("a%d" % i, [(n, signal(i, a[4], str(i), TIPS["aug%d" % i])) for n, a in enumerate(AUGMENTS)]) for i in (1, 2, 3)], [none(p) for p in (4, 5, 6, 8)], pays(0, 8, 7, 238, "7", "reroll"), back],
-        2: [signal(1, 324, "1", TIPS["weapons"]), signal(2, 275, "2", TIPS["abilities"]), pays(TUNE_M, TUNE_E, 3, 288, "3", "tune"), pays(0, FEED, 4, 247, "4", "feed"), pays(0, PROTO, 5, 249, "5", "proto"), [none(p) for p in range(6, 9)], back],
+        2: [signal(1, 324, "1", TIPS["weapons"]), signal(2, 275, "2", TIPS["abilities"]), pays(TUNE_M, TUNE_E, 3, 288, "3", "tune"), pays(0, FEED, 4, 247, "4", "feed"), pays(0, PROTO, 5, 249, "5", "proto"),
+            IfElse(cmp("points", ">", 0), signal(6, 249, "T", TIPS["draft"]), none(6)), [none(p) for p in (7, 8)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
         5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], pays(REFINE_M, 0, 7, 248, "7", "refine"), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], str(i + 1), TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
-    out = [act("btnreplace", set=SET, index=0, button="1,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380))]
+    # The grid of the keys: Q W E the abilities, A attack, S stop, D build, Z heal, X speed, C craft. R and F are keys for what is there (Interact).
+    out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0))]
     for s, k in enumerate(SLOT_KEYS):
-        place = (2, 3, 6)[s]
+        place = (1, 2, 3)[s]
 
         def one(i, w):
             f = lambda off: signal(place, w["icon"], k, TIPS["spell%d" % i], off) if w["cast"] in ("now", "here") else button(place, w["icon"], USE_TECH, CASTS[s, w["cast"]][1], TIPS["spell%d" % i], off)
             return IfElse(cmp("cd[%d]" % s, "==", 0), f(None), f(TIPS["slot%d" % s]))
         rows = choose("sp[%d]" % s, [(i, one(i, w)) for i, w in enumerate(SPELLS) if w["slot"] == s])
         out.append(rows if s != 1 else IfElse(cmp("abil", "==", 0), signal(place, 275, k, TIPS["noab"], TIPS["noab"]), rows))
-    out += [IfElse(cmp("cdH", "==", 0), signal(4, 383, "H", TIPS["heal"]), signal(4, 383, "H", TIPS["heal"], TIPS["heal0"])), IfElse(cmp("cdQ", "==", 0), signal(5, 237, "Q", TIPS["speed"]), signal(5, 237, "Q", TIPS["speed"], TIPS["speed0"])),
-            IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), signal(7, 245, "E", TIPS["travel"]), signal(7, 245, "E", TIPS["wake"])), IfElse(cmp("rk", "!=", 99), signal(7, 234, "E", TIPS["strike"]), IfElse(cmp("points", ">", 0), signal(7, 249, "T", TIPS["draft"]), none(7)))),
-            IfElse(cmp("quest", ">=", OPEN_V), signal(8, 234, "V", TIPS["craft"]), none(8)), IfElse(cmp("quest", ">=", OPEN_B), signal(9, 282, "B", TIPS["build"]), none(9))]
+    out += [IfElse(cmp("cdH", "==", 0), signal(7, 383, "Z", TIPS["heal"]), signal(7, 383, "Z", TIPS["heal"], TIPS["heal0"])), IfElse(cmp("cdQ", "==", 0), signal(8, 237, "X", TIPS["speed"]), signal(8, 237, "X", TIPS["speed"], TIPS["speed0"])),
+            IfElse(cmp("quest", ">=", OPEN_B), signal(6, 282, "D", TIPS["build"]), none(6)),
+            IfElse(cmp("quest", ">=", OPEN_V), signal(9, 234, "C", TIPS["craft"]), IfElse(cmp("points", ">", 0), signal(9, 249, "T", TIPS["draft"]), none(9)))]
     return IfElse(cmp("menu", "==", 0), out, choose("menu", list(menus.items())))
 
 
@@ -248,10 +250,10 @@ def definitions(world):
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
     T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s C: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)]), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
-    T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (R): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
+    T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), put("es", "10 + 4 * night"), run("Earn essence"), rnd("roll", 1, 100), put("near1", 0),
-        If(cmp("roll", "<=", 45), [While(14, [cmp("near1", "==", 0)], [rnd("q", 0, len(WEAPONS) - 1), If(cmp("own[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("own", "q", 1), choose("q", [(i, [toast("\x11" + "The crate has a %s! Craft menu (V): use it" % w["name"], "loot"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)])])]),
+        If(cmp("roll", "<=", 45), [While(14, [cmp("near1", "==", 0)], [rnd("q", 0, len(WEAPONS) - 1), If(cmp("own[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("own", "q", 1), choose("q", [(i, [toast("\x11" + "The crate has a %s! Craft menu (C): use it" % w["name"], "loot"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)])])]),
         If([cmp("roll", ">", 45), cmp("roll", "<=", 75)], [While(14, [cmp("near1", "==", 0)], [rnd("q", ABILITIES[0], ABILITIES[-1]), If(cmp("ownAb[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("ownAb", "q", 1), If(cmp("abil", "==", 0), [put("abil", "q"), run("Use an ability")]), choose("q", [(i, [toast("\x11" + "The crate has %s! (R, or the Craft menu)" % SPELLS[i]["name"], "loot"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES])])]),
         If(cmp("near1", "==", 0), [inc("points"), toast("\x11" + "The crate has a prototype: one more draft (T)", "loot")]), put("dirty", 1),
     ], comment="What a supply crate holds.")
