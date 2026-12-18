@@ -87334,7 +87334,7 @@
                      "type": "act.setvar",
                      "args": {
                       "mod": "SetTo",
-                      "value": "8 + 2 * night",
+                      "value": "hMax / 4 + 2 * night",
                       "var": "amt"
                      }
                     },

@@ -388,7 +388,7 @@ def horde(world):
                  [act("setunitvar", unit=THE, var="leapU"), put("leapT", 8 * SEC), put("leapW", 24), put("leapX", "hx"), put("leapY", "hy")])) for u in LEAPERS for p in both], If(cmp("leapW", "==", 24), toast("\x08It crouches to jump. Move!", "elite"))]),
              If(cmp("leapW", ">", 0), [dec("leapW"), If([cmp("leapW", "==", 0), alive("leapU")], If(ucmp("leapU", "maelstromTimer", "==", 0), [
                  act("unitlocation", where=L_POINT, unit="leapU"), goto(L_STEP, "leapX", "leapY"), put("tmpU", up("leapU", "unitType")), [act("moveunit", count=1, unit="tmpU", player=p, from_=L_POINT, to=L_STEP) for p in both], snd("small"),
-                 If(near("leapX", "leapY", 80), [put("amt", "8 + 2 * night"), harm("amt"), put("bleedT", 5 * SEC), setup("hero", "ensnareTimer", 12), toast("\x08It opens you up. You bleed: Heal (Z) stops it.", "player_hurt_01")])]))]),
+                 If(near("leapX", "leapY", 80), [put("amt", "hMax / 4 + 2 * night"), harm("amt"), put("bleedT", 5 * SEC), setup("hero", "ensnareTimer", 12), toast("\x08It opens you up. You bleed: Heal (Z) stops it.", "player_hurt_01")])]))]),
              comment="One second of warning, then it lands where the hero was: it hurts, slows and makes the hero bleed. Stun (E) stops it."),
         trig("They growl", [ALIVE, cmp("growlT", "==", 0), cmp("t % 12", "==", 1), STARTED], act("unitlocation", where=L_NEAR, unit="hero"), act("dilateloc", where=L_NEAR, x=300, y=240), put("tmp", val("countat", unit=230, player="P7", where=L_NEAR)), If(cmp("tmp", ">", 0), [put("growlT", 11 * SEC), put("tmpU", 0),
              # The strongest one that is near speaks: the later ones in the list win.
