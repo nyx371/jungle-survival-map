@@ -19,7 +19,6 @@ B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
           "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
-
 class Bot:
     def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal", skill=1):
         self.g, self.r, self.seed, self.v, self.shots = Game(path, seed), random.Random(seed), seed, verbose, shots
@@ -314,7 +313,7 @@ class Bot:
                 elif k != "rain":
                     return ("s" + k, x, y)
         c = [u for u in self.critters if self.dist(u) < (1200 if hunting else 500) and reach(u["x"], u["y"])]
-        if c and not s["cd[2]"] and self.h["energy"] >= 25 and (hunting or not (first and rocks) and self.tries.get("hunt", 0) < 30 * s["night"]):
+        if c and not s["cd[2]"] and self.h["energy"] >= 25 and (hunting or not (first and rocks) and self.tries.get("hunt", 0) < 4 * s["night"]):
             u = min(c, key=self.dist)
             return ("hunt", u["x"], u["y"], u["id"])
         if (first or hone or s["quest"] < LESSONS) and rocks:
@@ -441,8 +440,8 @@ class Bot:
                 g.step(12)
                 continue
             if key == "hunt":
-                self.tries["hunt"] = self.tries.get("hunt", 0) + 1
                 if d < 250:
+                    self.tries["hunt"] = self.tries.get("hunt", 0) + 1        # a try is a cast, not each step there
                     g.cast("E", x, y)
                     g.step(26)
                     for _ in range(14):

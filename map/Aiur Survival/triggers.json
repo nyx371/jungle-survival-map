@@ -46818,7 +46818,7 @@
                         "type": "act.setvar",
                         "args": {
                          "mod": "SetTo",
-                         "value": "8",
+                         "value": "14",
                          "var": "tmp2"
                         }
                        },
@@ -46840,7 +46840,7 @@
                            "type": "act.setvar",
                            "args": {
                             "mod": "SetTo",
-                            "value": "18",
+                            "value": "22",
                             "var": "tmp2"
                            }
                           }
@@ -46850,7 +46850,7 @@
                        {
                         "type": "act.repeat",
                         "args": {
-                         "n": "12"
+                         "n": "16"
                         },
                         "lists": [
                          [
