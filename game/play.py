@@ -298,9 +298,6 @@ class Bot:
             self.edge_day, self.perf0 = self.day, s["perfects"]
         hone = s["night"] > 1 and s["perfects"] - self.perf0 < (0, 2, 4)[self.skill] and left > 40      # a player who wants the honed edge mines for it
         purse = s["night"] < 2 or self.ore >= 50           # some minerals first, then the goal of the day
-        if hone and rocks and left > DAY / SEC / 2:          # the morning: hone the edge near home first
-            i = min(rocks)[1]
-            return ("r%d" % i, w["rocks"][i]["x"], w["rocks"][i]["y"])
         if s["night"] > 1 and purse and s["taskS"] == 1 and s["taskX"] and TASKS[s["task"]]["key"] != "hunt" and "t%d" % s["night"] not in self.skip and reach(s["taskX"], s["taskY"], 12) and (TASKS[s["task"]]["key"] != "gate" or self.ore >= 50 and self.gas >= 20):
             if TASKS[s["task"]]["key"] == "convoy":
                 return home
