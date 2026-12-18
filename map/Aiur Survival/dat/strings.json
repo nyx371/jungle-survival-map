@@ -128,6 +128,7 @@
   {"id": 642, "text": "\u0001\u0001Travel (R)"},
   {"id": 643, "text": "\u0001\u0001No ability yet (W)\nCraft one (C), or find one in a crate."},
   {"id": 644, "text": "\u0001\u0001Clean strike (R)\nPress it in the green: more minerals"},
+  {"id": 645, "text": "\u0001\u0001Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again."},
   {"id": 700, "text": "-"},
   {"id": 701, "text": "-"},
   {"id": 702, "text": "-"},

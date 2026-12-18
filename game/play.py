@@ -17,7 +17,7 @@ from harness import *
 WANT = ["echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects wrath hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 class Bot:
     def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal", skill=1):
@@ -227,6 +227,9 @@ class Bot:
             # Slow: it shoots by itself, and uses a key now and then.
             if near and self.r.random() > .12:
                 return
+        if s["wrath"] >= 30 + 10 * s["night"] and sum(self.dist(u) < 300 for u in self.foes) >= (8, 5, 5)[self.skill]:      # Wrath of Aiur into a crowd
+            g.button("V")
+            return True
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
             g.button("Z")
             return True

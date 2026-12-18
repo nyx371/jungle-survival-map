@@ -8,7 +8,7 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike".split())
+            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath".split())
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
@@ -50,7 +50,7 @@ def card():
         7: [[signal(i + 1, WEAPONS[w]["icon"], str(i + 1), TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
     # The grid of the keys: Q W E the abilities, A attack, S stop, D build, Z heal, X speed, C craft. R and F are keys for what is there (Interact).
-    out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0))]
+    out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), IfElse(cmp("wrath", ">=", WRATH_NEED), signal(5, 294, "V", TIPS["wrath"]), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0)))]
     for s, k in enumerate(SLOT_KEYS):
         place = (1, 2, 3)[s]
 
@@ -157,6 +157,7 @@ def definitions(world):
             If(cmp(aug("scav"), ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "10 + 10 * %s" % aug("scav")), give("2 + 2 * %s" % aug("scav")))]),
             inc("orbK"), put("tmp", 80), If(cmp("eKind[k]", "==", 1), put("tmp", 30)), If(cmp(aug("engine"), "==", 1), put("tmp", "tmp / 2")), If([cmp("orbT", "==", 0), cmp("driveT", "==", 0), cmp("quest", ">=", LESSONS), cmp("orbK", ">=", "tmp")], [put("x", "dX"), put("y", "dY"), run("Drop an orb")]),
             If(cmp("dBy", "==", 1), [
+                If(cmp("wrath", "<", WRATH_NEED), [inc("wrath"), If(cmp("wrath", "==", WRATH_NEED), [put("dirty", 1), toast("\x11" + "WRATH OF AIUR is ready (V): it burns all around you", "player_amplify")])]),
                 inc("fury"), put("furyT", "%d * (1 + %s)" % (4 * SEC, aug("hound"))), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1), ALIVE], heal("hero", "hMax / 30 + 1")), If(cmp("fury", ">", "furyB"), put("furyB", "fury")),
                 [If(cmp("fury", "==", n), [put("furyL", i), put("es", "(4 + night) * %d" % i), run("Earn essence"), toast("\x11" + "FURY %d: %d kills in a row! You shoot %d%% faster" % (i, n, 15 * i), "player_amplify")]) for i, n in enumerate(FURY, 1)],
                 If([cmp("c", "==", 1), ALIVE], setup("hero", "energy", 4, mod="Add")),

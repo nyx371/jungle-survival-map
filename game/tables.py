@@ -215,7 +215,7 @@ COMPANIONS = [
 HEROES = [dict(u=1, wire=1, face=1), dict(u=16, wire=1, face=12), dict(u=99, wire=1, face=94), dict(u=104, wire=1, face=93), dict(u=100, wire=1, face=1)]
 
 # Buttons of the card that act at once "train" a unit type that nothing else uses: the triggers find it in the hero's queue and clear it.
-SIGNALS = {"Q": 91, "W": 92, "E": 79, "R": 98, "F": 81, "Z": 93, "X": 94, "T": 95, "C": 96, "D": 97, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105}
+SIGNALS = {"Q": 91, "W": 92, "E": 79, "R": 98, "F": 81, "Z": 93, "X": 94, "T": 95, "C": 96, "D": 97, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105, "V": 11}
 
 EVENTS = [
     (1, "A quiet morning."),
@@ -257,6 +257,9 @@ SIGHTS = [None,
     dict(key="rain", sec=14, first=3, say="The sky is falling! Stay close to the rings, but never in one"),
 ]
 SIGHT = {t["key"]: i for i, t in enumerate(SIGHTS) if t}
+WRATH_NEED = "30 + 10 * night"     # kills that fill Wrath of Aiur
+WRATH_R = 360                # how far it burns
+WRATH_RING = [(160, 0), (113, 113), (0, 160), (-113, 113), (-160, 0), (-113, -113), (0, -160), (113, -113), (300, 0), (0, 300), (-300, 0), (0, -300)]     # where it explodes, around the hero
 STIR_AFTER = 7               # seconds of a day with nothing new, then something rustles near the hero
 STIR_AT = [(440, 0), (310, 310), (0, 440), (-310, 310), (-440, 0), (-310, -310), (0, -440), (310, -310)]     # where it can come out, around the hero
 SIGHT_EVERY = 7             # seconds of a day between two of them

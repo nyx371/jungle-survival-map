@@ -41,6 +41,7 @@ KeyDown(F); NotTyping : msqc_KeyDown_F, 1
 KeyDown(Q); NotTyping : msqc_KeyDown_Q, 1
 KeyDown(R); NotTyping : msqc_KeyDown_R, 1
 KeyDown(T); NotTyping : msqc_KeyDown_T, 1
+KeyDown(V); NotTyping : msqc_KeyDown_V, 1
 KeyDown(W); NotTyping : msqc_KeyDown_W, 1
 KeyDown(X); NotTyping : msqc_KeyDown_X, 1
 KeyDown(Z); NotTyping : msqc_KeyDown_Z, 1

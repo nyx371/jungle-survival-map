@@ -1280,6 +1280,25 @@ def elites_jump():
 
 
 @test
+def wrath_of_aiur():
+    """Kills fill it; when it is full, V burns every enemy around the hero, and it starts again."""
+    g = Play()
+    h = g.hero()
+    zs = [g.put(LING, h["x"] + dx, h["y"] + dy, 6) for dx, dy in ((200, 0), (-200, 0), (0, 200), (0, -200), (150, 150), (-150, -150))]
+    g.button("V")
+    g.step(4)
+    eq(len([u for u in g.units(6) if u["type"] == LING]), 6, "empty: nothing")
+    g.poke("wrath", 40)
+    g.step(4)
+    g.button("V")
+    g.step(6)
+    eq([u for u in g.units(6) if u["type"] == LING and math.hypot(u["x"] - h["x"], u["y"] - h["y"]) < 300], [], "they burn")
+    eq(g.get("wrath") < 5, True, "it starts again")
+    g.step(200)
+    g.close()
+
+
+@test
 def footsteps():
     """Grass under the feet while the hero walks, never the same sound twice in a row; quiet when it stands."""
     g = Play()
