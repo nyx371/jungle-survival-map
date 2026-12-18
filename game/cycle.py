@@ -211,9 +211,9 @@ def jungle(world):
              If([ucmp("hero", "order", ">=", TO_NODE), ucmp("hero", "order", "<=", MINING)], [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
                  put("i", up("aim", "unknown0x106")), If(Any(Not(off("rX[i]", "rY[i]", NODE_AT)), ucmp("hero", "order", "!=", TO_NODE)), [put("wk", "i"), act("unitorderxy", unit="hero", order=1, x="hx", y="hy")])]))]),
              If(cmp("wk", "!=", 99), If(Any(cmp("rA[wk]", "==", 0), off("rX[wk]", "rY[wk]", NODE_AT + 20)), put("wk", 99))),
-             If([cmp("wk", "!=", 99), ucmp("hero", "order", "==", IDLE)], put("j", "wk"))], put("wk", 99)),
+             If([cmp("wk", "!=", 99), Any(ucmp("hero", "order", "==", IDLE), ucmp("hero", "order", "==", NOTHING))], [put("j", "wk"), If(ucmp("hero", "order", "==", IDLE), act("unitorderxy", unit="hero", order=NOTHING, x="hx", y="hy"))])], put("wk", 99)),
              If(cmp("j", "!=", "rk"), [put("rk", "j"), put("mineT", 0), put("chopT", 0), put("hvP", 0), put("hvD", 1), put("strT", 0), run("Green")]),
-             comment="The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A fight stops the work for a moment, a walk ends it."),
+             comment="The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A walk ends it. At work the hero does nothing else (order 23): it does not go for an enemy by itself."),
         trig("Work", cmp("rk", "!=", 99), inc("mineT"), put("k", "rK[rk]"),
              If(cmp("chopT", "==", 0), [put("chopT", CHOP), rnd("roll", 1, 4), choose("k", [(k, [If(cmp("roll", "==", i), snd("%s%d" % (r["sound"], i))) for i in (1, 2, 3, 4)]) for k, r in enumerate(ROCKS)])]), dec("chopT"),
              If(cmp("mineT", ">=", "rEvery[k] * 100 / (100 + 12 * %s)" % aug("harv")), [
@@ -364,8 +364,13 @@ def horde(world):
                  act("unitlocation", where=L_POINT, unit="leapU"), goto(L_STEP, "leapX", "leapY"), put("tmpU", up("leapU", "unitType")), [act("moveunit", count=1, unit="tmpU", player=p, from_=L_POINT, to=L_STEP) for p in both], snd("small"),
                  If(near("leapX", "leapY", 80), [put("amt", "8 + 2 * night"), harm("amt"), put("bleedT", 5 * SEC), setup("hero", "ensnareTimer", 12), toast("\x08It opens you up. You bleed: Heal (Z) stops it.", "player_hurt_01")])]))]),
              comment="One second of warning, then it lands where the hero was: it hurts, slows and makes the hero bleed. Stun (E) stops it."),
-        trig("They growl", [ALIVE, cmp("growlT", "==", 0), cmp("t % 12", "==", 1), STARTED], act("unitlocation", where=L_NEAR, unit="hero"), act("dilateloc", where=L_NEAR, x=300, y=240), put("tmp", val("countat", unit=230, player="P7", where=L_NEAR)), If(cmp("tmp", ">", 0), [put("growlT", 11 * SEC), put("tmpU", 0), [inc("tmpU", val("countat", unit=u, player=p, where=L_NEAR)) for u in (53, 54) for p in both],
-             IfElse(cmp("tmpU", ">", 0), snd("growl3"), IfElse(cmp("t % 24", "<", 12), snd("growl1"), snd("growl2")))]), comment="A warning when they come near; a deeper one for an elite. At most one in 11 seconds."),
+        trig("They growl", [ALIVE, cmp("growlT", "==", 0), cmp("t % 12", "==", 1), STARTED], act("unitlocation", where=L_NEAR, unit="hero"), act("dilateloc", where=L_NEAR, x=300, y=240), put("tmp", val("countat", unit=230, player="P7", where=L_NEAR)), If(cmp("tmp", ">", 0), [put("growlT", 11 * SEC), put("tmpU", 0),
+             # The strongest one that is near speaks: the later ones in the list win.
+             [If(Any(*[cmp(val("countat", unit=u, player=p, where=L_NEAR), ">", 0) for p in both]), put("tmpU", u)) for u in list(VOICES)],
+             rnd("roll", 0, 4), [If(cmp("tmpU", "==", u), [If(cmp("roll %% %d" % len(v), "==", n), act("playsound", sound=GAME + w, to="P1")) for n, w in enumerate(v)]) for u, v in VOICES.items()]]),
+             comment="A warning when they come near, in the voice of the strongest one of them, from units.dat. At most one in 11 seconds."),
+        trig("Companions shake it off", [STARTED], [If(alive("comp%d" % i), [If(ucmp("comp%d" % i, f, ">", 1), setup("comp%d" % i, f, 1)) for f in ("stasisTimer", "lockdownTimer", "maelstromTimer", "ensnareTimer", "plagueTimer", "irradiateTimer")]) for i in range(len(COMPANIONS))],
+             comment="Stun, stasis and the like end at once for the survivors who walk with the hero. 1, not 0: the game ends the effect when the time runs out, and 0 would keep it."),
     ])
 
 

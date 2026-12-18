@@ -135,6 +135,14 @@ ELITES = [
 ELITE_HP, ELITE_DMG, ELITE_ES = 4, 1.5, 4
 NEST = dict(u=143, key="larva", names=("Spawnling nest", "Clutchling nest", "Molter nest", "Broodwell"), hp=240, dmg=0, w=130, es=20, ar=1)
 # It comes for a hero who is in the dark at night, and goes when the hero is in a light again.
+# What each enemy says, from units.dat ("What" sounds, else "Yes") and sfxdata.tbl: it is heard when they come near.
+VOICES = {
+    40: ["Zerg\\BROODLING\\ZBrWht0%d.WAV" % i for i in range(4)], 37: ["Zerg\\Zergling\\ZZeWht0%d.WAV" % i for i in range(4)], 38: ["Zerg\\Hydra\\ZHyWht0%d.WAV" % i for i in range(3)],
+    41: ["Zerg\\DRONE\\ZDrWht0%d.WAV" % i for i in range(5)], 103: ["Zerg\\LURKER\\ZLuWht0%d.WAV" % i for i in range(4)], 45: ["Zerg\\Queen\\ZQuWht0%d.WAV" % i for i in range(4)],
+    43: ["Zerg\\Mutalid\\ZMuWht0%d.WAV" % i for i in range(4)], 44: ["Zerg\\Guardian\\ZGuWht0%d.WAV" % i for i in range(4)], 46: ["Zerg\\DEFILER\\ZDeWht0%d.WAV" % i for i in range(3)],
+    39: ["Zerg\\Ultra\\ZUlYes0%d.WAV" % i for i in range(4)], 54: ["Zerg\\Zergling\\ZZeWht0%d.WAV" % i for i in range(4)], 53: ["Zerg\\Hydra\\ZHyWht0%d.WAV" % i for i in range(3)],
+    55: ["Zerg\\Mutalid\\ZMuWht0%d.WAV" % i for i in range(4)], 52: ["Zerg\\DEFILER\\ZDeWht0%d.WAV" % i for i in range(3)], 74: ["Protoss\\DARKTEMPLAR\\PDTWht0%d.WAV" % i for i in range(4)],
+}
 STALKER = dict(u=74, key="stalker", name="Tal'darim Stalker", hp=70, dmg=11, w=86, cd=30, es=12, ar=1, night=4, every=13, most=3)
 BROOD, LING, HYDRA, DRONE, LURKER, QUEEN, MUTA, GUARD, DEFILER, ULTRA = [e["u"] for e in ENEMIES]
 # Which enemies come, by pairs of nights: 10 places each.

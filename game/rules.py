@@ -16,6 +16,7 @@ HERO_HP = 120
 REWIND = 3 * SEC
 MINING, TO_NODE = 87, 85                    # orders of the game: at work on a mineral field, on the way to one
 WALK, GUARD, FOLLOW = 6, 2, 49              # the orders of a click on the ground, of the frame after the walk, and of a right-click on a node
+NOTHING = 23                                # an order that does nothing and looks for no target
 IDLE = 3                                    # the order of a hero of a player that stands
 NODE_AT = 46                                # how near to a node the work begins
 SPARKLER, SPARKLER_SPRITE, SPARKS = 47, 130, 526     # the unit that is the sparks of mining (a Scourge), its sprite, and the picture of what an SCV cuts

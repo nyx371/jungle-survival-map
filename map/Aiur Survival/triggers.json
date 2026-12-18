@@ -67011,13 +67011,29 @@
                }
               },
               {
-               "type": "cond.unitprop",
-               "args": {
-                "unit": "hero",
-                "prop": "order",
-                "cmp": "==",
-                "value": "3"
-               }
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "order",
+                   "cmp": "==",
+                   "value": "3"
+                  }
+                 },
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "order",
+                   "cmp": "==",
+                   "value": "23"
+                  }
+                 }
+                ]
+               ]
               }
              ],
              [
@@ -67028,6 +67044,33 @@
                 "value": "wk",
                 "var": "j"
                }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "order",
+                   "cmp": "==",
+                   "value": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitorderxy",
+                  "args": {
+                   "unit": "hero",
+                   "order": "23",
+                   "x": "hx",
+                   "y": "hy"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -67117,7 +67160,7 @@
          ]
         }
        ],
-       "comment": "The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A fight stops the work for a moment, a walk ends it."
+       "comment": "The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A walk ends it. At work the hero does nothing else (order 23): it does not go for an enemy by itself."
       },
       {
        "kind": "trigger",
@@ -83225,98 +83268,847 @@
             }
            },
            {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Add",
-             "value": {
-              "type": "val.countat",
-              "args": {
-               "unit": "53",
-               "player": "P7",
-               "where": "7"
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "40",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "40",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
               }
-             },
-             "var": "tmpU"
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "40",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "37",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "37",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "37",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "38",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "38",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "38",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "41",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "41",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "41",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "103",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "103",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "103",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "45",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "45",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "45",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "43",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "43",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "43",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "44",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "44",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "44",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "46",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "46",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "46",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "39",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "39",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "39",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "54",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "54",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "54",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "53",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "53",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "53",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "55",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "55",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "55",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "52",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "52",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "52",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "74",
+                     "player": "P7",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "74",
+                     "player": "P8",
+                     "where": "7"
+                    }
+                   },
+                   "cmp": ">",
+                   "b": "0"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "74",
+                "var": "tmpU"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.random",
+            "args": {
+             "var": "roll",
+             "lo": "0",
+             "hi": "4"
             }
            },
            {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Add",
-             "value": {
-              "type": "val.countat",
-              "args": {
-               "unit": "53",
-               "player": "P8",
-               "where": "7"
-              }
-             },
-             "var": "tmpU"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Add",
-             "value": {
-              "type": "val.countat",
-              "args": {
-               "unit": "54",
-               "player": "P7",
-               "where": "7"
-              }
-             },
-             "var": "tmpU"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Add",
-             "value": {
-              "type": "val.countat",
-              "args": {
-               "unit": "54",
-               "player": "P8",
-               "where": "7"
-              }
-             },
-             "var": "tmpU"
-            }
-           },
-           {
-            "type": "act.if",
+            "type": "act.ifthen",
             "lists": [
              [
               {
                "type": "cond.compare",
                "args": {
                 "a": "tmpU",
-                "cmp": ">",
-                "b": "0"
+                "cmp": "==",
+                "b": "40"
                }
               }
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-                "to": "P1"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.if",
+               "type": "act.ifthen",
                "lists": [
                 [
                  {
                   "type": "cond.compare",
                   "args": {
-                   "a": "t % 24",
-                   "cmp": "<",
-                   "b": "12"
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
                   }
                  }
                 ],
@@ -83324,16 +84116,1589 @@
                  {
                   "type": "act.playsound",
                   "args": {
-                   "sound": "sound\\Zerg\\Zergling\\ZZeYes00.wav",
+                   "sound": "sound\\Zerg\\BROODLING\\ZBrWht00.WAV",
                    "to": "P1"
                   }
                  }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
                 ],
                 [
                  {
                   "type": "act.playsound",
                   "args": {
-                   "sound": "sound\\Zerg\\Hydra\\ZHyYes00.wav",
+                   "sound": "sound\\Zerg\\BROODLING\\ZBrWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\BROODLING\\ZBrWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\BROODLING\\ZBrWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "37"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "38"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "41"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 5",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DRONE\\ZDrWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 5",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DRONE\\ZDrWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 5",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DRONE\\ZDrWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 5",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DRONE\\ZDrWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 5",
+                   "cmp": "==",
+                   "b": "4"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DRONE\\ZDrWht04.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "103"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\LURKER\\ZLuWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\LURKER\\ZLuWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\LURKER\\ZLuWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\LURKER\\ZLuWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "45"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Queen\\ZQuWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Queen\\ZQuWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Queen\\ZQuWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Queen\\ZQuWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "43"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "44"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Guardian\\ZGuWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Guardian\\ZGuWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Guardian\\ZGuWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Guardian\\ZGuWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "46"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "39"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Ultra\\ZUlYes00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Ultra\\ZUlYes01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Ultra\\ZUlYes02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Ultra\\ZUlYes03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "54"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Zergling\\ZZeWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "53"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Hydra\\ZHyWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "55"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Mutalid\\ZMuWht03.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "52"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 3",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\DEFILER\\ZDeWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmpU",
+                "cmp": "==",
+                "b": "74"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Protoss\\DARKTEMPLAR\\PDTWht00.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Protoss\\DARKTEMPLAR\\PDTWht01.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "2"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Protoss\\DARKTEMPLAR\\PDTWht02.WAV",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "roll % 4",
+                   "cmp": "==",
+                   "b": "3"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Protoss\\DARKTEMPLAR\\PDTWht03.WAV",
                    "to": "P1"
                   }
                  }
@@ -83347,7 +85712,909 @@
          ]
         }
        ],
-       "comment": "A warning when they come near; a deeper one for an elite. At most one in 11 seconds."
+       "comment": "A warning when they come near, in the voice of the strongest one of them, from units.dat. At most one in 11 seconds."
+      },
+      {
+       "kind": "trigger",
+       "name": "Companions shake it off",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "comp0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "stasisTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "stasisTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "lockdownTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "lockdownTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "maelstromTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "maelstromTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "ensnareTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "ensnareTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "plagueTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "plagueTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "irradiateTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp0",
+                "prop": "irradiateTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "comp1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "stasisTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "stasisTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "lockdownTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "lockdownTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "maelstromTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "maelstromTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "ensnareTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "ensnareTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "plagueTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "plagueTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "irradiateTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp1",
+                "prop": "irradiateTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "comp2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "stasisTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "stasisTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "lockdownTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "lockdownTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "maelstromTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "maelstromTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "ensnareTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "ensnareTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "plagueTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "plagueTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "irradiateTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp2",
+                "prop": "irradiateTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "comp3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "stasisTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "stasisTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "lockdownTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "lockdownTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "maelstromTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "maelstromTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "ensnareTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "ensnareTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "plagueTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "plagueTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "irradiateTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp3",
+                "prop": "irradiateTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "comp4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "stasisTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "stasisTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "lockdownTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "lockdownTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "maelstromTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "maelstromTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "ensnareTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "ensnareTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "plagueTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "plagueTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "irradiateTimer",
+                "cmp": ">",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "comp4",
+                "prop": "irradiateTimer",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "Stun, stasis and the like end at once for the survivors who walk with the hero. 1, not 0: the game ends the effect when the time runs out, and 0 would keep it."
       }
      ]
     },

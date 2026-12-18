@@ -646,6 +646,28 @@ def a_clean_strike():
 
 
 @test
+def no_fight_at_work():
+    """At work the hero does not go for an enemy by itself: the work goes on until the player says otherwise."""
+    g = Play()
+    i = min(range(len(W["rocks"])), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
+    g.mine(i)
+    for _ in range(200):
+        g.step(1)
+        if g.get("rk") == i:
+            break
+    eq(g.get("rk"), i, "at work")
+    g.step(4)
+    eq(g.hero()["order"], 23, "it stands and does nothing else")
+    g.put(LING, 140)
+    shot = 0
+    for _ in range(60):
+        g.step(1)
+        shot += g.hero()["order"] == 10
+    eq((g.get("rk"), shot), (i, 0), "an enemy near: it goes on working")
+    g.close()
+
+
+@test
 def a_perfect_strike():
     """The middle of the green pays twice, the whole bar flashes, and a rich node now and then gives gas too."""
     g = Play()
