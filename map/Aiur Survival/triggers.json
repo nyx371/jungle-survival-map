@@ -69253,7 +69253,7 @@
                      "type": "act.text.add",
                      "args": {
                       "var": "mineS",
-                      "text": "\u0017\u25a0"
+                      "text": "\u0004\u25a0"
                      }
                     }
                    ]
@@ -69309,7 +69309,7 @@
                         "type": "act.text.add",
                         "args": {
                          "var": "mineS",
-                         "text": "\u0004\u25a0"
+                         "text": "\u0017\u25a0"
                         }
                        }
                       ],
@@ -69404,7 +69404,7 @@
          }
         }
        ],
-       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow grey squares, a solid green zone and a solid yellow target, for contrast; a clean strike lights the green white, a miss turns the target red."
+       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow grey squares, a solid green zone and a solid white target, for contrast; a clean strike lights the green yellow, a miss turns the target red."
       },
       {
        "kind": "trigger",
