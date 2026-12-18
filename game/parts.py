@@ -132,7 +132,7 @@ def definitions(world):
     ], comment="Points the order of each key at the weapon of its spell.")
 
     T("Put something", [], [
-        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), If(Any(cmp("tmpU", "==", MARK), cmp("tmpU", "==", GLOW)), setup("made", "statusFlags.NoCollide", 1)), act("unitgive", unit="made", player="P12")),
+        goto(L_SPAWN, "x", "y"), act("createunitvar", unit="tmpU", where=L_SPAWN, player="P6", var="made"), If(alive("made"), If(Any(cmp("tmpU", "==", MARK), cmp("tmpU", "==", GLOW), cmp("tmpU", "==", TENT)), setup("made", "statusFlags.NoCollide", 1)), act("unitgive", unit="made", player="P12")),
     ], comment="A neutral tmpU at x, y. A ring or a glow is only a picture: nothing bumps into it.")
     T("Take something away", [], Each(229, "P12", If([ucmp(THE, "unitType", "==", "tmpU"), unear(THE, "x", "y", 40)], act("unitremove", unit=THE))), comment="Removes the neutral tmpU at x, y.")
     look = lambda k, r: [rnd("roll", 0, len(r["images"]) - 1), [If(cmp("roll", "==", j), act("prop.sprite", sprite=NODE_SPRITE + k, prop="image", mod="SetTo", value=n)) for j, n in enumerate(r["images"])]]
@@ -169,13 +169,14 @@ def definitions(world):
 
     # --- Play that skill makes better ---
     T("Mark the ground", [], [put("i", 99), For(0, MARKS - 1, If([cmp("mT[counter]", "==", 0), cmp("i", "==", 99)], put("i", "counter"))),
-      If([cmp("i", "!=", 99), cmp("x", ">", 64), cmp("y", ">", 64), cmp("x", "<", SIZE - 64), cmp("y", "<", SIZE - 64)], [lst("mT", "i", SHELL_T), lst("mX", "i", "x"), lst("mY", "i", "y"), put("tmpU", MARK), run("Put something"), If(alive("made"), act("unitcolor", unit="made", player="P5"))])],
-      comment="A ring at x, y. A shell falls there SHELL_T frames later.")
+      If([cmp("i", "!=", 99), cmp("x", ">", 64), cmp("y", ">", 64), cmp("x", "<", SIZE - 64), cmp("y", "<", SIZE - 64)], [lst("mT", "i", SHELL_T), lst("mX", "i", "x"), lst("mY", "i", "y"), put("tmpU", MARK),
+          act("setmemoryx", mod="SetTo", n=DUST_SCRIPT, addr="0x%X" % (SCRIPT_OF + 4 * DUST), mask=0xFFFF), run("Put something"), act("setmemoryx", mod="SetTo", n=DUST_OWN, addr="0x%X" % (SCRIPT_OF + 4 * DUST), mask=0xFFFF), snd("burrow")])],
+      comment="Dust at x, y: something digs there, and SHELL_T frames later a tentacle strikes. An image takes its script when it is made: the dust loops only here, a Lurker's stays its own.")
     T("Blast", [], [
-        put("x", "mX[mk]"), put("y", "mY[mk]"), put("tmpU", MARK), run("Take something away"), goto(L_SPAWN, "x", "y"), act("createunitvar", unit=BLAST, where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitkill", unit="made")),
+        put("x", "mX[mk]"), put("y", "mY[mk]"), put("tmpU", MARK), run("Take something away"), put("tmpU", TENT), run("Put something"), If(alive("made"), put("tentT", TENT_T)), snd("lash"),
         put("amt", "power * 12 * (1 + %s)" % aug("mirror")), put("tmp2", "76 + 44 * %s" % aug("mirror")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", "tmp2")], hurt(THE, "amt")) for p in ("P7", "P8")],
         If(ALIVE, IfElse([cmp(val("diff", a="hx", b="x"), "<=", 50), cmp(val("diff", a="hy", b="y"), "<=", 36)],
-            [inc("hits"), If(cmp(aug("hound"), "==", 0), [put("fury", 0), put("furyL", 0)]), put("chain", 0), put("amt", "hMax * (32 + 2 * night) / 100"), harm("amt"), setup("hero", "ensnareTimer", 14), put("focusT", 0), put("flow", 0), toast("\x08" + "You stood in it. Step out of the red rings!", "player_hurt_02")],
+            [inc("hits"), If(cmp(aug("hound"), "==", 0), [put("fury", 0), put("furyL", 0)]), put("chain", 0), put("amt", "hMax * (32 + 2 * night) / 100"), harm("amt"), setup("hero", "ensnareTimer", 14), put("focusT", 0), put("flow", 0), toast("\x08" + "Lashed! Step away from the stirring dust", "player_hurt_02")],
             If(near("x", "y", 140), [inc("dodges"), If(cmp("flow", "<", 5), inc("flow")), put("focusT", 6 * SEC), If(cmp(aug("storm"), "==", 1), [put("amt", "power * 4"), snd("boom"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 170)], hurt(THE, "amt")) for p in ("P7", "P8")]]),
                 If(cmp(aug("layer"), "==", 1), If(cmp(val("unitcount", unit=MINE, player="P6"), "<", 24), [goto(L_STEP, "hx", "hy"), act("createunit", n=1, unit=MINE, where=L_STEP, player="P6")])), [If(cmp("flow", "==", n), toast("\x17" + t)) for n, t in ((1, "Close! FOCUS: faster, harder shots. Dodge again for more"), (3, "FLOW x3: three near misses and no hit. Shots +75%"), (5, "FLOW x5! Shots more than twice as hard, until a shell hits you"))], setup("hero", "energy", 8, mod="Add"), put("es", "1 + night / 3"), run("Earn essence")]))),
     ], comment="mk: the place in the list. The blast hurts whoever stands in the ring, the Zerg too: a hero who lures them into it has a big gun for nothing.")
@@ -224,7 +225,7 @@ def definitions(world):
 
     T("Pick a kind", [], [rnd("roll", 0, 9), put("spU", "pool[band * 10 + roll]"), If(cmp("heavy[spU]", "==", 1), put("spN", "1 + spN / 5")), If(cmp("spU", "==", BROOD), inc("spN", 2))], comment="The kind of a pack for this night, and fewer when it is a heavy one.")
     T("Spawn an elite", [], [rnd("roll", 0, 9), put("tmpU", "pool[band * 10 + roll]"), put("spU", "eliteOf[tmpU]"), If(cmp("spU", "==", 0), put("spU", ELITE_OF[LING])), put("spN", 1), run("Spawn a pack")])
-    T("Guards", [], [put("spP", 7), put("spG", STAY), put("spN", "3 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), put("spN", "2 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), If(cmp("night", ">=", 2), run("Spawn an elite"))], comment="Guards at x, y. No drones: they stand idle and the hero does not see them as a danger, so the place would stay shut.")
+    T("Guards", [], [inc("y", 64), put("spP", 7), put("spG", STAY), put("spN", "3 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), put("spN", "2 + night / 2"), run("Pick a kind"), If(cmp("spU", "==", DRONE), put("spU", LING)), run("Spawn a pack"), If(cmp("night", ">=", 2), run("Spawn an elite"))], comment="Guards a little below x, y: on the place itself sit a survivor and a cage, and making units on top of both never ends. No drones: they stand idle and the hero does not see them as a danger, so the place would stay shut.")
 
     T("Make a nest", [], [
         put("near1", 0), While(20, [cmp("near1", "==", 0)], [rnd("i", 0, len(world["nests"]) - 1), If([cmp("nOn[i]", "==", 0), off("nX[i]", "nY[i]", 700)], put("near1", 1))]),
@@ -321,6 +322,7 @@ def start(world):
              [lst("eliteOf", k, u) for k, u in ELITE_OF.items()], [lst("heavy", u, 1) for u in HEAVY], [lst("pool", i * 10 + j, u) for i, row in enumerate(POOLS) for j, u in enumerate(row)]),
         trig("Boss table", [], [[lst(n, i, b.get(f, 0)) for n, f in boss_lists] for i, b in enumerate(BOSSES, 1)]),
         trig("Spell table", [], [[lst("sW", i, w["id"]), lst("sE", i, w["energy"]), lst("sCd", i, w["cd"] * SEC), lst("sP", i, w["pct"])] for i, w in enumerate(SPELLS)], [act("tech", tech=t, state=1, player="P1") for o, t in CASTS.values()]),
+        trig("Cages", [], Each(CAGE, "P7", heal(THE, CAGE_HP)), comment="A unit of the map is made before the game reads the new units.dat: a cage has the 25 hit points of a Dark Archon until it is healed up to its own."),
         trig("Places", [], [[lst("pX", i, p["x"]), lst("pY", i, p["y"]), lst("pKind", i, p["kind"])] for i, p in enumerate(world["pois"])], [[lst("gX", i, x), lst("gY", i, y)] for i, (x, y) in enumerate(world["gates"])], [[lst("nX", i, x), lst("nY", i, y)] for i, (x, y) in enumerate(world["nests"])],
              [[lst("rX", i, r["x"]), lst("rY", i, r["y"]), lst("rK", i, r["kind"])] for i, r in enumerate(world["rocks"])], [[lst("rUnit", i, r["u"]), lst("rN", i, r["n"]), lst("rEvery", i, r["every"]), lst("rAmount", i, r["amount"])] for i, r in enumerate(ROCKS)], comment="Supply crates (kind 1) and trapped warriors (kinds 11 to 15), gates, nests and rocks."),
         trig("Spawn points", [], [lst("node", i, n) for i, n in enumerate(world["nodes"])], comment="x in tiles + y in tiles x 256."),

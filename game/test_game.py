@@ -5,7 +5,7 @@
 import json, math, os, struct, sys, traceback
 from concurrent.futures import ThreadPoolExecutor
 from harness import *
-import cycle, parts
+import cycle, parts, rules
 
 TESTS = []
 MAP = sys.argv[1]
@@ -404,6 +404,12 @@ def a_shell_hits_who_stands_in_the_ring():
     eq((g.get("hits"), g.get("dodges")), (1, 0), "a hit")
     ok(hp - g.get("hpNow") >= g.get("hMax") * .12, "it hurts: %d of %d" % (g.get("hpNow"), hp))
     ok(not [r for r in rings(g) if r["id"] == u["id"]], "the ring is gone")
+    ok(g.of(11, rules.TENT), "a tentacle strikes")
+    eq(g("eud_read", addr=rules.SCRIPT_OF + 4 * rules.DUST)["value"] & 0xFFFF, rules.DUST_OWN, "the dust of a Lurker is its own again")
+    g.step(rules.TENT_T + 2)
+    ok(not g.of(11, rules.TENT), "and goes back into the ground")
+    g.step(200)
+    ok(g.hero(), "the game runs on")
     g.close()
 
 
@@ -1166,7 +1172,7 @@ def the_day_goes_round():
     ok(g.get("points") >= 1, "a draft for the night")
     g.step(DAWN + 12 * 24)
     eq(g.get("phase"), 0, "the next day")
-    eq(len(g.units(6)), 0, "the sun took the horde")
+    eq(len([u for u in g.units(6) if u["type"] != rules.CAGE]), 0, "the sun took the horde")
     ok(g.get("crateOn") == 1, "the supply drop of day 2")
     g.jump(g.get("crateX"), g.get("crateY"))
     g.step(12)
@@ -1316,6 +1322,38 @@ def rescue():
     g.step(700)
     far = [u for u in g.units(5) if u["type"] in [c["u"] for c in COMPANIONS] and math.hypot(u["x"] - CAMP[0], u["y"] - CAMP[1]) > 900]
     print("   %d companions are still on the way" % len(far))
+    g.close()
+
+
+@test
+def a_cage_holds_a_survivor():
+    """Each survivor sits under a cage: the place opens when the cage is broken, not before."""
+    g = Play()
+    p = W["pois"][0]
+    cages = [u for u in g.units(6) if u["type"] == rules.CAGE]
+    eq(len(cages), sum(q["kind"] >= 11 for q in W["pois"]), "a cage for each survivor")
+    cage = min(cages, key=lambda u: math.hypot(u["x"] - p["x"], u["y"] - p["y"]))
+    ok(math.hypot(cage["x"] - p["x"], cage["y"] - p["y"]) < 48, "on the survivor: %s" % str(((cage["x"], cage["y"]), (p["x"], p["y"]))))
+    g.jump(p["x"], p["y"] + 60)
+    g.step(40)
+    g.jump(p["x"] + 1200, p["y"])
+    ok(g.unit(cage["id"]), "the guards are out, and the cage still stands")
+    g("set_unit", id=cage["id"], hp=rules.CAGE_HP)
+    for _ in range(3):
+        for u in g.units(7) + g.units(6):
+            if u["type"] != rules.CAGE and math.hypot(u["x"] - p["x"], u["y"] - p["y"]) < 900:
+                g("remove", id=u["id"])
+        g.step(10)
+    g.jump(p["x"], p["y"] + 60)
+    g.step(14)
+    ok(g.unit(cage["id"]), "it stands")
+    eq(g.get("rescued"), 0, "the cage holds")
+    for _ in range(60):
+        g.step(10)
+        if g.get("rescued"):
+            break
+    ok(not g.unit(cage["id"]), "the hero breaks it")
+    eq(g.get("rescued"), 1, "and the survivor is free")
     g.close()
 
 

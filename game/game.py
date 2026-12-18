@@ -58,9 +58,19 @@ def in_order(triggers):
     return out
 
 
-def build(world, path, test=False):
+def lab(world):
+    """A place to look at one thing: the hero starts by a caged survivor, by day, and a tentacle strikes beside it every four seconds."""
+    p = next(p for p in world["pois"] if p["kind"] >= 11)
+    return folder("Lab", [
+        trig("Lab: to the cage", [STARTED, ALIVE, cmp("labT", "==", 0)], put("labT", 1), put("quest", len(cycle.QUESTS)), put("dirty", 1),
+             goto(L_STEP, p["x"], p["y"] + 120), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), act("centerview", where=L_STEP, to="P1")),
+        trig("Lab: a tentacle", [STARTED, ALIVE, cmp("labT", "==", 1), cmp("t %% %d" % (4 * SEC), "==", 30)], put("x", "hx + 90"), put("y", "hy"), run("Mark the ground")),
+    ])
+
+
+def build(world, path, test=False, lab_=False):
     defs = [variables(world), folder("Parts", in_order(parts.definitions(world)))]
-    cyc = cycle.every(world)
+    cyc = cycle.every(world) + ([lab(world)] if lab_ else [])
     if test:
         first, last = test_hooks(world)
         cyc = [first] + cyc + [last]

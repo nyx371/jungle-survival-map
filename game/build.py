@@ -127,6 +127,9 @@ def furnish(path, world):
         unit(GATE, 12, x, y)
     for p in world["pois"]:
         unit(CRATE if p["kind"] == 1 else COMPANIONS[p["kind"] - 11]["u"], 12, p["x"], p["y"])
+    for p in world["pois"]:
+        if p["kind"] >= 11:
+            unit(CAGE, 7, p["x"], p["y"])         # over the survivor: it has to be broken first
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
@@ -241,13 +244,26 @@ def dat(project):
     fields("units", SPARKLER, {"Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
     fields("sprites", SPARKLER_SPRITE, {"Image File": SPARKS, "Health Bar": 0, "Sel.Circle Image": 0})
     fields("images", SPARKS, {"Iscript ID": 339, "Use Full Iscript": 0})
+    # The cage over a survivor: it stands, does nothing and can be shot to pieces. Its picture is the overlay of an infested Command Center (image 101, a loop of three frames).
+    fields("units", CAGE, {"Special Ability Flags": 1 << 2, "Hit Points": CAGE_HP, "Shield Enable": 0, "Armor": 0, "Elevation Level": 5, "Unit Size Left": 8, "Unit Size Up": 8, "Unit Size Right": 8, "Unit Size Down": 8,
+                           "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Ground Weapon": 130, "Max Ground Hits": 0, "Air Weapon": 130, "Max Air Hits": 0,
+                           "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
+    # (speed 0 freezes the game when something pushes it)
+    fields("sprites", CAGE_SPRITE, {"Image File": CAGE_IMAGE})
+    # Its own script (60) has no walk: when the Zerg's AI tells it to move, the game hangs. 135 loops the same three frames and has every animation a unit that walks asks for.
+    fields("images", CAGE_IMAGE, {"Iscript ID": 135, "Use Full Iscript": 1})
+    fields("images", CAGE_IMAGE, {"Clickable": 1})
+    ops.append({"op": "set_string", "index": CAGE, "text": "Zerg Cage"})
     # Two more units that are only a picture: the ring of a shell that falls, and a glow.
-    for u, sprite, image, anim in ((MARK, 487, 356, None), (GLOW, 196, 998, 374)):
+    # The tentacle that strikes where the dust was: a Sunken Colony's, out of the ground and back, with a script that only plays frames (the Sunken's own deals damage).
+    fields("images", TENT_IMAGE, {"Iscript ID": TENT_SCRIPT, "Use Full Iscript": 0})
+    for u, sprite, image, anim in ((MARK, 487, DUST, None), (GLOW, 196, 998, 374), (TENT, TENT_SPRITE, TENT_IMAGE, None)):
         fields("units", u, {"Elevation Level": 1, "Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Special Ability Flags": 1 << 2 | 1 << 29, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
                             "Max Air Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0, "Shield Enable": 0})
         fields("sprites", sprite, {"Image File": image, "Health Bar": 0, "Sel.Circle Image": 0})
         if anim:
             fields("images", image, {"Iscript ID": anim, "Use Full Iscript": 0})
+    field("units", TENT, "Elevation Level", 12)         # over the hero it strikes
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:
@@ -281,7 +297,7 @@ def dat(project):
     os.remove(f)
 
 
-def make(folder, test=False, base=None):
+def make(folder, test=False, base=None, lab=False):
     os.makedirs(folder)
     path = os.path.join(folder, "base.scx")
     if base:
@@ -301,7 +317,7 @@ def make(folder, test=False, base=None):
     cli("project-new", folder, TITLE, path)
     project = os.path.join(folder, TITLE, "project.stardraft")
     dat(project)
-    game.build(world, os.path.join(folder, TITLE, "triggers.json"), test)
+    game.build(world, os.path.join(folder, TITLE, "triggers.json"), test, lab)
     r = subprocess.run([terrain.CLI, "project-build", project], capture_output=True, text=True, encoding="utf-8")
     d = json.loads(r.stdout)
     out = os.path.join(folder, TITLE, TITLE + "_EUD.scx")
@@ -320,6 +336,7 @@ if __name__ == "__main__":
     a.add_argument("folder")
     a.add_argument("--test", action="store_true")
     a.add_argument("--terrain")
+    a.add_argument("--lab", action="store_true", help="the hero starts by a cage, and tentacles strike beside it: to look at one thing")
     a = a.parse_args()
-    out, world = make(a.folder, a.test, a.terrain)
+    out, world = make(a.folder, a.test, a.terrain, a.lab)
     print(out, {k: len(v) for k, v in world.items()})

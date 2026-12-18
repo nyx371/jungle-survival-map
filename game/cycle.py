@@ -263,7 +263,11 @@ def jungle(world):
         trig("Critters shot", STARTED, put("hunt", 0), Each(CRITTER, "P12", If([ucmp(THE, "order", "==", 0), ucmp(THE, "rankIncrease", "!=", 77), ucmp(THE, "lastAttackingPlayer", "==", "P1")], setup(THE, "rankIncrease", 77), inc("hunt"))),
              If(cmp("hunt", ">", 0), [put("es", "(3 + night) * hunt"), run("Earn essence"), toast("\x1eShot to pieces: {es} essence. Stun it (E) first for more.", "eat2")])),
         trig("Places wake", [STARTED, ALIVE, cmp("t % 4", "==", 0)], inc("poi"), If(cmp("poi", ">=", n_poi), put("poi", 0)), If([cmp("pState[poi]", "==", 0), near("pX[poi]", "pY[poi]", 720)], [lst("pState", "poi", 1), put("x", "pX[poi]"), put("y", "pY[poi]"), run("Guards")])),
-        trig("Open a place", [ALIVE, cmp("t % 6", "==", 2)], put("i", 99), For(0, n_poi - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 100)], put("i", "counter"))), If(cmp("i", "!=", 99), [goto(L_AREA, "pX[i]", "pY[i]", 600),
+        trig("Open a place", [ALIVE, cmp("t % 6", "==", 2)], put("i", 99), For(0, n_poi - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 100)], put("i", "counter"))),
+            # A survivor sits in a cage: the place opens when the cage is broken, from as far as the hero shoots, and not before.
+            For(0, n_poi - 1, If([cmp("pState[counter]", "==", 1), cmp("pKind[counter]", ">=", 11), near("pX[counter]", "pY[counter]", 420)], [goto(L_STEP, "pX[counter]", "pY[counter]", 112), If(cmp(val("countat", unit=CAGE, player="P7", where=L_STEP), "==", 0), put("i", "counter"))])),
+            If(cmp("i", "!=", 99), [goto(L_STEP, "pX[i]", "pY[i]", 112), If(cmp(val("countat", unit=CAGE, player="P7", where=L_STEP), ">", 0), [put("i", 99), If(cmp("toastN", "==", 0), toast("\x1eBreak the cage to free them"))])]),
+            If(cmp("i", "!=", 99), [goto(L_AREA, "pX[i]", "pY[i]", 600),
             IfElse(quiet, [lst("pState", "i", 2), inc("poiN"), put("x", "pX[i]"), put("y", "pY[i]"), put("k", "pKind[i]"), IfElse(cmp("k", "==", 1), [put("tmpU", CRATE), run("Take something away"), run("Loot")], choose("k", [(11 + k, free(k, c)) for k, c in enumerate(COMPANIONS)]))],
                    If(cmp("toastN", "==", 0), toast("\x1eThe guards are still here")))])),
         trig("Supply drop", [cmp("crateOn", "==", 1), ALIVE, near("crateX", "crateY", 60)], put("crateOn", 0), put("x", "crateX"), put("y", "crateY"), put("tmpU", CRATE), run("Take something away"), run("Loot")),
@@ -288,11 +292,12 @@ def skill(world):
         trig("Near a den", [STARTED, cmp("t % 24", "==", 3)], put("den", 0), If([IN_DAY, ALIVE, cmp("night", ">=", 2)], [For(0, len(world["nests"]) - 1, If([cmp("nOn[counter]", "==", 1), near("nX[counter]", "nY[counter]", 430)], put("den", 1))),
              For(0, len(world["pois"]) - 1, If([cmp("pState[counter]", "==", 1), near("pX[counter]", "pY[counter]", 400)], put("den", 1))), If([cmp("taskS", "==", 1), cmp("task", "==", TASK["bounty"]), near("taskX", "taskY", 420)], put("den", 1))])),
         trig("Shells", [STARTED, ALIVE, cmp("over", "==", 0), Any(IN_NIGHT, cmp("den", "==", 1)), cmp("stasT", "==", 0)], If(cmp("shellT", ">", 0), dec("shellT")), If(cmp("shellT", "==", 0), [
-             put("shellT", "300 - 12 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "A red ring: a shell falls there. Step out, and let the Zerg stand in it", "no")),
+             put("shellT", "300 - 12 * night"), If(cmp("bossK", "!=", 0), inc("shellT", 90)), If([cmp("night", "==", 1), cmp("hits + dodges", "<", 3)], toast("\x08" + "Dust stirs: a tentacle strikes there. Step away, and let the Zerg stand in it", "no")),
              put("x", "hx"), put("y", "hy"), run("Mark the ground"),
              If(cmp("night", ">=", 3), [put("x", "hx * 25 - wx * 24"), put("y", "hy * 25 - wy * 24"), If(off("hx", "hy", 60, "x", "y"), run("Mark the ground"))]),
              If(cmp("night", ">=", 6), [rnd("roll", 0, 3), put("x", "hx + 100"), put("y", "hy + 70"), If(cmp("roll % 2", "==", 1), put("x", "hx - 100")), If(cmp("roll", ">=", 2), put("y", "hy - 70")), run("Mark the ground")])]),
              comment="At night, and near a nest or guards: one on the hero, from night 3 on one where the hero is going, and from night 6 on one more."),
+        trig("Tentacles go back", cmp("tentT", ">", 0), dec("tentT"), If(cmp("tentT", "==", 0), Each(TENT, "P12", act("unitremove", unit=THE)))),
         trig("Shells fall", [], For(0, MARKS - 1, If(cmp("mT[counter]", ">", 0), [lst("mT", "counter", 1, "Subtract"), If(cmp("mT[counter]", "==", 0), [put("mk", "counter"), run("Blast")])]))),
         trig("Kills in a row", cmp("furyT", ">", 0), dec("furyT"), If(cmp("furyT", "==", 0), [put("fury", 0), put("furyL", 0)])),
         trig("The orb", cmp("orbT", ">", 0), dec("orbT"), IfElse([ALIVE, near("orbX", "orbY", 52)], [

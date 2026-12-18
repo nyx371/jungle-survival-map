@@ -1215,6 +1215,22 @@
         },
         {
          "kind": "variable",
+         "name": "labT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The lab build: 1 once the hero is at the cage"
+        },
+        {
+         "kind": "variable",
+         "name": "tentT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames until the tentacles go back into the ground"
+        },
+        {
+         "kind": "variable",
          "name": "sightN",
          "type": "number",
          "size": 8,
@@ -5530,6 +5546,14 @@
                    "cmp": "==",
                    "b": "69"
                   }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "tmpU",
+                   "cmp": "==",
+                   "b": "82"
+                  }
                  }
                 ]
                ]
@@ -8243,38 +8267,41 @@
             }
            },
            {
+            "type": "act.setmemoryx",
+            "args": {
+             "mod": "SetTo",
+             "n": "338",
+             "addr": "0x66F2E4",
+             "mask": "65535"
+            }
+           },
+           {
             "type": "act.runtrigger",
             "args": {
              "trigger": "Put something"
             }
            },
            {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.unitalive",
-               "args": {
-                "unit": "made"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitcolor",
-               "args": {
-                "unit": "made",
-                "player": "P5"
-               }
-              }
-             ]
-            ]
+            "type": "act.setmemoryx",
+            "args": {
+             "mod": "SetTo",
+             "n": "274",
+             "addr": "0x66F2E4",
+             "mask": "65535"
+            }
+           },
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Zerg\\LURKER\\ZLuBurrw.wav",
+             "to": "P1"
+            }
            }
           ]
          ]
         }
        ],
-       "comment": "A ring at x, y. A shell falls there SHELL_T frames later."
+       "comment": "Dust at x, y: something digs there, and SHELL_T frames later a tentacle strikes. An image takes its script when it is made: the dust loops only here, a Lurker's stays its own."
       },
       {
        "kind": "trigger",
@@ -8316,20 +8343,17 @@
          }
         },
         {
-         "type": "act.setloc",
+         "type": "act.setvar",
          "args": {
-          "where": "3",
-          "x": "x",
-          "y": "y"
+          "mod": "SetTo",
+          "value": "82",
+          "var": "tmpU"
          }
         },
         {
-         "type": "act.createunitvar",
+         "type": "act.runtrigger",
          "args": {
-          "unit": "12",
-          "where": "3",
-          "player": "P6",
-          "var": "made"
+          "trigger": "Put something"
          }
         },
         {
@@ -8345,13 +8369,22 @@
           ],
           [
            {
-            "type": "act.unitkill",
+            "type": "act.setvar",
             "args": {
-             "unit": "made"
+             "mod": "SetTo",
+             "value": "20",
+             "var": "tentT"
             }
            }
           ]
          ]
+        },
+        {
+         "type": "act.playsound",
+         "args": {
+          "sound": "sound\\Zerg\\LURKER\\ZLuHit00.wav",
+          "to": "P1"
+         }
         },
         {
          "type": "act.setvar",
@@ -8851,7 +8884,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "toastT",
-                "text": "\u0008You stood in it. Step out of the red rings!"
+                "text": "\u0008Lashed! Step away from the stirring dust"
                }
               },
               {
@@ -11892,6 +11925,14 @@
         {
          "type": "act.setvar",
          "args": {
+          "mod": "Add",
+          "value": "64",
+          "var": "y"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
           "mod": "SetTo",
           "value": "7",
           "var": "spP"
@@ -12019,7 +12060,7 @@
          ]
         }
        ],
-       "comment": "Guards at x, y. No drones: they stand idle and the hero does not see them as a danger, so the place would stay shut."
+       "comment": "Guards a little below x, y: on the place itself sit a survivor and a cage, and making units on top of both never ends. No drones: they stand idle and the hero does not see them as a danger, so the place would stay shut."
       },
       {
        "kind": "trigger",
@@ -34612,6 +34653,38 @@
          }
         }
        ]
+      },
+      {
+       "kind": "trigger",
+       "name": "Cages",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "63",
+          "player": "P7"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.unitvital",
+            "args": {
+             "mod": "1",
+             "unit": "the unit",
+             "vital": "0",
+             "n": "400"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A unit of the map is made before the game reads the new units.dat: a cage has the 25 hit points of a Dark Archon until it is healed up to its own."
       },
       {
        "kind": "trigger",
@@ -71623,6 +71696,215 @@
          ]
         },
         {
+         "type": "act.forrange",
+         "args": {
+          "from": "0",
+          "to": "10"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pState[counter]",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "pKind[counter]",
+                "cmp": ">=",
+                "b": "11"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": "hx",
+                  "b": "pX[counter]"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": "hy",
+                  "b": "pY[counter]"
+                 }
+                },
+                "cmp": "<=",
+                "b": "420"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setloc",
+               "args": {
+                "where": "6",
+                "x": "pX[counter]",
+                "y": "pY[counter]"
+               }
+              },
+              {
+               "type": "act.dilateloc",
+               "args": {
+                "where": "6",
+                "x": "56",
+                "y": "56"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.countat",
+                    "args": {
+                     "unit": "63",
+                     "player": "P7",
+                     "where": "6"
+                    }
+                   },
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "counter",
+                   "var": "i"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "i",
+             "cmp": "!=",
+             "b": "99"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "pX[i]",
+             "y": "pY[i]"
+            }
+           },
+           {
+            "type": "act.dilateloc",
+            "args": {
+             "where": "6",
+             "x": "56",
+             "y": "56"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.countat",
+                 "args": {
+                  "unit": "63",
+                  "player": "P7",
+                  "where": "6"
+                 }
+                },
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "99",
+                "var": "i"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "toastN",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.text.set",
+                  "args": {
+                   "var": "toastT",
+                   "text": "\u001eBreak the cage to free them"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "120",
+                   "var": "toastN"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
          "type": "act.ifthen",
          "lists": [
           [
@@ -76150,7 +76432,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "toastT",
-                "text": "\u0008A red ring: a shell falls there. Step out, and let the Zerg stand in it"
+                "text": "\u0008Dust stirs: a tentacle strikes there. Step away, and let the Zerg stand in it"
                }
               },
               {
@@ -76378,6 +76660,64 @@
         }
        ],
        "comment": "At night, and near a nest or guards: one on the hero, from night 3 on one where the hero is going, and from night 6 on one more."
+      },
+      {
+       "kind": "trigger",
+       "name": "Tentacles go back",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "tentT",
+          "cmp": ">",
+          "b": "0"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Subtract",
+          "value": "1",
+          "var": "tentT"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tentT",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "82",
+             "player": "P12"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.unitremove",
+               "args": {
+                "unit": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
       },
       {
        "kind": "trigger",
