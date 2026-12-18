@@ -235,16 +235,17 @@ def jungle(world):
                  [put("chain", 0), put("strT", SEC), snd("no"), put("gainT", SEC), put("hvS", 2), run("Green")])])]),
              comment="While the hero works, a white square goes to and fro on the harvest bar in the status text, faster on a richer node and with the row. E while it is in the green gives minerals on top, and more with each one in a row; in the middle of the green twice as much, and sometimes gas. E outside it ends the row, and E does nothing for a second."),
         trig("The harvest bar", [STARTED, cmp("over", "==", 0), cmp("rk", "!=", 99), cmp("t % 2", "==", 1)], put("k", "rK[rk]"),
-             choose("k", [(k, act("text.set", var="mineS", text="\x04%s  " % r["name"])) for k, r in enumerate(ROCKS)]),
-             If(cmp("gainT", ">", 0), dec("gainT", 2)),
-             # One square for each place and the same square for the O, only in other colors, and pips for the row: the line never changes its width, so it stays where it is.
-             IfElse([cmp("gainT", ">", 0), cmp("hvS", "==", 3)], Repeat(BAR, IfElse(cmp("(t / 4 + counter) % 2", "==", 0), act("text.add", var="mineS", text="\x17\u25a0"), act("text.add", var="mineS", text="\x04\u25a0"))),
+             # The name says how the last stroke went: green a clean strike, yellow and white in turn a perfect one, red a miss. The bar itself only says where to press.
+             put("tmp", 4), If(cmp("gainT", ">", 0), [dec("gainT", 2), choose("hvS", [(1, put("tmp", 7)), (2, put("tmp", 8)), (3, IfElse(cmp("t / 4 % 2", "==", 0), put("tmp", 0x17), put("tmp", 4)))])]),
+             choose("k", [(k, choose("tmp", [(c, act("text.set", var="mineS", text="%s%s  " % (chr(c), r["name"]))) for c in (4, 7, 8, 0x17)])) for k, r in enumerate(ROCKS)]),
+             # One square for each place and the same square for the target, only in other colours, and pips for the row: the line never changes its width, so it stays where it is.
              Repeat(BAR, IfElse(cmp("counter", "==", "hvP"), IfElse(cmp("strT", ">", 0), act("text.add", var="mineS", text="\x08\u25a0"), act("text.add", var="mineS", text="\x04\u25a0")),
-                 IfElse([cmp("counter", ">=", "hvZ"), cmp("counter", "<", "hvZ + hvN")], IfElse([cmp("gainT", ">", 0), cmp("hvS", "==", 1)], act("text.add", var="mineS", text="\x17\u25a0"), act("text.add", var="mineS", text="\x07\u25a0")), act("text.add", var="mineS", text="\x1e\u25a1"))))),
+                 IfElse(cmp("counter", "==", "hvZ + hvN / 2"), act("text.add", var="mineS", text="\x17\u25a0"),
+                     IfElse([cmp("counter", ">=", "hvZ"), cmp("counter", "<", "hvZ + hvN")], act("text.add", var="mineS", text="\x07\u25a0"), act("text.add", var="mineS", text="\x1e\u25a1"))))),
              act("text.add", var="mineS", text="  "),
              Repeat(5, IfElse(cmp("counter", "<", "chain"), act("text.add", var="mineS", text="\x17\u25cf"), act("text.add", var="mineS", text="\x1e\u25cb"))),
              act("showtext", text="{mineS}", where="middle", to="P1"),
-             comment="The status text while the hero works: the node, the bar and the row of clean strikes. Hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), a solid green zone and a solid white target, for contrast; a clean strike lights the green yellow, a miss turns the target red."),
+             comment="The status text while the hero works: the node, the bar and the row of clean strikes. The bar: hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), the green zone with its yellow middle, and the white target, red after a miss while R rests."),
         trig("The sparks", cmp("sparkAt", "!=", "rk"), run("Sparks")),
         trig("An empty node", cmp("offT", ">", 0), dec("offT"), If(cmp("offT", "==", 0), [run("Take the node away"), put("j", 99), put("tmp2", MINE_REACH),
              For(0, n_rock - 1, If([cmp("rA[counter]", ">", 0), near("rX[counter]", "rY[counter]", "tmp2")], [put("j", "counter"), put("tmp2", val("max", a=val("diff", a="rX[j]", b="hx"), b=val("diff", a="rY[j]", b="hy")))])),

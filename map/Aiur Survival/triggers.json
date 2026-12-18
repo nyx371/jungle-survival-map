@@ -68970,148 +68970,12 @@
          }
         },
         {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Bush  "
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "1"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Tree  "
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "2"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Rock  "
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "3"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Ore Vein  "
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "4"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Crystal  "
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "k",
-             "cmp": "==",
-             "b": "5"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "mineS",
-             "text": "\u0004Magma Rock  "
-            }
-           }
-          ]
-         ]
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "4",
+          "var": "tmp"
+         }
         },
         {
          "type": "act.ifthen",
@@ -69134,38 +68998,70 @@
              "value": "2",
              "var": "gainT"
             }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.if",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "gainT",
-             "cmp": ">",
-             "b": "0"
-            }
            },
            {
-            "type": "cond.compare",
-            "args": {
-             "a": "hvS",
-             "cmp": "==",
-             "b": "3"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.repeat",
-            "args": {
-             "n": "25"
-            },
+            "type": "act.ifthen",
             "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "7",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "8",
+                "var": "tmp"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "hvS",
+                "cmp": "==",
+                "b": "3"
+               }
+              }
+             ],
              [
               {
                "type": "act.if",
@@ -69174,8 +69070,748 @@
                  {
                   "type": "cond.compare",
                   "args": {
-                   "a": "(t / 4 + counter) % 2",
+                   "a": "t / 4 % 2",
                    "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "23",
+                   "var": "tmp"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "4",
+                   "var": "tmp"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Bush  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Bush  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Bush  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Bush  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Tree  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Tree  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Tree  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Tree  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Rock  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Ore Vein  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Ore Vein  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Ore Vein  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Ore Vein  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Crystal  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Crystal  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Crystal  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Crystal  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "k",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0004Magma Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0007Magma Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0008Magma Rock  "
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "tmp",
+                "cmp": "==",
+                "b": "23"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "mineS",
+                "text": "\u0017Magma Rock  "
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.repeat",
+         "args": {
+          "n": "25"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "counter",
+                "cmp": "==",
+                "b": "hvP"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "strT",
+                   "cmp": ">",
                    "b": "0"
                   }
                  }
@@ -69185,7 +69821,7 @@
                   "type": "act.text.add",
                   "args": {
                    "var": "mineS",
-                   "text": "\u0017\u25a0"
+                   "text": "\u0008\u25a0"
                   }
                  }
                 ],
@@ -69200,17 +69836,7 @@
                 ]
                ]
               }
-             ]
-            ]
-           }
-          ],
-          [
-           {
-            "type": "act.repeat",
-            "args": {
-             "n": "25"
-            },
-            "lists": [
+             ],
              [
               {
                "type": "act.if",
@@ -69221,43 +69847,17 @@
                   "args": {
                    "a": "counter",
                    "cmp": "==",
-                   "b": "hvP"
+                   "b": "hvZ + hvN / 2"
                   }
                  }
                 ],
                 [
                  {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": "strT",
-                      "cmp": ">",
-                      "b": "0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.text.add",
-                     "args": {
-                      "var": "mineS",
-                      "text": "\u0008\u25a0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.text.add",
-                     "args": {
-                      "var": "mineS",
-                      "text": "\u0004\u25a0"
-                     }
-                    }
-                   ]
-                  ]
+                  "type": "act.text.add",
+                  "args": {
+                   "var": "mineS",
+                   "text": "\u0017\u25a0"
+                  }
                  }
                 ],
                 [
@@ -69284,45 +69884,11 @@
                    ],
                    [
                     {
-                     "type": "act.if",
-                     "lists": [
-                      [
-                       {
-                        "type": "cond.compare",
-                        "args": {
-                         "a": "gainT",
-                         "cmp": ">",
-                         "b": "0"
-                        }
-                       },
-                       {
-                        "type": "cond.compare",
-                        "args": {
-                         "a": "hvS",
-                         "cmp": "==",
-                         "b": "1"
-                        }
-                       }
-                      ],
-                      [
-                       {
-                        "type": "act.text.add",
-                        "args": {
-                         "var": "mineS",
-                         "text": "\u0017\u25a0"
-                        }
-                       }
-                      ],
-                      [
-                       {
-                        "type": "act.text.add",
-                        "args": {
-                         "var": "mineS",
-                         "text": "\u0007\u25a0"
-                        }
-                       }
-                      ]
-                     ]
+                     "type": "act.text.add",
+                     "args": {
+                      "var": "mineS",
+                      "text": "\u0007\u25a0"
+                     }
                     }
                    ],
                    [
@@ -69404,7 +69970,7 @@
          }
         }
        ],
-       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), a solid green zone and a solid white target, for contrast; a clean strike lights the green yellow, a miss turns the target red."
+       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. The bar: hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), the green zone with its yellow middle, and the white target, red after a miss while R rests."
       },
       {
        "kind": "trigger",
