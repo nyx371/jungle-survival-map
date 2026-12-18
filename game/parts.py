@@ -249,7 +249,7 @@ def definitions(world):
     ], comment="q: the upgrade.")
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
-    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s C: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)]), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
+    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)]), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
     T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), put("es", "10 + 4 * night"), run("Earn essence"), rnd("roll", 1, 100), put("near1", 0),
@@ -335,6 +335,6 @@ def start(world):
         put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), act("createunit", n=1, unit=REFINERY, where=L_SPAWN, player="P6"), put("rk", 99), put("wk", 99), put("clN", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a node")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),
         act("setresources", mod="SetTo", n=40, res="Ore", player="P1"), act("setresources", mod="SetTo", n=0, res="Gas", player="P1"), act("clearmessages", to="P1"),
-        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nC: weapon special   R: ability   H: heal   Q: speed   D: stun\nV: craft   B: build   E: gate", to="P1"),
+        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate, refinery)   F: repair the Beacon", to="P1"),
     ])
     return [folder("Tables", tables), begin]

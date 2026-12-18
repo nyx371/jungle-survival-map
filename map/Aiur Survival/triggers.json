@@ -14308,7 +14308,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Railgun Carbine\u0004: Long range. Every 5th shot hits twice. C: Charged Shot."
+             "text": "\u0007Railgun Carbine\u0004: Long range. Every 5th shot hits twice. Q: Charged Shot."
             }
            },
            {
@@ -14355,7 +14355,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Riot Incinerator\u0004: Burns a crowd at close range. Kills give energy back. C: Ignite."
+             "text": "\u0007Riot Incinerator\u0004: Burns a crowd at close range. Kills give energy back. Q: Ignite."
             }
            },
            {
@@ -14402,7 +14402,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Arc Autocannon\u0004: Its shots jump to more enemies. Hits give energy back. C: Chain Bolt."
+             "text": "\u0007Arc Autocannon\u0004: Its shots jump to more enemies. Hits give energy back. Q: Chain Bolt."
             }
            },
            {
@@ -14449,7 +14449,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Corrosive Sprayer\u0004: The target corrodes for 3 seconds, and that heals you. C: Residue."
+             "text": "\u0007Corrosive Sprayer\u0004: The target corrodes for 3 seconds, and that heals you. Q: Residue."
             }
            },
            {
@@ -14496,7 +14496,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Storm Rifle\u0004: Fast. Every 5th shot hits three times. C: Burst Fire."
+             "text": "\u0007Storm Rifle\u0004: Fast. Every 5th shot hits three times. Q: Burst Fire."
             }
            },
            {
@@ -14543,7 +14543,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Demolition Launcher\u0004: Its shots explode. Kills can drop minerals. C: Delayed Warhead."
+             "text": "\u0007Demolition Launcher\u0004: Its shots explode. Kills can drop minerals. Q: Delayed Warhead."
             }
            },
            {
@@ -14590,7 +14590,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Twin-Spike Driver\u0004: It goes through small groups. Hits make you faster. C: Paired Round."
+             "text": "\u0007Twin-Spike Driver\u0004: It goes through small groups. Hits make you faster. Q: Paired Round."
             }
            },
            {
@@ -14637,7 +14637,7 @@
             "type": "act.text.set",
             "args": {
              "var": "toastT",
-             "text": "\u0007Lockdown Snare Gun\u0004: Hits slow the target, and slow targets take more damage. C: Stasis Net."
+             "text": "\u0007Lockdown Snare Gun\u0004: Hits slow the target, and slow targets take more damage. Q: Stasis Net."
             }
            },
            {
@@ -42425,7 +42425,7 @@
       {
        "type": "act.objectives",
        "args": {
-        "text": "Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nC: weapon special   R: ability   H: heal   Q: speed   D: stun\nV: craft   B: build   E: gate",
+        "text": "Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate, refinery)   F: repair the Beacon",
         "to": "P1"
        }
       }
@@ -69253,7 +69253,7 @@
                      "type": "act.text.add",
                      "args": {
                       "var": "mineS",
-                      "text": "\u0004\u25a0"
+                      "text": "\u0017\u25a0"
                      }
                     }
                    ]
@@ -69309,7 +69309,7 @@
                         "type": "act.text.add",
                         "args": {
                          "var": "mineS",
-                         "text": "\u0017\u25a0"
+                         "text": "\u0004\u25a0"
                         }
                        }
                       ],
@@ -69330,7 +69330,7 @@
                      "type": "act.text.add",
                      "args": {
                       "var": "mineS",
-                      "text": "\u001e\u25a0"
+                      "text": "\u0005\u25a1"
                      }
                     }
                    ]
@@ -69404,7 +69404,7 @@
          }
         }
        ],
-       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. A clean strike lights the green yellow, a miss turns the O red."
+       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow grey squares, a solid green zone and a solid yellow target, for contrast; a clean strike lights the green white, a miss turns the target red."
       },
       {
        "kind": "trigger",
