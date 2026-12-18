@@ -1,6 +1,6 @@
 """Triggers on every trigger cycle: the clock, day and night, the card, the hero, work in the jungle, the horde, bosses, the screen."""
 from rules import *
-from parts import TUNE_M, TUNE_E, FEED, PROTO, tip
+from parts import TUNE_M, TUNE_E, FEED, PROTO, tip, PLAIN, TIPS
 
 
 def spell_triggers(s, k):
@@ -47,7 +47,7 @@ def clock(world):
                        # One blow of the hero that kills a companion: it stands up again where it fell, as it was.
                        [If([cmp("compH%d" % i, ">", 0), ucmp("comp%d" % i, "lastAttackingPlayer", "==", "P1")], [goto(L_SPAWN, up("comp%d" % i, "posX"), up("comp%d" % i, "posY")), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % i), If(alive("comp%d" % i), setup("comp%d" % i, "hp", "compH%d" % i))]), put("compH%d" % i, 0)])] for i, c in enumerate(COMPANIONS)],
              comment="Splash spares only the units of the one who shoots, and the Beacon and the squad are Player 6's. This gives them the hit points of the cycle before. A structure keeps its own, divided by 8, in its kill count."),
-        trig("Timers", STARTED, inc("clock"), [If(cmp(n, ">", 0), dec(n)) for n in ("dashT", "clockT", "burstT", "spikeT", "growlT", "hurtS", "stT", "alarmT", "driveT", "focusT")], [If(cmp(n, ">", 0), dec(n), If(cmp(n, "==", 0), put("dirty", 1))) for n in ("cdH", "cdQ")],
+        trig("Timers", STARTED, inc("clock"), [If(cmp(n, ">", 0), dec(n)) for n in ("dashT", "clockT", "burstT", "spikeT", "growlT", "hurtS", "stT", "alarmT", "driveT", "focusT", "statT")], [If(cmp(n, ">", 0), dec(n), If(cmp(n, "==", 0), put("dirty", 1))) for n in ("cdH", "cdQ")],
              [[If(cmp("cd[%d]" % i, ">", 0), lst("cd", i, 1, "Subtract"), If(cmp("cd[%d]" % i, "==", 0), put("dirty", 1))), If(cmp("busy[%d]" % i, ">", 0), lst("busy", i, 1, "Subtract"))] for i in range(3)],
              If([cmp(aug("flux"), ">", 0), cmp("t %% (9 - %s)" % aug("flux"), "==", 0)], [[If(cmp(n, ">", 1), dec(n)) for n in ("cdH", "cdQ")], [If(cmp("cd[%d]" % i, ">", 1), lst("cd", i, 1, "Subtract")) for i in range(3)]])),
     ])
@@ -126,7 +126,7 @@ def card_triggers(world):
         trig("Weapons", [cmp("menu", "==", 3), cmp("btn", "!=", 0)], [If(press(str(i + 1)), [put("btn", 0), IfElse(cmp("own[%d]" % i, "==", 1), [put("c", i), run("Use a weapon"), put("menu", 0)], buy(w["m"], w["e"], put("c", i), run("Use a weapon"), snd("buy"), inc("crafted"), put("menu", 0)))]) for i, w in enumerate(WEAPONS)]),
         trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), IfElse(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)], buy(SPELLS[i]["m"], SPELLS[i]["e"], put("abil", i), run("Use an ability"), snd("buy"), inc("crafted"), put("menu", 0)))]) for n, i in enumerate(ABILITIES, 1)]),
         trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], [If([press(str(i)), cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL)], run("Build %s" % s[0])) for i, s in enumerate(STRUCTURES, 1)],
-             If(press("7"), run("Refine")), If(press("8"), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no"))))),
+             If(press("7"), IfElse(cmp("refNear", "==", 1), run("Refine"), put("statT", 6 * SEC))), If(press("8"), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no"))))),
         trig("Interact", [STARTED, ALIVE, cmp("menu", "==", 0), cmp("btn", "!=", 0), cmp("gateAt", "==", 99), cmp("rk", "==", 99)],
              If([press("R"), cmp("refNear", "==", 1), cmp("quest", ">=", LESSONS)], [put("btn", 0), run("Refine")]), If([press("F"), near(*cam, 260)], [put("btn", 0), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no")))]),
              comment="R does what there is to do where the hero is: a gate travels or wakes, a node strikes, a refinery refines. F is the second thing: at the Beacon it repairs it."),
@@ -466,13 +466,25 @@ def screen(world):
     shown = [STARTED, cmp("over", "==", 0)]
     rock = min(world["rocks"], key=lambda r: abs(r["x"] - cam[0]) + abs(r["y"] - cam[1]))
     pings = {0: ping(rock["x"], rock["y"]), 1: ping(cam[0] + 190, cam[1] + 40)}
-    phases = ("\x07" + "Day {night}\x04 of %d" % NIGHTS, "\x11Sunset {night}\x04 of %d" % NIGHTS, "\x08Night {night}\x04 of %d" % NIGHTS, "\x1f" + "Dawn")
+    phases = ("\x07" + "Day {night}\x04/%d" % NIGHTS, "\x11Sunset {night}\x04/%d" % NIGHTS, "\x08Night {night}\x04/%d" % NIGHTS, "\x1f" + "Dawn")
     return folder("Screen", [
         trig("Status lines", [shown, cmp("t % 8", "==", 0)], [If(cmp("phase", "==", i), act("text.set", var="hud1", text=s)) for i, s in enumerate(phases)],
-             If(cmp("quest", ">", LESSON_FIGHT), [put("seg", "bank * 12 / need"), act("text.add", var="hud1", text="  \x1f" + "Essence "), bar(12, "\x1f", "\x1e", "hud1"), put("seg", "wrath * 8 / (%s)" % WRATH_NEED), IfElse(cmp("seg", ">=", 8), act("text.add", var="hud1", text="  \x11WRATH READY"), [act("text.add", var="hud1", text="  \x11" + "Wrath "), bar(8, "\x11", "\x1e", "hud1")])]), If(cmp("points", ">", 0), act("text.add", var="hud1", text="  \x07" + "Drafts: {points} (T)")), If(cmp("quest", ">", LESSONS), act("text.add", var="hud1", text="  \x1eNests {nestN}")), line(0, "{hud1}"),
-             put("seg", "beaconHp * 20 / beaconMax"), act("text.set", var="hud2", text="\x04" + "Beacon "), bar(20, "\x07", "\x1e", "hud2"),
-             If([cmp("bossK", "!=", 0), BALIVE], [put("seg", "bossHp * 20 / bossMax"), act("text.add", var="hud2", text="   \x06{bossT} "), bar(20, "\x08", "\x1e", "hud2")]), line(1, "{hud2}")),
-        trig("The dark", [shown, cmp("t % 8", "==", 5)], IfElse(cmp("dread", ">", 0), [put("seg", "dread / 50"), act("text.set", var="darkS", text="\x15The dark "), bar(20, "\x15", "\x1e", "darkS"), IfElse(cmp("dread", ">=", 1000), act("text.add", var="darkS", text="  \x08It has you. Find a light!"), act("text.add", var="darkS", text="  \x04" + "Essence +50%")), line(3, "{darkS}")], line(3, ""))),
+             IfElse([cmp("bossK", "!=", 0), BALIVE], [put("seg", "bossHp * 8 / bossMax"), act("text.add", var="hud1", text="  \x06{bossT} "), bar(8, "\x08", "\x1e", "hud1")],
+                    [put("seg", "beaconHp * 8 / beaconMax"), act("text.add", var="hud1", text="  \x04" + "Beacon "), bar(8, "\x07", "\x1e", "hud1")]),
+             act("text.add", var="hud1", text="\x14"),
+             act("text.set", var="hud2", text=""),
+             IfElse(cmp("bleedT", ">", 0), act("text.add", var="hud2", text="\x08" + "Bleeding"),
+                    IfElse(cmp("dread", ">=", 1000), act("text.add", var="hud2", text="\x08" + "The dark has you"),
+                           IfElse(cmp("dread", ">", 0), [put("seg", "dread / 167"), act("text.add", var="hud2", text="\x15" + "Dark "), bar(6, "\x15", "\x1e", "hud2")],
+                                  If(cmp("quest", ">", LESSON_FIGHT), [put("seg", "bank * 6 / need"), act("text.add", var="hud2", text="\x1f" + "Essence "), bar(6, "\x1f", "\x1e", "hud2")])))),
+             IfElse(cmp("points", ">", 0), act("text.add", var="hud2", text=" \x07" + "Drafts {points}"),
+                    If(cmp("quest", ">", LESSON_FIGHT), [put("seg", "wrath * 6 / (%s)" % WRATH_NEED), IfElse(cmp("seg", ">=", 6), act("text.add", var="hud2", text=" \x11WRATH"), [act("text.add", var="hud2", text=" \x11" + "Wrath "), bar(6, "\x11", "\x1e", "hud2")])])),
+             act("text.add", var="hud2", text="\x14"),
+             act("text.set", var="statS", text=PLAIN + "Status (7)\n" + "\n".join(r[1:].replace("   ", "\n") for r in ("\x04Day {night} of %d   Beacon {beaconHp} of {beaconMax}   Nests left {nestN}" % NIGHTS, "\x04Kills {kills}   Drafts {drafts}   Essence {bank} of {need}   Wrath {wrath} of {%s}" % WRATH_NEED, "\x04Survivors {rescued} of %d   Gates {gatesOn} of 5   Nests burned {nestsDown}" % len(COMPANIONS)))),
+             act("settbl", string=TIPS["status"], text="{statS}", lang="any"),
+             IfElse(cmp("statT", ">", 0), [line(0, "\x04Day {night} of %d   Beacon {beaconHp} of {beaconMax}   Nests left {nestN}" % NIGHTS), line(1, "\x04Kills {kills}   Drafts {drafts}   Essence {bank} of {need}   Wrath {wrath} of {%s}" % WRATH_NEED), line(3, "\x04Survivors {rescued} of %d   Gates {gatesOn} of 5   Nests burned {nestsDown}" % len(COMPANIONS))], [line(0, ""), line(1, ""), line(3, "")]),
+             act("settbl", string=STAT_DETECTOR, text="{hud1}", lang="any"), act("settbl", string=STAT_KILLS, text="{hud2}", lang="any"),
+             comment="The status of the hero, in the two lines of the selected hero under its name, which the game keeps for Detector and Kills: the message area stays free. The line has room for about 28 letters: a warning takes the place of the essence. The invisible color at the end hides the number of kills."),
         trig("Quests", [shown, cmp("t % 8", "==", 6)], If([cmp("night", ">=", 2), cmp("quest", "<=", LESSONS)], put("quest", LESSONS + 1), put("questN", 0), put("questT", 0), put("dirty", 1)),
              put("tmp2", 0),
              # A goal stays for three seconds, also when it is done already: else a few of them go by unread.
@@ -481,7 +493,7 @@ def screen(world):
              If(cmp("tmp2", ">", "quest"), [put("quest", "tmp2"), put("questN", 0), put("questT", 0), put("questK", "kills"), If([cmp("quest", "==", LESSONS), cmp("phT", ">", 40 * SEC)], put("phT", 40 * SEC))]),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN", "==", 2)], run("The first attack")),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN % 75", "==", 74)], run("The first attack")),
-             IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, "\x04Survivors \x17{rescued}\x04 of %d   Gates \x17{gatesOn}\x04 of 5" % len(COMPANIONS)))),
+             IfElse(cmp("quest", "<", len(QUESTS)), [inc("questN"), If(cmp("questT", "==", 0), choose("quest", list(pings.items()))), inc("questT"), If(cmp("questT", ">=", 120), put("questT", 0))], line(2, ""))),
         trig("The goal of the day", [shown, cmp("t % 24", "==", 21), cmp("taskS", "==", 1), cmp("night", ">=", 2)],
              IfElse([cmp("phase", ">=", 2), cmp("task", ">=", TASK["hunt"]), cmp("task", "!=", TASK["bounty"])], put("taskS", 3), [
                  put("x", "taskX"), put("y", "taskY"), run("Say where"), act("text.set", var="leadT", text="{dirT}"), put("taskM", val("max", a=val("diff", a="taskX", b="hx"), b=val("diff", a="taskY", b="hy"))), put("taskM", "taskM / 8"), put("tmp2", 0),
@@ -493,7 +505,8 @@ def screen(world):
                  If(cmp("tmp", "==", 1), [put("taskS", 2), give("20 + 8 * night", "10 + 3 * night"), points("10 * night"), snd("loot"), put("dirty", 1), IfElse(Any(*[cmp("task", "==", i) for i, t in enumerate(TASKS) if t and t.get("draft")]), [inc("points"), toast("\x07The goal of the day is done: minerals, gas and an upgrade (T)")], toast("\x07The goal of the day is done: minerals and gas"))])])),
         trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "7: three others for 8 gas   9: later"), put("shown", 1)], [If(cmp("shown", "==", 1), [[line(i, "") for i in (4, 5, 6)], put("shown", 0)]),
              IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "R\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "R\x04: wake it for 50 minerals and 20 gas")), IfElse(cmp("rk", "!=", 99), line(7, ""), IfElse([cmp("refNear", "==", 1), cmp("rk", "==", 99), cmp("quest", ">=", LESSONS)], line(7, "\x04" + "A refinery. \x17" + "R\x04: %d minerals for %d gas. In work: {inWork}" % (REFINE_M, REFINE_E)), IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1ePress \x171\x1e, or click your Ghost, to see the command card"), line(7, "")))))])),
-        trig("News", [cmp("t % 8", "==", 3), shown], [[IfElse(cmp(n, ">", 0), [IfElse(cmp(n, ">", 8), dec(n, 8), put(n, 0)), [line(ln, "{%s}" % tx) for tx, ln in rows]], [line(ln, "") for tx, ln in rows])] for n, rows in (("toastN", [("toastT", 8)]), ("storyN", [("storyT", 9), ("storyU", 10)]))]),
+        trig("News", [shown], [If(cmp(n, ">", 0), dec(n)) for n in ("toastN", "storyN", "nw0T", "nw1T", "nw2T")],
+             If([cmp("t % 8", "==", 3)], [IfElse(cmp("nw%dT" % i, ">", 0), line(8 + i, "{nw%d}" % i), line(8 + i, "")) for i in range(3)])),
     ])
 
 

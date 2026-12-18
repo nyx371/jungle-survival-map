@@ -129,6 +129,7 @@
   {"id": 643, "text": "\u0001\u0001No ability yet (W)\nCraft one (C), or find one in a crate."},
   {"id": 644, "text": "\u0001\u0001Clean strike (R)\nPress it in the green: more minerals"},
   {"id": 645, "text": "\u0001\u0001Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again."},
+  {"id": 646, "text": "\u0001\u0001status                                                                                                                                                                                                                                                                                        "},
   {"id": 700, "text": "-"},
   {"id": 701, "text": "-"},
   {"id": 702, "text": "-"},
@@ -185,5 +186,7 @@
   {"id": 753, "text": "-"},
   {"id": 754, "text": "-"},
   {"id": 755, "text": "-"},
-  {"id": 756, "text": "-"}
+  {"id": 756, "text": "-"},
+  {"id": 763, "text": "                                                                                                               "},
+  {"id": 830, "text": "                                                                                                              "}
 ]}

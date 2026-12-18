@@ -8,7 +8,7 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath".split())
+            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status".split())
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
@@ -45,7 +45,7 @@ def card():
             IfElse(cmp("points", ">", 0), signal(6, 249, "T", TIPS["draft"]), none(6)), [none(p) for p in (7, 8)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
-        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], pays(REFINE_M, 0, 7, 248, "7", "refine"), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
+        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], str(i + 1), TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
@@ -143,6 +143,9 @@ def definitions(world):
       comment="A new green on the harvest bar, always an odd number of places so that it has a middle: 7 on a bush or a tree, 5 on a rock or an ore vein, 3 on a crystal or magma, and 2 fewer from the third clean strike in a row.")
     T("Take the node away", [], put("tmpU", "rUnit[rK[offI]]"), Each(NODE, "P12", If(ucmp(THE, "unknown0x106", "==", "offI"), [setup(THE, "unitType", "tmpU"), act("unitremove", unit=THE)])), comment="offI: the place. It is again what it was made as, so the game's counts stay right.")
 
+    T("Push the news", [], [act("text.set", var="nw0", text="{nw1}"), put("nw0T", "nw1T"), act("text.set", var="nw1", text="{nw2}"), put("nw1T", "nw2T"),
+                             act("text.set", var="nw2", text="{newsT}"), put("nw2T", "newsN")],
+      comment="The news log on message lines 8 to 10: the new line comes in at the bottom and pushes the others up, as messages do.")
     T("Refine", [], IfElse(cmp("refNear", "==", 0), toast("\x1eGo to a refinery for that", "no"), IfElse(cmp("inWork + %d" % REFINE_E, ">", "refN * %d" % REFINE_MOST), toast("\x1eThe refineries are full. Wait, or build one more.", "no"),
         buy(REFINE_M, 0, inc("inWork", REFINE_E), toast("\x07%d gas on its way. In work: {inWork}" % REFINE_E, "buy")))), comment="A load of minerals for the refineries. See the trigger Refineries.")
     T("Earn essence", [], [

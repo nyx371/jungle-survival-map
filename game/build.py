@@ -174,7 +174,7 @@ def tooltips():
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = PLAIN + "Travel to " + n
     tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
-                build=PLAIN + "Build (D)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
+                build=PLAIN + "Build (D)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
                 wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.")
     return tips
 
@@ -274,6 +274,8 @@ def dat(project):
     # StarCraft keeps its own table of texts, so ours must fit in it: what buildings and upgrades ask for, which this map never shows, goes.
     for i in [*range(500, 549), *range(700, 757)]:
         ops.append({"op": "set_string", "index": i, "text": "-"})
+    for n, i in enumerate((STAT_DETECTOR, STAT_KILLS)):        # not the same text: the table would keep one for both
+        ops.append({"op": "set_string", "index": i - 1, "text": " " * (STAT_ROOM + n)})
     for k, text in tooltips().items():
         ops.append({"op": "set_string", "index": TIPS[k] - 1, "text": text})
     folder_ = os.path.join(os.path.dirname(project), "dat")

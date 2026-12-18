@@ -257,6 +257,8 @@ SIGHTS = [None,
     dict(key="rain", sec=14, first=3, say="The sky is falling! Stay close to the rings, but never in one"),
 ]
 SIGHT = {t["key"]: i for i, t in enumerate(SIGHTS) if t}
+# Two lines of the game's texts (stat_txt.tbl, from 1) under the name of the selected hero: they carry its status, and the map makes room for it.
+STAT_DETECTOR, STAT_KILLS, STAT_ROOM = 831, 764, 110
 WRATH_NEED = "30 + 10 * night"     # kills that fill Wrath of Aiur
 WRATH_R = 360                # how far it burns
 WRATH_RING = [(160, 0), (113, 113), (0, 160), (-113, 113), (-160, 0), (-113, -113), (0, -160), (113, -113), (300, 0), (0, 300), (-300, 0), (0, -300)]     # where it explodes, around the hero
