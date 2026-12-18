@@ -1272,6 +1272,24 @@ def elites_jump():
 
 
 @test
+def the_jungle_stirs():
+    """A day with nothing new for a while: a critter rustles out near the hero."""
+    g = Play()
+    g.jump(CAMP[0], CAMP[1] + 700)
+    near = lambda: [u for u in g.units(11) if u["type"] == CRITTER and math.hypot(u["x"] - g.hero()["x"], u["y"] - g.hero()["y"]) < 650]
+    for u in near():
+        g("remove", id=u["id"])
+    g.step(4 * SEC)
+    eq(len(near()), 0, "quiet")
+    for _ in range(12):
+        g.step(SEC)
+        if near():
+            break
+    ok(near(), "something rustles")
+    g.close()
+
+
+@test
 def critters():
     g = Play()
     g.jump(CAMP[0], CAMP[1] + 700)

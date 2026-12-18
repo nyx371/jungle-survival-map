@@ -257,6 +257,8 @@ SIGHTS = [None,
     dict(key="rain", sec=14, first=3, say="The sky is falling! Stay close to the rings, but never in one"),
 ]
 SIGHT = {t["key"]: i for i, t in enumerate(SIGHTS) if t}
+STIR_AFTER = 7               # seconds of a day with nothing new, then something rustles near the hero
+STIR_AT = [(440, 0), (310, 310), (0, 440), (-310, 310), (-440, 0), (-310, -310), (0, -440), (310, -310)]     # where it can come out, around the hero
 SIGHT_EVERY = 7             # seconds of a day between two of them
 WISPS = 5                   # lights in a row
 GRAVES = [
