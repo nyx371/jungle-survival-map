@@ -69330,7 +69330,7 @@
                      "type": "act.text.add",
                      "args": {
                       "var": "mineS",
-                      "text": "\u0005\u25a1"
+                      "text": "\u001e\u25a1"
                      }
                     }
                    ]
@@ -69404,7 +69404,7 @@
          }
         }
        ],
-       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow grey squares, a solid green zone and a solid white target, for contrast; a clean strike lights the green yellow, a miss turns the target red."
+       "comment": "The status text while the hero works: the node, the bar and the row of clean strikes. Hollow pale squares (not \\x05: in StarCraft: Remastered that grey takes the colour of all that follows it), a solid green zone and a solid white target, for contrast; a clean strike lights the green yellow, a miss turns the target red."
       },
       {
        "kind": "trigger",
