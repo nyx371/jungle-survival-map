@@ -347,6 +347,11 @@ class Bot:
             self.read()
             self.measure()
             s, h = self.s, self.h
+            if os.environ.get("BOT_TRACE") and s["clock"] // (5 * SEC) != getattr(self, "_tr", -1):
+                self._tr = s["clock"] // (5 * SEC)
+                print("trace", self.seed, s["clock"] // SEC, s["night"], s["phase"], self.doing, h and (h["x"], h["y"]), file=sys.stderr, flush=True)
+            if os.environ.get("BOT_DEEP") and s["clock"] >= int(os.environ["BOT_DEEP"]) * SEC and h:
+                print("deep", s["clock"], s["t"] if "t" in s else "", (h["x"], h["y"], h["order"]), sorted((u["type"], u["player"], u["x"], u["y"], u["order"]) for u in self.g.units() if abs(u["x"] - h["x"]) < 400 and abs(u["y"] - h["y"]) < 400), file=sys.stderr, flush=True)
             if g("status")["eud_halted"]:
                 self.trouble.append("the triggers stopped")
                 break

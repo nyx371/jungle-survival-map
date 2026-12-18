@@ -34666,7 +34666,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "63",
+          "unit": "83",
           "player": "P7"
          },
          "lists": [
@@ -34684,7 +34684,7 @@
          ]
         }
        ],
-       "comment": "A unit of the map is made before the game reads the new units.dat: a cage has the 25 hit points of a Dark Archon until it is healed up to its own."
+       "comment": "A unit of the map is made before the game reads the new units.dat: a cage has the hit points of the unit it stands in for until it is healed up to its own."
       },
       {
        "kind": "trigger",
@@ -71779,7 +71779,7 @@
                    "a": {
                     "type": "val.countat",
                     "args": {
-                     "unit": "63",
+                     "unit": "83",
                      "player": "P7",
                      "where": "6"
                     }
@@ -71847,7 +71847,7 @@
                 "a": {
                  "type": "val.countat",
                  "args": {
-                  "unit": "63",
+                  "unit": "83",
                   "player": "P7",
                   "where": "6"
                  }
@@ -72576,6 +72576,193 @@
          ]
         }
        ]
+      },
+      {
+       "kind": "trigger",
+       "name": "Cages stay",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 8",
+          "cmp": "==",
+          "b": "3"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "2256",
+          "y": "4400"
+         }
+        },
+        {
+         "type": "act.dilateloc",
+         "args": {
+          "where": "6",
+          "x": "200",
+          "y": "200"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": "2256",
+          "y": "4400"
+         }
+        },
+        {
+         "type": "act.moveunit",
+         "args": {
+          "count": "1",
+          "unit": "83",
+          "player": "P7",
+          "from": "6",
+          "to": "2"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "3056",
+          "y": "784"
+         }
+        },
+        {
+         "type": "act.dilateloc",
+         "args": {
+          "where": "6",
+          "x": "200",
+          "y": "200"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": "3056",
+          "y": "784"
+         }
+        },
+        {
+         "type": "act.moveunit",
+         "args": {
+          "count": "1",
+          "unit": "83",
+          "player": "P7",
+          "from": "6",
+          "to": "2"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "592",
+          "y": "3056"
+         }
+        },
+        {
+         "type": "act.dilateloc",
+         "args": {
+          "where": "6",
+          "x": "200",
+          "y": "200"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": "592",
+          "y": "3056"
+         }
+        },
+        {
+         "type": "act.moveunit",
+         "args": {
+          "count": "1",
+          "unit": "83",
+          "player": "P7",
+          "from": "6",
+          "to": "2"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "5552",
+          "y": "3056"
+         }
+        },
+        {
+         "type": "act.dilateloc",
+         "args": {
+          "where": "6",
+          "x": "200",
+          "y": "200"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": "5552",
+          "y": "3056"
+         }
+        },
+        {
+         "type": "act.moveunit",
+         "args": {
+          "count": "1",
+          "unit": "83",
+          "player": "P7",
+          "from": "6",
+          "to": "2"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "3056",
+          "y": "5968"
+         }
+        },
+        {
+         "type": "act.dilateloc",
+         "args": {
+          "where": "6",
+          "x": "200",
+          "y": "200"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": "3056",
+          "y": "5968"
+         }
+        },
+        {
+         "type": "act.moveunit",
+         "args": {
+          "count": "1",
+          "unit": "83",
+          "player": "P7",
+          "from": "6",
+          "to": "2"
+         }
+        }
+       ],
+       "comment": "A cage has no weapon, so the game makes it run when it is shot: it goes back to its place."
       },
       {
        "kind": "trigger",

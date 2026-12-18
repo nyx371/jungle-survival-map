@@ -270,6 +270,8 @@ def jungle(world):
             If(cmp("i", "!=", 99), [goto(L_AREA, "pX[i]", "pY[i]", 600),
             IfElse(quiet, [lst("pState", "i", 2), inc("poiN"), put("x", "pX[i]"), put("y", "pY[i]"), put("k", "pKind[i]"), IfElse(cmp("k", "==", 1), [put("tmpU", CRATE), run("Take something away"), run("Loot")], choose("k", [(11 + k, free(k, c)) for k, c in enumerate(COMPANIONS)]))],
                    If(cmp("toastN", "==", 0), toast("\x1eThe guards are still here")))])),
+        trig("Cages stay", cmp("t % 8", "==", 3), [[goto(L_STEP, p["x"], p["y"], 400), goto(L_POINT, p["x"], p["y"]), act("moveunit", count=1, unit=CAGE, player="P7", from_=L_STEP, to=L_POINT)] for p in world["pois"] if p["kind"] >= 11],
+             comment="A cage has no weapon, so the game makes it run when it is shot: it goes back to its place."),
         trig("Supply drop", [cmp("crateOn", "==", 1), ALIVE, near("crateX", "crateY", 60)], put("crateOn", 0), put("x", "crateX"), put("y", "crateY"), put("tmpU", CRATE), run("Take something away"), run("Loot")),
         trig("Gates", [ALIVE, STARTED, cmp("t % 6", "==", 5)], put("j", 99), [If(near(x, y + 20, 100), put("j", i)) for i, (x, y) in enumerate(world["gates"])], If(cmp("j", "!=", "gateAt"), [put("gateAt", "j"), put("dirty", 1), If(cmp("menu", "==", 6), put("menu", 0))]),
              [If([cmp("gWake[%d]" % i, "==", 0), near(x, y, 720)], [lst("gWake", i, 1), put("x", x), put("y", y + 90), run("Guards")]) for i, (x, y) in enumerate(world["gates"]) if i]),

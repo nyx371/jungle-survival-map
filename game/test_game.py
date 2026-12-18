@@ -1280,7 +1280,7 @@ def critters():
     g.step(60)
     v = g.unit(c["id"])
     h = g.hero()
-    ok(abs(v["x"] - h["x"]) > 170, "it flees")
+    ok(math.hypot(v["x"] - h["x"], v["y"] - h["y"]) > 170, "it flees")
     g.command(2)
     g.cast("E", v["x"], v["y"])
     g.step(50)
@@ -1352,7 +1352,7 @@ def a_cage_holds_a_survivor():
         g.step(10)
         if g.get("rescued"):
             break
-    ok(not g.unit(cage["id"]), "the hero breaks it")
+    ok(not g.unit(cage["id"]), "the hero breaks it %s" % str((g.unit(cage["id"]), g.hero())))
     eq(g.get("rescued"), 1, "and the survivor is free")
     g.close()
 

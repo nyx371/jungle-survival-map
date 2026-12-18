@@ -248,7 +248,7 @@ def dat(project):
     fields("units", CAGE, {"Special Ability Flags": 1 << 2, "Hit Points": CAGE_HP, "Shield Enable": 0, "Armor": 0, "Elevation Level": 5, "Unit Size Left": 8, "Unit Size Up": 8, "Unit Size Right": 8, "Unit Size Down": 8,
                            "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Ground Weapon": 130, "Max Ground Hits": 0, "Air Weapon": 130, "Max Air Hits": 0,
                            "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0})
-    # (speed 0 freezes the game when something pushes it)
+    # (it runs when shot, whatever flingy.dat says: the trigger "Cages stay" brings it back)
     fields("sprites", CAGE_SPRITE, {"Image File": CAGE_IMAGE})
     # Its own script (60) has no walk: when the Zerg's AI tells it to move, the game hangs. 135 loops the same three frames and has every animation a unit that walks asks for.
     fields("images", CAGE_IMAGE, {"Iscript ID": 135, "Use Full Iscript": 1})
