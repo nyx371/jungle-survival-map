@@ -91,7 +91,9 @@ def definitions(world):
         act("prop.flingy", flingy=74, prop="topSpeed", mod="SetTo", value="tmp"), If(ALIVE, setup("hero", "topSpeed", "tmp")),
     ], comment="Writes the weapon's damage, cooldown and range, the abilities' damage and the hero's speed, from all that changes them now.")
 
-    T("Set the sight", [], put("tmp", 11), If(IN_NIGHT, put("tmp", 8)), If(cmp("dark", "==", 1), put("tmp", 5)), inc("tmp", "2 * %s" % aug("vision")), If(cmp("tmp", ">", 11), put("tmp", 11)), act("prop.unittype", type=GHOST, prop="sightRange", mod="SetTo", value="tmp"))
+    T("Set the sight", [], put("tmp", 11), If(IN_NIGHT, put("tmp", 7)), If(cmp("dark", "==", 1), put("tmp", 4)), inc("tmp", "2 * %s" % aug("vision")), If(cmp("tmp", ">", 11), put("tmp", 11)),
+      If(cmp("tmp", "!=", "sightN"), [put("sightN", "tmp"), act("prop.unittype", type=GHOST, prop="sightRange", mod="SetTo", value="tmp")]),
+      comment="11 by day, 7 at night in a light, 4 in the dark; the Vision upgrade gives 2 more.")
 
     T("Apply the hero", [], [
         put("beaconMax", "%d + 250 * fed" % BEACON_HP), act("prop.unittype", type=BEACON, prop="maxHp", mod="SetTo", value="beaconMax"),

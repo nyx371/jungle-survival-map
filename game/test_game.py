@@ -1177,12 +1177,18 @@ def the_day_goes_round():
 @test
 def light_and_dark():
     g = Play()
+    sight = lambda: g("eud_read", addr=0x663238)["value"] >> 8 & 255       # units.dat: the sight range of unit type 1, the Ghost
+    g.step(12)
+    eq(sight(), 11, "by day the hero sees far")
     g.phase(2)
+    g.step(12)
     eq(g.get("dark"), 0, "light at the Beacon")
+    eq(sight(), 7, "at night less, also in a light")
     g.jump(W["nodes"][0] % 256 * 32, W["nodes"][0] // 256 * 32)
     x, y = g.hero()["x"], g.hero()["y"]
     g.step(16)
     eq(g.get("dark"), 1, "dark in the jungle")
+    eq(sight(), 4, "and in the dark hardly anything")
     g.step(240)
     ok(g.get("dread") > 300, "the dark fills the hero")
     ok(g.get("bright") < 18, "the screen is dark")

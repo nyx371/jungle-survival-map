@@ -1215,6 +1215,14 @@
         },
         {
          "kind": "variable",
+         "name": "sightN",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The sight of the hero now, in tiles"
+        },
+        {
+         "kind": "variable",
          "name": "dark",
          "type": "number",
          "size": 8,
@@ -3539,7 +3547,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "8",
+             "value": "7",
              "var": "tmp"
             }
            }
@@ -3564,7 +3572,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "5",
+             "value": "4",
              "var": "tmp"
             }
            }
@@ -3605,15 +3613,41 @@
          ]
         },
         {
-         "type": "act.prop.unittype",
-         "args": {
-          "type": "1",
-          "prop": "sightRange",
-          "mod": "SetTo",
-          "value": "tmp"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "!=",
+             "b": "sightN"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "tmp",
+             "var": "sightN"
+            }
+           },
+           {
+            "type": "act.prop.unittype",
+            "args": {
+             "type": "1",
+             "prop": "sightRange",
+             "mod": "SetTo",
+             "value": "tmp"
+            }
+           }
+          ]
+         ]
         }
-       ]
+       ],
+       "comment": "11 by day, 7 at night in a light, 4 in the dark; the Vision upgrade gives 2 more."
       },
       {
        "kind": "trigger",
@@ -48823,15 +48857,15 @@
              "value": "tmp",
              "var": "dark"
             }
-           },
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Set the sight"
-            }
            }
           ]
          ]
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Set the sight"
+         }
         },
         {
          "type": "act.if",

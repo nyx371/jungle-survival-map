@@ -76,7 +76,7 @@ def day_and_night(world):
              If([cmp("night", "==", 1), cmp("phase", "==", 0), cmp("quest", "<", LESSONS), cmp("phT", "==", 45 * SEC), cmp("clock", "<", 360 * SEC)], inc("phT")),
              If(cmp("phT", "==", 0), IfElse(cmp("phase", "==", 0), dusk, IfElse(cmp("phase", "==", 1), nightfall, IfElse(cmp("phase", "==", 2), IfElse(cmp("night", ">=", NIGHTS), IfElse([cmp("bossK", "!=", 0), BALIVE], [put("phT", 48), If(cmp("held", "==", 0), [put("held", 1), story("\x06THE SUN DOES NOT RISE WHILE I STAND HERE.", "boss")])], put("over", 1)), dawn), morning))))),
         trig("Light", cmp("t % 8", "==", 2), put("lit", 0), If([cmp("beaconUp", "==", 1), near(*cam, 430)], put("lit", 1)), Each(LAMP, "P6", If(unear(THE, "hx", "hy", 240), put("lit", 1))), [If([cmp("gOn[%d]" % i, "==", 1), near(x, y, 230)], put("lit", 1)) for i, (x, y) in enumerate(world["gates"])],
-             put("tmp", 0), If([IN_NIGHT, cmp("lit", "==", 0)], put("tmp", 1)), If(cmp("tmp", "!=", "dark"), [put("dark", "tmp"), run("Set the sight")]),
+             put("tmp", 0), If([IN_NIGHT, cmp("lit", "==", 0)], put("tmp", 1)), If(cmp("tmp", "!=", "dark"), put("dark", "tmp")), run("Set the sight"),
              IfElse([cmp("dark", "==", 1), ALIVE], [inc("dread", "16 - 4 * %s" % aug("vision")), If(cmp("dread", ">", 1000), put("dread", 1000))], IfElse(cmp("dread", ">", 60), dec("dread", 60), put("dread", 0))),
              If([cmp("dread", ">=", 1000), ALIVE, cmp("t % 24", "==", 2)], [put("amt", "hMax / 25"), harm("amt")]), If([cmp("dread", ">", 550), ALIVE, cmp("t % 72", "==", 2)], snd("heartbeat")),
              comment="The Beacon, light pylons and gates make light. Outside it, at night, the dark fills the hero and then hurts."),
