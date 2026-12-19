@@ -71,7 +71,7 @@ def lab(world):
     ])
 
 
-TEST_GLYPHS = {"\u25a0": "#", "\u25cf": "o", "\u25cb": ".", "\u25c6": "+", "\u25c7": "-"}
+TEST_GLYPHS = {"\u25a0": "#", "\u25a1": "=", "\u25cf": "o", "\u25cb": ".", "\u25c6": "+", "\u25c7": "-"}
 
 
 def build(world, path, test=False, lab_=False):
