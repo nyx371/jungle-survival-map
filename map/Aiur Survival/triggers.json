@@ -4651,7 +4651,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "1600 + 250 * fed",
+          "value": "1600 + 150 * fed",
           "var": "beaconMax"
          }
         },

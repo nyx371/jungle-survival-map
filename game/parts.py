@@ -96,7 +96,7 @@ def definitions(world):
       comment="11 by day, 7 at night in a light, 4 in the dark; the Vision upgrade gives 2 more.")
 
     T("Apply the hero", [], [
-        put("beaconMax", "%d + 250 * fed" % BEACON_HP), act("prop.unittype", type=BEACON, prop="maxHp", mod="SetTo", value="beaconMax"),
+        put("beaconMax", "%d + 150 * fed" % BEACON_HP), act("prop.unittype", type=BEACON, prop="maxHp", mod="SetTo", value="beaconMax"),
         put("tmp2", "hMax"), put("hMax", "%d + 30 * %s + 6 * (night - 1)" % (HERO_HP, aug("vita"))), If(cmp(aug("glass"), "==", 1), put("hMax", "hMax * 2 / 3")), act("prop.unittype", type=GHOST, prop="maxHp", mod="SetTo", value="hMax"), If([ALIVE, cmp("hMax", ">", "tmp2")], setup("hero", "hp", "hMax - tmp2", mod="Add")),
         put("sMax", "20 * %s" % aug("plate")), If(cmp("sMax", ">", 0), act("prop.unittype", type=GHOST, prop="hasShield", mod="SetTo", value=1), act("prop.unittype", type=GHOST, prop="maxShield", mod="SetTo", value="sMax")),
         act("prop.unittype", type=GHOST, prop="armor", mod="SetTo", value=aug("plate")),
