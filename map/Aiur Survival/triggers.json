@@ -692,6 +692,14 @@
          "size": 8,
          "initial": "0",
          "comment": "Shots in a row at the same target"
+        },
+        {
+         "kind": "variable",
+         "name": "cycT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames since the weapon changed to its twin or back"
         }
        ]
       },
@@ -3142,6 +3150,13 @@
         {
          "kind": "variable",
          "name": "cMul",
+         "type": "array",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "cCycle",
          "type": "array",
          "size": 8,
          "initial": "0"
@@ -16038,7 +16053,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Riot Incinerator\u0004: Burns a crowd at close range. Kills give energy back. Q: Ignite."
+             "text": "\u0007Riot Incinerator\u0004: Burns a crowd up close; every 4th blast is twice as big. Kills give energy. Q: Ignite."
             }
            },
            {
@@ -16074,8 +16089,89 @@
             "type": "act.settbl",
             "args": {
              "string": "598",
-             "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
+             "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd up close; every 4th blast is twice as big. Kills give energy.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "241"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "323"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "3"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "48"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "80"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "112"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "172"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "2"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "3"
             }
            }
           ]
@@ -16160,7 +16256,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Corrosive Sprayer\u0004: The target corrodes for 3 seconds, and that heals you. Q: Residue."
+             "text": "\u0007Corrosive Sprayer\u0004: Every 4th shot splashes. The target corrodes, and that heals you. Q: Residue."
             }
            },
            {
@@ -16196,8 +16292,89 @@
             "type": "act.settbl",
             "args": {
              "string": "600",
-             "text": "\u0001\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
+             "text": "\u0001\u0001Use the Corrosive Sprayer\nEvery 4th shot splashes. The target corrodes, and that heals you.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "256"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "347"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "4"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "16"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "28"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "44"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "171"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "2"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "3"
             }
            }
           ]
@@ -16363,7 +16540,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Demolition Launcher\u0004: Its shots explode. Kills can drop minerals. Q: Delayed Warhead."
+             "text": "\u0007Demolition Launcher\u0004: Shells and napalm by turns, 4 seconds each. Kills can drop minerals. Q: Delayed Warhead."
             }
            },
            {
@@ -16399,8 +16576,98 @@
             "type": "act.settbl",
             "args": {
              "string": "602",
-             "text": "\u0001\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
+             "text": "\u0001\u0001Use the Demolition Launcher\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "258"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "337"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "3"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "24"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "36"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "52"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "157"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "3"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "removeAfter",
+             "mod": "SetTo",
+             "value": "40"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "3"
             }
            }
           ]
@@ -16424,7 +16691,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Twin-Spike Driver\u0004: It goes through small groups. Hits make you faster. Q: Paired Round."
+             "text": "\u0007Twin-Spike Driver\u0004: Every 3rd shot is a laser: double damage. Hits make you faster. Q: Paired Round."
             }
            },
            {
@@ -16460,8 +16727,89 @@
             "type": "act.settbl",
             "args": {
              "string": "603",
-             "text": "\u0001\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
+             "text": "\u0001\u0001Use the Twin-Spike Driver\nEvery 3rd shot is a laser: double damage. Hits make you faster.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "288"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "332"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "4"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "148"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "1"
             }
            }
           ]
@@ -16485,7 +16833,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Lockdown Snare Gun\u0004: Hits slow the target, and slow targets take more damage. Q: Stasis Net."
+             "text": "\u0007Lockdown Snare Gun\u0004: Hits slow the target; every 3rd slows all near it. Slow ones take more damage. Q: Stasis Net."
             }
            },
            {
@@ -16521,8 +16869,89 @@
             "type": "act.settbl",
             "args": {
              "string": "604",
-             "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
+             "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "293"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "354"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "3"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "20"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "32"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "48"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "159"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "1"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "3"
             }
            }
           ]
@@ -16542,6 +16971,14 @@
           "mod": "SetTo",
           "value": "0",
           "var": "spin"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "cycT"
          }
         },
         {
@@ -17335,7 +17772,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "598",
-                   "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd at close range. Kills give energy back.",
+                   "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd up close; every 4th blast is twice as big. Kills give energy.",
                    "lang": "any"
                   }
                  }
@@ -17457,7 +17894,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "600",
-                   "text": "\u0001\u0001Use the Corrosive Sprayer\nThe target corrodes for 3 seconds, and that heals you.",
+                   "text": "\u0001\u0001Use the Corrosive Sprayer\nEvery 4th shot splashes. The target corrodes, and that heals you.",
                    "lang": "any"
                   }
                  }
@@ -17579,7 +18016,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "602",
-                   "text": "\u0001\u0001Use the Demolition Launcher\nIts shots explode. Kills can drop minerals.",
+                   "text": "\u0001\u0001Use the Demolition Launcher\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
                    "lang": "any"
                   }
                  }
@@ -17640,7 +18077,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "603",
-                   "text": "\u0001\u0001Use the Twin-Spike Driver\nIt goes through small groups. Hits make you faster.",
+                   "text": "\u0001\u0001Use the Twin-Spike Driver\nEvery 3rd shot is a laser: double damage. Hits make you faster.",
                    "lang": "any"
                   }
                  }
@@ -17701,7 +18138,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "604",
-                   "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target, and slow targets take more damage.",
+                   "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
                    "lang": "any"
                   }
                  }
@@ -33207,6 +33644,15 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cCycle",
+          "index": "0",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "1",
           "mod": "SetTo",
@@ -33255,7 +33701,7 @@
           "list": "cEvery",
           "index": "1",
           "mod": "SetTo",
-          "value": "0"
+          "value": "4"
          }
         },
         {
@@ -33264,7 +33710,16 @@
           "list": "cMul",
           "index": "1",
           "mod": "SetTo",
-          "value": "100"
+          "value": "200"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cCycle",
+          "index": "1",
+          "mod": "SetTo",
+          "value": "0"
          }
         },
         {
@@ -33333,6 +33788,15 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cCycle",
+          "index": "2",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "3",
           "mod": "SetTo",
@@ -33381,7 +33845,7 @@
           "list": "cEvery",
           "index": "3",
           "mod": "SetTo",
-          "value": "0"
+          "value": "4"
          }
         },
         {
@@ -33390,7 +33854,16 @@
           "list": "cMul",
           "index": "3",
           "mod": "SetTo",
-          "value": "100"
+          "value": "200"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cCycle",
+          "index": "3",
+          "mod": "SetTo",
+          "value": "0"
          }
         },
         {
@@ -33459,6 +33932,15 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cCycle",
+          "index": "4",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "5",
           "mod": "SetTo",
@@ -33516,7 +33998,16 @@
           "list": "cMul",
           "index": "5",
           "mod": "SetTo",
-          "value": "100"
+          "value": "45"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cCycle",
+          "index": "5",
+          "mod": "SetTo",
+          "value": "96"
          }
         },
         {
@@ -33570,7 +34061,7 @@
           "list": "cEvery",
           "index": "6",
           "mod": "SetTo",
-          "value": "0"
+          "value": "3"
          }
         },
         {
@@ -33579,7 +34070,16 @@
           "list": "cMul",
           "index": "6",
           "mod": "SetTo",
-          "value": "100"
+          "value": "200"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cCycle",
+          "index": "6",
+          "mod": "SetTo",
+          "value": "0"
          }
         },
         {
@@ -33633,7 +34133,7 @@
           "list": "cEvery",
           "index": "7",
           "mod": "SetTo",
-          "value": "0"
+          "value": "3"
          }
         },
         {
@@ -33642,7 +34142,16 @@
           "list": "cMul",
           "index": "7",
           "mod": "SetTo",
-          "value": "100"
+          "value": "175"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cCycle",
+          "index": "7",
+          "mod": "SetTo",
+          "value": "0"
          }
         }
        ]
@@ -66451,7 +66960,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u00172\u0004 Riot Incinerator: Burns a crowd at close range. Kills give energy back.",
+             "text": "\u00172\u0004 Riot Incinerator: Burns a crowd up close; every 4th blast is twice as big. Kills give energy.",
              "where": "line6",
              "to": "P1"
             }
@@ -77674,6 +78183,283 @@
               {
                "type": "cond.compare",
                "args": {
+                "a": "c",
+                "cmp": "==",
+                "b": "7"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "armed",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "aim"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posX"
+                 }
+                },
+                "var": "ox"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posY"
+                 }
+                },
+                "var": "oy"
+               }
+              },
+              {
+               "type": "act.foreachunit",
+               "args": {
+                "unit": "229",
+                "player": "P7"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "unitType"
+                    }
+                   },
+                   "var": "uT"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rowOf[uT]",
+                      "cmp": "!=",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posX"
+                         }
+                        },
+                        "b": "ox"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "56"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posY"
+                         }
+                        },
+                        "b": "oy"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "56"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "ensnareTimer",
+                         "cmp": "<",
+                         "value": "10"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "ensnareTimer",
+                         "mod": "SetTo",
+                         "value": "12"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.foreachunit",
+               "args": {
+                "unit": "229",
+                "player": "P8"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "unitType"
+                    }
+                   },
+                   "var": "uT"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rowOf[uT]",
+                      "cmp": "!=",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posX"
+                         }
+                        },
+                        "b": "ox"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "56"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posY"
+                         }
+                        },
+                        "b": "oy"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "56"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "ensnareTimer",
+                         "cmp": "<",
+                         "value": "10"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "ensnareTimer",
+                         "mod": "SetTo",
+                         "value": "12"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
                 "a": "aug[11]",
                 "cmp": ">",
                 "b": "0"
@@ -77919,14 +78705,6 @@
             }
            },
            {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "0",
-             "var": "armed"
-            }
-           },
-           {
             "type": "act.ifthen",
             "lists": [
              [
@@ -77937,14 +78715,6 @@
                 "cmp": ">",
                 "b": "0"
                }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "(shots + 1) % cEvery[c]",
-                "cmp": "==",
-                "b": "0"
-               }
               }
              ],
              [
@@ -77952,9 +78722,34 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "1",
+                "value": "0",
                 "var": "armed"
                }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "(shots + 1) % cEvery[c]",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "armed"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -78167,6 +78962,91 @@
         }
        ],
        "comment": "The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target, and then the next shot is set: the special shot of the weapon, or faster."
+      },
+      {
+       "kind": "trigger",
+       "name": "Ammo cycle",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "cCycle[c]",
+          "cmp": ">",
+          "b": "0"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "cycT"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "cycT",
+             "cmp": ">=",
+             "b": "cCycle[c]"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "cycT"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1 - armed",
+             "var": "armed"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Apply the weapon"
+            }
+           },
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Misc\\Button.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A weapon with a cycle changes to its twin and back by turns."
       },
       {
        "kind": "trigger",

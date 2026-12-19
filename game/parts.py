@@ -258,13 +258,13 @@ def definitions(world):
 
     def twin(i, w):
         """The special shot of the weapon: the twin entry gets its name, icon and kind of damage, and the fields of the shot."""
-        if not w.get("every"):
+        if not w.get("every") and not w.get("cycle"):
             return []
         row = dict(dict(label=WEAPON_LABEL[i], icon=w["icon"], damageType=w["look"].get("Weapon Type", 3), splashInnerRadius=0, splashMiddleRadius=0, splashOuterRadius=0), **w["shot"])
         return [act("prop.weapon", weapon=TWIN_WEAPON, prop=k, mod="SetTo", value=v) for k, v in row.items()]
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
-    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
+    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
     T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), put("es", "10 + 4 * night"), run("Earn essence"), rnd("roll", 1, 100), put("near1", 0),
@@ -330,7 +330,7 @@ def definitions(world):
 def start(world):
     boss_lists = (("kU", "u"), ("kW", "w"), ("kSp", "sp"), ("kSpCd", "sp_cd"), ("kSpLen", "sp_len"), ("kAddCd", "add_cd"), ("kAddN", "add_n"), ("kAddU", "add_u"), ("kDash", "dash"), ("kHunts", "hunts"), ("kDive", "dive"))
     tables = [
-        trig("Weapon table", [], [[lst("cId", i, w["id"]), lst("cBase", i, w["base"]), lst("cCd", i, w["cd"]), lst("cRng", i, w["rng"]), lst("cSpl", i, w["look"].get("Outer Splash Range", 0)), lst("cEvery", i, w.get("every", 0)), lst("cMul", i, w.get("mul", 100))] for i, w in enumerate(WEAPONS)]),
+        trig("Weapon table", [], [[lst("cId", i, w["id"]), lst("cBase", i, w["base"]), lst("cCd", i, w["cd"]), lst("cRng", i, w["rng"]), lst("cSpl", i, w["look"].get("Outer Splash Range", 0)), lst("cEvery", i, w.get("every", 0)), lst("cMul", i, w.get("mul", 100)), lst("cCycle", i, w.get("cycle", 0) * SEC)] for i, w in enumerate(WEAPONS)]),
         trig("Upgrade table", [], [lst("augMax", i, a[3]) for i, a in enumerate(AUGMENTS)]),
         trig("Enemy table", [], [[lst("eType", i, e["u"]), lst("eHp", i, e["hp"]), lst("eDmg", i, e["dmg"]), lst("eW", i, e["w"]), lst("eEs", i, e["es"]), lst("eAr", i, e["ar"]), lst("eKind", i, e["kind"]), lst("eFly", i, e.get("fly", 0)), lst("rowOf", e["u"], i)] for i, e in enumerate(ROWS) if e],
              [lst("eliteOf", k, u) for k, u in ELITE_OF.items()], [lst("heavy", u, 1) for u in HEAVY], [lst("pool", i * 10 + j, u) for i, row in enumerate(POOLS) for j, u in enumerate(row)]),

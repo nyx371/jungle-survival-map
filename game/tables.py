@@ -10,27 +10,32 @@ WEAPONS = [
          says="Long range. Every 5th shot is a heavy bolt: double damage.", special="Charged Shot", every=5, mul=200, shot={"flingy": 158, "behavior": 0, "explosionType": 1}),
     dict(key="riot", name="Riot Incinerator", m=100, e=45, id=119, like=25, base=132, cd=14, rng=96, icon=323,
          look={"Weapon Type": 3, "Weapon Behavior": 2, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56},
-         says="Burns a crowd at close range. Kills give energy back.", special="Ignite"),
+         says="Burns a crowd up close; every 4th blast is twice as big. Kills give energy.", special="Ignite", every=4, mul=200,
+         shot={"flingy": 172, "behavior": 2, "explosionType": 3, "splashInnerRadius": 48, "splashMiddleRadius": 80, "splashOuterRadius": 112}),
     dict(key="arc", name="Arc Autocannon", m=135, e=55, id=120, like=48, base=170, cd=20, rng=176, icon=345, look={},
          says="Spins up on one target, up to twice as fast. Its shots jump.", special="Chain Bolt"),
     dict(key="acid", name="Corrosive Sprayer", m=110, e=60, id=118, like=38, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4},
-         says="The target corrodes for 3 seconds, and that heals you.", special="Residue"),
+         says="Every 4th shot splashes. The target corrodes, and that heals you.", special="Residue", every=4, mul=200,
+         shot={"flingy": 171, "behavior": 2, "explosionType": 3, "splashInnerRadius": 16, "splashMiddleRadius": 28, "splashOuterRadius": 44}),
     dict(key="storm", name="Storm Rifle", m=95, e=40, id=117, like=0, base=116, cd=8, rng=176, icon=323, look={"Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
          says="Fast. Every 5th shot is a rocket that blows up a crowd.", special="Burst Fire", every=5, mul=300,
          shot={"flingy": 146, "behavior": 1, "explosionType": 3, "splashInnerRadius": 20, "splashMiddleRadius": 36, "splashOuterRadius": 56}),
     dict(key="demo", name="Demolition Launcher", m=160, e=80, id=124, like=29, base=300, cd=32, rng=205, icon=337,
          look={"Weapon Type": 3, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 20, "Medium Splash Range": 40, "Outer Splash Range": 60},
-         says="Its shots explode. Kills can drop minerals.", special="Delayed Warhead"),
+         says="Shells and napalm by turns, 4 seconds each. Kills can drop minerals.", special="Delayed Warhead", cycle=4, mul=45,
+         shot={"flingy": 157, "behavior": 3, "removeAfter": 40, "explosionType": 3, "splashInnerRadius": 24, "splashMiddleRadius": 36, "splashOuterRadius": 52}),
     dict(key="twin", name="Twin-Spike Driver", m=145, e=65, id=123, like=7, base=230, cd=24, rng=176, icon=332,
          look={"Weapon Type": 4, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
-         says="It goes through small groups. Hits make you faster.", special="Paired Round"),
+         says="Every 3rd shot is a laser: double damage. Hits make you faster.", special="Paired Round", every=3, mul=200,
+         shot={"flingy": 148, "behavior": 0, "explosionType": 1}),
     dict(key="snare", name="Lockdown Snare Gun", m=130, e=70, id=122, like=66, base=180, cd=20, rng=176, icon=354, look={"Weapon Type": 3, "Target Flags": 3},
-         says="Hits slow the target, and slow targets take more damage.", special="Stasis Net"),
+         says="Hits slow the target; every 3rd slows all near it. Slow ones take more damage.", special="Stasis Net", every=3, mul=175,
+         shot={"flingy": 159, "behavior": 1, "explosionType": 3, "splashInnerRadius": 20, "splashMiddleRadius": 32, "splashOuterRadius": 48}),
 ]
 START_WEAPONS = (4, 1, 0)
 WEAPON_LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
 # The special shot (every: each Nth shot, mul: its damage in percent, shot: the weapons.dat fields it changes) is a twin entry of the weapon in the hand,
-# with the same name and icon: the triggers point the hero at it for that one shot. A shot that flies keeps its own entry, so changing the twin back
+# with the same name and icon: the triggers point the hero at it for that one shot. cycle: seconds between the weapon and its twin, by turns, in place of every. A shot that flies keeps its own entry, so changing the twin back
 # does not change a shot on its way. SPIN: what each shot at the same target takes off the cooldown, in percent of the speed, and how many times.
 TWIN_WEAPON = 129
 SPIN, SPIN_MAX = 20, 5

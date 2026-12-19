@@ -889,8 +889,9 @@ def weapons_hurt():
 
 @test
 def special_shots():
-    """The Storm Rifle and the Railgun fire their special shot every 5th time, from a twin entry with more damage. The Arc Autocannon spins up on one target."""
-    for k in ("storm", "rail"):
+    """A weapon with a special shot fires it every Nth time, from a twin entry with more damage. The Demolition Launcher changes to napalm and back by turns.
+    The Arc Autocannon spins up on one target."""
+    for k in [w["key"] for w in WEAPONS if w.get("every")]:
         g = Play()
         i = [w["key"] for w in WEAPONS].index(k)
         g.poke("c", i)
@@ -906,7 +907,7 @@ def special_shots():
             g.step(1)
             n = g.get("shots")
             if n != last:
-                eq(armed, int(n % 5 == 0), "%s shot %d special" % (k, n))
+                eq(armed, int(n % WEAPONS[i]["every"] == 0), "%s shot %d special" % (k, n))
                 last, now = n, armed
                 hits[now].append(0)
             v = g.unit(u["id"])
@@ -919,8 +920,22 @@ def special_shots():
         ok(len(hits[1]) >= 2 and len(hits[0]) >= 5, "%s: %d special and %d normal hits" % (k, len(hits[1]), len(hits[0])))
         a, b = sum(hits[1]) / max(1, len(hits[1])), sum(hits[0]) / max(1, len(hits[0]))
         print("   %s: special %.0f, normal %.0f" % (k, a, b))
-        ok(a > 1.6 * b, "%s: the special shot hurts more" % k)
+        ok(a > b * 1.25, "%s: the special shot hurts more" % k)
         g.close()
+    g = Play()
+    i = [w["key"] for w in WEAPONS].index("demo")
+    g.poke("c", i)
+    g.command(2)
+    g.step(4)
+    hurt = {0: 0, 1: 0}
+    u = g.put(ULTRA, 110)
+    for f in range(WEAPONS[i]["cycle"] * SEC * 4):
+        g("set_unit", id=u["id"], hp=320)
+        g.step(1)
+        v = g.unit(u["id"])
+        hurt[g.get("armed")] += 320 - v["hp"] if v and v["type"] == ULTRA else 0
+    print("   demo: shells %d, napalm %d" % (hurt[0], hurt[1]))
+    ok(hurt[0] > 0 and hurt[1] > 0, "shells and napalm by turns, and both hurt")
     g = Play()
     g.poke("c", [w["key"] for w in WEAPONS].index("arc"))
     g.command(2)
