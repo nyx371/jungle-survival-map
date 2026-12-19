@@ -609,7 +609,7 @@ def a_pack_that_misses_hunts_on():
     g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
     g.step(4)
     e = g.put(LING, 300, 0)
-    g.step(60)
+    g.step(90)              # the hunt starts on the pack's own beat, up to half a second late
     ok(not g.unit(e["id"]) or math.dist((g.unit(e["id"])["x"], g.unit(e["id"])["y"]), (g.hero()["x"], g.hero()["y"])) < 200, "it comes")
     g.close()
 
@@ -879,6 +879,7 @@ def weapons_hurt():
                 g.step(10)
                 g.command(2)
             v = g.unit(u["id"])
+            v = v if v and v["type"] == t else None         # dead, and its id taken by another unit
             ok(v is None or v["hp"] < u["hp"], "%s does not hurt unit %d" % (w["name"], t))
             print("   %-22s on unit %-3d %.0f damage a second" % (w["name"], t, (u["hp"] - (v["hp"] if v else 0)) / 6))
             if v:
@@ -1081,7 +1082,26 @@ def beacon_on_the_minimap():
     b = g.of(5, BEACON)[0]
     g("set_unit", id=b["id"], hp=b["hp"] * 45 // 100)
     g.step(20)
-    eq(len(bar()), 5, "less than half")
+    eq(len(bar()), (rules.BAR_N * 45 + 99) // 100, "less than half")
+    ok(len(g.of(3, rules.BARU)) >= 1, "the day bar at the top")
+    g.close()
+
+
+@test
+def the_alarm():
+    """When the Beacon is hit away from the screen, a hidden flyer of Player 4 shoots the hidden one of Player 1 at the wreck, once, so the game warns as it does."""
+    g = Play()
+    g.jump(W["camp"][0] - 900, W["camp"][1]); g("view", x=W["camp"][0] - 900, y=W["camp"][1], center=True); g.step(30)
+    eq(len(g.of(0, rules.ALARM)), 1, "the flyer at the wreck")
+    s = g.of(3, rules.STRIKER)
+    eq(len(s), 1, "the one that shoots")
+    b = g.of(5, BEACON)[0]
+    g("set_unit", id=b["id"], hp=b["hp"] - 200)
+    g.step(2)
+    eq(g.of(3, rules.STRIKER)[0]["order"], 10, "it shoots")
+    g.step(20)
+    ok(g.of(3, rules.STRIKER)[0]["order"] != 10, "once: it was hit, and the shooting stops")
+    eq(g.of(0, rules.ALARM)[0]["hp"], 10000, "the flyer is whole again")
     g.close()
 
 
@@ -1308,7 +1328,7 @@ def wrath_of_aiur():
     g.button("V")
     g.step(6)
     eq([u for u in g.units(6) if u["type"] == LING and math.hypot(u["x"] - h["x"], u["y"] - h["y"]) < 300], [], "they burn")
-    eq(g.get("wrath") < 5, True, "it starts again")
+    eq(g.get("wrath") <= 6, True, "it starts again: emptied, then a point for each of the six")
     g.step(200)
     g.close()
 

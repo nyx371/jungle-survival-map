@@ -9,7 +9,7 @@ from tables import *
 SEC = 24
 DAY, DUSK, DAWN = 92 * SEC, 6 * SEC, 5 * SEC
 SIZE = 6144                                 # the map in pixels
-GHOST, CRITTER, BEACON, GATE, CRATE, DROP, WEB, CONTACT = 1, 90, 200, 189, 217, 218, 105, 61
+GHOST, CRITTER, BEACON, GATE, CRATE, DROP, WEB, CONTACT = 1, 90, 126, 189, 217, 218, 105, 61     # the Beacon: the crashed Norad II, with the rescue transmitter inside
 L_HERO, L_POINT, L_SPAWN, L_BEACON, L_AREA, L_STEP, L_NEAR = range(1, 8)
 LOCATIONS = [("Hero", 64, 64), ("Point", 32, 32), ("Spawn", 160, 160), ("Beacon", 160, 160), ("Area", 640, 576), ("Step", 32, 32), ("Near", 960, 768)]
 HERO_HP = 120
@@ -38,10 +38,17 @@ NODE_SPRITE = 292                           # the sprite of the first kind of no
 BEACON_HP = 1600
 BLASTS = 8              # most explosions of Overflow in one cycle
 STAY, AT_BEACON, AT_HERO = 0, 1, 2          # what a pack goes for
-# The Beacon on the minimap: a row of flyers (Artanis's place) at the bottom edge, behind the console, for Player 5, who shares its sight.
-# How many there are is the Beacon's health; Player 5's minimap color says how bad it is (palette: green, yellow, red).
-BARU, BAR_N, BAR_W, BAR_H, BAR_PITCH = 88, 10, 144, 96, 192
+# Two bars on the minimap, of flyers (Artanis's place, drawn as nothing: the Map Revealer's graphics) along the edges of the map:
+# the Beacon's health at the bottom for Player 5 (green, yellow, red), the time of day at the top for Player 4 (its color by the phase).
+# Each shares its sight, and the minimap draws each flyer as big as its placement box. A player's minimap color is one byte at 0x581DD6 + player.
+BARU, BAR_N, BAR_W, BAR_H = 88, 48, 128, 96          # a flyer is a dot of 2 pixels on the minimap, whatever its box: 48 of them make a line
 BAR_COLORS = (117, 135, 111)
+DAY_COLORS = (135, 185, 165, 159)           # day, sunset, night, dawn
+INVISIBLE = 139                             # the Map Revealer's flingy
+# The alarm: the game itself pings the minimap red, flashes the dot and says that the base is under attack when another player's weapon hits
+# a unit of the player that is off the screen. So when the Beacon is hit, a flyer of Player 4 (no foe: the horde counts Player 7) in the corner behind the console shoots
+# a flyer of Player 1 (a Vulture's place) that sits low, under the Beacon's picture, once. Something hidden cannot be a target.
+ALARM, STRIKER = 2, 70           # a Vulture's place, and a Scout's that fires the marine's rifle, which hits at once
 TIER_COLORS = (34, 5, 4, 0)                 # player colors of the tiers: black, brown, orange, red (Players 2 to 5 lend theirs)
 
 # All the enemy rows in one table: normal units, elites, bosses, the nest. Row 0 is empty.
@@ -148,6 +155,19 @@ def show_hero(where, hint=True):
                   [act("ping", where=where, to="P1"), toast("\x07" + "Your Ghost is at the mark on the map. Press 1 twice to look")] if hint else None)
 
 
+def minimap_color(p, c):
+    """Player p's (1 to 12) color on the minimap, a palette index: one byte of the dword at 0x581DD4 + p rounded down to 4."""
+    a = 0x581DD6 + p - 1
+    return act("setmemoryx", mod="SetTo", n=c << 8 * (a % 4), addr="0x%X" % (a - a % 4), mask=0xFF << 8 * (a % 4))
+
+
+def edge_bar(name, player, y):
+    """seg of BAR_N flyers of a bar on the minimap, along a top or bottom edge of the map: those past seg go, the missing ones come."""
+    return [[If([cmp("seg", ">", i), Not(alive("%s%d" % (name, i)))], [goto(L_STEP, BAR_W // 2 + BAR_W * i, y), act("createunitvar", unit=BARU, where=L_STEP, player=player, var="%s%d" % (name, i)),
+                                                               If(alive("%s%d" % (name, i)), setup("%s%d" % (name, i), "statusFlags.Invincible", 1))]),
+              If([cmp("seg", "<=", i), alive("%s%d" % (name, i))], act("unitremove", unit="%s%d" % (name, i)))] for i in range(BAR_N)]
+
+
 def ping(x, y):
     return [goto(L_POINT, x, y), act("ping", where=L_POINT, to="P1")]
 
@@ -244,8 +264,8 @@ def variables(world):
                   ("strT", "Frames that E does nothing after a strike outside the green"), ("chain", "Clean strikes in a row"), ("strikes", ""),
                   ("hvP", "Where the O of the harvest bar is: 0 to BAR - 1"), ("hvD=1", "Its way: 1 or -1"), ("hvZ", "The first mark of the green"), ("hvN=6", "Marks of green"), ("gain", "Minerals of the last stroke"), ("gainT", "Frames that the status text shows them"), ("hvS", "What they were: 0 work, 1 a clean strike, 2 a miss, 3 a perfect one"), ("hvA", "Quarter places that the O has gone and not yet shown"), ("perfects", ""), ("finds", "")])
     num("Sightings", [("sgK", "What there is to see now: a row of SIGHTS, 0 none"), ("sgT", "Frames that it stays"), ("sgC=480", "Frames to the next one"), ("sgPX", "Where"), ("sgPY", ""), ("sgWas", "The last kind"), ("sgN", "Found"), ("sgI", "A step of it"), ("sgW", "Frames")])
-    num("Screen", [("toastN", ""), ("storyN", ""), ("newsN", "How long the next news stays"), ("nw0T", "Frames each row of the news log stays"), ("nw1T", ""), ("nw2T", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("task", "The goal of the day, a row of TASKS"), ("taskS", "0 none, 1 open, 2 done, 3 too late"), ("taskN", "How far it is"), ("taskB", "The counter when it began"), ("taskC", "The counter now"), ("taskD", "The day that it began"), ("taskM", "How far it is"), ("taskX", "Where it is, 0: nowhere"), ("taskY", ""), ("taskP", "Seconds to the next ping"), ("quietT", "Frames of the night without an enemy near the hero"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
-    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("bar%d" % i, "unit") for i in range(BAR_N)], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
+    num("Screen", [("toastN", ""), ("storyN", ""), ("newsN", "How long the next news stays"), ("phWas", "The phase when the day bar last looked"), ("phMax", "The length of that phase"), ("nw0T", "Frames each row of the news log stays"), ("nw1T", ""), ("nw2T", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("task", "The goal of the day, a row of TASKS"), ("taskS", "0 none, 1 open, 2 done, 3 too late"), ("taskN", "How far it is"), ("taskB", "The counter when it began"), ("taskC", "The counter now"), ("taskD", "The day that it began"), ("taskM", "How far it is"), ("taskX", "Where it is, 0: nowhere"), ("taskY", ""), ("taskP", "Seconds to the next ping"), ("quietT", "Frames of the night without an enemy near the hero"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
+    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("%s%d" % (b, i), "unit") for b in ("bar", "day") for i in range(BAR_N)] + [var("alarmU", "unit"), var("strikeU", "unit")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [
         arr("aug", len(AUGMENTS), "Stacks of each upgrade"), arr("augMax", len(AUGMENTS)), arr("syn", len(SYNERGIES), "1 when the synergy is open"),

@@ -119,6 +119,9 @@ def furnish(path, world):
     for p in range(1, 9):
         c, r, f = PLAYERS.get(p, ("inactive", "terran", 4))
         ops.append({"op": "set_player", "player": p, "controller": c, "race": r, "force": f, "color": COLORS[p - 1]})
+    # Null terrain (black) under the two bars of the minimap, the top two rows of tiles and the bottom two
+    for y0 in (0, TILES - 2):
+        ops.append({"op": "place_tiles", "tiles": [0, y0, TILES - 1, y0 + 1], "value": 0})
     for f, n in ((1, "Ghosts"), (2, "The Beacon"), (3, "Feral Zerg"), (4, "-")):
         ops.append({"op": "set_force", "force": f, "name": n, "allies": True, "allied_victory": True, "shared_vision": f != 4, "random_start": False})
     for p, (dx, dy) in {1: (0, 110), 6: (0, 0), 7: (64, 0), 8: (-64, 0)}.items():
@@ -133,7 +136,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {**{h["u"]: HERO_NAME for h in HEROES}, CRITTER: "Neural critter", BEACON: "The Beacon", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in STRUCTURES})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -142,10 +145,10 @@ def furnish(path, world):
     for u, n in names.items():
         ops.append({"op": "set_unit_settings", "unit": u, "name": n})
     ops.append({"op": "set_tech_settings", "tech": "Lockdown", "use_default": False, "available": False, "researched": False})
-    ops.append({"op": "set_scenario", "name": TITLE, "description": "Aiur, after the Overmind fell. Your dropship is down in the jungle, the Zerg are feral, and the Tal'darim watch from the dark. Keep the Beacon lit for ten nights. Mine, refine, hunt and build by day. Hold the light by night."})
+    ops.append({"op": "set_scenario", "name": TITLE, "description": "Aiur, after the Overmind fell. The Norad II is down in the jungle, the Zerg are feral, and the Tal'darim watch from the dark. Keep the rescue Beacon in its wreck lit for ten nights. Mine, refine, hunt and build by day. Hold the light by night."})
     ops.append({"op": "set_briefings", "briefings": [{"players": [1], "actions": [
         {"type": "objectives", "text": "Keep the Beacon lit for ten nights."},
-        {"type": "text", "text": "Aiur. The Overmind is dead, the Protoss are gone, and the Zerg they left behind are feral. Your dropship went down here with a squad of Ghosts. One Beacon still runs, and everything in the jungle can see it. Ten nights.", "time": 12000}]}]})
+        {"type": "text", "text": "Aiur. The Overmind is dead, the Protoss are gone, and the Zerg they left behind are feral. The Norad II went down here with a squad of Ghosts. The rescue Beacon in the wreck still runs, and everything in the jungle can see it. Ten nights.", "time": 12000}]}]})
     cli("apply", path, "-", "--label", "furnish", inp=json.dumps({"ops": ops}))
 
 
@@ -233,6 +236,7 @@ def dat(project):
     for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:
         fields("units", u, {"Hit Points": hp, "Shield Enable": 0})
         flags(u, 1 << 19)
+    field("units", BEACON, "Portrait", 65535)          # the wreck has no face
     flags(GATE, 1 << 19)
     flags(CONTACT, 1 << 22)
     flags(DRONE, 1 << 3)            # a worker takes rocks and packs with it, and the game stops when it dies with one
@@ -264,7 +268,10 @@ def dat(project):
         if anim:
             fields("images", image, {"Iscript ID": anim, "Use Full Iscript": 0})
     field("units", TENT, "Elevation Level", 12)
-    fields("units", BARU, {"StarEdit Placement Box Width": BAR_W, "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})         # over the hero it strikes
+    fields("units", BARU, {"Graphics": INVISIBLE, "StarEdit Placement Box Width": min(BAR_W, 255), "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
+    fields("units", ALARM, {"Special Ability Flags": 1 << 2, "Elevation Level": 1, "StarEdit Placement Box Width": 32, "StarEdit Placement Box Height": 32, "Sight Range": 2, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Hit Points": 10000})
+    fields("units", STRIKER, {"Air Weapon": 0, "Max Air Hits": 1, "Sight Range": 0, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
+    fields("weapons", 0, {"Damage Amount": 1, "Maximum Range": 2 * SIZE})         # over the hero it strikes
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:

@@ -233,7 +233,7 @@ QUIET = 10             # seconds of a night without an enemy near, then a pack c
 # Aiur, after the Overmind fell and the last warp gate closed behind the Protoss. The Zerg that stayed are feral. The Tal'darim of Aiur are Protoss
 # that stayed too: they live in the caverns, come up at night, trap Zerg and serve a Benefactor that they call the Xava'tor.
 STORY = [
-    "Dispatch: Your dropship went down on Aiur. No one else answers. Keep the Beacon lit for ten nights and we can reach you.",
+    "Dispatch: The Norad II went down on Aiur. Its Beacon still calls from the wreck. Keep it lit for ten nights and we can reach you.",
     "Dispatch: The Overmind is dead, and these Zerg are feral. But they still come to a light. Defend it.",
     "Dispatch: One contact on the scanner is not Zerg. Protoss, alone, at the edge of your camp. Do not go to it.",
     "Dispatch: Heavy tremors north of you. Something big is coming tonight. Build walls.",
