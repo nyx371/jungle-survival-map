@@ -1053,7 +1053,7 @@ def building():
         g.button("D")
         g.button(str(i))
         g.step(6)
-        eq(len(g.of(5, s[1])), before + (2 if s[0] == "mine" else 1), s[2])
+        eq(len(g.of(5, s[1])), before + 1, s[2])
         u = g.of(5, s[1])[0]
         eq(u["hp"], s[8], s[2] + " hit points")
         eq(g.purse(), (1000 - s[3], 1000 - s[4]), "paid for " + s[2])
@@ -1084,6 +1084,35 @@ def beacon_on_the_minimap():
     g.step(20)
     eq(len(bar()), (rules.BAR_N * 45 + 99) // 100, "less than half")
     ok(len(g.of(3, rules.BARU)) >= 1, "the day bar at the top")
+    g.close()
+
+
+@test
+def a_stun_mine():
+    """A stun mine burrows. An enemy that walks over it makes it pop up, and the enemies there stop in a maelstrom; it burrows again, and goes for five."""
+    g = Play()
+    g.jump_near(CAMP[0] + 900, CAMP[1] + 500)
+    g.step(10)
+    h = g.hero()
+    m = g.spawn(unit=rules.MINE, player=5, x=h["x"] - 250, y=h["y"])["ids"][0]
+    g.step(90)              # it waits 60 frames before it burrows
+    u = g.unit(m)
+    eq(u["flags"] & 0x10, 0x10, "burrowed")
+    ls = [g.spawn(unit=LING, player=6, x=u["x"], y=u["y"] - 150 - 30 * k)["ids"][0] for k in range(5)]
+    for l in ls:
+        g("order", id=l, x=u["x"], y=u["y"] + 300, order="move")
+    for _ in range(30):
+        g.step(4)
+        if g.get("stunN") > 0:
+            break
+    ok(g.get("stunN") >= 1, "they stop")
+    eq(g.get("mc"), 1, "one stun on it")
+    eq([v["kills"] for v in g.of(5, rules.MINE)], [1], "it is back, with the stun counted")
+    again = False
+    for _ in range(30):
+        g.step(4)
+        again = again or any(v["flags"] & 0x10 for v in g.of(5, rules.MINE))
+    ok(again, "it burrows again")
     g.close()
 
 

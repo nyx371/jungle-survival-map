@@ -89,7 +89,7 @@ AUGMENTS += [
     ("storm", "LEGEND Stormcaller", "a shell that just misses you strikes all near you with lightning", 1, 281),
     ("hound", "LEGEND Bloodhound", "Fury lasts twice as long, and a hit does not end it", 1, 285),
     ("engine", "LEGEND Orb Engine", "orbs come twice as often, and Overdrive lasts 14 seconds", 1, 249),
-    ("layer", "LEGEND Minelayer", "you leave a spider mine where a shell just missed you", 1, 260),
+    ("layer", "LEGEND Minelayer", "you leave a stun mine where a shell just missed you", 1, 260),
     ("glass", "LEGEND Glass Cannon", "+60% damage, but a third less health", 1, 311),
     ("mirror", "LEGEND Shell Mirror", "shells hurt the Zerg twice as much, in a larger ring", 1, 247),
     ("stand", "LEGEND Last Stand", "under half health: kills heal you, and you shoot 30% faster", 1, 383),
@@ -191,13 +191,15 @@ STRUCTURES = [
     ("wall", 109, "Barricade", 20, 0, 16, 282, "Stops the horde for a time", 450),
     ("regen", 172, "Regen Station", 70, 20, 3, 282, "Heals you and your companions near it, day and night", 220),
     ("turret", 124, "Sentry Turret", 80, 30, 8, 282, "Shoots ground and air", 240),
-    ("mine", 13, "Spider Mines (2)", 25, 0, 14, 260, "Two mines that jump at the enemy", 20),
+    ("mine", 13, "Plant Stun Mine", 25, 0, 14, 260, "Stuns each enemy that walks over it. After 5 stuns it blows up", 20),
     ("refinery", 123, "Refinery", 90, 0, 3, 282, "Makes gas out of minerals: go to one and refine", 420),
 ]
 LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
 REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
 TURRET_WEAPON = 96
+# A stun mine: a Spider Mine that stays where it is put. An enemy on the ground that walks over it stops for a while; the fifth one sets it off.
+MINE_R, MINE_STUNS, MINE_WEAPON = 30, 5, 6        # reach in pixels, stuns before it blows up, its weapon (the Spider Mine's, made a maelstrom)
 REPAIR = (40, 300)
 
 # --- Companions --------------------------------------------------------------------------------------------------

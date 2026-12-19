@@ -237,6 +237,10 @@ def dat(project):
         fields("units", u, {"Hit Points": hp, "Shield Enable": 0})
         flags(u, 1 << 19)
     field("units", BEACON, "Portrait", 65535)          # the wreck has no face
+    # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
+    # (the triggers put a new mine in its place, see "Stun mines")
+    fields("weapons", MINE_WEAPON, {"Damage Amount": 0, "Damage Bonus": 0, "Explosion Type": 22, "Graphics": 172, "Weapon Behavior": 4, "Target Flags": 1, "Minimum Range": 0, "Maximum Range": 2 * SIZE})
+    field("units", MINE, "Special Ability Flags", get("units", MINE)["Special Ability Flags"] | 1 << 29)
     flags(GATE, 1 << 19)
     flags(CONTACT, 1 << 22)
     flags(DRONE, 1 << 3)            # a worker takes rocks and packs with it, and the game stops when it dies with one
@@ -270,7 +274,7 @@ def dat(project):
     field("units", TENT, "Elevation Level", 12)
     fields("units", BARU, {"Graphics": INVISIBLE, "StarEdit Placement Box Width": min(BAR_W, 255), "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
     fields("units", ALARM, {"Special Ability Flags": 1 << 2, "Elevation Level": 1, "StarEdit Placement Box Width": 32, "StarEdit Placement Box Height": 32, "Sight Range": 2, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Hit Points": 10000})
-    fields("units", STRIKER, {"Air Weapon": 0, "Max Air Hits": 1, "Sight Range": 0, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
+    fields("units", STRIKER, {"Air Weapon": 0, "Max Air Hits": 1, "Ground Weapon": MINE_WEAPON, "Max Ground Hits": 1, "Sight Range": 0, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
     fields("weapons", 0, {"Damage Amount": 1, "Maximum Range": 2 * SIZE})         # over the hero it strikes
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])

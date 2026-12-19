@@ -303,7 +303,9 @@ def definitions(world):
     for k, u, name, m, e, most, icon, says, hp in STRUCTURES:
         shift = lambda v, n: "%s + %d" % (v, n) if n >= 0 else "%s - %d" % (v, -n)
         tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 72), (80, 0), (-80, 0), (0, -80), (80, 72), (-80, 72), (0, 150), (160, 0), (-160, 0), (0, -150), (160, 110), (-160, 110), (160, -110), (-160, -110))]
-        more = [goto(L_STEP, "hx", "hy + 40"), act("createunit", n=1, unit=u, where=L_STEP, player="P6")] if k == "mine" else None
+        if k == "mine":         # at the hero's feet
+            tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 0), (0, 32), (32, 0), (-32, 0), (0, -32))]
+        more = None
         # A place that is taken makes the game write "WARNING: Unit unplaceable!" on the screen, so the free lines are wiped after the tries.
         T("Build %s" % k, [], IfElse(cmp(val("unitcount", unit=u, player="P6"), ">=", most), toast("\x1eYou have the most you can have: %d" % most, "no"),
                                     buy(m, e, put("near1", 0), tries, [line(i, "") for i in (4, 5, 6, 7)], IfElse(cmp("near1", "==", 1), [more, inc("built"), toast("\x07%s" % name, "buy")], [give(m, e), toast("\x1eNo room here", "no")]))))
@@ -335,7 +337,7 @@ def start(world):
     begin = trig("Begin", [], [
         act("raw", code="randomize();"),          # without it, every game has the same random numbers
         act("setcurplayer", player="P1"), [act("alliance", who=a, player=b, status="AlliedVictory") for a, b in (("P1", "P6"), ("P6", "P1"))], [act("alliance", who=a, player=b, status="Ally") for a, b in (("P7", "P8"), ("P8", "P7"))],
-        [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"), [act("sharevision", state="Enable", player=p, other="P1") for p in ("P4", "P5")],
+        [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"), act("sharevision", state="Enable", player="P6", other="P4"), [act("sharevision", state="Enable", player=p, other="P1") for p in ("P4", "P5")],
         [[act("alliance", who=a, player=b, status="Ally"), act("alliance", who=b, player=a, status="Ally")] for a in ("P1", "P6", "P7", "P8") for b in ("P4", "P5")],
         [act("prop.player", player="P%d" % (i + 2), prop="unitColor", mod="SetTo", value=n) for i, n in enumerate(TIER_COLORS)],
         # Each player's hero has a unit type of its own, with the player's name on it.
