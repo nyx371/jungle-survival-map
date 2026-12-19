@@ -260,7 +260,7 @@ def first_day():
         if g.get("quest"):
             break
     eq(g.get("quest"), 1, "mined")
-    ok(message(g, "\\u25a0"), "the harvest bar in the status text while the hero works: %s" % g("text"))
+    ok(message(g, "#"), "the harvest bar in the status text while the hero works: %s" % g("text"))
     g.jump(CAMP[0] + 190, CAMP[1] + 130)
     g.step(30)
     say(1)
@@ -704,7 +704,7 @@ def a_perfect_strike():
         ok(g.purse()[0] - m >= ROCKS[r["kind"]]["n"] * (1 + min(n, 5)) * 2, "twice as much")
         found += g.purse()[1] > e
         g.step(1)
-        ok(message(g, "\\u25a0"), "the bar")
+        ok(message(g, "#"), "the bar")
         eq((g.get("hvS"), g.get("gainT") > 0), (3, True), "the bar flashes (the test tool shows no colors)")
     eq(found, g.get("finds"), "the finds are gas")
     g.close()
@@ -1067,6 +1067,21 @@ def building():
     g.purse(40, 0)
     g.button("D"); g.button("8"); g.step(4)
     ok(g.of(5, BEACON)[0]["hp"] >= 795, "the repair")
+    g.close()
+
+
+@test
+def beacon_on_the_minimap():
+    """A row of Player 5's flyers at the bottom of the map, one for each tenth of the Beacon's health, which nothing hurts."""
+    g = Play()
+    g.step(20)
+    bar = lambda: [u for u in g.of(4, rules.BARU)]
+    eq(len(bar()), rules.BAR_N, "a full bar")
+    ok(all(u["y"] > rules.SIZE - 100 for u in bar()), "at the bottom edge: %s" % [(u["x"], u["y"]) for u in bar()])
+    b = g.of(5, BEACON)[0]
+    g("set_unit", id=b["id"], hp=b["hp"] * 45 // 100)
+    g.step(20)
+    eq(len(bar()), 5, "less than half")
     g.close()
 
 

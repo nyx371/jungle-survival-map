@@ -335,7 +335,8 @@ def start(world):
     begin = trig("Begin", [], [
         act("raw", code="randomize();"),          # without it, every game has the same random numbers
         act("setcurplayer", player="P1"), [act("alliance", who=a, player=b, status="AlliedVictory") for a, b in (("P1", "P6"), ("P6", "P1"))], [act("alliance", who=a, player=b, status="Ally") for a, b in (("P7", "P8"), ("P8", "P7"))],
-        [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"),
+        [[act("alliance", who=a, player=b, status="Enemy"), act("alliance", who=b, player=a, status="Enemy")] for a in ("P7", "P8") for b in ("P1", "P6")], act("sharevision", state="Enable", player="P6", other="P1"), act("sharevision", state="Enable", player="P5", other="P1"),
+        [act("alliance", who=a, player=b, status="Ally") for a in ("P1", "P6", "P7", "P8") for b in ("P5",)], [act("alliance", who="P5", player=b, status="Ally") for b in ("P1", "P6", "P7", "P8")],
         [act("prop.player", player="P%d" % (i + 2), prop="unitColor", mod="SetTo", value=n) for i, n in enumerate(TIER_COLORS)],
         # Each player's hero has a unit type of its own, with the player's name on it.
         [[act("raw", code="v_nameT%d.insertf(0, \"{:n}\", $P%d); TrgUnit(%d).nameString = v_nameT%d.StringIndex;" % (i, i + 1, h["u"], i)), act("wireframe", unit=h["u"], to=h["wire"])] for i, h in enumerate(HEROES)],

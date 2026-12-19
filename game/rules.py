@@ -38,6 +38,10 @@ NODE_SPRITE = 292                           # the sprite of the first kind of no
 BEACON_HP = 1600
 BLASTS = 8              # most explosions of Overflow in one cycle
 STAY, AT_BEACON, AT_HERO = 0, 1, 2          # what a pack goes for
+# The Beacon on the minimap: a row of flyers (Artanis's place) at the bottom edge, behind the console, for Player 5, who shares its sight.
+# How many there are is the Beacon's health; Player 5's minimap color says how bad it is (palette: green, yellow, red).
+BARU, BAR_N, BAR_W, BAR_H, BAR_PITCH = 88, 10, 144, 96, 192
+BAR_COLORS = (117, 135, 111)
 TIER_COLORS = (34, 5, 4, 0)                 # player colors of the tiers: black, brown, orange, red (Players 2 to 5 lend theirs)
 
 # All the enemy rows in one table: normal units, elites, bosses, the nest. Row 0 is empty.
@@ -241,7 +245,7 @@ def variables(world):
                   ("hvP", "Where the O of the harvest bar is: 0 to BAR - 1"), ("hvD=1", "Its way: 1 or -1"), ("hvZ", "The first mark of the green"), ("hvN=6", "Marks of green"), ("gain", "Minerals of the last stroke"), ("gainT", "Frames that the status text shows them"), ("hvS", "What they were: 0 work, 1 a clean strike, 2 a miss, 3 a perfect one"), ("hvA", "Quarter places that the O has gone and not yet shown"), ("perfects", ""), ("finds", "")])
     num("Sightings", [("sgK", "What there is to see now: a row of SIGHTS, 0 none"), ("sgT", "Frames that it stays"), ("sgC=480", "Frames to the next one"), ("sgPX", "Where"), ("sgPY", ""), ("sgWas", "The last kind"), ("sgN", "Found"), ("sgI", "A step of it"), ("sgW", "Frames")])
     num("Screen", [("toastN", ""), ("storyN", ""), ("newsN", "How long the next news stays"), ("nw0T", "Frames each row of the news log stays"), ("nw1T", ""), ("nw2T", ""), ("seg", ""), ("f1", ""), ("inWork", "Gas that the refineries still have to make"), ("refN", "Refineries"), ("refNear", "1 when the hero is at one"), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("task", "The goal of the day, a row of TASKS"), ("taskS", "0 none, 1 open, 2 done, 3 too late"), ("taskN", "How far it is"), ("taskB", "The counter when it began"), ("taskC", "The counter now"), ("taskD", "The day that it began"), ("taskM", "How far it is"), ("taskX", "Where it is, 0: nowhere"), ("taskY", ""), ("taskP", "Seconds to the next ping"), ("quietT", "Frames of the night without an enemy near the hero"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
-    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
+    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("bar%d" % i, "unit") for i in range(BAR_N)], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [
         arr("aug", len(AUGMENTS), "Stacks of each upgrade"), arr("augMax", len(AUGMENTS)), arr("syn", len(SYNERGIES), "1 when the synergy is open"),

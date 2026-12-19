@@ -263,7 +263,8 @@ def dat(project):
         fields("sprites", sprite, {"Image File": image, "Health Bar": 0, "Sel.Circle Image": 0})
         if anim:
             fields("images", image, {"Iscript ID": anim, "Use Full Iscript": 0})
-    field("units", TENT, "Elevation Level", 12)         # over the hero it strikes
+    field("units", TENT, "Elevation Level", 12)
+    fields("units", BARU, {"StarEdit Placement Box Width": BAR_W, "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})         # over the hero it strikes
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:

@@ -2242,6 +2242,76 @@
         },
         {
          "kind": "variable",
+         "name": "bar0",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar1",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar2",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar3",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar4",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar5",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar6",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar7",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar8",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "bar9",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
          "name": "comp0",
          "type": "unit",
          "size": 8,
@@ -43747,6 +43817,78 @@
        }
       },
       {
+       "type": "act.sharevision",
+       "args": {
+        "state": "Enable",
+        "player": "P5",
+        "other": "P1"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P1",
+        "player": "P5",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P6",
+        "player": "P5",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P7",
+        "player": "P5",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P8",
+        "player": "P5",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P5",
+        "player": "P1",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P5",
+        "player": "P6",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P5",
+        "player": "P7",
+        "status": "Ally"
+       }
+      },
+      {
+       "type": "act.alliance",
+       "args": {
+        "who": "P5",
+        "player": "P8",
+        "status": "Ally"
+       }
+      },
+      {
        "type": "act.prop.player",
        "args": {
         "player": "P2",
@@ -52390,6 +52532,1200 @@
          }
         }
        ]
+      },
+      {
+       "kind": "trigger",
+       "name": "The Beacon on the minimap",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "4"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "(beaconHp * 10 + beaconMax - 1) / beaconMax",
+          "var": "seg"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "beaconUp",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "seg"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar0"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "2208",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar0"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar0",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar0"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "1"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar1"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "2400",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar1"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar1",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "1"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "2"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar2"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "2592",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar2"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar2",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "2"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar2"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "3"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar3"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "2784",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar3"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar3"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar3",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "3"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar3"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "4"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar4"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "2976",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar4"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar4",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "4"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar4"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "5"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar5"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "3168",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar5"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar5"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar5",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "5"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar5"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "6"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar6"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "3360",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar6"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar6"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar6",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "6"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar6"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar6"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "7"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar7"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "3552",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar7"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar7"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar7",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "7"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar7"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar7"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "8"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar8"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "3744",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar8"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar8",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "8"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar8"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar8"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": ">",
+             "b": "9"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar9"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "3936",
+             "y": "6120"
+            }
+           },
+           {
+            "type": "act.createunitvar",
+            "args": {
+             "unit": "88",
+             "where": "6",
+             "player": "P5",
+             "var": "bar9"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "bar9"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "bar9",
+                "prop": "statusFlags.Invincible",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg",
+             "cmp": "<=",
+             "b": "9"
+            }
+           },
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "bar9"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "bar9"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg * 10",
+             "cmp": "<",
+             "b": "60"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "seg * 10",
+             "cmp": "<",
+             "b": "30"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "2",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setmemoryx",
+            "args": {
+             "mod": "SetTo",
+             "n": "7667712",
+             "addr": "0x581DD8",
+             "mask": "16711680"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setmemoryx",
+            "args": {
+             "mod": "SetTo",
+             "n": "8847360",
+             "addr": "0x581DD8",
+             "mask": "16711680"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setmemoryx",
+            "args": {
+             "mod": "SetTo",
+             "n": "7274496",
+             "addr": "0x581DD8",
+             "mask": "16711680"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "The health of the Beacon as a bar at the bottom of the minimap: one flyer of Player 5 for each tenth, in green, then yellow, then red (the minimap color of Player 5: one byte at 0x581DDA)."
       },
       {
        "kind": "trigger",

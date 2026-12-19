@@ -1,6 +1,6 @@
 """Puts the game's triggers together and writes triggers.json. With test=True, the map also shows its state to the game test tool."""
 from rules import *
-import parts, cycle
+import json, parts, cycle
 
 POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
 STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
@@ -71,6 +71,9 @@ def lab(world):
     ])
 
 
+TEST_GLYPHS = {"\u25a0": "#", "\u25cf": "o", "\u25cb": ".", "\u25c6": "+", "\u25c7": "-"}
+
+
 def build(world, path, test=False, lab_=False):
     defs = [variables(world), folder("Parts", in_order(parts.definitions(world)))]
     cyc = cycle.every(world) + ([lab(world)] if lab_ else [])
@@ -78,3 +81,10 @@ def build(world, path, test=False, lab_=False):
         first, last = test_hooks(world)
         cyc = [first] + cyc + [last]
     dump(path, defs, parts.start(world), cyc)
+    if test:        # the test tool's font has no such signs: plain ones in their place
+        with open(path, encoding="utf-8") as f:
+            s = f.read()
+        for k, v in TEST_GLYPHS.items():
+            s = s.replace(k, v).replace(json.dumps(k)[1:-1], v)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(s)
