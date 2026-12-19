@@ -30,10 +30,10 @@ def test_hooks(world):
     D = lambda u: val("deaths", unit=u, player="P11")
     commands = trig("Commands of the test tool", [cond("deaths", player="P11", cmp="AtLeast", n=1, unit=90)],
                     If(cmp(D(90), "==", 1), [goto(L_STEP, D(91), D(92)), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP)]),
-                    If(cmp(D(90), "==", 2), [run("Apply the night"), run("Open the keys"), put("flagsWas", 99), setup("hero", "hp", "hMax"), setup("hero", "energy", 200)]),
+                    If(cmp(D(90), "==", 2), [run("Apply the night"), run("Use a weapon"), put("flagsWas", 99), setup("hero", "hp", "hMax"), setup("hero", "energy", 200)]),
                     If(cmp(D(90), "==", 3), run("Loot")),
                     [If(cmp(D(90), "==", 10 + i), put(n, D(91))) for i, n in enumerate(POKE)], act("setdeaths", mod="SetTo", n=0, unit=90, player="P11"),
-                    comment="Deaths of Player 11 for unit 90: 1 moves the hero, 2 applies and heals, 3 opens a crate, 10 and up set a variable.")
+                    comment="Deaths of Player 11 for unit 90: 1 moves the hero, 2 takes the weapon c, applies and heals, 3 opens a crate, 10 and up set a variable.")
     return commands, trig("State for the test tool", [], [act("setdeaths", mod="SetTo", n=e, unit=u, player=p) for (p, u), e in mirror(world).items()])
 
 

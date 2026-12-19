@@ -956,6 +956,32 @@ def special_shots():
 
 
 @test
+def own_weapon_entries():
+    """Each player's hero has a unit type and weapons.dat entries of its own. A weapon in the hand is a copy of its template in the player's entries,
+    and the upgrades change the copy, not the template."""
+    g = Play()
+
+    def rd(base, entry, size):
+        a = base + entry * size
+        return (g("eud_read", addr=a & ~3)["value"] >> 8 * (a & 3)) & ((1 << 8 * size) - 1)
+    gw = lambda u: rd(0x6636B8, u, 1)
+    label, damage, icon = [lambda e, b=b: rd(b, e, 2) for b in (0x6572E0, 0x656EB0, 0x656780)]
+    for k in ("rail", "demo"):
+        i = [w["key"] for w in WEAPONS].index(k)
+        g.poke("c", i)
+        g.poke("tune", 3)
+        g.command(2)
+        g.step(4)
+        t = WEAPONS[i]["id"]
+        eq(gw(ME["u"]), ME["w"], "%s: the hero's weapon is its own entry" % k)
+        eq((label(ME["w"]), icon(ME["w"])), (label(t), icon(t)), "%s: the copy has the template's name and icon" % k)
+        ok(damage(ME["w"]) > damage(t), "%s: tuned damage %d in the copy, %d in the template" % (k, damage(ME["w"]), damage(t)))
+        eq(damage(t), WEAPONS[i]["base"] // 10, "%s: the template keeps its damage" % k)
+    eq(len({h["u"] for h in HEROES} | {h["w"] for h in HEROES} | {h["t"] for h in HEROES}), 3 * len(HEROES), "a unit type, a weapon and a twin for each player")
+    g.close()
+
+
+@test
 def no_friendly_fire():
     for k in ("riot", "demo"):
         g = Play()

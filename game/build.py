@@ -195,8 +195,10 @@ def dat(project):
         row.update(w["look"])
         ops.append({"op": "set_string", "index": label - 1, "text": w["name"]})
         fields("weapons", w["id"], row)
-        if w["key"] == "storm":         # the twin of the special shot: the triggers write what changes
-            fields("weapons", TWIN_WEAPON, dict(row, **{"Attack Angle": 32}))
+        if w["key"] == "storm":         # each player's weapon and its twin start as the Storm Rifle: the triggers copy the one in the hand
+            for h in HEROES:
+                fields("weapons", h["w"], row)
+                fields("weapons", h["t"], row)
     for w in SPELLS:                                # type 4 ignores armor and size
         if w["id"] != 130:
             row = {"Target Flags": 3, "Minimum Range": 0, "Maximum Range": 320, "Damage Factor": 1, "Damage Bonus": 0, "Weapon Type": 4, "Remove After": 255, "Attack Angle": 128, "Damage Amount": 12 * w["pct"] // 100}
@@ -232,7 +234,8 @@ def dat(project):
     ghost = get("units", GHOST)
     for h in HEROES:
         fields("units", h["u"], dict({k: v for k, v in ghost.items() if h["u"] != GHOST and k not in ("Unit Map String", "Broodwar Unit Flag", "Staredit Group Flags", "Staredit Availability Flags")},
-                                     **{"Sight Range": 11, "Special Ability Flags": ghost["Special Ability Flags"] | 1 << 15, "Right-click Action": 1, "Portrait": h["face"]}))
+                                     **{"Sight Range": 11, "Special Ability Flags": ghost["Special Ability Flags"] | 1 << 15, "Right-click Action": 1, "Portrait": h["face"],
+                                        "Ground Weapon": h["w"], "Air Weapon": h["w"], "Max Ground Hits": 1, "Max Air Hits": 1}))
     # Hit points, no shields, no power needed, no permanent cloak.
     flags = lambda u, off: field("units", u, "Special Ability Flags", get("units", u)["Special Ability Flags"] & ~off)
     for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:

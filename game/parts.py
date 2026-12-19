@@ -80,13 +80,13 @@ def definitions(world):
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
         If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), If(cmp("spin", ">", 0), put("f1", "f1 * 100 / (100 + %d * spin)" % SPIN)), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
-        put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("wId", "cId[c]"),
-        [act("prop.weapon", weapon="wId", prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
-        [act("prop.weapon", weapon=TWIN_WEAPON, prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg * cMul[c] / 100"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
-        put("tmp", "wId"), If(cmp("armed", "==", 1), put("tmp", TWIN_WEAPON)), [act("prop.unittype", type=GHOST, prop=p, mod="SetTo", value="tmp") for p in ("groundWeapon", "airWeapon")],
+        put("wRng", "cRng[c] + 24 * %s" % aug("range")),
+        [act("prop.weapon", weapon=ME["w"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
+        [act("prop.weapon", weapon=ME["t"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg * cMul[c] / 100"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
+        put("tmp", ME["w"]), If(cmp("armed", "==", 1), put("tmp", ME["t"])), [act("prop.unittype", type=ME["u"], prop=p, mod="SetTo", value="tmp") for p in ("groundWeapon", "airWeapon")],
         put("tmp", "cSpl[c] + 14 * %s" % aug("boom")),
-        If(cmp("tmp", ">", 0), act("prop.weapon", weapon="wId", prop="explosionType", mod="SetTo", value=3), act("prop.weapon", weapon="wId", prop="splashInnerRadius", mod="SetTo", value="tmp / 3 + 4"),
-           act("prop.weapon", weapon="wId", prop="splashMiddleRadius", mod="SetTo", value="tmp * 2 / 3 + 4"), act("prop.weapon", weapon="wId", prop="splashOuterRadius", mod="SetTo", value="tmp + 4")),
+        If(cmp("tmp", ">", 0), act("prop.weapon", weapon=ME["w"], prop="explosionType", mod="SetTo", value=3), act("prop.weapon", weapon=ME["w"], prop="splashInnerRadius", mod="SetTo", value="tmp / 3 + 4"),
+           act("prop.weapon", weapon=ME["w"], prop="splashMiddleRadius", mod="SetTo", value="tmp * 2 / 3 + 4"), act("prop.weapon", weapon=ME["w"], prop="splashOuterRadius", mod="SetTo", value="tmp + 4")),
         For(0, len(SPELLS) - 1, If(cmp("sP[counter]", ">", 0), act("prop.weapon", weapon="sW[counter]", prop="damage", mod="SetTo", value="power * sP[counter] / 100"))),
         put("tmp", "1080 * (100 + 8 * %s) / 100" % aug("move")), If(cmp("dashT", ">", 0), put("tmp", "tmp * 17 / 10")), If(cmp("clockT", ">", 0), put("tmp", "tmp * 13 / 10")), If(cmp("spikeT", ">", 0), put("tmp", "tmp * 125 / 100")), If(cmp("driveT", ">", 0), put("tmp", "tmp * 120 / 100")), put("tmp", "tmp * (100 + 4 * furyL) / 100"), If([cmp("stride", "==", 1), cmp("dashT", "==", 0)], put("tmp", "tmp * 135 / 100")),
         act("prop.flingy", flingy=74, prop="topSpeed", mod="SetTo", value="tmp"), If(ALIVE, setup("hero", "topSpeed", "tmp")),
@@ -256,15 +256,22 @@ def definitions(world):
         If(ALIVE, [If(cmp("q", "==", AUG["vita"]), setup("hero", "hp", "hMax")), If(cmp("q", "==", AUG["plate"]), setup("hero", "shield", "sMax"))]),
     ], comment="q: the upgrade.")
 
+    def copy(p):
+        """Writes tmp into the player's weapon and twin. The kinds of a value (weapon type, behavior, explosion) take only a constant: one branch for each."""
+        to = lambda v: [act("prop.weapon", weapon=s, prop=p, mod="SetTo", value=v) for s in (ME["w"], ME["t"])]
+        kinds = dict(damageType=5, behavior=10, explosionType=25)
+        return [If(cmp("tmp", "==", v), to(v)) for v in range(kinds[p])] if p in kinds else to("tmp")
+
     def twin(i, w):
-        """The special shot of the weapon: the twin entry gets its name, icon and kind of damage, and the fields of the shot."""
+        """The special shot of the weapon: the twin, a copy of the template, gets the fields of the shot."""
         if not w.get("every") and not w.get("cycle"):
             return []
-        row = dict(dict(label=WEAPON_LABEL[i], icon=w["icon"], damageType=w["look"].get("Weapon Type", 3), splashInnerRadius=0, splashMiddleRadius=0, splashOuterRadius=0), **w["shot"])
-        return [act("prop.weapon", weapon=TWIN_WEAPON, prop=k, mod="SetTo", value=v) for k, v in row.items()]
+        row = dict(dict(splashInnerRadius=0, splashMiddleRadius=0, splashOuterRadius=0, attackAngle=32), **w["shot"])
+        return [act("prop.weapon", weapon=ME["t"], prop=k, mod="SetTo", value=v) for k, v in row.items()]
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
-    T("Use a weapon", [], [lst("own", "c", 1), choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
+    T("Use a weapon", [], [lst("own", "c", 1), put("wId", "cId[c]"),
+                           [[put("tmp", val("prop.weapon", weapon="wId", prop=p)), copy(p)] for p in WEAPON_COPY], choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
     T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), put("es", "10 + 4 * night"), run("Earn essence"), rnd("roll", 1, 100), put("near1", 0),

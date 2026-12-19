@@ -35,9 +35,8 @@ WEAPONS = [
 START_WEAPONS = (4, 1, 0)
 WEAPON_LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
 # The special shot (every: each Nth shot, mul: its damage in percent, shot: the weapons.dat fields it changes) is a twin entry of the weapon in the hand,
-# with the same name and icon: the triggers point the hero at it for that one shot. cycle: seconds between the weapon and its twin, by turns, in place of every. A shot that flies keeps its own entry, so changing the twin back
+# with the same name and icon (the player's t): the triggers point the hero at it for that one shot. cycle: seconds between the weapon and its twin, by turns, in place of every. A shot that flies keeps its own entry, so changing the twin back
 # does not change a shot on its way. SPIN: what each shot at the same target takes off the cooldown, in percent of the speed, and how many times.
-TWIN_WEAPON = 129
 SPIN, SPIN_MAX = 20, 5
 
 # --- Abilities --------------------------------------------------------------------------------------------------
@@ -225,8 +224,15 @@ COMPANIONS = [
 ]
 
 # Each player has a unit type of their own, so the name, the picture and the weapon of one player never touch another's.
-# u: the unit type; wire: whose wireframe it shows; face: the portrait.
-HEROES = [dict(u=1, wire=1, face=1), dict(u=16, wire=1, face=12), dict(u=99, wire=1, face=94), dict(u=104, wire=1, face=93), dict(u=100, wire=1, face=1)]
+# u: the unit type; wire: whose wireframe it shows; face: the portrait. w: the player's weapon; t: the twin of it for the special shot.
+# Both are weapons.dat entries that no unit of the game uses. The rows of WEAPONS are templates: a weapon in the hand is a copy of one in the player's
+# own entries, and the triggers write the damage, the cooldown, the range and the splash of that player's upgrades and states into it.
+HEROES = [dict(u=1, wire=1, face=1, w=31, t=50), dict(u=16, wire=1, face=12, w=32, t=51), dict(u=99, wire=1, face=94, w=34, t=55), dict(u=104, wire=1, face=93, w=44, t=56),
+          dict(u=100, wire=1, face=1, w=45, t=57)]
+ME = HEROES[0]              # one player for now: the triggers' hero is Player 1's
+# What a copy of a template takes over. The targets are air and ground for all of them.
+WEAPON_COPY = ("label", "flingy", "minRange", "upgrade", "damageType", "behavior", "removeAfter", "explosionType", "splashInnerRadius", "splashMiddleRadius", "splashOuterRadius",
+               "damageBonus", "damageFactor", "attackAngle", "launchSpin", "forwardOffset", "verticalOffset", "targetErrorMessage", "icon")
 
 # Buttons of the card that act at once "train" a unit type that nothing else uses: the triggers find it in the hero's queue and clear it.
 SIGNALS = {"Q": 91, "W": 92, "E": 79, "R": 98, "F": 81, "Z": 93, "X": 94, "T": 95, "C": 96, "D": 97, "1": 19, "2": 29, "3": 102, "4": 23, "5": 21, "6": 22, "7": 27, "8": 28, "9": 105, "V": 11}
