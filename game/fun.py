@@ -37,7 +37,7 @@ def quiet(line):
     best = {}
     beat = None
     for a, b in zip(line, line[1:]):
-        if beat is None or b[3] in ("fight", "hunt", "menu") or b[5] != a[5] or b[6] != a[6]:
+        if beat is None or b[3] in ("fight", "siege", "hunt", "menu") or b[5] != a[5] or b[6] != a[6]:
             beat = b[0]
         k = (b[1], b[2] == 2)
         best[k] = max(best.get(k, 0), (b[0] - beat) / SEC)

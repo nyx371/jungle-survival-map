@@ -63,7 +63,9 @@ class Bot:
         # What the player does, for fun.py: one row a second.
         if self.h and (not self.line or s["clock"] - self.line[-1][0] >= SEC):
             k = self.doing[:1]
-            do = "fight" if any(self.dist(u) < 300 for u in self.foes) else "menu" if s["menu"] else "mine" if s["rk"] != 99 else "hunt" if self.doing == "hunt" else "sight" if k == "s" or self.doing == "orb" else "guard" if self.doing == "home" and self.dist(dict(x=CX, y=CY)) < 420 else "walk"
+            near = [u for u in self.foes if self.dist(u) < 300]
+            # A nest or a cage stands still (order 23, Nothing): breaking one is its own kind of work, not a fight
+            do = "fight" if any(u["order"] != 23 for u in near) else "siege" if near else "menu" if s["menu"] else "mine" if s["rk"] != 99 else "hunt" if self.doing == "hunt" else "sight" if k == "s" or self.doing == "orb" else "guard" if self.doing == "home" and self.dist(dict(x=CX, y=CY)) < 420 else "walk"
             found = s["poiN"] + s["nestsDown"] + s["gatesOn"] + s["hunted"] + s["sgN"]
             self.line.append((s["clock"], s["night"], s["phase"], do, s["hpNow"] * 100 // max(1, s["hMax"]), s["kills"], found, self.dist(dict(x=CX, y=CY)) // 1))
             self.cells.setdefault(s["night"], set()).add((self.h["x"] // 256, self.h["y"] // 256))
