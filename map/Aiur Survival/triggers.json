@@ -17989,7 +17989,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Riot Incinerator\u0004: Burns a crowd up close; every 4th blast is twice as big. Kills give energy. Q: Ignite."
+             "text": "\u0007Riot Scattergun\u0004: Short range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy. Q: Buckshot."
             }
            },
            {
@@ -18025,7 +18025,7 @@
             "type": "act.settbl",
             "args": {
              "string": "598",
-             "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd up close; every 4th blast is twice as big. Kills give energy.",
+             "text": "\u0001\u0001Use the Riot Scattergun\nShort range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
              "lang": "any"
             }
            },
@@ -18035,7 +18035,7 @@
              "weapon": "50",
              "prop": "splashInnerRadius",
              "mod": "SetTo",
-             "value": "48"
+             "value": "32"
             }
            },
            {
@@ -18044,7 +18044,7 @@
              "weapon": "50",
              "prop": "splashMiddleRadius",
              "mod": "SetTo",
-             "value": "80"
+             "value": "56"
             }
            },
            {
@@ -18053,7 +18053,7 @@
              "weapon": "50",
              "prop": "splashOuterRadius",
              "mod": "SetTo",
-             "value": "112"
+             "value": "80"
             }
            },
            {
@@ -18071,7 +18071,7 @@
              "weapon": "50",
              "prop": "flingy",
              "mod": "SetTo",
-             "value": "172"
+             "value": "142"
             }
            },
            {
@@ -18113,7 +18113,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Arc Autocannon\u0004: Spins up on one target, up to twice as fast. Its shots jump. Q: Chain Bolt."
+             "text": "\u0007Arc Laser\u0004: Spins up on one target, up to twice as fast. Its bolts jump to two more. Q: Chain Bolt."
             }
            },
            {
@@ -18149,7 +18149,7 @@
             "type": "act.settbl",
             "args": {
              "string": "599",
-             "text": "\u0001\u0001Use the Arc Autocannon\nSpins up on one target, up to twice as fast. Its shots jump.",
+             "text": "\u0001\u0001Use the Arc Laser\nSpins up on one target, up to twice as fast. Its bolts jump to two more.",
              "lang": "any"
             }
            }
@@ -18174,7 +18174,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Corrosive Sprayer\u0004: Every 4th shot splashes. The target corrodes, and that heals you. Q: Residue."
+             "text": "\u0007Corrosive Laser\u0004: Every 4th shot splashes. The target corrodes, and that heals you. Q: Residue."
             }
            },
            {
@@ -18210,7 +18210,7 @@
             "type": "act.settbl",
             "args": {
              "string": "600",
-             "text": "\u0001\u0001Use the Corrosive Sprayer\nEvery 4th shot splashes. The target corrodes, and that heals you.",
+             "text": "\u0001\u0001Use the Corrosive Laser\nEvery 4th shot splashes. The target corrodes, and that heals you.",
              "lang": "any"
             }
            },
@@ -18422,7 +18422,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Demolition Launcher\u0004: Shells and napalm by turns, 4 seconds each. Kills can drop minerals. Q: Delayed Warhead."
+             "text": "\u0007Demolition Rifle\u0004: Shells and napalm by turns, 4 seconds each. Kills can drop minerals. Q: Delayed Warhead."
             }
            },
            {
@@ -18458,7 +18458,7 @@
             "type": "act.settbl",
             "args": {
              "string": "602",
-             "text": "\u0001\u0001Use the Demolition Launcher\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
+             "text": "\u0001\u0001Use the Demolition Rifle\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
              "lang": "any"
             }
            },
@@ -18679,7 +18679,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Lockdown Snare Gun\u0004: Hits slow the target; every 3rd slows all near it. Slow ones take more damage. Q: Stasis Net."
+             "text": "\u0007Lockdown Snare Rifle\u0004: Hits slow the target; every 3rd slows all near it. Slow ones take more damage. Q: Stasis Net."
             }
            },
            {
@@ -18715,7 +18715,7 @@
             "type": "act.settbl",
             "args": {
              "string": "604",
-             "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
+             "text": "\u0001\u0001Use the Lockdown Snare Rifle\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
              "lang": "any"
             }
            },
@@ -19564,7 +19564,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Riot Incinerator! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Riot Scattergun! Craft menu (C): use it"
                   }
                  },
                  {
@@ -19600,7 +19600,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "598",
-                   "text": "\u0001\u0001Use the Riot Incinerator\nBurns a crowd up close; every 4th blast is twice as big. Kills give energy.",
+                   "text": "\u0001\u0001Use the Riot Scattergun\nShort range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
                    "lang": "any"
                   }
                  }
@@ -19625,7 +19625,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Arc Autocannon! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Arc Laser! Craft menu (C): use it"
                   }
                  },
                  {
@@ -19661,7 +19661,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "599",
-                   "text": "\u0001\u0001Use the Arc Autocannon\nSpins up on one target, up to twice as fast. Its shots jump.",
+                   "text": "\u0001\u0001Use the Arc Laser\nSpins up on one target, up to twice as fast. Its bolts jump to two more.",
                    "lang": "any"
                   }
                  }
@@ -19686,7 +19686,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Corrosive Sprayer! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Corrosive Laser! Craft menu (C): use it"
                   }
                  },
                  {
@@ -19722,7 +19722,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "600",
-                   "text": "\u0001\u0001Use the Corrosive Sprayer\nEvery 4th shot splashes. The target corrodes, and that heals you.",
+                   "text": "\u0001\u0001Use the Corrosive Laser\nEvery 4th shot splashes. The target corrodes, and that heals you.",
                    "lang": "any"
                   }
                  }
@@ -19808,7 +19808,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Demolition Launcher! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Demolition Rifle! Craft menu (C): use it"
                   }
                  },
                  {
@@ -19844,7 +19844,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "602",
-                   "text": "\u0001\u0001Use the Demolition Launcher\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
+                   "text": "\u0001\u0001Use the Demolition Rifle\nShells and napalm by turns, 4 seconds each. Kills can drop minerals.",
                    "lang": "any"
                   }
                  }
@@ -19930,7 +19930,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Lockdown Snare Gun! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Lockdown Snare Rifle! Craft menu (C): use it"
                   }
                  },
                  {
@@ -19966,7 +19966,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "604",
-                   "text": "\u0001\u0001Use the Lockdown Snare Gun\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
+                   "text": "\u0001\u0001Use the Lockdown Snare Rifle\nHits slow the target; every 3rd slows all near it. Slow ones take more damage.",
                    "lang": "any"
                   }
                  }
@@ -35549,7 +35549,7 @@
           "list": "cBase",
           "index": "1",
           "mod": "SetTo",
-          "value": "132"
+          "value": "96"
          }
         },
         {
@@ -35558,7 +35558,7 @@
           "list": "cCd",
           "index": "1",
           "mod": "SetTo",
-          "value": "14"
+          "value": "10"
          }
         },
         {
@@ -35567,7 +35567,7 @@
           "list": "cRng",
           "index": "1",
           "mod": "SetTo",
-          "value": "96"
+          "value": "112"
          }
         },
         {
@@ -35576,7 +35576,7 @@
           "list": "cSpl",
           "index": "1",
           "mod": "SetTo",
-          "value": "56"
+          "value": "40"
          }
         },
         {
@@ -70389,7 +70389,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u0017W\u0004 Riot Incinerator: Burns a crowd up close; every 4th blast is twice as big. Kills give energy.",
+             "text": "\u0017W\u0004 Riot Scattergun: Short range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
              "where": "line6",
              "to": "P1"
             }

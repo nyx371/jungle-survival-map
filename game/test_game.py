@@ -889,8 +889,8 @@ def weapons_hurt():
 
 @test
 def special_shots():
-    """A weapon with a special shot fires it every Nth time, from a twin entry with more damage. The Demolition Launcher changes to napalm and back by turns.
-    The Arc Autocannon spins up on one target."""
+    """A weapon with a special shot fires it every Nth time, from a twin entry with more damage. The Demolition Rifle changes to napalm and back by turns.
+    The Arc Laser spins up on one target."""
     for k in [w["key"] for w in WEAPONS if w.get("every")]:
         g = Play()
         i = [w["key"] for w in WEAPONS].index(k)

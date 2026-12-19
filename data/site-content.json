@@ -396,8 +396,8 @@
       "passive": "Every 5th shot overcharges and fires an extra armor-piercing round."
     },
     {
-      "title": "Riot Incinerator",
-      "body": "Close-range cone weapon. Short auto-fire reach demands the Ghost hold ground, but it clears everything in front. Once crafted, it can be freely re-equipped later.",
+      "title": "Riot Scattergun",
+      "body": "Close-range Gauss scattergun. Very fast, short reach, and each blast hits everything near the target. Once crafted, it can be freely re-equipped later.",
       "special": "Ignites a cone in front of the Ghost, burning every enemy caught inside over a few seconds.",
       "icon": "Flame Thrower",
       "specialIcon": "Fragmentation Grenade",
@@ -405,10 +405,10 @@
         "minerals": 100,
         "gas": 45
       },
-      "passive": "Burning enemies have a small chance to refund energy when they die."
+      "passive": "Every 4th blast is twice as big. Kills refund energy."
     },
     {
-      "title": "Arc Autocannon",
+      "title": "Arc Laser",
       "body": "Bouncing-shot cannon. Auto-fire arcs between nearby enemies instead of committing to one target. Once crafted, it can be freely re-equipped later.",
       "special": "Fires a chaining bolt that jumps to additional nearby targets before dissipating.",
       "icon": "Twin Autocannons",
@@ -420,7 +420,7 @@
       "passive": "Chain hits restore a small amount of energy when they strike multiple targets."
     },
     {
-      "title": "Corrosive Sprayer",
+      "title": "Corrosive Laser",
       "body": "Damage-over-time sprayer. Auto-fire applies a light corrosive coat rather than big upfront damage. Once crafted, it can be freely re-equipped later.",
       "special": "Coats a target in corrosive residue that continues dealing damage over several seconds.",
       "icon": "Acid Spore",
@@ -444,7 +444,7 @@
       "passive": "Every 7th shot fires an extra burst round at the current target."
     },
     {
-      "title": "Demolition Launcher",
+      "title": "Demolition Rifle",
       "body": "Explosive splash weapon. Auto-fire is slower and awkward at close range but punishes grouped enemies. Once crafted, it can be freely re-equipped later.",
       "special": "Lobs a delayed-fuse warhead that detonates in a blast radius around the impact point.",
       "icon": "Hellfire Missile Pack",
@@ -468,7 +468,7 @@
       "passive": "Piercing hits grant a brief move-speed boost for repositioning."
     },
     {
-      "title": "Lockdown Snare Gun",
+      "title": "Lockdown Snare Rifle",
       "body": "Slow and control weapon. Auto-fire is weak, trading damage for reliable crowd disruption. Once crafted, it can be freely re-equipped later.",
       "special": "Freezes a target in a stasis field, halting its movement and attacks for a few seconds.",
       "icon": "Lockdown",
