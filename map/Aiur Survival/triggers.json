@@ -86863,6 +86863,411 @@
                 "unit": "the unit",
                 "prop": "order",
                 "cmp": "==",
+                "value": "20"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "orderState",
+                "cmp": "==",
+                "value": "4"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "the unit",
+                  "prop": "posX"
+                 }
+                },
+                "var": "mx"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "the unit",
+                  "prop": "posY"
+                 }
+                },
+                "var": "my"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "the unit",
+                  "prop": "killCount"
+                 }
+                },
+                "var": "mc"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Add",
+                "value": "1",
+                "var": "mc"
+               }
+              },
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "killCount",
+                "mod": "SetTo",
+                "value": "mc"
+               }
+              },
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "mc",
+                   "cmp": "<",
+                   "b": "5"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitorderxy",
+                  "args": {
+                   "unit": "the unit",
+                   "order": "20",
+                   "x": "mx",
+                   "y": "my"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "rankIncrease",
+                   "mod": "SetTo",
+                   "value": "77"
+                  }
+                 },
+                 {
+                  "type": "act.unitkill",
+                  "args": {
+                   "unit": "the unit"
+                  }
+                 },
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\ExploMed.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "strikeU"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "j"
+                  }
+                 },
+                 {
+                  "type": "act.foreachunit",
+                  "args": {
+                   "unit": "229",
+                   "player": "P7"
+                  },
+                  "lists": [
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": {
+                       "type": "val.unitprop",
+                       "args": {
+                        "unit": "the unit",
+                        "prop": "unitType"
+                       }
+                      },
+                      "var": "uT"
+                     }
+                    },
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "rowOf[uT]",
+                         "cmp": "!=",
+                         "b": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "j",
+                         "cmp": "==",
+                         "b": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "statusFlags.InAir",
+                         "cmp": "==",
+                         "value": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "mx"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "110"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "my"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "110"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "1",
+                         "var": "j"
+                        }
+                       },
+                       {
+                        "type": "act.unitorderunit",
+                        "args": {
+                         "unit": "strikeU",
+                         "order": "10",
+                         "target": "the unit"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "10",
+                         "var": "stkT"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.foreachunit",
+                  "args": {
+                   "unit": "229",
+                   "player": "P8"
+                  },
+                  "lists": [
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": {
+                       "type": "val.unitprop",
+                       "args": {
+                        "unit": "the unit",
+                        "prop": "unitType"
+                       }
+                      },
+                      "var": "uT"
+                     }
+                    },
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "rowOf[uT]",
+                         "cmp": "!=",
+                         "b": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "j",
+                         "cmp": "==",
+                         "b": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "statusFlags.InAir",
+                         "cmp": "==",
+                         "value": "0"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "mx"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "110"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "my"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "110"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "1",
+                         "var": "j"
+                        }
+                       },
+                       {
+                        "type": "act.unitorderunit",
+                        "args": {
+                         "unit": "strikeU",
+                         "order": "10",
+                         "target": "the unit"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "10",
+                         "var": "stkT"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "==",
                 "value": "0"
                }
               },
@@ -87091,7 +87496,7 @@
                           }
                          },
                          "cmp": "<=",
-                         "b": "70"
+                         "b": "110"
                         }
                        },
                        {
@@ -87111,7 +87516,7 @@
                           }
                          },
                          "cmp": "<=",
-                         "b": "70"
+                         "b": "110"
                         }
                        }
                       ],
@@ -87214,7 +87619,7 @@
                           }
                          },
                          "cmp": "<=",
-                         "b": "70"
+                         "b": "110"
                         }
                        },
                        {
@@ -87234,7 +87639,7 @@
                           }
                          },
                          "cmp": "<=",
-                         "b": "70"
+                         "b": "110"
                         }
                        }
                       ],
@@ -87510,7 +87915,7 @@
          ]
         }
        ],
-       "comment": "A stun mine that went off (a unit is in the order Die for a moment) comes back, burrowed where it stunned, with one stun more on it. The fifth is its last."
+       "comment": "A stun mine that pops up stays where it is and burrows again a moment later, with one stun more on it. The fifth is its last."
       },
       {
        "kind": "trigger",

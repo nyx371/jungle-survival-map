@@ -1089,7 +1089,7 @@ def beacon_on_the_minimap():
 
 @test
 def a_stun_mine():
-    """A stun mine burrows. An enemy that walks over it makes it pop up, and the enemies there stop in a maelstrom; it burrows again, and goes for five."""
+    """A stun mine burrows. An enemy that walks over it makes it pop up where it is, and the enemies there stop in a maelstrom; it burrows again, and goes for five."""
     g = Play()
     g.jump_near(CAMP[0] + 900, CAMP[1] + 500)
     g.step(10)
@@ -1107,7 +1107,9 @@ def a_stun_mine():
             break
     ok(g.get("stunN") >= 1, "they stop")
     eq(g.get("mc"), 1, "one stun on it")
-    eq([v["kills"] for v in g.of(5, rules.MINE)], [1], "it is back, with the stun counted")
+    eq([v["kills"] for v in g.of(5, rules.MINE)], [1], "it is still there, with the stun counted")
+    v = g.of(5, rules.MINE)[0]
+    ok(abs(v["x"] - u["x"]) + abs(v["y"] - u["y"]) < 8, "back where it was planted: %s, %s" % ((u["x"], u["y"]), (v["x"], v["y"])))
     again = False
     for _ in range(30):
         g.step(4)

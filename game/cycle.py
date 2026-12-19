@@ -222,6 +222,8 @@ def jungle(world):
     free = lambda k, c: [put("tmpU", c["u"]), run("Take something away"), lst("joined", k, 1), inc("rescued"), goto(L_SPAWN, "x", "y"), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % k), story("\x1f" + c["says"], "level")]
     travel = lambda i, x, y: [goto(L_STEP, x, y + 70), [If(alive("comp%d" % k), If(close("comp%d" % k, 420, "hero"), [act("unitlocation", where=L_POINT, unit="comp%d" % k), act("moveunit", count=1, unit=c["u"], player="P6", from_=L_POINT, to=L_STEP)])) for k, c in enumerate(COMPANIONS)],
                               act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), show_hero(L_STEP), put("menu", 0), put("btn", 0), put("dirty", 1), snd("step")]
+    # The maelstrom where a stun mine went off: the hidden flyer of the alarm drops it on an enemy there (the mine's own blast is no maelstrom in the game).
+    stun = If(alive("strikeU"), [put("j", 0), [foes(p, [cmp("j", "==", 0), ucmp(THE, "statusFlags.InAir", "==", 0), unear(THE, "mx", "my", 110)], put("j", 1), act("unitorderunit", unit="strikeU", order=10, target=THE), put("stkT", 10)) for p in ("P7", "P8")]])
     return folder("Jungle", [
         trig("A click on a picture", [ALIVE, STARTED], If(ucmp("hero", "order", "==", FOLLOW), [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
                  put("clN", up("aim", "unknown0x106")), put("clX", "rX[clN]"), put("clY", "rY[clN] + 18"), act("unitorderxy", unit="hero", order=WALK, x="clX", y="clY")]))]), If([ucmp("hero", "order", "==", WALK), Any(ucmp("hero", "orderTargetX", "!=", "clX"), ucmp("hero", "orderTargetY", "!=", "clY"))], [
@@ -281,15 +283,18 @@ def jungle(world):
         trig("Refineries", [STARTED, cmp("t % 24", "==", 13)], put("refN", val("unitcount", unit=REFINERY, player="P6")), put("refNear", 0), Each(REFINERY, "P6", If(unear(THE, "hx", "hy", 230), put("refNear", 1))),
              put("amt", "refN"), If(cmp("quest", "==", 2), inc("amt", "refN")), If(cmp("amt", ">", "inWork"), put("amt", "inWork")), If(cmp("amt", ">", 0), [dec("inWork", "amt"), give(None, "amt"), If([cmp("inWork", "==", 0), cmp("toastN", "==", 0)], toast("\x07The refineries are done. Bring more minerals.", "buy"))]),
              comment="One gas each second for each refinery, wherever the hero is."),
-        trig("Stun mines", [STARTED], Each(MINE, "P6", If([ucmp(THE, "order", "==", 0), ucmp(THE, "rankIncrease", "!=", 77)], [
-             setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), put("mc", up(THE, "killCount")), inc("mc"),
-             IfElse(cmp("mc", "<", MINE_STUNS), [goto(L_STEP, "mx", "my"), act("createunitvar", unit=MINE, where=L_STEP, player="P6", var="mnU"), If(alive("mnU"), setup("mnU", "killCount", "mc"))], snd("small")),
-             # The maelstrom: the hidden flyer of the alarm drops it on an enemy there (the mine's own blast is no maelstrom in the game)
-             If(alive("strikeU"), [put("j", 0), [foes(p, [cmp("j", "==", 0), ucmp(THE, "statusFlags.InAir", "==", 0), unear(THE, "mx", "my", 70)], put("j", 1), act("unitorderunit", unit="strikeU", order=10, target=THE), put("stkT", 10)) for p in ("P7", "P8")]])])),
+        trig("Stun mines", [STARTED], Each(MINE, "P6", [
+             # As soon as it has a target and comes up, before the game sends it running after it: it stuns where it is and starts over there, or blows up on the fifth.
+             If([ucmp(THE, "order", "==", 20), ucmp(THE, "orderState", "==", 4)], [
+                 put("mx", up(THE, "posX")), put("my", up(THE, "posY")), put("mc", up(THE, "killCount")), inc("mc"), setup(THE, "killCount", "mc"),
+                 IfElse(cmp("mc", "<", MINE_STUNS), act("unitorderxy", unit=THE, order=20, x="mx", y="my"), [setup(THE, "rankIncrease", 77), act("unitkill", unit=THE), snd("small")]), stun]),
+             # One that the game blew up all the same: a new one there
+             If([ucmp(THE, "order", "==", 0), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), put("mc", up(THE, "killCount")), inc("mc"),
+                 IfElse(cmp("mc", "<", MINE_STUNS), [goto(L_STEP, "mx", "my"), act("createunitvar", unit=MINE, where=L_STEP, player="P6", var="mnU"), If(alive("mnU"), setup("mnU", "killCount", "mc"))], snd("small")), stun])]),
              If(cmp("stkT", ">", 0), [dec("stkT"), If([cmp("stkT", "==", 0), alive("strikeU")], act("unitorder", unit="strikeU", order=1))]),
              If([ALIVE, ucmp("hero", "maelstromTimer", ">", 1)], setup("hero", "maelstromTimer", 1)),
              If(cmp("t % 8", "==", 3), [put("stunN", 0), [foes(p, ucmp(THE, "maelstromTimer", ">", 0), inc("stunN")) for p in ("P7", "P8")]]),
-             comment="A stun mine that went off (a unit is in the order Die for a moment) comes back, burrowed where it stunned, with one stun more on it. The fifth is its last."),
+             comment="A stun mine that pops up stays where it is and burrows again a moment later, with one stun more on it. The fifth is its last."),
         trig("Critters", [STARTED, cmp("t % 6", "==", 4)], put("hunt", 0), Each(CRITTER, "P12",
              If([ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 210), ALIVE], IfElse(ucmp(THE, "maelstromTimer", ">", 0), If(unear(THE, "hx", "hy", 64), [inc("hunt"), act("unitremove", unit=THE)]),
                 [put("x", up(THE, "posX")), put("y", up(THE, "posY")), flee("x", "hx"), flee("y", "hy"), act("unitorderxy", unit=THE, order=6, x="x", y="y")]))),
