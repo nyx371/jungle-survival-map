@@ -888,6 +888,59 @@ def weapons_hurt():
 
 
 @test
+def special_shots():
+    """The Storm Rifle and the Railgun fire their special shot every 5th time, from a twin entry with more damage. The Arc Autocannon spins up on one target."""
+    for k in ("storm", "rail"):
+        g = Play()
+        i = [w["key"] for w in WEAPONS].index(k)
+        g.poke("c", i)
+        g.command(2)
+        g.step(4)
+        u = g.put(ULTRA, 90)
+        hits, last, now, was = {0: [], 1: []}, g.get("shots"), 0, None
+        for _ in range(max(300, 16 * WEAPONS[i]["cd"])):
+            if was is not None and was < 150:
+                g("set_unit", id=u["id"], hp=320)
+                was = 320
+            armed = g.get("armed")
+            g.step(1)
+            n = g.get("shots")
+            if n != last:
+                eq(armed, int(n % 5 == 0), "%s shot %d special" % (k, n))
+                last, now = n, armed
+                hits[now].append(0)
+            v = g.unit(u["id"])
+            if not v:
+                break
+            if was is not None and v["hp"] < was and hits[now]:
+                hits[now][-1] += was - v["hp"]
+            was = v["hp"]
+        hits = {a: [x for x in h if x > 0] for a, h in hits.items()}
+        ok(len(hits[1]) >= 2 and len(hits[0]) >= 5, "%s: %d special and %d normal hits" % (k, len(hits[1]), len(hits[0])))
+        a, b = sum(hits[1]) / max(1, len(hits[1])), sum(hits[0]) / max(1, len(hits[0]))
+        print("   %s: special %.0f, normal %.0f" % (k, a, b))
+        ok(a > 1.6 * b, "%s: the special shot hurts more" % k)
+        g.close()
+    g = Play()
+    g.poke("c", [w["key"] for w in WEAPONS].index("arc"))
+    g.command(2)
+    g.step(4)
+    cd0 = g.get("wCd")
+    u = g.put(ULTRA, 90)
+    for _ in range(40):
+        g("set_unit", id=u["id"], hp=2000)
+        g.step(6)
+    eq(g.get("spin"), SPIN_MAX, "spun up")
+    ok(g.get("wCd") < cd0 * 2 // 3, "faster: %d frames, was %d" % (g.get("wCd"), cd0))
+    g("remove", id=u["id"])
+    v = g.put(ULTRA, 90)
+    for _ in range(8):
+        g.step(6)
+    ok(g.get("spin") < SPIN_MAX, "a new target starts over")
+    g.close()
+
+
+@test
 def no_friendly_fire():
     for k in ("riot", "demo"):
         g = Play()

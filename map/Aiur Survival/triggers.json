@@ -676,6 +676,22 @@
          "size": 8,
          "initial": "0",
          "comment": "Frames that the corroded target has left"
+        },
+        {
+         "kind": "variable",
+         "name": "armed",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1: the next shot is the special shot of the weapon"
+        },
+        {
+         "kind": "variable",
+         "name": "spin",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Shots in a row at the same target"
         }
        ]
       },
@@ -2990,6 +3006,14 @@
         },
         {
          "kind": "variable",
+         "name": "spinU",
+         "type": "unit",
+         "size": 8,
+         "initial": "0",
+         "comment": "The target that the weapon spins up on"
+        },
+        {
+         "kind": "variable",
          "name": "comp0",
          "type": "unit",
          "size": 8,
@@ -3104,6 +3128,20 @@
         {
          "kind": "variable",
          "name": "cSpl",
+         "type": "array",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "cEvery",
+         "type": "array",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "cMul",
          "type": "array",
          "size": 8,
          "initial": "0"
@@ -4117,6 +4155,31 @@
          ]
         },
         {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "spin",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "f1 * 100 / (100 + 20 * spin)",
+             "var": "f1"
+            }
+           }
+          ]
+         ]
+        },
+        {
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
@@ -4201,12 +4264,72 @@
          }
         },
         {
+         "type": "act.prop.weapon",
+         "args": {
+          "weapon": "129",
+          "prop": "damage",
+          "mod": "SetTo",
+          "value": "wDmg * cMul[c] / 100"
+         }
+        },
+        {
+         "type": "act.prop.weapon",
+         "args": {
+          "weapon": "129",
+          "prop": "cooldown",
+          "mod": "SetTo",
+          "value": "wCd"
+         }
+        },
+        {
+         "type": "act.prop.weapon",
+         "args": {
+          "weapon": "129",
+          "prop": "maxRange",
+          "mod": "SetTo",
+          "value": "wRng"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "wId",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "armed",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "129",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
          "type": "act.prop.unittype",
          "args": {
           "type": "1",
           "prop": "groundWeapon",
           "mod": "SetTo",
-          "value": "wId"
+          "value": "tmp"
          }
         },
         {
@@ -4215,7 +4338,7 @@
           "type": "1",
           "prop": "airWeapon",
           "mod": "SetTo",
-          "value": "wId"
+          "value": "tmp"
          }
         },
         {
@@ -15773,7 +15896,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Railgun Carbine\u0004: Long range. Every 5th shot hits twice. Q: Charged Shot."
+             "text": "\u0007Railgun Carbine\u0004: Long range. Every 5th shot is a heavy bolt: double damage. Q: Charged Shot."
             }
            },
            {
@@ -15809,8 +15932,89 @@
             "type": "act.settbl",
             "args": {
              "string": "597",
-             "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
+             "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot is a heavy bolt: double damage.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "231"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "324"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "4"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "158"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "1"
             }
            }
           ]
@@ -15895,7 +16099,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Arc Autocannon\u0004: Its shots jump to more enemies. Hits give energy back. Q: Chain Bolt."
+             "text": "\u0007Arc Autocannon\u0004: Spins up on one target, up to twice as fast. Its shots jump. Q: Chain Bolt."
             }
            },
            {
@@ -15931,7 +16135,7 @@
             "type": "act.settbl",
             "args": {
              "string": "599",
-             "text": "\u0001\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
+             "text": "\u0001\u0001Use the Arc Autocannon\nSpins up on one target, up to twice as fast. Its shots jump.",
              "lang": "any"
             }
            }
@@ -16017,7 +16221,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Storm Rifle\u0004: Fast. Every 5th shot hits three times. Q: Burst Fire."
+             "text": "\u0007Storm Rifle\u0004: Fast. Every 5th shot is a rocket that blows up a crowd. Q: Burst Fire."
             }
            },
            {
@@ -16053,8 +16257,89 @@
             "type": "act.settbl",
             "args": {
              "string": "601",
-             "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
+             "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot is a rocket that blows up a crowd.",
              "lang": "any"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "label",
+             "mod": "SetTo",
+             "value": "257"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "icon",
+             "mod": "SetTo",
+             "value": "323"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "damageType",
+             "mod": "SetTo",
+             "value": "3"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashInnerRadius",
+             "mod": "SetTo",
+             "value": "20"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashMiddleRadius",
+             "mod": "SetTo",
+             "value": "36"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "splashOuterRadius",
+             "mod": "SetTo",
+             "value": "56"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "flingy",
+             "mod": "SetTo",
+             "value": "146"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "behavior",
+             "mod": "SetTo",
+             "value": "1"
+            }
+           },
+           {
+            "type": "act.prop.weapon",
+            "args": {
+             "weapon": "129",
+             "prop": "explosionType",
+             "mod": "SetTo",
+             "value": "3"
             }
            }
           ]
@@ -16242,6 +16527,22 @@
            }
           ]
          ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "armed"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "spin"
+         }
         },
         {
          "type": "act.setvar",
@@ -16973,7 +17274,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "597",
-                   "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot hits twice.",
+                   "text": "\u0001\u0001Use the Railgun Carbine\nLong range. Every 5th shot is a heavy bolt: double damage.",
                    "lang": "any"
                   }
                  }
@@ -17095,7 +17396,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "599",
-                   "text": "\u0001\u0001Use the Arc Autocannon\nIts shots jump to more enemies. Hits give energy back.",
+                   "text": "\u0001\u0001Use the Arc Autocannon\nSpins up on one target, up to twice as fast. Its shots jump.",
                    "lang": "any"
                   }
                  }
@@ -17217,7 +17518,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "601",
-                   "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot hits three times.",
+                   "text": "\u0001\u0001Use the Storm Rifle\nFast. Every 5th shot is a rocket that blows up a crowd.",
                    "lang": "any"
                   }
                  }
@@ -32888,6 +33189,24 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cEvery",
+          "index": "0",
+          "mod": "SetTo",
+          "value": "5"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "0",
+          "mod": "SetTo",
+          "value": "200"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "1",
           "mod": "SetTo",
@@ -32928,6 +33247,24 @@
           "index": "1",
           "mod": "SetTo",
           "value": "56"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cEvery",
+          "index": "1",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "1",
+          "mod": "SetTo",
+          "value": "100"
          }
         },
         {
@@ -32978,6 +33315,24 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cEvery",
+          "index": "2",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "2",
+          "mod": "SetTo",
+          "value": "100"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "3",
           "mod": "SetTo",
@@ -33018,6 +33373,24 @@
           "index": "3",
           "mod": "SetTo",
           "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cEvery",
+          "index": "3",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "3",
+          "mod": "SetTo",
+          "value": "100"
          }
         },
         {
@@ -33068,6 +33441,24 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cEvery",
+          "index": "4",
+          "mod": "SetTo",
+          "value": "5"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "4",
+          "mod": "SetTo",
+          "value": "300"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "5",
           "mod": "SetTo",
@@ -33108,6 +33499,24 @@
           "index": "5",
           "mod": "SetTo",
           "value": "60"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cEvery",
+          "index": "5",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "5",
+          "mod": "SetTo",
+          "value": "100"
          }
         },
         {
@@ -33158,6 +33567,24 @@
         {
          "type": "act.listset",
          "args": {
+          "list": "cEvery",
+          "index": "6",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "6",
+          "mod": "SetTo",
+          "value": "100"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
           "list": "cId",
           "index": "7",
           "mod": "SetTo",
@@ -33198,6 +33625,24 @@
           "index": "7",
           "mod": "SetTo",
           "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cEvery",
+          "index": "7",
+          "mod": "SetTo",
+          "value": "0"
+         }
+        },
+        {
+         "type": "act.listset",
+         "args": {
+          "list": "cMul",
+          "index": "7",
+          "mod": "SetTo",
+          "value": "100"
          }
         }
        ]
@@ -65998,7 +66443,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u00171\u0004 Storm Rifle: Fast. Every 5th shot hits three times.",
+             "text": "\u00171\u0004 Storm Rifle: Fast. Every 5th shot is a rocket that blows up a crowd.",
              "where": "line5",
              "to": "P1"
             }
@@ -66014,7 +66459,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u00173\u0004 Railgun Carbine: Long range. Every 5th shot hits twice.",
+             "text": "\u00173\u0004 Railgun Carbine: Long range. Every 5th shot is a heavy bolt: double damage.",
              "where": "line7",
              "to": "P1"
             }
@@ -76837,39 +77282,6 @@
               {
                "type": "cond.compare",
                "args": {
-                "a": "c",
-                "cmp": "==",
-                "b": "0"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "shots % 5",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "wDmg",
-                "var": "amt"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
                 "a": "aug[26]",
                 "cmp": "==",
                 "b": "1"
@@ -77201,40 +77613,6 @@
                "args": {
                 "a": "c",
                 "cmp": "==",
-                "b": "2"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "shots % 2",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitprop",
-               "args": {
-                "unit": "hero",
-                "prop": "energy",
-                "mod": "Add",
-                "value": "1"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "c",
-                "cmp": "==",
                 "b": "3"
                }
               },
@@ -77259,39 +77637,6 @@
                 "mod": "SetTo",
                 "value": "72",
                 "var": "dotT"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "c",
-                "cmp": "==",
-                "b": "4"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "shots % 5",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "wDmg * 2",
-                "var": "amt"
                }
               }
              ]
@@ -77564,6 +77909,250 @@
               }
              ]
             ]
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "armed",
+             "var": "tmp"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "armed"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "cEvery[c]",
+                "cmp": ">",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "(shots + 1) % cEvery[c]",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "armed"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "spin",
+             "var": "tmp2"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "-1",
+             "var": "ox"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "aim"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posX"
+                 }
+                },
+                "var": "ox"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posY"
+                 }
+                },
+                "var": "oy"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "c",
+                "cmp": "==",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "spinU"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "spinU",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "ox"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "spinU",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "oy"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "spin",
+                   "cmp": "<",
+                   "b": "5"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "Add",
+                   "value": "1",
+                   "var": "spin"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "spin"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitalive",
+                  "args": {
+                   "unit": "aim"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setunitvar",
+                  "args": {
+                   "unit": "aim",
+                   "var": "spinU"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "tmp",
+                   "cmp": "!=",
+                   "b": "armed"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "tmp2",
+                   "cmp": "!=",
+                   "b": "spin"
+                  }
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Apply the weapon"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -77577,7 +78166,7 @@
          }
         }
        ],
-       "comment": "The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target."
+       "comment": "The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target, and then the next shot is set: the special shot of the weapon, or faster."
       },
       {
        "kind": "trigger",

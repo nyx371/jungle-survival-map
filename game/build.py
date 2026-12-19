@@ -12,7 +12,7 @@ from terrain import CAMP, BIOMES, CROSS, TILES, cli
 
 TITLE = "Aiur Survival"
 SND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "snd")
-LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
+LABEL = WEAPON_LABEL
 HERO_NAME = "Terran Ghost"
 R = random.Random(5)
 
@@ -195,6 +195,8 @@ def dat(project):
         row.update(w["look"])
         ops.append({"op": "set_string", "index": label - 1, "text": w["name"]})
         fields("weapons", w["id"], row)
+        if w["key"] == "storm":         # the twin of the special shot: the triggers write what changes
+            fields("weapons", TWIN_WEAPON, dict(row, **{"Attack Angle": 32}))
     for w in SPELLS:                                # type 4 ignores armor and size
         if w["id"] != 130:
             row = {"Target Flags": 3, "Minimum Range": 0, "Maximum Range": 320, "Damage Factor": 1, "Damage Bonus": 0, "Weapon Type": 4, "Remove After": 255, "Attack Angle": 128, "Damage Amount": 12 * w["pct"] // 100}

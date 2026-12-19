@@ -7,16 +7,17 @@ NIGHTS = 10
 # base: damage in tenths. cd: frames between two shots. rng: pixels. m, e: its price in minerals and gas. look: other weapons.dat fields.
 WEAPONS = [
     dict(key="rail", name="Railgun Carbine", m=120, e=35, id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
-         says="Long range. Every 5th shot hits twice.", special="Charged Shot"),
+         says="Long range. Every 5th shot is a heavy bolt: double damage.", special="Charged Shot", every=5, mul=200, shot={"flingy": 158, "behavior": 0, "explosionType": 1}),
     dict(key="riot", name="Riot Incinerator", m=100, e=45, id=119, like=25, base=132, cd=14, rng=96, icon=323,
          look={"Weapon Type": 3, "Weapon Behavior": 2, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56},
          says="Burns a crowd at close range. Kills give energy back.", special="Ignite"),
     dict(key="arc", name="Arc Autocannon", m=135, e=55, id=120, like=48, base=170, cd=20, rng=176, icon=345, look={},
-         says="Its shots jump to more enemies. Hits give energy back.", special="Chain Bolt"),
+         says="Spins up on one target, up to twice as fast. Its shots jump.", special="Chain Bolt"),
     dict(key="acid", name="Corrosive Sprayer", m=110, e=60, id=118, like=38, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4},
          says="The target corrodes for 3 seconds, and that heals you.", special="Residue"),
     dict(key="storm", name="Storm Rifle", m=95, e=40, id=117, like=0, base=116, cd=8, rng=176, icon=323, look={"Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
-         says="Fast. Every 5th shot hits three times.", special="Burst Fire"),
+         says="Fast. Every 5th shot is a rocket that blows up a crowd.", special="Burst Fire", every=5, mul=300,
+         shot={"flingy": 146, "behavior": 1, "explosionType": 3, "splashInnerRadius": 20, "splashMiddleRadius": 36, "splashOuterRadius": 56}),
     dict(key="demo", name="Demolition Launcher", m=160, e=80, id=124, like=29, base=300, cd=32, rng=205, icon=337,
          look={"Weapon Type": 3, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 20, "Medium Splash Range": 40, "Outer Splash Range": 60},
          says="Its shots explode. Kills can drop minerals.", special="Delayed Warhead"),
@@ -27,6 +28,12 @@ WEAPONS = [
          says="Hits slow the target, and slow targets take more damage.", special="Stasis Net"),
 ]
 START_WEAPONS = (4, 1, 0)
+WEAPON_LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that name the weapons
+# The special shot (every: each Nth shot, mul: its damage in percent, shot: the weapons.dat fields it changes) is a twin entry of the weapon in the hand,
+# with the same name and icon: the triggers point the hero at it for that one shot. A shot that flies keeps its own entry, so changing the twin back
+# does not change a shot on its way. SPIN: what each shot at the same target takes off the cooldown, in percent of the speed, and how many times.
+TWIN_WEAPON = 129
+SPIN, SPIN_MAX = 20, 5
 
 # --- Abilities --------------------------------------------------------------------------------------------------
 # slot 0: the special of the weapon in the hand (Q). slot 1: the ability that is equipped (W). slot 2: Stun (E).

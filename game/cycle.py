@@ -176,12 +176,17 @@ def hero(world):
         trig("Energy", ALIVE, put("eWas", up("hero", "energy")), put("eLow", 0), If(cmp("eWas", ">", 3), put("eLow", "eWas - 3"))),
         trig("Shots", [ALIVE, STARTED], put("gc", val("max", a=up("hero", "groundWeaponCooldown"), b=up("hero", "airWeaponCooldown"))), If(cmp("gc", ">", "gcWas"), [
             inc("shots"), put("amt", 0), act("setunitvartarget", unit="hero", var="aim"),
-            If([cmp("c", "==", 0), cmp("shots % 5", "==", 0)], put("amt", "wDmg")), If([cmp(aug("echo"), "==", 1), cmp("shots % 3", "==", 0), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 70)], hurt(THE, "wDmg")) for p in ("P7", "P8")]]), If([cmp("c", "==", 2), cmp("shots % 2", "==", 0)], setup("hero", "energy", 1, mod="Add")),
-            If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC)), If([cmp("c", "==", 4), cmp("shots % 5", "==", 0)], put("amt", "wDmg * 2")), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
+            If([cmp(aug("echo"), "==", 1), cmp("shots % 3", "==", 0), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 70)], hurt(THE, "wDmg")) for p in ("P7", "P8")]]),
+            If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC)), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
             If(cmp(siph, ">", 0), [put("tmp", "(%s * 2 + wCd / 10) * wCd / 24 + 1" % siph), If([cmp(syn("Blood Engine"), "==", 1), cmp("lowHp", "==", 1)], put("tmp", "tmp * 3")), heal("hero", "tmp")]),
             If(alive("aim"), [put("tmpU", up("aim", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [
-                If(cmp("c", "==", 7), [If(ucmp("aim", "ensnareTimer", "<", 10), setup("aim", "ensnareTimer", 12)), put("amt", "wDmg * 35 / 100")]), If(cmp("amt", ">", 0), hurt("aim", "amt"))]))])]), put("gcWas", "gc"),
-            comment="The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target."),
+                If(cmp("c", "==", 7), [If(ucmp("aim", "ensnareTimer", "<", 10), setup("aim", "ensnareTimer", 12)), put("amt", "wDmg * 35 / 100")]), If(cmp("amt", ">", 0), hurt("aim", "amt"))]))]),
+            # The next shot: the special one of the weapon, or the shot faster when it keeps to one target.
+            put("tmp", "armed"), put("armed", 0), If([cmp("cEvery[c]", ">", 0), cmp("(shots + 1) % cEvery[c]", "==", 0)], put("armed", 1)),
+            put("tmp2", "spin"), put("ox", -1), If(alive("aim"), [put("ox", up("aim", "posX")), put("oy", up("aim", "posY"))]),
+            IfElse([cmp("c", "==", 2), alive("spinU"), ucmp("spinU", "posX", "==", "ox"), ucmp("spinU", "posY", "==", "oy")], If(cmp("spin", "<", SPIN_MAX), inc("spin")), [put("spin", 0), If(alive("aim"), act("setunitvar", unit="aim", var="spinU"))]),
+            If(Any(cmp("tmp", "!=", "armed"), cmp("tmp2", "!=", "spin")), run("Apply the weapon"))]), put("gcWas", "gc"),
+            comment="The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target, and then the next shot is set: the special shot of the weapon, or faster."),
         trig("Corrosion", cmp("dotT", ">", 0), dec("dotT"), If(Not(alive("dotU")), put("dotT", 0)), If([cmp("dotT", ">", 0), cmp("dotT % 12", "==", 0)], [put("amt", "wDmg * 35 / 100 + 1"), put("tmpU", up("dotU", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [hurt("dotU", "amt"), If(ALIVE, heal("hero", "1 + night / 3"))]))])),
         trig("Static Field", [ALIVE, cmp(aug("static"), ">", 0), cmp("calm", "==", 0), cmp("stT", "==", 0)], put("stT", 9), put("amt", "power * %s * 70 / 100 + 2" % aug("static")), If(cmp(syn("Stormheart"), "==", 1), put("amt", "amt * 2")), [foes(p, static, hurt(THE, "amt")) for p in ("P7", "P8")]),
         trig("Kinetic Barrier holds", [ALIVE, cmp("barP", ">", 0)], IfElse(ucmp("hero", "defensiveMatrixTimer", ">", 0), [put("tmp", up("hero", "defensiveMatrixHp")), If(cmp("tmp", "<", 250), [put("tmp", "250 - tmp"), If(cmp("tmp", ">", "barP"), put("tmp", "barP")), setup("hero", "defensiveMatrixHp", "tmp", mod="Add"), dec("barP", "tmp")])], put("barP", 0)),
