@@ -8,7 +8,7 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status".split())
+            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split())
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
@@ -45,9 +45,10 @@ def card():
             IfElse(cmp("points", ">", 0), signal(6, 249, "T", TIPS["draft"]), none(6)), [none(p) for p in (7, 8)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
-        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), pays(REPAIR[0], 0, 8, 234, "8", "repair"), back],
+        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), signal(8, 256, "8", TIPS["cheats"]), back],
+        8: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
-        7: [[signal(i + 1, WEAPONS[w]["icon"], str(i + 1), TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
+        7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
     # The grid of the keys: Q W E the abilities, A attack, S stop, D build, Z heal, X speed, C craft. R and F are keys for what is there (Interact).
     out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), IfElse(cmp("wrath", ">=", WRATH_NEED), signal(5, 294, "V", TIPS["wrath"]), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0)))]

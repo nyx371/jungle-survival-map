@@ -1160,7 +1160,7 @@ def building():
     g = Play()
     g("set_unit", id=g.of(5, BEACON)[0]["id"], hp=500)
     g.purse(40, 0)
-    g.button("D"); g.button("8"); g.step(4)
+    g.button("F"); g.step(4)
     ok(g.of(5, BEACON)[0]["hp"] >= 795, "the repair")
     g.close()
 
@@ -1192,7 +1192,8 @@ def a_stun_mine():
     g.step(90)              # it waits 60 frames before it burrows
     u = g.unit(m)
     eq(u["flags"] & 0x10, 0x10, "burrowed")
-    ls = [g.spawn(unit=LING, player=6, x=u["x"], y=u["y"] - 150 - 30 * k)["ids"][0] for k in range(5)]
+    ls = [i for k in range(5) for i in g.spawn(unit=LING, player=6, x=u["x"], y=u["y"] - 150 - 30 * k)["ids"]]
+    ok(len(ls) >= 3, "zerglings to walk over it")
     for l in ls:
         g("order", id=l, x=u["x"], y=u["y"] + 300, order="move")
     for _ in range(30):
@@ -1985,7 +1986,7 @@ def buttons_say_what_they_do():
     g.button("9")
     g.button("D")
     g.step(8)
-    has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Repair", 9: "Back"}, "the build menu")
+    has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Cheats", 9: "Back"}, "the build menu")
     g.button("9")
     g.button("C")
     g.step(30)
@@ -2002,10 +2003,27 @@ def the_first_weapon_is_a_click():
         g = Game(MAP, 1)
         g.step(30)
         ok(card_texts(g)[i + 1].startswith(WEAPONS[w]["name"]), "button %d says %r" % (i + 1, card_texts(g)[i + 1]))
-        g.button(str(i + 1))
+        g.button(SLOT_KEYS[i])
         g.step(5)
         eq((g.get("started"), g.get("c"), g.get("menu")), (1, w, 0), "started, weapon, menu after a click on button %d" % (i + 1))
         g.close()
+
+
+@test
+def cheats_in_the_build_menu():
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    g.purse(0, 0)
+    g.button("D"); g.step(4)
+    g.button("8"); g.step(4)
+    eq(g.get("menu"), 8, "the cheats menu after D, 8")
+    g.button("1"); g.step(4)
+    eq(g.purse(), (1000, 500), "minerals and gas from cheat 1")
+    g.button("5"); g.step(4)
+    ok(all(g.get("own[%d]" % i) for i in range(len(WEAPONS))), "all weapons from cheat 5")
+    g.button("9"); g.step(4)
+    eq(g.get("menu"), 5, "back to the build menu")
+    g.close()
 
 
 def one(f):

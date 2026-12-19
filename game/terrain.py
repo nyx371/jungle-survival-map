@@ -170,7 +170,8 @@ def make(out):
     for label, group in (("water", water()), ("ground", ground()), ("cliffs", cliffs()), ("spots", spots(None))):
         cli("apply", out, "-", "--label", label, inp=json.dumps({"ops": group}))
     clear = CLEAR + [[x - 96, y - 80, x + 96, y + 80] for x, y in TRAILS]
-    for i, level in enumerate((2, 1, 1)):
+    # More doodads than this leave the game no room for new sprites: deaths, blood and hits stop showing.
+    for i, level in enumerate((2, 2)):
         cli("apply", out, "-", "--label", "doodads", inp=json.dumps({"ops": [{"op": "decorate", "level": level, "seed": 21 + i, "keep_clear": clear}]}))
     cli("save", out, "--anyway")            # until here the changes are only in the open document
 

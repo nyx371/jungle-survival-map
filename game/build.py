@@ -171,14 +171,16 @@ def tooltips():
     for i in ABILITIES:
         tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
-        tips["first%d" % i] = PLAIN + "%s\n%s" % (WEAPONS[w]["name"], WEAPONS[w]["says"])
+        tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
     for i, s in enumerate(STRUCTURES):
         tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = PLAIN + "Travel to " + n
     tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
                 build=PLAIN + "Build (D)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.")
+                wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.",
+                cheats=PLAIN + "Cheats (8)\nFor a playtest.", cheat1=PLAIN + "Money (1)\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence (2)\nEnough for a draft", cheat3=PLAIN + "Heal (3)\nFull health and energy, and the Beacon repaired",
+                cheat4=PLAIN + "Skip ahead (4)\nOn to the next day or night", cheat5=PLAIN + "Everything (5)\nAll weapons and abilities")
     return tips
 
 

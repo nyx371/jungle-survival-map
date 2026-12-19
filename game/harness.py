@@ -112,9 +112,9 @@ class Game(Tool):
         self.step(2)
 
     def begin(self, weapon=1):
-        """Takes the first weapon: 1 storm, 2 riot, 3 rail."""
+        """Takes the first weapon: 1 storm (Q), 2 riot (W), 3 rail (E)."""
         self.step(30)
-        self.press(str(weapon))
+        self.press("QWE"[weapon - 1])
         self.step(10)
 
     def phase(self, phase, night=None):
