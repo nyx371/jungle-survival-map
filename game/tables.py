@@ -191,15 +191,15 @@ STRUCTURES = [
     ("wall", 109, "Barricade", 20, 0, 16, 282, "Stops the horde for a time", 450),
     ("regen", 172, "Regen Station", 70, 20, 3, 282, "Heals you and your companions near it, day and night", 220),
     ("turret", 124, "Sentry Turret", 80, 30, 8, 282, "Shoots ground and air", 240),
-    ("mine", 13, "Plant Stun Mine", 25, 0, 14, 260, "Stuns each enemy that walks over it. After 5 stuns it blows up", 20),
+    ("mine", 13, "Plant Stun Mine", 25, 0, 14, 260, "Burrows. Blows up in a maelstrom when an enemy walks over it, or after 60 seconds", 20),
     ("refinery", 123, "Refinery", 90, 0, 3, 282, "Makes gas out of minerals: go to one and refine", 420),
 ]
 LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
 REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
 TURRET_WEAPON = 96
-# A stun mine: a Spider Mine that stays where it is put. An enemy on the ground that walks over it stops for a while; the fifth one sets it off.
-MINE_R, MINE_STUNS, MINE_WEAPON = 30, 5, 6        # reach in pixels, stuns before it blows up, its weapon (the Spider Mine's, made a maelstrom)
+# A stun mine: a Spider Mine that stays where it is put. An enemy on the ground that walks over it sets it off, and the enemies there stop for a while. It goes off by itself after MINE_LIFE seconds.
+MINE_R, MINE_LIFE, MINE_WEAPON = 30, 60, 6        # reach in pixels, seconds before it goes off by itself, its weapon (the Spider Mine's, made a maelstrom)
 REPAIR = (40, 300)
 
 # --- Companions --------------------------------------------------------------------------------------------------

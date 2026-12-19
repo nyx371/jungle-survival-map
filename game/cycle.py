@@ -284,17 +284,16 @@ def jungle(world):
              put("amt", "refN"), If(cmp("quest", "==", 2), inc("amt", "refN")), If(cmp("amt", ">", "inWork"), put("amt", "inWork")), If(cmp("amt", ">", 0), [dec("inWork", "amt"), give(None, "amt"), If([cmp("inWork", "==", 0), cmp("toastN", "==", 0)], toast("\x07The refineries are done. Bring more minerals.", "buy"))]),
              comment="One gas each second for each refinery, wherever the hero is."),
         trig("Stun mines", [STARTED], Each(MINE, "P6", [
-             # As soon as it has a target and comes up, before the game sends it running after it: it stuns where it is and starts over there, or blows up on the fifth.
-             If([ucmp(THE, "order", "==", 20), ucmp(THE, "orderState", "==", 4)], [
-                 put("mx", up(THE, "posX")), put("my", up(THE, "posY")), put("mc", up(THE, "killCount")), inc("mc"), setup(THE, "killCount", "mc"),
-                 IfElse(cmp("mc", "<", MINE_STUNS), act("unitorderxy", unit=THE, order=20, x="mx", y="my"), [setup(THE, "rankIncrease", 77), act("unitkill", unit=THE), snd("small")]), stun]),
-             # One that the game blew up all the same: a new one there
-             If([ucmp(THE, "order", "==", 0), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), put("mc", up(THE, "killCount")), inc("mc"),
-                 IfElse(cmp("mc", "<", MINE_STUNS), [goto(L_STEP, "mx", "my"), act("createunitvar", unit=MINE, where=L_STEP, player="P6", var="mnU"), If(alive("mnU"), setup("mnU", "killCount", "mc"))], snd("small")), stun])]),
+             # It goes off as soon as it has a target and comes up, before the game sends it running after it; or when its time is up. Its kill count counts the seconds.
+             If([ucmp(THE, "order", "==", 20), ucmp(THE, "orderState", "==", 4), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), act("unitkill", unit=THE), snd("small"), stun]),
+             If(cmp("t % " + str(SEC), "==", 0), setup(THE, "killCount", 1, mod="Add")),
+             If([ucmp(THE, "killCount", ">=", MINE_LIFE), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), act("unitkill", unit=THE), snd("small"), stun]),
+             # One that the game blew up all the same
+             If([ucmp(THE, "order", "==", 0), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), stun])]),
              If(cmp("stkT", ">", 0), [dec("stkT"), If([cmp("stkT", "==", 0), alive("strikeU")], act("unitorder", unit="strikeU", order=1))]),
              If([ALIVE, ucmp("hero", "maelstromTimer", ">", 1)], setup("hero", "maelstromTimer", 1)),
              If(cmp("t % 8", "==", 3), [put("stunN", 0), [foes(p, ucmp(THE, "maelstromTimer", ">", 0), inc("stunN")) for p in ("P7", "P8")]]),
-             comment="A stun mine that pops up stays where it is and burrows again a moment later, with one stun more on it. The fifth is its last."),
+             comment="A stun mine goes off where it is, once: when an enemy comes over it, or after MINE_LIFE seconds. The enemies there stop."),
         trig("Critters", [STARTED, cmp("t % 6", "==", 4)], put("hunt", 0), Each(CRITTER, "P12",
              If([ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 210), ALIVE], IfElse(ucmp(THE, "maelstromTimer", ">", 0), If(unear(THE, "hx", "hy", 64), [inc("hunt"), act("unitremove", unit=THE)]),
                 [put("x", up(THE, "posX")), put("y", up(THE, "posY")), flee("x", "hx"), flee("y", "hy"), act("unitorderxy", unit=THE, order=6, x="x", y="y")]))),

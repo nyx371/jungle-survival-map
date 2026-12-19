@@ -1089,7 +1089,7 @@ def beacon_on_the_minimap():
 
 @test
 def a_stun_mine():
-    """A stun mine burrows. An enemy that walks over it makes it pop up where it is, and the enemies there stop in a maelstrom; it burrows again, and goes for five."""
+    """A stun mine burrows. An enemy that walks over it sets it off where it is, once, and the enemies there stop in a maelstrom. Left alone, it goes off after a minute."""
     g = Play()
     g.jump_near(CAMP[0] + 900, CAMP[1] + 500)
     g.step(10)
@@ -1106,15 +1106,12 @@ def a_stun_mine():
         if g.get("stunN") > 0:
             break
     ok(g.get("stunN") >= 1, "they stop")
-    eq(g.get("mc"), 1, "one stun on it")
-    eq([v["kills"] for v in g.of(5, rules.MINE)], [1], "it is still there, with the stun counted")
-    v = g.of(5, rules.MINE)[0]
-    ok(abs(v["x"] - u["x"]) + abs(v["y"] - u["y"]) < 8, "back where it was planted: %s, %s" % ((u["x"], u["y"]), (v["x"], v["y"])))
-    again = False
-    for _ in range(30):
-        g.step(4)
-        again = again or any(v["flags"] & 0x10 for v in g.of(5, rules.MINE))
-    ok(again, "it burrows again")
+    eq(g.of(5, rules.MINE), [], "it is gone")
+    m = g.spawn(unit=rules.MINE, player=5, x=h["x"] - 250, y=h["y"] + 200)["ids"][0]
+    g.step((rules.MINE_LIFE - 2) * rules.SEC)
+    ok(g.unit(m) is not None, "still there before its time")
+    g.step(4 * rules.SEC)
+    eq(g.of(5, rules.MINE), [], "it goes off by itself")
     g.close()
 
 
@@ -1392,7 +1389,7 @@ def the_jungle_stirs():
     near = lambda: [u for u in g.units(11) if u["type"] == CRITTER and math.hypot(u["x"] - g.hero()["x"], u["y"] - g.hero()["y"]) < 650]
     for u in near():
         g("remove", id=u["id"])
-    g.step(4 * SEC)
+    g.step(4 * rules.SEC)
     eq(len(near()), 0, "quiet")
     for _ in range(12):
         g.step(SEC)

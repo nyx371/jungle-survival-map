@@ -101,7 +101,7 @@
   {"id": 615, "text": "\u0001\u0001Barricade\nStops the horde for a time\n20 minerals"},
   {"id": 616, "text": "\u0001\u0001Regen Station\nHeals you and your companions near it, day and night\n70 minerals, 20 gas"},
   {"id": 617, "text": "\u0001\u0001Sentry Turret\nShoots ground and air\n80 minerals, 30 gas"},
-  {"id": 618, "text": "\u0001\u0001Plant Stun Mine\nStuns each enemy that walks over it. After 5 stuns it blows up\n25 minerals"},
+  {"id": 618, "text": "\u0001\u0001Plant Stun Mine\nBurrows. Blows up in a maelstrom when an enemy walks over it, or after 60 seconds\n25 minerals"},
   {"id": 619, "text": "\u0001\u0001Refinery\nMakes gas out of minerals: go to one and refine\n90 minerals"},
   {"id": 620, "text": "\u0001\u0001Travel to the camp"},
   {"id": 621, "text": "\u0001\u0001Travel to the temple (northwest)"},
