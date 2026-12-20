@@ -178,6 +178,7 @@ def tooltips():
     tips["addons"] = PLAIN + "Add-ons (8)\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
     tips["research"] = "A\x01Research (A)\nOne more upgrade to draft (T)"
+    tips["out"] = "U\x01Out (U)\nThe Ghost comes out of the tower"
     for i, s in enumerate(STRUCTURES):
         tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
@@ -256,9 +257,9 @@ def dat(project):
     # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
     for u, (m, e, sec) in ((SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH)):
         fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24})
-    # The Bunker sees far and finds what hides (a detector).
-    # The Bunker: the Ghost goes in and fires from it. It sees far and finds what hides. (A Control Tower's picture on it crashes the game when the Ghost in it fires.)
-    fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15})
+    # The Watchtower sees far and finds what hides (a detector).
+    # The Watchtower: the Ghost goes in and hides (only a Bunker lets the one in it shoot). It sees far and finds what hides.
+    fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15, "Space Provided": 1})
     # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
     # (the triggers put a new mine in its place, see "Stun mines")
     fields("weapons", MINE_WEAPON, {"Damage Amount": 0, "Damage Bonus": 0, "Explosion Type": 22, "Graphics": 172, "Weapon Behavior": 4, "Target Flags": 1, "Minimum Range": 0, "Maximum Range": 2 * SIZE})
@@ -331,6 +332,8 @@ def dat(project):
     with open(os.path.join(folder_, "buttons.json"), "w", encoding="utf-8") as h:
         # The Comsat and the lab: one button each, that trains a scan or a research (0x4282D0: always there, 0x4234B0: make a unit).
         own = [{"set": u, "buttons": [[1, u, 0x4282D0, 0x4234B0, 0, made, TIPS[k], 0]]} for u, made, k in ((SCANNER, SCAN_UNIT, "scan"), (LAB, RESEARCH_UNIT, "research"))]
+        # The Watchtower: one button, out (0x423B00: unload, all from a building).
+        own.append({"set": TOWER, "buttons": [[1, 309, 0x4282D0, 0x423B00, 0, 0, TIPS["out"], 0]]})
         json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}] + own}, h)
     f = os.path.join(os.path.dirname(project), "dat-ops.json")
     with open(f, "w", encoding="utf-8") as h:

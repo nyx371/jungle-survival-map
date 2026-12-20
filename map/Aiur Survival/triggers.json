@@ -1346,7 +1346,7 @@
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "1 while a finished Bunker stands"
+         "comment": "1 while a finished Watchtower stands"
         },
         {
          "kind": "variable",
@@ -5263,10 +5263,10 @@
         {
          "type": "act.prop.unittype",
          "args": {
-          "type": "125",
+          "type": "115",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "350 * (75 + 25 * night) / 100"
+          "value": "300 * (75 + 25 * night) / 100"
          }
         },
         {
@@ -35399,7 +35399,7 @@
                   "args": {
                    "set": "1",
                    "index": "4",
-                   "button": "5,125,4358864,4341424,0,125,658,0"
+                   "button": "5,115,4358864,4341424,0,115,658,0"
                   }
                  }
                 ],
@@ -51481,7 +51481,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "125",
+          "unit": "115",
           "player": "P6"
          },
          "lists": [
@@ -51551,7 +51551,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "350 * (75 + 25 * night) / 100",
+                   "value": "300 * (75 + 25 * night) / 100",
                    "var": "tmp2"
                   }
                  },
@@ -56988,7 +56988,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "125",
+          "unit": "115",
           "player": "P1"
          },
          "lists": [
@@ -58238,7 +58238,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "125",
+          "unit": "115",
           "player": "P1"
          },
          "lists": [
@@ -95206,7 +95206,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "125",
+          "unit": "115",
           "player": "P1"
          },
          "lists": [
@@ -95357,7 +95357,7 @@
                    "unit": "aim",
                    "prop": "unitType",
                    "cmp": "==",
-                   "value": "125"
+                   "value": "115"
                   }
                  },
                  {
@@ -95389,7 +95389,7 @@
          ]
         }
        ],
-       "comment": "A right-click on an add-on left half built: the Ghost builds on, as an SCV does (the click leaves the add-on's middle as where the Ghost goes, even when the Ghost stands by it already). On the Bunker: it goes in."
+       "comment": "A right-click on an add-on left half built: the Ghost builds on, as an SCV does (the click leaves the add-on's middle as where the Ghost goes, even when the Ghost stands by it already). On the Watchtower: it goes in."
       },
       {
        "kind": "trigger",
@@ -95629,6 +95629,116 @@
         }
        ],
        "comment": "The game's order to build marks the Ghost as a worker that gathers (it reads the Ghost's own field as an SCV's): the mark off when it builds no more. And the Ghost is bigger than an SCV: it can end a few pixels inside the add-on it built, and then cannot walk. A step away from the add-on sets it free."
+      },
+      {
+       "kind": "trigger",
+       "name": "Hidden in the tower",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "statusFlags.InTransport",
+          "cmp": "==",
+          "value": "1"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "order",
+          "cmp": "==",
+          "value": "5"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "orderID",
+          "mod": "SetTo",
+          "value": "23"
+         }
+        }
+       ],
+       "comment": "In the Watchtower the Ghost hides and does not shoot: the game gives a unit in a building the order to guard as from a Bunker (5), and its shots from a Control Tower crash the game. Nothing (23) in its place."
+      },
+      {
+       "kind": "trigger",
+       "name": "Out of a falling tower",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "statusFlags.InTransport",
+          "cmp": "==",
+          "value": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "aTower",
+          "cmp": "==",
+          "b": "1"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "115",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "hp",
+                "cmp": "<",
+                "value": "75"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorder",
+               "args": {
+                "unit": "the unit",
+                "order": "111"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A tower that falls kills who is in it (only a Bunker lets them out): at a quarter of its hit points it lets the Ghost out."
       },
       {
        "kind": "trigger",
@@ -96098,7 +96208,7 @@
            {
             "type": "act.foreachunit",
             "args": {
-             "unit": "125",
+             "unit": "115",
              "player": "P1"
             },
             "lists": [

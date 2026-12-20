@@ -2090,7 +2090,7 @@ def add_ons():
                 break
         ok(u and g.get(ADDON_VAR[a[0]]) == 1, "the Ghost builds the %s" % a[2])
     ok(g.purse()[0] <= 3000 - sum(a[3] for a in ADDONS), "the add-ons cost: %d minerals left" % g.purse()[0])
-    # The Bunker: the Ghost goes in, and kills from it.
+    # The Watchtower: the Ghost goes in and hides.
     t = g.of(0, TOWER)[0]
     g("select", ids=[g.hero()["id"]])
     for z in g.units(6):
@@ -2100,15 +2100,10 @@ def add_ons():
         g.step(24)
         if g.hero() is None:
             break
-    ok(g.hero() is None, "the Ghost is in the Bunker")
-    k = g.get("kills")
-    for i in range(3):
-        g.spawn(unit=37, player=6, x=t["x"] + 200, y=t["y"] - 40 + 40 * i)
-    g.step(8 * 24)
-    ok(g.get("kills") >= k + 2, "and kills from it: %d" % (g.get("kills") - k))
-    g("kill", id=t["id"])                          # (the tool sends no Unload All: a Bunker that falls lets out who is in it)
-    g.step(24)
-    ok(g.hero() is not None, "and comes out")
+    ok(g.hero() is None, "the Ghost is in the Watchtower")
+    g("set_unit", id=t["id"], hp=60)               # near to falling: it lets the Ghost out (a tower that falls kills who is in it)
+    g.step(48)
+    ok(g.hero() is not None, "and comes out of a tower near to falling")
     # The shop mends a wall near it.
     s = g.of(0, SHOP)[0]
     w = g.spawn(unit=WALL, player=5, x=s["x"] + 100, y=s["y"] + 60, force=True)["ids"][0]

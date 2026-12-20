@@ -45,7 +45,7 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
 - **8 weapons** with a passive and a special (Q). **7 abilities**, one in use (W). Stun (E), Heal (Z) and Speed (X) are always there.
-- **Add-ons** (D, 8): the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched, a Machine Shop that mends the buildings near it, a Converter that turns spare minerals into essence, a Physics Lab that trains a research (A) for one more draft, a Bunker the Ghost goes into and shoots from, that sees far and finds what hides, and Covert Ops that calls the Zerg near it away from the Beacon at night.
+- **Add-ons** (D, 8): the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched, a Machine Shop that mends the buildings near it, a Converter that turns spare minerals into essence, a Physics Lab that trains a research (A) for one more draft, a Watchtower the Ghost can hide in, that sees far and finds what hides, and Covert Ops that calls the Zerg near it away from the Beacon at night.
 - **The keys** are the grid of the command card: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node, a refinery), F the second thing (repair the Beacon at it), T opens a draft.
 
 ## Danger

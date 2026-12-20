@@ -214,7 +214,7 @@ ADDONS = [
     ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Mends walls, turrets and lights near it", 300),
     ("silo", 108, "Converter", 80, 20, 1, 108, "Turns spare minerals into essence: 25 each 10 seconds while you have 100", 400),
     ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Select it and research (A): one more upgrade to draft (T)", 300),
-    ("tower", 125, "Bunker", 50, 10, 1, 125, "Right-click it to go in, and shoot from it. It sees far and finds what hides", 350),
+    ("tower", 115, "Watchtower", 50, 10, 1, 115, "Right-click it to go in and hide. It sees far and finds what hides", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
 ]
 SCANNER, SHOP, SILO, LAB, TOWER, DECOY = [s[1] for s in ADDONS]
