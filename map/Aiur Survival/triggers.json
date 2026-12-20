@@ -21994,7 +21994,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "750",
+             "value": "1000",
              "var": "rMin"
             }
            },
@@ -22002,7 +22002,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "1250",
+             "value": "1600",
              "var": "rMax"
             }
            },
