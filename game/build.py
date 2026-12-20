@@ -137,7 +137,7 @@ def furnish(path, world):
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
     names = {**{h["u"]: HERO_NAME for h in HEROES}, CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
-    names.update({s[1]: s[2].replace(" (2)", "") for s in STRUCTURES})
+    names.update({s[1]: s[2].replace(" (2)", "") for s in BUILDS})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
     names[NODE] = "Resource"
@@ -172,6 +172,11 @@ def tooltips():
         tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
+    for i, s in enumerate(ADDONS):
+        tips["addon%d" % i] = PLAIN + "%s (%d)\n%s\n%d minerals%s" % (s[2], i + 1, s[7], s[3], ", %d gas" % s[4] if s[4] else "")
+    tips["addons"] = PLAIN + "Add-ons (8)\nBuildings that stand on their own, each with one use."
+    tips["scan"] = PLAIN + "Scan (1)\nThe Comsat finds the nearest place not yet searched, in %d seconds.\n%d minerals, %d gas" % (SCAN[2], SCAN[0], SCAN[1])
+    tips["research"] = PLAIN + "Research (4)\nIn %d seconds: one more upgrade to draft (T).\n%d minerals, %d gas" % (RESEARCH[2], RESEARCH[0], RESEARCH[1])
     for i, s in enumerate(STRUCTURES):
         tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
@@ -179,7 +184,7 @@ def tooltips():
     tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
                 build=PLAIN + "Build (D)\nLight, walls, turrets, mines and gas.", back=PLAIN + "Back (9)", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others (7)\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
                 wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.",
-                cheats=PLAIN + "Cheats (8)\nFor a playtest.", cheat1=PLAIN + "Money (1)\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence (2)\nEnough for a draft", cheat3=PLAIN + "Heal (3)\nFull health and energy, and the Beacon repaired",
+                cheats=PLAIN + "Cheats (7)\nFor a playtest.", cheat1=PLAIN + "Money (1)\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence (2)\nEnough for a draft", cheat3=PLAIN + "Heal (3)\nFull health and energy, and the Beacon repaired",
                 cheat4=PLAIN + "Skip ahead (4)\nOn to the next day or night", cheat5=PLAIN + "Everything (5)\nAll weapons and abilities")
     return tips
 
@@ -240,10 +245,15 @@ def dat(project):
                                         "Ground Weapon": h["w"], "Air Weapon": h["w"], "Max Ground Hits": 1, "Max Air Hits": 1}))
     # Hit points, no shields, no power needed, no permanent cloak.
     flags = lambda u, off: field("units", u, "Special Ability Flags", get("units", u)["Special Ability Flags"] & ~off)
-    for u, hp in [(s[1], s[8]) for s in STRUCTURES] + [(BEACON, BEACON_HP)]:
+    for u, hp in [(s[1], s[8]) for s in BUILDS] + [(BEACON, BEACON_HP)]:
         fields("units", u, {"Hit Points": hp, "Shield Enable": 0})
         flags(u, 1 << 19)
     field("units", BEACON, "Portrait", 65535)          # the wreck has no face
+    # Add-ons stand on their own: without the add-on flag, the game keeps them for the player that made them.
+    for s in ADDONS:
+        field("units", s[1], "Special Ability Flags", get("units", s[1])["Special Ability Flags"] & ~(1 << 1))
+    # The Watchtower sees far and finds what hides (a detector).
+    fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15})
     # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
     # (the triggers put a new mine in its place, see "Stun mines")
     fields("weapons", MINE_WEAPON, {"Damage Amount": 0, "Damage Bonus": 0, "Explosion Type": 22, "Graphics": 172, "Weapon Behavior": 4, "Target Flags": 1, "Minimum Range": 0, "Maximum Range": 2 * SIZE})

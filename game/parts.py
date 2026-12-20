@@ -8,7 +8,8 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split())
+            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split()
+            + ["addon%d" % i for i in range(len(ADDONS))] + ["addons", "scan", "research"])
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
@@ -45,8 +46,10 @@ def card():
             IfElse(cmp("points", ">", 0), signal(6, 249, "T", TIPS["draft"]), none(6)), [none(p) for p in (7, 8)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
-        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), signal(8, 256, "8", TIPS["cheats"]), back],
-        8: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
+        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), signal(8, 120, "8", TIPS["addons"]), back],
+        8: [[IfElse(cmp("quest", ">=", OPEN_ALL), (IfElse(cmp(ADDON_VAR[s[0]], "==", 1), pays(*(SCAN if s[0] == "scanner" else RESEARCH)[:2], i, s[6], str(i), "scan" if s[0] == "scanner" else "research"),
+                                                       pays(s[3], s[4], i, s[6], str(i), "addon%d" % (i - 1))) if s[0] in ("scanner", "lab") else pays(s[3], s[4], i, s[6], str(i), "addon%d" % (i - 1))), none(i)) for i, s in enumerate(ADDONS, 1)], signal(7, 256, "7", TIPS["cheats"]), none(8), back],
+        9: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
@@ -106,7 +109,7 @@ def definitions(world):
         # Companions and turrets grow with the nights and with Companion Support.
         put("tmp", "(100 + 18 * (night - 1)) * (100 + 30 * %s) / 100" % aug("comp")),
         [[act("prop.unittype", type=c["u"], prop="maxHp", mod="SetTo", value="%d * tmp / 100" % c["hp"])] + [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * tmp / 100" % c["dmg"]) for w in sorted({c["w"], c.get("w2", 130)} - {130})] for c in COMPANIONS],
-        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100" % s[8]) for s in STRUCTURES], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp / 100"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
+        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100" % s[8]) for s in BUILDS], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp / 100"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
         run("Apply the weapon"), run("Set the sight"), put("dirty", 1),
     ], comment="Writes the hero's hit points, shields and armor, and what the companions and the structures are worth.")
 
@@ -189,6 +192,10 @@ def definitions(world):
     T("Drop an orb", [], [put("orbK", 0), If(near(*cam, 110, "x", "y"), [put("x", cam[0]), put("y", cam[1] + 150)]), put("orbX", "x"), put("orbY", "y"), put("orbT", 13 * SEC), put("tmpU", GLOW), run("Put something"), put("tmpU", ORB), run("Put something"), IfElse(alive("made"), toast("\x17" + "An orb! Touch it for OVERDRIVE before it fades", "step"), [put("orbT", 0), put("tmpU", GLOW), run("Take something away")])],
       comment="At x, y.")
     T("Take the orb away", [], [put("x", "orbX"), put("y", "orbY"), put("orbT", 0), put("tmpU", GLOW), run("Take something away"), put("tmpU", ORB), run("Take something away")])
+    T("Queue a scan", [], IfElse(cmp("scanT", ">", 0), toast("\x1e" + "The Comsat is still scanning: {scanT} s", "no"),
+        buy(SCAN[0], SCAN[1], put("scanT", SCAN[2]), put("dirty", 1), toast("\x1f" + "The Comsat scans. %d seconds" % SCAN[2], "buy"))))
+    T("Queue a research", [], IfElse(cmp("resT", ">", 0), toast("\x1e" + "The lab is still at work: {resT} s", "no"),
+        buy(RESEARCH[0], RESEARCH[1], put("resT", RESEARCH[2]), put("dirty", 1), toast("\x1f" + "The lab researches. %d seconds" % RESEARCH[2], "buy"))))
     T("Say where", [], [put("tmp", val("diff", a="x", b="hx")), put("tmp2", val("diff", a="y", b="hy")), act("text.set", var="dirT", text="to the "),
         If(cmp("tmp2 * 2", ">", "tmp"), IfElse(cmp("y", "<", "hy"), act("text.add", var="dirT", text="north"), act("text.add", var="dirT", text="south"))),
         If(cmp("tmp * 2", ">", "tmp2"), IfElse(cmp("x", "<", "hx"), act("text.add", var="dirT", text="west"), act("text.add", var="dirT", text="east")))], comment="The direction from the hero to x, y, as a text.")
@@ -318,14 +325,17 @@ def definitions(world):
                            choose("bossK", [(i, [act("text.set", var="bossT", text=b["name"]), story("\x06" + b["says"], "boss")]) for i, b in enumerate(BOSSES, 1)])], put("bossK", 0)),
     ])
 
-    for k, u, name, m, e, most, icon, says, hp in STRUCTURES:
+    for k, u, name, m, e, most, icon, says, hp in BUILDS:
         shift = lambda v, n: "%s + %d" % (v, n) if n >= 0 else "%s - %d" % (v, -n)
         tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 72), (80, 0), (-80, 0), (0, -80), (80, 72), (-80, 72), (0, 150), (160, 0), (-160, 0), (0, -150), (160, 110), (-160, 110), (160, -110), (-160, -110))]
         if k == "mine":         # at the hero's feet
             tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"), If(alive("made"), put("near1", 1))]) for dx, dy in ((0, 0), (0, 32), (32, 0), (-32, 0), (0, -32))]
         more = None
+        if k in ADDON_VAR:      # wider apart: add-ons are bigger
+            tries = [If(cmp("near1", "==", 0), [goto(L_STEP, shift("hx", dx), shift("hy", dy)), act("createunitvar", unit=u, where=L_STEP, player="P6", var="made"),
+                                                If(alive("made"), [put("near1", 1), put(ADDON_VAR[k], 1)])]) for dx, dy in ((0, 90), (110, 0), (-110, 0), (0, -100), (110, 90), (-110, 90), (0, 190), (200, 0), (-200, 0), (0, -190))]
         # A place that is taken makes the game write "WARNING: Unit unplaceable!" on the screen, so the free lines are wiped after the tries.
-        T("Build %s" % k, [], IfElse(cmp(val("unitcount", unit=u, player="P6"), ">=", most), toast("\x1eYou have the most you can have: %d" % most, "no"),
+        T("Build %s" % k, [], IfElse(cmp(ADDON_VAR[k], ">=", 1) if k in ADDON_VAR else cmp(val("unitcount", unit=u, player="P6"), ">=", most), toast("\x1eYou have the most you can have: %d" % most, "no"),
                                     buy(m, e, put("near1", 0), tries, [line(i, "") for i in (4, 5, 6, 7)], IfElse(cmp("near1", "==", 1), [more, inc("built"), toast("\x07%s" % name, "buy")], [give(m, e), toast("\x1eNo room here", "no")]))))
     # StarCraft: Remastered keeps a copy of a button set and reads the set again only when its pointer is written: 0 is added to it.
     touch = act("raw", code="SetMemory(0x%X, Add, 0);" % (0x5187EC + 12 * SET))
