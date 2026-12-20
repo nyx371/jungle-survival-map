@@ -81302,6 +81302,33 @@
                       "cmp": "==",
                       "value": "14"
                      }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "10"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "49"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "85"
+                     }
                     }
                    ]
                   ]
@@ -81472,6 +81499,33 @@
                 "prop": "order",
                 "cmp": "==",
                 "value": "14"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "10"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "49"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "85"
                }
               }
              ]
@@ -81795,7 +81849,7 @@
          ]
         }
        ],
-       "comment": "The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."
+       "comment": "The squad can press the hero into a corner. When it has an order to walk (also to an enemy, a node or a unit it follows) and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."
       },
       {
        "kind": "trigger",
@@ -91064,6 +91118,107 @@
                }
               },
               {
+               "type": "cond.compare",
+               "args": {
+                "a": "clN",
+                "cmp": "==",
+                "b": "99"
+               }
+              },
+              {
+               "type": "cond.not",
+               "lists": [
+                [
+                 {
+                  "type": "cond.anyof",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "3"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "23"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "2"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "85"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "86"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "order",
+                      "cmp": "==",
+                      "value": "87"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "99",
+                "var": "wk"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "wk",
+                "cmp": "!=",
+                "b": "99"
+               }
+              },
+              {
                "type": "cond.anyof",
                "lists": [
                 [
@@ -91136,6 +91291,39 @@
              "mod": "SetTo",
              "value": "99",
              "var": "wk"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "j",
+             "cmp": "==",
+             "b": "99"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "rk",
+             "cmp": "!=",
+             "b": "99"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.showtext",
+            "args": {
+             "text": "{goalT}",
+             "where": "middle",
+             "to": "P1"
             }
            }
           ]
@@ -95523,13 +95711,28 @@
          }
         },
         {
-         "type": "cond.unitprop",
-         "args": {
-          "unit": "hero",
-          "prop": "order",
-          "cmp": "==",
-          "value": "33"
-         }
+         "type": "cond.anyof",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "rk",
+             "cmp": "!=",
+             "b": "99"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "33"
+            }
+           }
+          ]
+         ]
         }
        ],
        "actions": [
@@ -95863,7 +96066,418 @@
          ]
         }
        ],
-       "comment": "The Ghost builds inside the add-on's ground, as an SCV does, where the Zerg that bite can hardly reach it: each that is at it and on the ground hits it anyway."
+       "comment": "The Ghost builds inside the add-on's ground, as an SCV does, and mines up against a node, where the Zerg that bite can hardly reach it: each that is at it and on the ground hits it anyway."
+      },
+      {
+       "kind": "trigger",
+       "name": "They come for the worker",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "8"
+         }
+        },
+        {
+         "type": "cond.anyof",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "rk",
+             "cmp": "!=",
+             "b": "99"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "33"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P7"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "!=",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "uT",
+                "cmp": "!=",
+                "b": "41"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "uT",
+                "cmp": "!=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "300"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "300"
+               }
+              },
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "order",
+                   "cmp": "!=",
+                   "value": "10"
+                  }
+                 },
+                 {
+                  "type": "cond.anyof",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posX"
+                         }
+                        },
+                        "b": "hx"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "64"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posY"
+                         }
+                        },
+                        "b": "hy"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "64"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "the unit",
+                "order": "10",
+                "target": "hero"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P8"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "!=",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "uT",
+                "cmp": "!=",
+                "b": "41"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "uT",
+                "cmp": "!=",
+                "b": "2"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "300"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "300"
+               }
+              },
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "order",
+                   "cmp": "!=",
+                   "value": "10"
+                  }
+                 },
+                 {
+                  "type": "cond.anyof",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posX"
+                         }
+                        },
+                        "b": "hx"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "64"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": {
+                         "type": "val.unitprop",
+                         "args": {
+                          "unit": "the unit",
+                          "prop": "posY"
+                         }
+                        },
+                        "b": "hy"
+                       }
+                      },
+                      "cmp": ">",
+                      "b": "64"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "the unit",
+                "order": "10",
+                "target": "hero"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A Ghost at work (it mines or builds) does not shoot, and the Zerg that walk by take no note of a unit that does not shoot at them: those near go for it, as they go for an SCV at work. At the node or in the add-on a biter can hardly reach it and turns to something else: it is sent back (Hit at the work does the biting)."
       },
       {
        "kind": "trigger",
