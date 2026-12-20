@@ -136,7 +136,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {**{h["u"]: HERO_NAME for h in HEROES}, CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", RESEARCH_UNIT: "Research", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in BUILDS})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -172,11 +172,12 @@ def tooltips():
         tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
+    # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
     for i, s in enumerate(ADDONS):
-        tips["addon%d" % i] = PLAIN + "%s (%d)\n%s\n%d minerals%s" % (s[2], i + 1, s[7], s[3], ", %d gas" % s[4] if s[4] else "")
+        tips["addon%d" % i] = "%d\x01Build %s (%d)\n%s" % (i + 1, s[2], i + 1, s[7])
     tips["addons"] = PLAIN + "Add-ons (8)\nBuildings that stand on their own, each with one use."
-    tips["scan"] = PLAIN + "Scan (1)\nThe Comsat finds the nearest place not yet searched, in %d seconds.\n%d minerals, %d gas" % (SCAN[2], SCAN[0], SCAN[1])
-    tips["research"] = PLAIN + "Research (4)\nIn %d seconds: one more upgrade to draft (T).\n%d minerals, %d gas" % (RESEARCH[2], RESEARCH[0], RESEARCH[1])
+    tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
+    tips["research"] = "A\x01Research (A)\nOne more upgrade to draft (T)"
     for i, s in enumerate(STRUCTURES):
         tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
@@ -249,9 +250,12 @@ def dat(project):
         fields("units", u, {"Hit Points": hp, "Shield Enable": 0})
         flags(u, 1 << 19)
     field("units", BEACON, "Portrait", 65535)          # the wreck has no face
-    # Add-ons stand on their own: without the add-on flag, the game keeps them for the player that made them.
+    # Add-ons stand on their own: without the add-on flag the Ghost can place one anywhere, and it stays the player's. The game takes the cost and the time.
     for s in ADDONS:
-        field("units", s[1], "Special Ability Flags", get("units", s[1])["Special Ability Flags"] & ~(1 << 1))
+        fields("units", s[1], {"Special Ability Flags": get("units", s[1])["Special Ability Flags"] & ~(1 << 1), "Mineral Cost": s[3], "Vespene Cost": s[4], "Build Time": ADDON_TIME * 24})
+    # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
+    for u, (m, e, sec) in ((SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH)):
+        fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24})
     # The Watchtower sees far and finds what hides (a detector).
     fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15})
     # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
@@ -314,13 +318,19 @@ def dat(project):
     # The game has room for 4260 bytes of these lists, and a full block breaks the key presses: technologies that nobody has here give theirs.
     lists += [{"kind": "tech use", "entry": t, "used": False, "ops": []} for t in (0, 1, 3, 5, 7, 11)]
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
+    lists += [{"kind": "units", "entry": s[1], "used": True, "ops": [is_ghost]} for s in ADDONS]
+    lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": RESEARCH_UNIT, "used": True, "ops": [[0xFF02, LAB]]}]
     # A right-click on a mineral field: the game asks this of the order it makes.
     lists += [{"kind": "orders", "entry": 85, "used": True, "ops": [is_ghost]}]
+    # The Ghost builds the add-ons as an SCV does: order 30, build a Terran building.
+    lists += [{"kind": "orders", "entry": 30, "used": True, "ops": [is_ghost]}]
     with open(os.path.join(folder_, "requirements.json"), "w", encoding="utf-8") as h:
         json.dump({"version": 1, "lists": lists}, h)
     first = [[1, 230, 0x428F30, 0x424380, 0, 0, 666, 0]] + [[i, 230, RESEARCHED, 0x424380, NEVER, 0, 666, 0] for i in range(2, 10)]
     with open(os.path.join(folder_, "buttons.json"), "w", encoding="utf-8") as h:
-        json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}]}, h)
+        # The Comsat and the lab: one button each, that trains a scan or a research (0x4282D0: always there, 0x4234B0: make a unit).
+        own = [{"set": u, "buttons": [[1, u, 0x4282D0, 0x4234B0, 0, made, TIPS[k], 0]]} for u, made, k in ((SCANNER, SCAN_UNIT, "scan"), (LAB, RESEARCH_UNIT, "research"))]
+        json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}] + own}, h)
     f = os.path.join(os.path.dirname(project), "dat-ops.json")
     with open(f, "w", encoding="utf-8") as h:
         json.dump(ops, h)

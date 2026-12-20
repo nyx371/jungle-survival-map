@@ -1989,7 +1989,7 @@ def buttons_say_what_they_do():
     has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Add-ons", 9: "Back"}, "the build menu")
     g.button("8")
     g.step(8)
-    has({**{i + 1: s[2] for i, s in enumerate(ADDONS)}, 7: "Cheats", 9: "Back"}, "the add-ons")
+    has({**{i + 1: "Build " + s[2] for i, s in enumerate(ADDONS)}, 7: "Cheats", 9: "Back"}, "the add-ons")
     g.button("9")
     g.button("9")
     g.button("C")
@@ -2036,55 +2036,60 @@ def cheats_in_the_build_menu():
 
 @test
 def add_ons():
-    """D, 8 lists six buildings that stand alone, each with one use: scan, mend, convert, research, watch, lure."""
+    """The Ghost builds six add-ons that stand alone, as an SCV builds: each with one use. The Comsat trains a scan, the lab a research."""
     g = Play()
     g.poke("quest", OPEN_ALL)
-    g.purse(2000, 1000)
+    g.purse(3000, 1000)
     b = g.of(5, BEACON)[0]
-    g.jump(b["x"] + 260, b["y"] + 200)
-    g.step(10)
-    for i, a in enumerate(ADDONS, 1):
-        g.button("D"); g.step(3); g.button("8"); g.step(3); g.button(str(i)); g.step(6)
-        eq(len(g.of(5, a[1])), 1, a[2])
-        g.jump(g.hero()["x"] + (180 if i % 2 else 0), g.hero()["y"] + (0 if i % 2 else 160)); g.step(6)
-    eq(g.get("menu"), 8, "the add-ons stay open for the next")
-    g.button("D"); g.step(3); g.button("8"); g.step(3); g.button("1"); g.step(6)
-    eq(len(g.of(5, SCANNER)), 1, "one of each at a time")
-    ok(g.get("scanT") > 0, "once built, its button queues a scan")
-    g.step((SCAN[2] + 1) * 24)
-    g.button("9"); g.step(3); g.button("9"); g.step(3)
+    spots = [(x, y) for y in (200, 330, 460, 590) for x in (-320, -110, 110, 320)]
+    for a in ADDONS:
+        while spots:
+            dx, dy = spots.pop(0)
+            for z in g.units(6):        # the first attack would pull the Ghost off its work
+                g("kill", id=z["id"])
+            g("select", ids=[g.hero()["id"]])
+            g("build", unit=a[1], x=(b["x"] + dx) // 32, y=(b["y"] + dy) // 32, order=30)
+            g.step(8 * 24)
+            if [x for x in g.units(0) if x["type"] == a[1]]:
+                break
+        for _ in range(ADDON_TIME + 12):
+            g.step(24)
+            u = [x for x in g.units(0) if x["type"] == a[1]]
+            if u and g.get(ADDON_VAR[a[0]]) == 1:
+                break
+        ok(u and g.get(ADDON_VAR[a[0]]) == 1, "the Ghost builds the %s" % a[2])
+    ok(g.purse()[0] <= 3000 - sum(a[3] for a in ADDONS), "the add-ons cost: %d minerals left" % g.purse()[0])
     # The shop mends a wall near it.
-    s = g.of(5, SHOP)[0]
+    s = g.of(0, SHOP)[0]
     w = g.spawn(unit=WALL, player=5, x=s["x"] + 100, y=s["y"] + 60, force=True)["ids"][0]
     g("set_unit", id=w, hp=50)
     g.step(3 * 24)
     ok(g.unit(w)["hp"] > 50, "the shop mends the wall: %d" % g.unit(w)["hp"])
-    # The scanner sweeps the day's goal.
-    g.phase(3)
-    g.step(DAWN + 12 * 24)
-    eq(g.get("taskS"), 1, "a goal for day 2")
-    # A scan: paid, then the nearest place not yet searched after a while.
+    # A scan: the Comsat trains it, and when it is done the nearest place not yet searched is shown.
     g.purse(500, 200)
-    g.button("D"); g.step(3); g.button("8"); g.step(3); g.button("1"); g.step(4)
+    g("select", ids=[g.of(0, SCANNER)[0]["id"]])
+    g("train", unit=SCAN_UNIT)
+    g.step(24)
     eq(g.purse(), (500 - SCAN[0], 200 - SCAN[1]), "a scan is paid")
-    ok(g.get("scanT") > 0, "and queued")
-    g.step((SCAN[2] + 2) * 24)
-    eq(g.get("scanN"), 2, "each scan finds a place")
+    g.step((SCAN[2] + 3) * 24)
+    eq(g.get("scanN"), 1, "the scan finds a place")
+    eq(len(g.of(0, SCAN_UNIT)), 0, "and is taken away")
+    # A research at the lab: a draft.
+    p = g.get("points")
+    g.purse(500, 200)
+    g("select", ids=[g.of(0, LAB)[0]["id"]])
+    g("train", unit=RESEARCH_UNIT)
+    g.step(24)
+    eq(g.purse()[1], 200 - RESEARCH[1], "a research is paid")
+    g.step((RESEARCH[2] + 3) * 24)
+    ok(g.get("points") >= p + 1, "a draft from the research")
     # The converter: 25 minerals into essence each 10 seconds, while there are 100.
     g.purse(1000, 0)
     e = g.get("bank") + 100 * g.get("drafts")
     g.step(11 * 24)
     ok(g.purse()[0] <= 975, "the converter takes minerals: %d" % g.purse()[0])
     ok(g.get("bank") + 100 * g.get("drafts") > e, "and gives essence")
-    # The lab: a queued research gives a draft.
-    p = g.get("points")
-    g.purse(500, 200)
-    g.button("D"); g.step(3); g.button("8"); g.step(3); g.button("4"); g.step(4)
-    eq(g.purse()[1], 200 - RESEARCH[1], "a research is paid")
-    g.step((RESEARCH[2] + 2) * 24)
-    ok(g.get("points") >= p + 1, "a draft from the research")
     g.close()
-
 
 def one(f):
     try:

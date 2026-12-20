@@ -9,7 +9,7 @@ STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNo
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
-MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aLab aTower aDecoy scanT scanN researched resT".split()          # Player 9 has no room left from 20 on: these go from 150 on
+MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aLab aTower aDecoy scanN researched".split()          # Player 9 has no room left from 20 on: these go from 150 on
 
 
 def mirror(world):

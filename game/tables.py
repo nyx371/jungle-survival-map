@@ -207,12 +207,13 @@ STRUCTURES = [
     ("refinery", 123, "Refinery", 90, 0, 3, 282, "Makes gas out of minerals: go to one and refine", 420),
 ]
 LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
-# Add-ons, built on their own and not on a building: each does one thing, and one of each stands at a time. Same fields as STRUCTURES; the icon is the unit's.
+# Add-ons, built on their own and not on a building: the Ghost places one and builds it, as an SCV does, and it is the player's. Each does one thing.
+# Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's.
 ADDONS = [
-    ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Then press its button to scan: it finds the nearest place not yet searched", 300),
+    ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched", 300),
     ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Mends walls, turrets and lights near it", 300),
     ("silo", 108, "Converter", 80, 20, 1, 108, "Turns spare minerals into essence: 25 each 10 seconds while you have 100", 400),
-    ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Then press its button to research: one more upgrade to draft (T)", 300),
+    ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Select it and research (A): one more upgrade to draft (T)", 300),
     ("tower", 115, "Watchtower", 50, 10, 1, 115, "Sees far around it at night, and finds what hides", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
 ]
@@ -220,8 +221,10 @@ SCANNER, SHOP, SILO, LAB, TOWER, DECOY = [s[1] for s in ADDONS]
 # 1 while one stands: a loop over the units sets them.
 ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aLab", "aTower", "aDecoy")))
 BUILDS = STRUCTURES + ADDONS
-# A scan and a research are queued: paid at once, done after a while. Minerals, gas, seconds.
+# A scan and a research are made as units are: the Comsat or the lab trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
 SCAN, RESEARCH = (40, 10, 12), (60, 40, 30)
+SCAN_UNIT, RESEARCH_UNIT = 10, 17          # Gui Montag and Alan Schezar: never in the game otherwise
+ADDON_TIME = 15                               # seconds the Ghost builds an add-on
 SHOP_R, DECOY_R, CONVERT = 320, 480, 25      # reach of the shop and the decoy; minerals the converter takes each 10 seconds
 # Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
 REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
