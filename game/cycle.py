@@ -30,6 +30,11 @@ def spell_triggers(s, k):
     return out
 
 
+# An add-on that works by triggers: the picture of its work, that picture's own script when it needs one that loops its four frames, and when it shows.
+ADDON_LOOP = 209
+ADDON_WORK = [(SHOP, 293, 117, []), (TOWER, 283, 0, []), (SILO, 314, 0, [cmp(val("resources", res="Ore", player="P1"), ">=", 100)]), (DECOY, 290, 0, [IN_NIGHT])]
+
+
 def clock(world):
     return folder("Clock", [
         trig("Frame", [], act("setcurplayer", player="P1"), inc("t"), If(cmp("t", "==", 3), act("clearmessages", to="P1")),
@@ -331,6 +336,14 @@ def jungle(world):
              comment="In the Watchtower the Ghost hides and does not shoot: the game gives a unit in a building the order to guard as from a Bunker (5), and its shots from a Control Tower crash the game. Nothing (23) in its place."),
         trig("Out of a falling tower", [ALIVE, ucmp("hero", "statusFlags.InTransport", "==", 1), cmp("aTower", "==", 1)], Each(TOWER, "P1", If(ucmp(THE, "hp", "<", dict((a[0], a[8]) for a in ADDONS)["tower"] // 4), act("unitorder", unit=THE, order=111))),
              comment="A tower that falls kills who is in it (only a Bunker lets them out): at a quarter of its hit points it lets the Ghost out."),
+        trig("Add-ons at work", [STARTED, cmp("t % 24", "==", 9)], act("removeall", unit=SPARKLER, player="P1"),
+             [If(when or cmp("t", ">", 0), [act("prop.sprite", sprite=SPARKLER_SPRITE, prop="image", mod="SetTo", value=image), act("prop.image", image=image, prop="iscript", mod="SetTo", value=ADDON_LOOP) if loop else [],
+                        Each(u, "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), [put("x", up(THE, "posX")), put("y", up(THE, "posY")), goto(L_STEP, "x", "y"), act("createunit", n=1, unit=SPARKLER, where=L_STEP, player="P1")])),
+                        act("prop.image", image=image, prop="iscript", mod="SetTo", value=loop) if loop else []])
+              for u, image, loop, when in ADDON_WORK],
+             act("prop.sprite", sprite=SPARKLER_SPRITE, prop="image", mod="SetTo", value=SPARKS),
+             comment="The game shows an add-on at work only while something is made in it (the Comsat, the lab). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. "
+                     "The Machine Shop turns all the time. Lights blink (their own script does it): the Watchtower's all the time, the Converter's while it converts, Covert Ops' at night."),
         trig("Hit at the work", [STARTED, ALIVE, cmp("t % 12", "==", 4), ucmp("hero", "order", "==", 33)], [put("tmp2", 0),
              [foes(p, [ucmp(THE, "order", "==", 10), ucmp(THE, "statusFlags.InAir", "==", 0), unear(THE, "hx", "hy", 64)], inc("tmp2")) for p in ("P7", "P8")],
              If(cmp("tmp2", ">", 0), [put("amt", "tmp2 * (4 + night)"), harm("amt")])],

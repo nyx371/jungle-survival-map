@@ -2035,6 +2035,35 @@ def cheats_in_the_build_menu():
 
 
 @test
+def add_ons_show_their_work():
+    """The add-ons that work by triggers show it: the shop and the tower all the time, the Converter with minerals to convert, Covert Ops at night."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    b = g.of(5, BEACON)[0]
+    ids = {}
+    for k, u, dx, dy in (("shop", SHOP, -320, 230), ("tower", TOWER, 0, 230), ("silo", SILO, 320, 230), ("decoy", DECOY, 0, 420)):
+        ids[k] = g.spawn(unit=u, player=0, x=b["x"] + dx, y=b["y"] + dy, force=True)["ids"][0]
+
+    def shown():
+        on = [(p["x"], p["y"]) for p in g.of(0, SPARKLER)]
+        at = {k: (g.unit(i)["x"], g.unit(i)["y"]) for k, i in ids.items()}
+        return sorted(k for k, (x, y) in at.items() if any(abs(x - a) < 8 and abs(y - c) < 8 for a, c in on))
+    g.purse(50, 0)
+    g.step(60)
+    eq(shown(), ["shop", "tower"], "by day with few minerals: the shop and the tower")
+    g.purse(1000, 0)
+    g.step(48)
+    eq(shown(), ["shop", "silo", "tower"], "with minerals the Converter too")
+    g("kill", id=ids["shop"])
+    g.step(60)
+    eq(len(g.of(0, SPARKLER)), 2, "an add-on that fell leaves no picture")
+    g.poke("phase", 2)
+    g.step(48)
+    ids.pop("shop")
+    ok("decoy" in shown(), "at night Covert Ops: %s" % shown())
+
+
+@test
 def build_like_an_scv():
     """The Ghost builds an add-on as an SCV does: sparks on it while it works, a stop leaves it half built, and a right-click on it builds on."""
     g = Play()

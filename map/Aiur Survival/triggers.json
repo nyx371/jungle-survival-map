@@ -95742,6 +95742,471 @@
       },
       {
        "kind": "trigger",
+       "name": "Add-ons at work",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 24",
+          "cmp": "==",
+          "b": "9"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.removeall",
+         "args": {
+          "unit": "47",
+          "player": "P1"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "t",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.prop.sprite",
+            "args": {
+             "sprite": "130",
+             "prop": "image",
+             "mod": "SetTo",
+             "value": "293"
+            }
+           },
+           {
+            "type": "act.prop.image",
+            "args": {
+             "image": "293",
+             "prop": "iscript",
+             "mod": "SetTo",
+             "value": "209"
+            }
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "120",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "x"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "y"
+                  }
+                 },
+                 {
+                  "type": "act.setloc",
+                  "args": {
+                   "where": "6",
+                   "x": "x",
+                   "y": "y"
+                  }
+                 },
+                 {
+                  "type": "act.createunit",
+                  "args": {
+                   "n": "1",
+                   "unit": "47",
+                   "where": "6",
+                   "player": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.prop.image",
+            "args": {
+             "image": "293",
+             "prop": "iscript",
+             "mod": "SetTo",
+             "value": "117"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "t",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.prop.sprite",
+            "args": {
+             "sprite": "130",
+             "prop": "image",
+             "mod": "SetTo",
+             "value": "283"
+            }
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "115",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "x"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "y"
+                  }
+                 },
+                 {
+                  "type": "act.setloc",
+                  "args": {
+                   "where": "6",
+                   "x": "x",
+                   "y": "y"
+                  }
+                 },
+                 {
+                  "type": "act.createunit",
+                  "args": {
+                   "n": "1",
+                   "unit": "47",
+                   "where": "6",
+                   "player": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.resources",
+              "args": {
+               "res": "Ore",
+               "player": "P1"
+              }
+             },
+             "cmp": ">=",
+             "b": "100"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.prop.sprite",
+            "args": {
+             "sprite": "130",
+             "prop": "image",
+             "mod": "SetTo",
+             "value": "314"
+            }
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "108",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "x"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "y"
+                  }
+                 },
+                 {
+                  "type": "act.setloc",
+                  "args": {
+                   "where": "6",
+                   "x": "x",
+                   "y": "y"
+                  }
+                 },
+                 {
+                  "type": "act.createunit",
+                  "args": {
+                   "n": "1",
+                   "unit": "47",
+                   "where": "6",
+                   "player": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phase",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.prop.sprite",
+            "args": {
+             "sprite": "130",
+             "prop": "image",
+             "mod": "SetTo",
+             "value": "290"
+            }
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "117",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "x"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "y"
+                  }
+                 },
+                 {
+                  "type": "act.setloc",
+                  "args": {
+                   "where": "6",
+                   "x": "x",
+                   "y": "y"
+                  }
+                 },
+                 {
+                  "type": "act.createunit",
+                  "args": {
+                   "n": "1",
+                   "unit": "47",
+                   "where": "6",
+                   "player": "P1"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.prop.sprite",
+         "args": {
+          "sprite": "130",
+          "prop": "image",
+          "mod": "SetTo",
+          "value": "526"
+         }
+        }
+       ],
+       "comment": "The game shows an add-on at work only while something is made in it (the Comsat, the lab). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. The Machine Shop turns all the time. Lights blink (their own script does it): the Watchtower's all the time, the Converter's while it converts, Covert Ops' at night."
+      },
+      {
+       "kind": "trigger",
        "name": "Hit at the work",
        "conditions": [
         {
