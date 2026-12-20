@@ -2062,6 +2062,18 @@ def build_like_an_scv():
         if g.get("aLab") == 1:
             break
     eq(g.get("aLab"), 1, "a right-click on it: the Ghost builds on, to the end")
+    # Zerg that come hurt the Ghost at the work.
+    g("select", ids=[g.hero()["id"]])
+    g("build", unit=SHOP, x=(b["x"] - 320) // 32, y=(b["y"] + 260) // 32, order=30)
+    for _ in range(30):
+        g.step(12)
+        if g.hero()["order"] == 33:
+            break
+    h = g.hero()
+    for k in range(3):
+        g.spawn(unit=37, player=6, x=h["x"] + 120, y=h["y"] + 20 * k)
+    g.step(5 * 24)
+    ok(g.hero()["hp"] < h["hp"] - 30, "Zerg hurt the Ghost while it builds: %d to %d" % (h["hp"], g.hero()["hp"]))
     g.close()
 
 

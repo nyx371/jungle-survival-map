@@ -95742,6 +95742,375 @@
       },
       {
        "kind": "trigger",
+       "name": "Hit at the work",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "4"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "order",
+          "cmp": "==",
+          "value": "33"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "tmp2"
+         }
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P7"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "==",
+                "value": "10"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.InAir",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "64"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "64"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Add",
+                "value": "1",
+                "var": "tmp2"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "229",
+          "player": "P8"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.unitprop",
+              "args": {
+               "unit": "the unit",
+               "prop": "unitType"
+              }
+             },
+             "var": "uT"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "rowOf[uT]",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "==",
+                "value": "10"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.InAir",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posX"
+                   }
+                  },
+                  "b": "hx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "64"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": {
+                   "type": "val.unitprop",
+                   "args": {
+                    "unit": "the unit",
+                    "prop": "posY"
+                   }
+                  },
+                  "b": "hy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "64"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "Add",
+                "value": "1",
+                "var": "tmp2"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp2",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "tmp2 * (4 + night)",
+             "var": "amt"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "stasT",
+                "cmp": "==",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "hp",
+                   "cmp": "<=",
+                   "value": "amt"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.if",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "stasCd",
+                      "cmp": "==",
+                      "b": "0"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.unitprop",
+                     "args": {
+                      "unit": "hero",
+                      "prop": "hp",
+                      "mod": "SetTo",
+                      "value": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.unitkill",
+                     "args": {
+                      "unit": "hero"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitprop",
+                  "args": {
+                   "unit": "hero",
+                   "prop": "hp",
+                   "mod": "Subtract",
+                   "value": "amt"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "The Ghost builds inside the add-on's ground, as an SCV does, where the Zerg that bite can hardly reach it: each that is at it and on the ground hits it anyway."
+      },
+      {
+       "kind": "trigger",
        "name": "Building sparks",
        "conditions": [
         {
