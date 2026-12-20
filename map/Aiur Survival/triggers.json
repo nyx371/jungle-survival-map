@@ -56801,6 +56801,14 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
+          "value": "aScan",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
           "value": "0",
           "var": "aScan"
          }
@@ -56841,6 +56849,46 @@
            }
           ]
          ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aScan",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tcswht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aShop",
+          "var": "tmp"
+         }
         },
         {
          "type": "act.setvar",
@@ -56888,6 +56936,46 @@
          ]
         },
         {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aShop",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tmswht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aSilo",
+          "var": "tmp"
+         }
+        },
+        {
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
@@ -56931,6 +57019,46 @@
            }
           ]
          ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aSilo",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tnswht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aLab",
+          "var": "tmp"
+         }
         },
         {
          "type": "act.setvar",
@@ -56978,6 +57106,46 @@
          ]
         },
         {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aLab",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tplwht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aTower",
+          "var": "tmp"
+         }
+        },
+        {
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
@@ -57023,6 +57191,46 @@
          ]
         },
         {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aTower",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tddwht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aDecoy",
+          "var": "tmp"
+         }
+        },
+        {
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
@@ -57066,9 +57274,41 @@
            }
           ]
          ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "aDecoy",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Terran\\bldg\\tglwht00.WAV",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
         }
        ],
-       "comment": "The add-ons the Ghost has built and finished."
+       "comment": "The add-ons the Ghost has built and finished. One just finished makes the sound it makes when selected."
       },
       {
        "kind": "trigger",

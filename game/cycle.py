@@ -84,8 +84,9 @@ def day_and_night(world):
         # Splash of the hero's player spares only its own units, so its blasts hurt the Beacon (P6): one big enough kills it. A weapon that may not target buildings
         # splashes none, so near camp its shots spare them. Far out it must still hit nests.
         # Add-ons. Each stands alone, one of a kind.
-        trig("Add-ons stand", cmp("t % 12", "==", 3), [[put(ADDON_VAR[a[0]], 0), Each(a[1], "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), put(ADDON_VAR[a[0]], 1)))] for a in ADDONS],
-             comment="The add-ons the Ghost has built and finished."),
+        trig("Add-ons stand", cmp("t % 12", "==", 3), [[put("tmp", ADDON_VAR[a[0]]), put(ADDON_VAR[a[0]], 0), Each(a[1], "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), put(ADDON_VAR[a[0]], 1))),
+                                                           If([cmp("tmp", "==", 0), cmp(ADDON_VAR[a[0]], "==", 1)], snd(a[0] + "What"))] for a in ADDONS],
+             comment="The add-ons the Ghost has built and finished. One just finished makes the sound it makes when selected."),
         trig("Scan done", [STARTED, cmp("t % 6", "==", 1), cond("bring", player="P1", cmp="AtLeast", n=1, unit=SCAN_UNIT, where=64)], Each(SCAN_UNIT, "P1", act("unitremove", unit=THE)),
              put("tmpU", 99999), put("j", 99), For(0, len(world["pois"]) - 1, If(cmp("pState[counter]", "!=", 2), [put("tmp", val("diff", a="pX[counter]", b="hx")), inc("tmp", val("diff", a="pY[counter]", b="hy")),
                  If(cmp("tmp", "<", "tmpU"), [put("tmpU", "tmp"), put("j", "counter")])])),

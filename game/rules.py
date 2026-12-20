@@ -69,6 +69,7 @@ GAME = "sound\\"
 OWN = "staredit\\wav\\"
 SND = dict(level=GAME + "Misc\\TRescue.wav", loot=GAME + "Misc\\PRescue.wav", no=GAME + "Misc\\Buzz.wav", buy=GAME + "Misc\\TBldgPlc.wav", boss=GAME + "Misc\\ZRescue.wav", talk=GAME + "Misc\\Transmission.wav",
            step=GAME + "Misc\\PBldgPlc.wav", boom=GAME + "Misc\\ExploLrg.wav", burrow=GAME + "Zerg\\LURKER\\ZLuBurrw.wav", lash=GAME + "Zerg\\LURKER\\ZLuHit00.wav", small=GAME + "Misc\\ExploMed.wav", click=GAME + "Misc\\Button.wav", night=GAME + "Misc\\ZOvTra00.wav", stasis=GAME + "Misc\\PRescue.wav", elite=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
+           **{k + "What": GAME + "Terran\\bldg\\t%swht00.WAV" % f for k, f in dict(scanner="cs", shop="ms", silo="ns", lab="pl", tower="dd", decoy="gl").items()},      # what an add-on sounds like when selected
            growl1=GAME + "Zerg\\Zergling\\ZZeYes00.wav", growl2=GAME + "Zerg\\Hydra\\ZHyYes00.wav", growl3=GAME + "Zerg\\Ultra\\ZUlYes00.wav",
            **{k: OWN + k + ".ogg" for k in ("grass1", "grass2", "grass3", "grass4", "wood1", "wood2", "wood3", "wood4", "stone1", "stone2", "stone3", "stone4", "eat1", "eat2", "pop", "heartbeat", "breath", "player_amplify", "player_hurt_01", "player_hurt_02", "player_hurt_03", "player_hurt_04") + tuple("player_step_grass_0%d" % i for i in range(1, 7))})
 OWN_SOUNDS = [k + ".ogg" for k, v in SND.items() if v.startswith(OWN)]
