@@ -198,8 +198,10 @@ def definitions(world):
     chaff = [put("spP", 6), put("spG", AT_HERO), put("spU", BROOD)]
     T("A sighting", [], [
         rnd("roll", 1, len(SIGHTS) - 1), If(cmp("roll", "==", "sgWas"), [inc("roll"), If(cmp("roll", ">", len(SIGHTS) - 1), put("roll", 1))]), [If([cmp("roll", "==", i), cmp("night", "<", s["first"])], put("roll", SIGHT["grave"])) for i, s in enumerate(SIGHTS) if s],
-        put("sgK", "roll"), put("sgI", 0), put("sgW", 0), put("cx", "hx"), put("cy", "hy"), put("rMin", 420), put("rMax", 800),
-        IfElse(cmp("sgK", "==", SIGHT["wisp"]), run("Wisp"), IfElse(cmp("sgK", "==", SIGHT["rain"]), [put("near1", 1), put("x", "hx"), put("y", "hy")], run("Find a spawn point"))),
+        put("sgK", "roll"), put("sgI", 0), put("sgW", 0), put("rMin", 420), put("rMax", 800),
+        # Around a point a third farther from camp than the hero, so a sighting leads out, onto new ground. Near the map's edge, around the hero.
+        put("cx", "hx"), put("cy", "hy"), If(cmp("hx", ">", cam[0] // 4 + 32), put("cx", "hx * 4 / 3 - %d" % (cam[0] // 3))), If(cmp("hy", ">", cam[1] // 4 + 32), put("cy", "hy * 4 / 3 - %d" % (cam[1] // 3))),
+        IfElse(cmp("sgK", "==", SIGHT["wisp"]), run("Wisp"), IfElse(cmp("sgK", "==", SIGHT["rain"]), [put("near1", 1), put("x", "hx"), put("y", "hy")], [run("Find a spawn point"), If(cmp("near1", "==", 0), [put("cx", "hx"), put("cy", "hy"), run("Find a spawn point")])])),
         IfElse(cmp("near1", "==", 0), [put("sgK", 0), put("sgC", 48)], [
             put("sgWas", "sgK"), put("sgPX", "x"), put("sgPY", "y"), run("Say where"), If(cmp("sgK", "!=", SIGHT["rain"]), ping("sgPX", "sgPY")), snd("breath"),
             choose("sgK", [(i, [put("sgT", s["sec"] * SEC), act("text.set", var="sightT", text="\x17" + s["say"])]) for i, s in enumerate(SIGHTS) if s]),

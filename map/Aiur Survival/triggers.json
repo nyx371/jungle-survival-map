@@ -12275,6 +12275,22 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
+          "value": "420",
+          "var": "rMin"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "800",
+          "var": "rMax"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
           "value": "hx",
           "var": "cx"
          }
@@ -12288,20 +12304,54 @@
          }
         },
         {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "420",
-          "var": "rMin"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "hx",
+             "cmp": ">",
+             "b": "800"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hx * 4 / 3 - 1024",
+             "var": "cx"
+            }
+           }
+          ]
+         ]
         },
         {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "800",
-          "var": "rMax"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "hy",
+             "cmp": ">",
+             "b": "800"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hy * 4 / 3 - 1024",
+             "var": "cy"
+            }
+           }
+          ]
+         ]
         },
         {
          "type": "act.if",
@@ -12370,6 +12420,45 @@
                "args": {
                 "trigger": "Find a spawn point"
                }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "near1",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "hx",
+                   "var": "cx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "hy",
+                   "var": "cy"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Find a spawn point"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
