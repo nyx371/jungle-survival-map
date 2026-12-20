@@ -1247,6 +1247,14 @@
         },
         {
          "kind": "variable",
+         "name": "homeF",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 when the hero's shots spare buildings: near camp, so its splash cannot hit the Beacon, turrets or walls"
+        },
+        {
+         "kind": "variable",
          "name": "stirW",
          "type": "number",
          "size": 8,
@@ -55249,6 +55257,155 @@
                  }
                 ]
                ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "trigger",
+       "name": "Spare the camp",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 8",
+          "cmp": "==",
+          "b": "6"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hx",
+               "b": "3072"
+              }
+             },
+             "cmp": "<=",
+             "b": "520"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hy",
+               "b": "3072"
+              }
+             },
+             "cmp": "<=",
+             "b": "520"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "!=",
+             "b": "homeF"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "tmp",
+             "var": "homeF"
+            }
+           },
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "homeF",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.prop.weapon",
+               "args": {
+                "weapon": "31",
+                "prop": "targetFlags.NonBuilding",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              },
+              {
+               "type": "act.prop.weapon",
+               "args": {
+                "weapon": "50",
+                "prop": "targetFlags.NonBuilding",
+                "mod": "SetTo",
+                "value": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.prop.weapon",
+               "args": {
+                "weapon": "31",
+                "prop": "targetFlags.NonBuilding",
+                "mod": "SetTo",
+                "value": "0"
+               }
+              },
+              {
+               "type": "act.prop.weapon",
+               "args": {
+                "weapon": "50",
+                "prop": "targetFlags.NonBuilding",
+                "mod": "SetTo",
+                "value": "0"
+               }
               }
              ]
             ]
