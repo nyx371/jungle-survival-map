@@ -31034,7 +31034,7 @@
                "args": {
                 "a": "quest",
                 "cmp": ">=",
-                "b": "1"
+                "b": "0"
                }
               }
              ],
@@ -34787,7 +34787,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -34855,7 +34855,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -34923,7 +34923,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35005,7 +35005,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "1"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35087,7 +35087,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35155,7 +35155,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35324,7 +35324,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35359,7 +35359,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35394,7 +35394,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35429,7 +35429,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35464,7 +35464,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -35499,7 +35499,7 @@
                   "args": {
                    "a": "quest",
                    "cmp": ">=",
-                   "b": "3"
+                   "b": "0"
                   }
                  }
                 ],
@@ -58502,7 +58502,7 @@
          "args": {
           "a": "quest",
           "cmp": ">=",
-          "b": "3"
+          "b": "0"
          }
         },
         {
@@ -74711,7 +74711,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "1"
+             "b": "0"
             }
            }
           ],
@@ -80498,7 +80498,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "3"
+             "b": "0"
             }
            }
           ],
@@ -80529,7 +80529,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "3"
+             "b": "0"
             }
            }
           ],
@@ -80560,7 +80560,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "3"
+             "b": "0"
             }
            }
           ],
@@ -80591,7 +80591,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "1"
+             "b": "0"
             }
            }
           ],
@@ -80622,7 +80622,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "3"
+             "b": "0"
             }
            }
           ],
@@ -80653,7 +80653,7 @@
             "args": {
              "a": "quest",
              "cmp": ">=",
-             "b": "3"
+             "b": "0"
             }
            }
           ],
@@ -119662,7 +119662,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Done. New: Build (D)"
+             "text": "\u0007Done."
             }
            },
            {
@@ -119904,7 +119904,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Done. New: walls, light and mines (D)"
+             "text": "\u0007Done."
             }
            },
            {
@@ -122425,7 +122425,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Make gas: go to the refinery, press B, then 7"
+                "text": "\u0004Make gas: go to the refinery, press D, then 7"
                }
               }
              ]
@@ -122464,7 +122464,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Build a turret next to the Beacon: press B, then 4"
+                "text": "\u0004Build a turret next to the Beacon: press D, then 4"
                }
               },
               {
@@ -123564,7 +123564,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0008The Beacon is failing. Go there and press B, then 8"
+                "text": "\u0008The Beacon is failing. Go there and press F to repair it"
                }
               }
              ]

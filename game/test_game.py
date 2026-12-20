@@ -238,15 +238,17 @@ def message(g, part):
 
 @test
 def first_day():
-    """Goal by goal, as a new player does it: each one opens the next button, and the sunset waits."""
+    """Goal by goal, as a new player does it: each one opens the next button (Build is open from the start), and the sunset waits."""
     g = Play(lessons=True)
     say = lambda i: ok(message(g, cycle.QUESTS[i]["say"]), "the goal %d on the screen: %s" % (i, g("text")))
     corner = lambda: int.from_bytes(bytes.fromhex(g("read", va=0x6CA6DC, size=4)["hex"]), "little", signed=True)
     g.step(40)
     say(0)
-    for k in "CD":
-        g.button(k); g.step(4)
-        eq(g.get("menu"), 0, k + " is shut on the first day")
+    g.button("C"); g.step(4)
+    eq(g.get("menu"), 0, "C is shut on the first day")
+    g.button("D"); g.step(4)
+    eq(g.get("menu"), 5, "D, the buildings and the add-ons are open from the start")
+    g.button("9"); g.step(4)
     g.purse(0, 0)
     node = min((i for i, r in enumerate(W["rocks"]) if r["kind"] < 3), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
     r = W["rocks"][node]
@@ -267,8 +269,7 @@ def first_day():
     g.button("D"); g.step(4)
     eq(g.get("menu"), 5, "Build is open")
     g.purse(200, 0)
-    g.button("1"); g.step(4)
-    eq(g.purse()[0], 200, "only the turret and the refinery are open")
+    ok(card_texts(g).get(1, "").startswith("Light Pylon"), "all the buildings are open: %s" % card_texts(g).get(1))
     g.button("7"); g.step(80)
     eq(g.get("quest"), 2, "refined")
     g.purse(0, 0); g.step(20)
@@ -2063,6 +2064,20 @@ def no_zerg(g, n):
         for z in g.units(6):
             g("kill", id=z["id"])
         g.step(24)
+
+
+@test
+def add_ons_from_the_start():
+    """At the start of the game D is there, and D, 8 shows every add-on."""
+    g = Play()
+    g.step(30)
+    ok(card_texts(g).get(6, "").startswith("Build (D)"), "D on the first card: %s" % card_texts(g))
+    g.button("D"); g.step(6)
+    g.button("8"); g.step(6)
+    eq(g.get("menu"), 8, "the add-ons")
+    card = card_texts(g)
+    eq(sorted(p for p in range(1, 7) if card.get(p)), list(range(1, 7)), "all six add-ons: %s" % card)
+    g.close()
 
 
 @test

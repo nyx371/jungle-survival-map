@@ -543,9 +543,9 @@ LESSON_FIGHT = 3
 # (LABEL_MOST letters). gives: minerals, gas. new: what opens with it. other: another line when a condition is true.
 LEARN_M, LEARN_K = 60, 8
 QUESTS = [
-    dict(say="Right-click a tree, a bush or a rock to mine it", done=cmp("mined", ">=", LEARN_M), num="mined", label="of %d minerals" % LEARN_M, gives=(0, 0), new="New: Build (D)"),
-    dict(say="Make gas: go to the refinery, press B, then 7", done=cmp("inWork", ">", 0), num="0", label="of 1 load of gas", gives=(0, 0)),
-    dict(say="Build a turret next to the Beacon: press B, then 4", done=cmp(val("unitcount", unit=TURRET, player="P6"), ">=", 1), num="0", label="of 1 turret built", gives=(0, 0), new="New: walls, light and mines (D)",
+    dict(say="Right-click a tree, a bush or a rock to mine it", done=cmp("mined", ">=", LEARN_M), num="mined", label="of %d minerals" % LEARN_M, gives=(0, 0)),
+    dict(say="Make gas: go to the refinery, press D, then 7", done=cmp("inWork", ">", 0), num="0", label="of 1 load of gas", gives=(0, 0)),
+    dict(say="Build a turret next to the Beacon: press D, then 4", done=cmp(val("unitcount", unit=TURRET, player="P6"), ">=", 1), num="0", label="of 1 turret built", gives=(0, 0),
          other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", 80)), "A turret costs 80 minerals and 30 gas. Mine some more"), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", 30)), "The refinery makes your gas. A turret needs 30")]),
     dict(say="Zerg! Defend the Beacon together with your turret", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),
     dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade", gives=(0, 0), new="New: Craft (C)"),
@@ -564,7 +564,7 @@ ALARMS = [
     ([cmp("points", ">", 0), cmp("phase", "==", 0), cmp("night", ">=", 2)], "\x07", "points", "upgrades to pick", "You have an upgrade. Press T and keep 1 of 3"),
     ([cmp("bossK", "!=", 0), BALIVE], "\x08", "bossHp * 100 / bossMax", "% boss left", "Kill {bossT}"),
     ([cmp("dark", "==", 1), cmp("dread", ">", 250)], "\x08", "dread / 10", "% darkness", "The dark fills you, and at 100 it kills. Get to a light"),
-    ([cmp("beaconHp * 3", "<", "beaconMax"), cmp("phase", "!=", 2)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is failing. Go there and press B, then 8"),
+    ([cmp("beaconHp * 3", "<", "beaconMax"), cmp("phase", "!=", 2)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is failing. Go there and press F to repair it"),
     ([cmp("alarmT", ">", 0)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is under attack. Go back"),
     ([cmp("deadT", ">", 0)], "\x08", "8 - deadT / 24", "sec. to return", "You are down. You come back at the Beacon"),
 ]
