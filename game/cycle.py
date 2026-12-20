@@ -210,15 +210,15 @@ def hero(world):
     return folder("Hero", [
         trig("Slip past", [STARTED, ALIVE], If(cmp("slipT", ">", 0), dec("slipT"), If(cmp("slipT", "==", 0), [setup("hero", "statusFlags.IsGathering", 0), put("stuckT", 0),
                  # Still there: it stands a pixel inside a building, and then no order moves it any more. A move to its own place sets it free; its order goes on.
-                 If([Any(ucmp("hero", "order", "==", 6), ucmp("hero", "order", "==", 14)), cmp("gc", "==", 0), near("ax", "ay", 24)],
+                 If([Any(*[ucmp("hero", "order", "==", o) for o in (6, 14, 10, FOLLOW, TO_NODE)]), cmp("gc", "==", 0), near("ax", "ay", 24)],
                     [put("x", up("hero", "orderTargetX")), put("y", up("hero", "orderTargetY")), put("tmp", up("hero", "order")), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_HERO),
                      goto(L_STEP, "x", "y"), IfElse(cmp("tmp", "==", 6), act("unitorderat", unit="hero", order=6, where=L_STEP), act("unitorderat", unit="hero", order=14, where=L_STEP))])])),
-             IfElse([Any(ucmp("hero", "order", "==", 6), ucmp("hero", "order", "==", 14)), cmp("gc", "==", 0), near("ax", "ay", 24)], inc("stuckT"), [put("stuckT", 0), put("ax", "hx"), put("ay", "hy")]),
+             IfElse([Any(*[ucmp("hero", "order", "==", o) for o in (6, 14, 10, FOLLOW, TO_NODE)]), cmp("gc", "==", 0), near("ax", "ay", 24)], inc("stuckT"), [put("stuckT", 0), put("ax", "hx"), put("ay", "hy")]),
              # Rung in by the squad: the game gives up on a walk at once, with no order left to watch, so it slips while four of them stand close and it walks or stands.
              put("inRing", 0), goto(L_STEP, "hx", "hy", 80), If([Any(*[ucmp("hero", "order", "==", o) for o in (2, 3, 6, 14)]), cond("bring", player="P6", cmp="AtLeast", n=4, unit=229, where=L_STEP)], put("inRing", 1)),
              If(cmp("stuckT", ">=", 4), For(0, MARKS - 1, If([cmp("mT[counter]", ">", 0), near("mX[counter]", "mY[counter]", 60)], put("inRing", 1)))),
              If(cmp("stuckT", ">=", 16), put("inRing", 1)), If([cmp("inRing", "==", 1), cmp("slipT", "==", 0)], [put("slipT", 36), setup("hero", "statusFlags.IsGathering", 1)]),
-             comment="The squad can press the hero into a corner. When it has an order to walk and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."),
+             comment="The squad can press the hero into a corner. When it has an order to walk (also to an enemy, a node or a unit it follows) and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."),
         trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64), ("focusT", 2048))], inc("flags", "furyL * 128"), inc("flags", "flow * 4096"), inc("flags", "edge * 65536"), put("stride", 0), If([IN_DAY, cmp("calm", ">", 3 * SEC)], put("stride", 1)), inc("flags", "stride * 1024"), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
         trig("H Heal", [press("Z"), STARTED, ALIVE], IfElse(cmp("hpNow", ">=", "hMax"), toast("\x1eNo damage to heal", "no"), ready("cdH", "20 * energyM / 100", heal("hero", "hMax * 35 / 100"), put("bleedT", 0), put("cdH", "%d / (100 + 12 * %s)" % (15 * SEC * 100, aug("flux"))), snd("player_amplify")))),
         trig("Q Speed", [press("X"), STARTED, ALIVE], ready("cdQ", "12 * energyM / 100", put("dashT", 4 * SEC), setup("hero", "ensnareTimer", 0), put("cdQ", "%d / (100 + 12 * %s)" % (11 * SEC * 100, aug("flux"))), If(cmp(syn("Slipstream"), "==", 1), put("cdQ", "cdQ / 2")), snd("breath"))),
@@ -294,7 +294,10 @@ def jungle(world):
              If([ucmp("hero", "order", ">=", TO_NODE), ucmp("hero", "order", "<=", MINING)], [act("setunitvartarget", unit="hero", var="aim"), If(alive("aim"), If(ucmp("aim", "unitType", "==", NODE), [
                  put("i", up("aim", "unknown0x106")), If(Any(Not(off("rX[i]", "rY[i]", NODE_AT)), ucmp("hero", "order", "!=", TO_NODE)), [put("wk", "i"), act("unitorderxy", unit="hero", order=1, x="hx", y="hy")])]))]),
              If(cmp("wk", "!=", 99), If(Any(cmp("rA[wk]", "==", 0), off("rX[wk]", "rY[wk]", NODE_AT + 20)), put("wk", 99))),
+             # Any other order of the player (a walk that is not to a node, an attack, a stop) ends the work, also a short walk that ends near the node: the next work begins with a click on a node.
+             If([cmp("wk", "!=", 99), cmp("clN", "==", 99), Not(Any(*[ucmp("hero", "order", "==", o) for o in (IDLE, NOTHING, GUARD, TO_NODE, TO_NODE + 1, MINING)]))], put("wk", 99)),
              If([cmp("wk", "!=", 99), Any(ucmp("hero", "order", "==", IDLE), ucmp("hero", "order", "==", NOTHING))], [put("j", "wk"), If(ucmp("hero", "order", "==", IDLE), act("unitorderxy", unit="hero", order=NOTHING, x="hx", y="hy"))])], put("wk", 99)),
+             If([cmp("j", "==", 99), cmp("rk", "!=", 99)], act("showtext", text="{goalT}", where="middle", to="P1")),
              If(cmp("j", "!=", "rk"), [put("rk", "j"), put("mineT", 0), put("chopT", 0), put("hvP", 0), put("hvD", 1), put("strT", 0), run("Green")]),
              comment="The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A walk ends it. At work the hero does nothing else (order 23): it does not go for an enemy by itself."),
         trig("Work", cmp("rk", "!=", 99), inc("mineT"), put("k", "rK[rk]"),
@@ -361,10 +364,13 @@ def jungle(world):
              act("prop.sprite", sprite=SPARKLER_SPRITE, prop="image", mod="SetTo", value=SPARKS),
              comment="The game shows an add-on at work only while something is made in it (the Comsat, the lab, the shop, the silo). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. "
                      "Lights blink (their own script does it): the Watchtower's all the time, Covert Ops' at night."),
-        trig("Hit at the work", [STARTED, ALIVE, cmp("t % 12", "==", 4), ucmp("hero", "order", "==", 33)], [put("tmp2", 0),
+        trig("Hit at the work", [STARTED, ALIVE, cmp("t % 12", "==", 4), Any(cmp("rk", "!=", 99), ucmp("hero", "order", "==", 33))], [put("tmp2", 0),
              [foes(p, [ucmp(THE, "order", "==", 10), ucmp(THE, "statusFlags.InAir", "==", 0), unear(THE, "hx", "hy", 64)], inc("tmp2")) for p in ("P7", "P8")],
              If(cmp("tmp2", ">", 0), [put("amt", "tmp2 * (4 + night)"), harm("amt")])],
-             comment="The Ghost builds inside the add-on's ground, as an SCV does, where the Zerg that bite can hardly reach it: each that is at it and on the ground hits it anyway."),
+             comment="The Ghost builds inside the add-on's ground, as an SCV does, and mines up against a node, where the Zerg that bite can hardly reach it: each that is at it and on the ground hits it anyway."),
+        trig("They come for the worker", [STARTED, ALIVE, cmp("t % 12", "==", 8), Any(cmp("rk", "!=", 99), ucmp("hero", "order", "==", 33))],
+             [foes(p, [ucmp(THE, "order", "!=", 0), cmp("uT", "!=", DRONE), cmp("uT", "!=", GUARD), unear(THE, "hx", "hy", 300), Any(ucmp(THE, "order", "!=", 10), off("hx", "hy", 64, up(THE, "posX"), up(THE, "posY")))], act("unitorderunit", unit=THE, order=10, target="hero")) for p in ("P7", "P8")],
+             comment="A Ghost at work (it mines or builds) does not shoot, and the Zerg that walk by take no note of a unit that does not shoot at them: those near go for it, as they go for an SCV at work. At the node or in the add-on a biter can hardly reach it and turns to something else: it is sent back (Hit at the work does the biting)."),
         trig("Building sparks", [cmp("t % 12", "==", 5), cmp("rk", "==", 99)], [put("bk", 0),
              If(ucmp("hero", "order", "==", 33), [Each(a[1], "P1", If([ucmp(THE, "statusFlags.Completed", "==", 0), unear(THE, "hx", "hy", 140)], [put("bk", 1), put("bx", up(THE, "posX")), put("by", up(THE, "posY"))])) for a in ADDONS]),
              If(Any(cmp("bk", "==", 1), cmp("bWas", "==", 1)), act("removeall", unit=SPARKLER, player="P6")),

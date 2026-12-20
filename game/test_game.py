@@ -2044,6 +2044,41 @@ def add_ons_from_the_start():
 
 
 @test
+def zerg_go_for_the_worker():
+    """Zerg that walk past a Ghost at work (mining) go for it; a click away ends the work, and the harvest bar goes."""
+    g = Play()
+    while g.hero() is None:
+        g.step(12)
+    i = min((i for i, q in enumerate(W["rocks"]) if q["kind"] == 1), key=lambda i: math.dist((W["rocks"][i]["x"], W["rocks"][i]["y"]), CAMP))
+    r = W["rocks"][i]
+    g.jump_near(r["x"], r["y"], 110)
+    g.step(4)
+    alone(g)
+    g("select", ids=[g.hero()["id"]])
+    g("right_click", x=r["x"], y=r["y"])
+    for _ in range(90):
+        g.step(1)
+        alone(g)
+    eq(g.get("rk"), i, "at work")
+    h = g.hero()
+    zs = [z for k in range(3) for z in g.spawn(unit=37, player=7, x=h["x"] - 250, y=h["y"] + 40 * k - 40).get("ids", [])]    # further than they look by themselves
+    g.step(60)
+    ok(all(g.unit(z) and g.unit(z)["order"] == 10 for z in zs), "they go for the Ghost: %s" % [(g.unit(z) or {}).get("order") for z in zs])
+    g.step(60)
+    ok(g.hero()["hp"] < h["hp"], "and bite: %d of %d" % (g.hero()["hp"], h["hp"]))
+    for z in zs:
+        g("remove", id=z)
+    g("select", ids=[h["id"]])
+    g("right_click", x=h["x"] + 30, y=h["y"] + 30)        # a short walk, that ends near the node
+    g.step(6)
+    eq(g.get("rk"), 99, "a click away ends the work")
+    g.step(60)
+    eq(g.get("rk"), 99, "and it does not begin again")
+    ok(not any("\u25a0" in line for line in g("text")["lines"][-3:]), "and the harvest bar goes: %s" % g("text")["lines"][-3:])
+    g.close()
+
+
+@test
 def med_tower():
     """In the Med Tower a Heal trains and heals the Ghost: whole, it comes out. With the Heal cancelled it comes out at once."""
     g = Play()
