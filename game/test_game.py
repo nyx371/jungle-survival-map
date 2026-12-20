@@ -269,16 +269,20 @@ def first_day():
     g.button("D"); g.step(4)
     eq(g.get("menu"), 5, "Build is open")
     g.purse(200, 0)
-    ok(card_texts(g).get(1, "").startswith("Light Pylon"), "all the buildings are open: %s" % card_texts(g).get(1))
-    g.button("7"); g.step(80)
-    eq(g.get("quest"), 2, "refined")
+    ok(card_texts(g).get(1, "").startswith("Build Comsat Station"), "the add-ons are open: %s" % card_texts(g).get(1))
+    g.button("9"); g.button("R"); g.step(80)
+    eq(g.get("quest"), 2, "refined (R at the refinery)")
     g.purse(0, 0); g.step(20)
-    ok(message(g, "A turret costs"), "what is missing")
+    ok(message(g, "A Comsat costs"), "what is missing")
     g.purse(100, 30); g.step(20)
     say(2)
-    g.jump(CAMP[0] + 20, CAMP[1] + 170)
-    g.button("4"); g.button("9"); g.step(80)
-    eq(g.get("quest"), 3, "built")
+    g("select", ids=[g.hero()["id"]])
+    g("build", unit=SCANNER, x=(CAMP[0] + 220) // 32, y=(CAMP[1] + 200) // 32, order=30)
+    for _ in range(ADDON_TIME + 12):
+        g.step(24)
+        if g.get("quest") >= 3:
+            break
+    eq(g.get("quest"), 3, "the Comsat is built")
     for _ in range(60):
         g.step(24); g.heal()
         if g.get("quest") > 3:
@@ -851,13 +855,13 @@ def refinery():
     g.purse(300, 0)
     g.jump(W["camp"][0] - 320, W["camp"][1])
     g.step(30)
-    g.button("D"); g.button("7"); g.step(4)
+    g.button("R"); g.step(4)
     eq(g.get("inWork"), 0, "not from far away")
     g.jump(r[0]["x"] - 40, r[0]["y"] + 90)
     g.step(30)
     eq(g.get("refNear"), 1, "at the refinery")
     for _ in range(4):
-        g.button("7"); g.step(4)
+        g.button("R"); g.step(4)
     g.shot(os.path.join(os.path.dirname(MAP), "refinery.png"))
     ok(REFINE_MOST - 4 <= g.get("inWork") + g.purse()[1] <= REFINE_MOST, "three loads, not four")
     eq(g.purse()[0], 300 - 3 * REFINE_M, "their price")
@@ -1103,9 +1107,9 @@ def menus():
         g.button(k)
         g.step(4)
         eq(g.get("menu"), m, "menu after " + k)
-    for k, m in (("C", 2), ("1", 3), ("9", 2), ("9", 0)):
+    for k, m in (("C", 2), ("1", 2), ("9", 2)):
         g.press(k)
-        eq(g.get("menu"), m, "menu after the key " + k)
+        eq(g.get("menu"), m, "menu after the key %s (numbers are no keys: the cards are clicked)" % k)
     g.close()
 
 
@@ -1140,24 +1144,7 @@ def crafting():
 
 
 @test
-def building():
-    for i, s in enumerate(STRUCTURES, 1):
-        g = Play()
-        g.purse(1000, 1000)
-        before = len(g.of(5, s[1]))
-        g.button("D")
-        g.button(str(i))
-        g.step(6)
-        eq(len(g.of(5, s[1])), before + 1, s[2])
-        u = g.of(5, s[1])[0]
-        eq(u["hp"], s[8], s[2] + " hit points")
-        eq(g.purse(), (1000 - s[3], 1000 - s[4]), "paid for " + s[2])
-        if s[0] == "turret":
-            e = g.put(HYDRA, 60, 150)
-            g.step(72)
-            v = g.unit(e["id"])
-            ok(v is None or v["hp"] < e["hp"], "the turret shoots")
-        g.close()
+def beacon_repair():
     g = Play()
     g("set_unit", id=g.of(5, BEACON)[0]["id"], hp=500)
     g.purse(40, 0)
@@ -1226,21 +1213,6 @@ def the_alarm():
     g.step(20)
     ok(g.of(3, rules.STRIKER)[0]["order"] != 10, "once: it was hit, and the shooting stops")
     eq(g.of(0, rules.ALARM)[0]["hp"], 10000, "the flyer is whole again")
-    g.close()
-
-
-@test
-def room_for_many_buildings():
-    """The hero can build eight barricades without a step: the near places fill up, then the ones further out serve."""
-    g = Play()
-    g.jump(CAMP[0] - 500, CAMP[1] + 300)
-    g.purse(2000, 2000)
-    wall = [s for s in STRUCTURES if s[0] == "wall"][0]
-    n = len(g.of(5, wall[1]))
-    for i in range(1, 9):
-        g.button("D"); g.button("2"); g.step(30)
-        eq(len(g.of(5, wall[1])), n + i, "barricades")
-        ok("unplaceable" not in str(g("text")), "the game's warning stays on the screen: %s" % g("text"))
     g.close()
 
 
@@ -1987,11 +1959,7 @@ def buttons_say_what_they_do():
     g.button("9")
     g.button("D")
     g.step(8)
-    has({**{i + 1: s[2] for i, s in enumerate(STRUCTURES)}, 7: "Refine", 8: "Add-ons", 9: "Back"}, "the build menu")
-    g.button("8")
-    g.step(8)
-    has({**{i + 1: "Build " + s[2] for i, s in enumerate(ADDONS)}, 7: "Cheats", 9: "Back"}, "the add-ons")
-    g.button("9")
+    has({**{i + 1: "Build " + s[2] for i, s in enumerate(ADDONS)}, 7: "Status", 8: "Cheats", 9: "Back"}, "the build menu")
     g.button("9")
     g.button("C")
     g.step(30)
@@ -2021,15 +1989,11 @@ def cheats_in_the_build_menu():
     g.purse(0, 0)
     g.button("D"); g.step(4)
     g.button("8"); g.step(4)
-    eq(g.get("menu"), 8, "the add-ons after D, 8")
-    g.button("7"); g.step(4)
-    eq(g.get("menu"), 9, "the cheats menu after D, 8, 7")
+    eq(g.get("menu"), 9, "the cheats menu after D, Cheats")
     g.button("1"); g.step(4)
     eq(g.purse(), (1000, 500), "minerals and gas from cheat 1")
     g.button("5"); g.step(4)
     ok(all(g.get("own[%d]" % i) for i in range(len(WEAPONS))), "all weapons from cheat 5")
-    g.button("9"); g.step(4)
-    eq(g.get("menu"), 8, "back to the add-ons")
     g.button("9"); g.step(4)
     eq(g.get("menu"), 5, "back to the build menu")
     g.close()
@@ -2068,15 +2032,50 @@ def no_zerg(g, n):
 
 @test
 def add_ons_from_the_start():
-    """At the start of the game D is there, and D, 8 shows every add-on."""
+    """At the start of the game D is there, and its card has the add-ons, the only buildings."""
     g = Play()
     g.step(30)
     ok(card_texts(g).get(6, "").startswith("Build (D)"), "D on the first card: %s" % card_texts(g))
     g.button("D"); g.step(6)
-    g.button("8"); g.step(6)
-    eq(g.get("menu"), 8, "the add-ons")
+    eq(g.get("menu"), 5, "the build card")
     card = card_texts(g)
-    eq(sorted(p for p in range(1, 7) if card.get(p)), list(range(1, 7)), "all six add-ons: %s" % card)
+    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in ADDONS], "the six add-ons")
+    g.close()
+
+
+@test
+def med_tower():
+    """In the Med Tower a Heal trains and heals the Ghost: whole, it comes out. With the Heal cancelled it comes out at once."""
+    g = Play()
+    b = g.of(5, BEACON)[0]
+    no_zerg(g, 1)
+    t = g.spawn(unit=TOWER, player=0, x=b["x"] + 200, y=b["y"] + 200, force=True)["ids"][0]
+    no_zerg(g, 1)
+    h = g.hero()["id"]
+    for cancel in (False, True):
+        g("set_unit", id=h, hp=20)
+        g("select", ids=[h])
+        g("right_click", target=t)
+        for _ in range(6):
+            no_zerg(g, 1)
+            if g.hero() is None:
+                break
+        ok(g.hero() is None, "the Ghost goes in")
+        no_zerg(g, 1)
+        ok(g.get("medOn") == 1 and g.get("hpNow") > 20, "a Heal trains and heals: %d hit points" % g.get("hpNow"))
+        if cancel:
+            g("eud_write", addr=0x59CCA8 + 336 * t + 0x98, value=0xE400E4)         # the queue empty, as Esc (Cancel the Heal) leaves it
+            g.step(16)
+            ok(g.hero() is not None and g.get("hpNow") < g.get("hMax"), "cancelled: out at once, not whole")
+        else:
+            for _ in range(20):
+                no_zerg(g, 1)
+                if g.hero() is not None:
+                    break
+            ok(g.hero() is not None, "out again")
+            eq(g.get("hpNow"), g.get("hMax"), "and whole")
+        eq(g.get("medOn"), 0, "the tower heals no more")
+        eq(len(g.of(0, HEAL_UNIT)), 0, "no Heal is left over")
     g.close()
 
 
@@ -2255,8 +2254,9 @@ def add_ons():
                 break
         ok(u and g.get(ADDON_VAR[a[0]]) == 1, "the Ghost builds the %s" % a[2])
     ok(g.purse()[0] <= 3000 - sum(a[3] for a in ADDONS), "the add-ons cost: %d minerals left" % g.purse()[0])
-    # The Watchtower: the Ghost goes in and hides.
+    # The Med Tower: the Ghost goes in.
     t = g.of(0, TOWER)[0]
+    g("set_unit", id=g.hero()["id"], hp=40)
     g("select", ids=[g.hero()["id"]])
     for z in g.units(6):
         g("kill", id=z["id"])
@@ -2265,7 +2265,7 @@ def add_ons():
         g.step(24)
         if g.hero() is None:
             break
-    ok(g.hero() is None, "the Ghost is in the Watchtower")
+    ok(g.hero() is None, "the Ghost is in the Med Tower")
     g("set_unit", id=t["id"], hp=60)               # near to falling: it lets the Ghost out (a tower that falls kills who is in it)
     g.step(48)
     ok(g.hero() is not None, "and comes out of a tower near to falling")

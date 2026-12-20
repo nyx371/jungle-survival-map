@@ -14,7 +14,7 @@ TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
 assert max(TIPS.values()) < 664            # from there on: texts of buttons that this map shows
-MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch"]
+MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch", "unheal"]
 TIPS.update(zip(MORE_TIPS, range(701, 701 + len(MORE_TIPS))))     # what units require
 TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
 FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
@@ -51,9 +51,8 @@ def card():
             IfElse(cmp("points", ">", 0), signal(6, 249, "T", TIPS["draft"]), none(6)), [none(p) for p in (7, 8)], back],
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
-        5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), signal(8, 120, "8", TIPS["addons"]), back],
-        # Real build buttons: the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
-        8: [[IfElse(cmp("quest", ">=", OPEN_ALL), button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]), none(i)) for i, s in enumerate(ADDONS, 1)], signal(7, 256, "7", TIPS["cheats"]), IfElse(cmp("armedN", "==", 1), launch(8), none(8)), back],
+        # The add-ons are the only buildings: real build buttons, the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
+        5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(ADDONS, 1)], signal(7, 250, "7", TIPS["status"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 256, "8", TIPS["cheats"])), back],
         9: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
@@ -82,7 +81,7 @@ def definitions(world):
     cam = world["camp"]
 
     T("Apply the weapon", [], [
-        put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
+        put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100 * (10 + upGun) / 10" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
         If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * (4 + flow) / 4")), If(cmp("edge", ">", 0), put("pow", "pow * (100 + 5 * edge) / 100")),
@@ -114,7 +113,7 @@ def definitions(world):
         # Companions and turrets grow with the nights and with Companion Support.
         put("tmp", "(100 + 18 * (night - 1)) * (100 + 30 * %s) / 100" % aug("comp")),
         [[act("prop.unittype", type=c["u"], prop="maxHp", mod="SetTo", value="%d * tmp / 100" % c["hp"])] + [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * tmp / 100" % c["dmg"]) for w in sorted({c["w"], c.get("w2", 130)} - {130})] for c in COMPANIONS],
-        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % s[8]) for s in BUILDS], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp * (4 + upGun) / 400"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
+        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % s[8]) for s in BUILDS], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp / 100"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
         run("Apply the weapon"), run("Set the sight"), put("dirty", 1),
     ], comment="Writes the hero's hit points, shields and armor, and what the companions and the structures are worth.")
 

@@ -6,10 +6,10 @@ Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur ser
 
 One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Each one opens the next button.
 
-1. Mine 60 minerals. Opens Build.
-2. Turn 40 of them into gas at the refinery.
-3. Build a turret at the Beacon. Opens walls, lights and mines.
-4. Eight Zerg attack: hold them with the turret. Gives the first upgrade.
+1. Mine 60 minerals.
+2. Turn 40 of them into gas at the refinery (R).
+3. Build a Comsat Station (D).
+4. Eight Zerg attack: hold them. Gives the first upgrade.
 5. Keep one of three upgrades. Opens Craft.
 6. Tune the weapon.
 7. Get ready, and hold night 1. It comes at most 40 seconds later.
@@ -40,13 +40,13 @@ A first one appears soon after dawn, off the screen, and more come while the her
 ## Growth
 
 - **Minerals** come from six kinds of nodes and from salvage. A second of work gives: bush 3, tree 6, rock 9, ore vein 14, crystal 20, magma rock 27 (it burns). The rich ones stand far from the camp, and all run out.
-- **Gas** is made: 40 minerals at a refinery become 30 gas, one each second. One refinery stands at the Beacon; more make it faster. Crates, bosses and the salvage at dawn have some too. Gas is half the price of weapons, abilities, tuning, turrets and gates.
+- **Gas** is made: 40 minerals at a refinery become 30 gas, one each second. One refinery stands at the Beacon. Crates, bosses and the salvage at dawn have some too. Gas is half the price of weapons, abilities, tuning, add-ons and gates.
 - **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
 - **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
 - **8 weapons** with a passive and a special (Q). **7 abilities**, one in use (W). Stun (E), Heal (Z) and Speed (X) are always there.
-- **Add-ons** (D, 8): the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (T: +25% turret damage, B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost), a Nuclear Silo that arms the game's own nuke (N) for the Ghost to launch (N on its card), a Physics Lab that trains a research (A) for one more draft, a Watchtower the Ghost can hide in, that sees far and finds what hides, and Covert Ops that calls the Zerg near it away from the Beacon at night.
-- **The keys** are the grid of the command card: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node, a refinery), F the second thing (repair the Beacon at it), T opens a draft.
+- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (T: +10% weapon damage, B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost), a Nuclear Silo that arms the game's own nuke (N) for the Ghost to launch (N on its card), a Physics Lab that trains a research (A) for one more draft, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), and Covert Ops that calls the Zerg near it away from the Beacon at night.
+- **The keys** are the letters of the first command card; the buttons of the other cards (build, craft, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node, a refinery), F the second thing (repair the Beacon at it), T opens a draft.
 
 ## Danger
 

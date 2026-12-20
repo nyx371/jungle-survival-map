@@ -25,15 +25,6 @@ output: Aiur Survival_EUD.scx
 
 [MSQC]
 QCDebug : false
-KeyDown(1); NotTyping : msqc_KeyDown_1, 1
-KeyDown(2); NotTyping : msqc_KeyDown_2, 1
-KeyDown(3); NotTyping : msqc_KeyDown_3, 1
-KeyDown(4); NotTyping : msqc_KeyDown_4, 1
-KeyDown(5); NotTyping : msqc_KeyDown_5, 1
-KeyDown(6); NotTyping : msqc_KeyDown_6, 1
-KeyDown(7); NotTyping : msqc_KeyDown_7, 1
-KeyDown(8); NotTyping : msqc_KeyDown_8, 1
-KeyDown(9); NotTyping : msqc_KeyDown_9, 1
 KeyDown(C); NotTyping : msqc_KeyDown_C, 1
 KeyDown(D); NotTyping : msqc_KeyDown_D, 1
 KeyDown(E); NotTyping : msqc_KeyDown_E, 1

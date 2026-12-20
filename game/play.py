@@ -16,7 +16,7 @@ from harness import *
 
 WANT = ["echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
-FIELDS = ("beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
+FIELDS = ("aScan beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
           "still rk inWork refN refNear quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects wrath hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 class Bot:
@@ -121,40 +121,25 @@ class Bot:
             self.g.button("F")          # repair, at the Beacon
             return True
         if s["quest"] < LESSONS:                # the first day: what the goal asks for, and nothing else is open
-            do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "D", "7"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "C", "3")}.get(s["quest"])
+            do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "R"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "C", "3")}.get(s["quest"])
             if do and do[0]:
                 self.menu(*do[2:])
                 self.mark(do[1])
                 return True
             if s["quest"] != 2:
                 return
-        if s["quest"] == 2 and not (home and self.ore >= 80 and self.gas >= 30):
+        if s["quest"] == 2:
+            if home and self.ore >= ADDONS[0][3] and self.gas >= ADDONS[0][4] and not s["aScan"]:
+                self.put_up(SCANNER)
+                return True
             return
         if s["refNear"] and s["quest"] > LESSONS - 1 and self.ore >= 75 and self.gas + s["inWork"] < 90 + 30 * s["night"] and s["inWork"] + REFINE_E <= REFINE_MOST * s["refN"]:
-            self.menu("D", "7")
+            self.menu("R")
             self.mark("gas")
             return True
         if s["quest"] >= LESSONS and not s["abil"] and self.ore >= 110 and self.gas >= 60:
             self.menu("C", "2", "1" if self.seed % 2 else "3")
             self.mark("ability")
-            return True
-        want = min(8, s["night"])
-        if home and self.count("turret") < want and self.ore >= 80 + 10 * (s["quest"] > 2) and self.gas >= 30:
-            a = (self.count("turret") + self.tries.get("turret", 0)) * 2.4
-            self.walk(CX + 170 * math.cos(a), CY + 140 * math.sin(a), 60)
-            n = self.count("turret")
-            self.menu("D", "4")
-            self.read()
-            self.tries["turret"] = self.tries.get("turret", 0) + (self.count("turret") == n)      # refused: another place next time
-            self.mark("turret")
-            return True
-        if home and self.count("turret") >= 2 and self.count("wall") < min(10, s["night"] * 2) and self.ore >= 60:
-            a = (self.count("wall") + self.tries.get("wall", 0)) * .9
-            self.walk(CX + 330 * math.cos(a), CY + 260 * math.sin(a), 70)
-            n = self.count("wall")
-            self.menu("D", "2")
-            self.read()
-            self.tries["wall"] = self.tries.get("wall", 0) + (self.count("wall") == n)
             return True
         if self.gas >= 15 + 8 * s["fed"] + 10 and s["fed"] <= s["night"] and s["night"] > 1:
             self.menu("C", "4")
@@ -167,6 +152,24 @@ class Bot:
             self.menu("C", "3")
             self.mark("tune")
             return True
+
+    def put_up(self, unit):
+        """The Ghost builds an add-on near the Beacon, and the bot waits until it stands."""
+        g = self.g
+        for k in range(8):
+            a = (k + self.tries.get(unit, 0)) * 2.4
+            n = sum(u["type"] == unit for u in g.units(0))
+            g("select", ids=[self.h["id"]])
+            g("build", unit=unit, x=int(CX + 210 * math.cos(a)) // 32, y=int(CY + 170 * math.sin(a)) // 32, order=30)
+            g.step(48)
+            if sum(u["type"] == unit for u in g.units(0)) > n:
+                break
+            self.tries[unit] = self.tries.get(unit, 0) + 1
+        for _ in range(ADDON_TIME + 10):
+            g.step(24)
+            if g.get(ADDON_VAR[[a[0] for a in ADDONS if a[1] == unit][0]]):
+                break
+        self.mark("add-on")
 
     def walk(self, x, y, n):
         for _ in range(n // 12):

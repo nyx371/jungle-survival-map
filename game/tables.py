@@ -214,7 +214,7 @@ ADDONS = [
     ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: turrets (T), buildings (B), your suit (A)", 300),
     ("silo", 108, "Nuclear Silo", 120, 60, 1, 108, "Select it and arm a nuke (N). Then the Ghost launches it", 400),
     ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Select it and research (A): one more upgrade to draft (T)", 300),
-    ("tower", 115, "Watchtower", 50, 10, 1, 115, "Right-click it to go in and hide. It sees far and finds what hides", 300),
+    ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
 ]
 SCANNER, SHOP, SILO, LAB, TOWER, DECOY = [s[1] for s in ADDONS]
@@ -225,10 +225,11 @@ BUILDS = STRUCTURES + ADDONS
 SCAN, RESEARCH = (40, 10, 12), (60, 40, 30)
 SCAN_UNIT, RESEARCH_UNIT = 9, 66           # a Science Vessel and a Dragoon: never in the game otherwise
 # What the Machine Shop trains, each with a cost that grows by half with each level: key, unit (none is in the game otherwise), variable, name, key of the card, icon, what it says.
-UPGRADES = [("gun", 0, "upGun", "Turret guns", "T", 124, "+25% turret damage"), ("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
+UPGRADES = [("gun", 0, "upGun", "Rifle rails", "T", 288, "+10% weapon damage"), ("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
             ("suit", 8, "upSuit", "Power suit", "A", 1, "+1 armor and +15 hit points for you")]
 UP_COST = (60, 25, 20)                        # minerals, gas, seconds
 NUKE, NUKE_COST = 14, (200, 120, 45)
+HEAL_UNIT, HEAL_TIME, HEAL_RATE = 3, 60, 4      # what the Med Tower trains while the Ghost is in it (no unit of the game otherwise); seconds; % of the hit points each half second
 PLACE_EVERY = 40                              # seconds of day between two new places to search
 ADDON_TIME = 15                               # seconds the Ghost builds an add-on
 DECOY_R = 480                                 # reach of the decoy

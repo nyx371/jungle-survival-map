@@ -487,7 +487,7 @@
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "Frames for which the status shows on the message lines (Status, 7 in the build menu)"
+         "comment": "Frames for which the status shows on the message lines (Status, in the build menu)"
         },
         {
          "kind": "variable",
@@ -1322,7 +1322,15 @@
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "Level of the turrets' guns"
+         "comment": "Level of the rifle rails"
+        },
+        {
+         "kind": "variable",
+         "name": "medOn",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 while the Med Tower heals the Ghost"
         },
         {
          "kind": "variable",
@@ -3975,7 +3983,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "(100 + 12 * tune) * (100 + 15 * aug[0]) / 100",
+          "value": "(100 + 12 * tune) * (100 + 15 * aug[0]) / 100 * (10 + upGun) / 10",
           "var": "pow"
          }
         },
@@ -5332,7 +5340,7 @@
           "weapon": "96",
           "prop": "damage",
           "mod": "SetTo",
-          "value": "10 * tmp * (4 + upGun) / 400"
+          "value": "10 * tmp / 100"
          }
         },
         {
@@ -34779,758 +34787,59 @@
              ],
              [
               {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "30"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "0",
-                      "button": "1,282,4358864,4338864,0,19,615,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "0",
-                      "button": "1,282,4363488,4338864,12,19,615,615"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "0",
-                   "button": "1,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "20"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "1",
-                      "button": "2,282,4358864,4338864,0,29,616,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "1",
-                      "button": "2,282,4363488,4338864,12,29,616,616"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "1",
-                   "button": "2,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "70"
-                     }
-                    },
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Gas",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "20"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "2",
-                      "button": "3,282,4358864,4338864,0,102,617,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "2",
-                      "button": "3,282,4363488,4338864,12,102,617,617"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "2",
-                   "button": "3,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "80"
-                     }
-                    },
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Gas",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "30"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "3",
-                      "button": "4,282,4358864,4338864,0,23,618,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "3",
-                      "button": "4,282,4363488,4338864,12,23,618,618"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "3",
-                   "button": "4,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "25"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "4",
-                      "button": "5,260,4358864,4338864,0,21,619,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "4",
-                      "button": "5,260,4363488,4338864,12,21,619,619"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "4",
-                   "button": "5,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "90"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "5",
-                      "button": "6,282,4358864,4338864,0,22,620,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "5",
-                      "button": "6,282,4363488,4338864,12,22,620,620"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "5",
-                   "button": "6,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "refNear",
-                   "cmp": "==",
-                   "b": "1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "40"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "6",
-                      "button": "7,248,4358864,4338864,0,27,641,0"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.btnreplace",
-                     "args": {
-                      "set": "1",
-                      "index": "6",
-                      "button": "7,248,4363488,4338864,12,27,641,641"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "6",
-                   "button": "7,250,4358864,4338864,0,27,647,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "7",
-                "button": "8,120,4358864,4338864,0,28,660,0"
+                "index": "0",
+                "button": "1,107,4358864,4341424,0,107,654,0"
                }
               },
               {
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
-                "index": "8",
-                "button": "9,236,4358864,4338864,0,105,633,0"
+                "index": "1",
+                "button": "2,120,4358864,4341424,0,120,655,0"
                }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
+              },
               {
-               "type": "cond.compare",
+               "type": "act.btnreplace",
                "args": {
-                "a": "menu",
-                "cmp": "==",
-                "b": "8"
+                "set": "1",
+                "index": "2",
+                "button": "3,108,4358864,4341424,0,108,656,0"
                }
-              }
-             ],
-             [
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "0",
-                   "button": "1,107,4358864,4341424,0,107,654,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "0",
-                   "button": "1,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
               },
               {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "1",
-                   "button": "2,120,4358864,4341424,0,120,655,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "1",
-                   "button": "2,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
+               "type": "act.btnreplace",
+               "args": {
+                "set": "1",
+                "index": "3",
+                "button": "4,118,4358864,4341424,0,118,657,0"
+               }
               },
               {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "2",
-                   "button": "3,108,4358864,4341424,0,108,656,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "2",
-                   "button": "3,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
+               "type": "act.btnreplace",
+               "args": {
+                "set": "1",
+                "index": "4",
+                "button": "5,115,4358864,4341424,0,115,658,0"
+               }
               },
               {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "3",
-                   "button": "4,118,4358864,4341424,0,118,657,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "3",
-                   "button": "4,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "4",
-                   "button": "5,115,4358864,4341424,0,115,658,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "4",
-                   "button": "5,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
-              },
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "quest",
-                   "cmp": ">=",
-                   "b": "0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "5",
-                   "button": "6,117,4358864,4341424,0,117,659,0"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.btnreplace",
-                  "args": {
-                   "set": "1",
-                   "index": "5",
-                   "button": "6,230,4359296,4338864,0,0,0,0"
-                  }
-                 }
-                ]
-               ]
+               "type": "act.btnreplace",
+               "args": {
+                "set": "1",
+                "index": "5",
+                "button": "6,117,4358864,4341424,0,117,659,0"
+               }
               },
               {
                "type": "act.btnreplace",
                "args": {
                 "set": "1",
                 "index": "6",
-                "button": "7,256,4358864,4338864,0,27,648,0"
+                "button": "7,250,4358864,4338864,0,27,647,0"
                }
               },
               {
@@ -35562,7 +34871,7 @@
                   "args": {
                    "set": "1",
                    "index": "7",
-                   "button": "8,230,4359296,4338864,0,0,0,0"
+                   "button": "8,256,4358864,4338864,0,28,648,0"
                   }
                  }
                 ]
@@ -57819,7 +57128,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Upgrade: Turret guns",
+       "name": "Upgrade: Rifle rails",
        "conditions": [
         {
          "type": "cond.compare",
@@ -57902,7 +57211,7 @@
          "type": "act.text.set",
          "args": {
           "var": "newsT",
-          "text": "\u0007Turret guns {upGun}: +25% turret damage"
+          "text": "\u0007Rifle rails {upGun}: +10% weapon damage"
          }
         },
         {
@@ -73523,366 +72832,6 @@
             "type": "cond.keydown",
             "args": {
              "player": "P1",
-             "key": "1"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "11",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "2"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "12",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "3"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "13",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "4"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "14",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "5"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "15",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "6"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "16",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "7"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "17",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "8"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "18",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
-             "key": "9"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "menu",
-             "cmp": "!=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "19",
-             "var": "btn"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "0"
-            }
-           },
-           {
-            "type": "cond.keydown",
-            "args": {
-             "player": "P1",
              "key": "V"
             }
            }
@@ -73925,7 +72874,7 @@
          ]
         }
        ],
-       "comment": "A click on an instant button puts its unit type in the hero's queue. The key does the same without a selection."
+       "comment": "A click on an instant button puts its unit type in the hero's queue. A letter key of the first card does the same without a selection. The buttons of the other cards have no keys: they are clicked."
       },
       {
        "kind": "trigger",
@@ -74554,7 +73503,7 @@
                   "args": {
                    "a": "menu",
                    "cmp": "==",
-                   "b": "8"
+                   "b": "9"
                   }
                  }
                 ],
@@ -74570,39 +73519,12 @@
                 ],
                 [
                  {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": "menu",
-                      "cmp": "==",
-                      "b": "9"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "8",
-                      "var": "menu"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "0",
-                      "var": "menu"
-                     }
-                    }
-                   ]
-                  ]
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "menu"
+                  }
                  }
                 ]
                ]
@@ -80490,229 +79412,18 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "11"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build lamp"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "12"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build wall"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "13"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build regen"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "14"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build turret"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "15"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build mine"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "16"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Build refinery"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
              "b": "17"
             }
            }
           ],
           [
            {
-            "type": "act.if",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "refNear",
-                "cmp": "==",
-                "b": "1"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.runtrigger",
-               "args": {
-                "trigger": "Refine"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "144",
-                "var": "statT"
-               }
-              }
-             ]
-            ]
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "144",
+             "var": "statT"
+            }
            }
           ]
          ]
@@ -80727,84 +79438,6 @@
              "a": "btn",
              "cmp": "==",
              "b": "18"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "0",
-             "var": "btn"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "8",
-             "var": "menu"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "1",
-             "var": "dirty"
-            }
-           },
-           {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\Button.wav",
-             "to": "P1"
-            }
-           }
-          ]
-         ]
-        }
-       ]
-      },
-      {
-       "kind": "trigger",
-       "name": "Add-ons",
-       "conditions": [
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "menu",
-          "cmp": "==",
-          "b": "8"
-         }
-        },
-        {
-         "type": "cond.unitalive",
-         "args": {
-          "unit": "hero"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "btn",
-          "cmp": "!=",
-          "b": "0"
-         }
-        }
-       ],
-       "actions": [
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
-             "b": "17"
             }
            }
           ],
@@ -81405,7 +80038,7 @@
          ]
         }
        ],
-       "comment": "For a playtest (Build, then 8)."
+       "comment": "For a playtest (Build, then Cheats)."
       },
       {
        "kind": "trigger",
@@ -81477,14 +80110,6 @@
              "a": "refNear",
              "cmp": "==",
              "b": "1"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": ">=",
-             "b": "6"
             }
            }
           ],
@@ -95952,7 +94577,7 @@
          ]
         }
        ],
-       "comment": "A right-click on an add-on left half built: the Ghost builds on, as an SCV does (the click leaves the add-on's middle as where the Ghost goes, even when the Ghost stands by it already). On the Watchtower: it goes in."
+       "comment": "A right-click on an add-on left half built: the Ghost builds on, as an SCV does (the click leaves the add-on's middle as where the Ghost goes, even when the Ghost stands by it already). On the Med Tower: it goes in."
       },
       {
        "kind": "trigger",
@@ -96233,7 +94858,334 @@
          }
         }
        ],
-       "comment": "In the Watchtower the Ghost hides and does not shoot: the game gives a unit in a building the order to guard as from a Bunker (5), and its shots from a Control Tower crash the game. Nothing (23) in its place."
+       "comment": "In the Med Tower the Ghost hides and does not shoot: the game gives a unit in a building the order to guard as from a Bunker (5), and its shots from a Control Tower crash the game. Nothing (23) in its place."
+      },
+      {
+       "kind": "trigger",
+       "name": "Med Tower",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "aTower",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "5"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "statusFlags.InTransport",
+             "cmp": "==",
+             "value": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "115",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "48"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "48"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "medOn",
+                      "cmp": "==",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.queueempty",
+                     "args": {
+                      "unit": "the unit"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "1",
+                      "var": "medOn"
+                     }
+                    },
+                    {
+                     "type": "act.unittrain",
+                     "args": {
+                      "unit": "the unit",
+                      "type": "3"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "medOn",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    },
+                    {
+                     "type": "cond.trains",
+                     "args": {
+                      "unit": "the unit",
+                      "type": "3"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.unitvital",
+                     "args": {
+                      "mod": "1",
+                      "unit": "hero",
+                      "vital": "0",
+                      "n": "hMax * 4 / 100 + 1"
+                     }
+                    }
+                   ]
+                  ]
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "medOn",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    },
+                    {
+                     "type": "cond.anyof",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "hpNow",
+                         "cmp": ">=",
+                         "b": "hMax"
+                        }
+                       },
+                       {
+                        "type": "cond.not",
+                        "lists": [
+                         [
+                          {
+                           "type": "cond.trains",
+                           "args": {
+                            "unit": "the unit",
+                            "type": "3"
+                           }
+                          }
+                         ]
+                        ]
+                       }
+                      ]
+                     ]
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "0",
+                      "var": "medOn"
+                     }
+                    },
+                    {
+                     "type": "act.unitclearq",
+                     "args": {
+                      "unit": "the unit"
+                     }
+                    },
+                    {
+                     "type": "act.unitorder",
+                     "args": {
+                      "unit": "the unit",
+                      "order": "111"
+                     }
+                    },
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "hpNow",
+                         "cmp": ">=",
+                         "b": "hMax"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "newsT",
+                         "text": "\u0007You are whole again"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "144",
+                         "var": "newsN"
+                        }
+                       },
+                       {
+                        "type": "act.runtrigger",
+                        "args": {
+                         "trigger": "Push the news"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "120",
+                         "var": "toastN"
+                        }
+                       },
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "staredit\\wav\\pop.ogg",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "medOn"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "3",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "the unit"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "In the Med Tower a Heal trains, and it heals the Ghost. Whole, or the Heal cancelled: the tower lets the Ghost out (111, unload all)."
       },
       {
        "kind": "trigger",
@@ -119421,7 +118373,7 @@
          "type": "act.text.set",
          "args": {
           "var": "statS",
-          "text": "\u0001\u0001Status (7)\nDay {night} of 10\nBeacon {beaconHp} of {beaconMax}\nNests left {nestN}\nKills {kills}\nDrafts {drafts}\nEssence {bank} of {need}\nWrath {wrath} of {30 + 10 * night}\nSurvivors {rescued} of 5\nGates {gatesOn} of 5\nNests burned {nestsDown}"
+          "text": "\u0001\u0001Status\nDay {night} of 10\nBeacon {beaconHp} of {beaconMax}\nNests left {nestN}\nKills {kills}\nDrafts {drafts}\nEssence {bank} of {need}\nWrath {wrath} of {30 + 10 * night}\nSurvivors {rescued} of 5\nGates {gatesOn} of 5\nNests burned {nestsDown}"
          }
         },
         {
@@ -119872,14 +118824,8 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": {
-              "type": "val.unitcount",
-              "args": {
-               "unit": "124",
-               "player": "P6"
-              }
-             },
-             "cmp": ">=",
+             "a": "aScan",
+             "cmp": "==",
              "b": "1"
             }
            }
@@ -121781,7 +120727,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u001e7: three others for 8 gas   9: later",
+             "text": "\u001eThree others: 8 gas. Back: later",
              "where": "line7",
              "to": "P1"
             }
@@ -121939,14 +120885,6 @@
                       "cmp": "==",
                       "b": "99"
                      }
-                    },
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": "quest",
-                      "cmp": ">=",
-                      "b": "6"
-                     }
                     }
                    ],
                    [
@@ -121983,7 +120921,7 @@
                        {
                         "type": "act.showtext",
                         "args": {
-                         "text": "\u001ePress \u00171\u001e, or click your Ghost, to see the command card",
+                         "text": "\u001eClick your Ghost to see its command card",
                          "where": "line7",
                          "to": "P1"
                         }
@@ -122425,7 +121363,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Make gas: go to the refinery, press D, then 7"
+                "text": "\u0004Make gas: go to the refinery and press R"
                }
               }
              ]
@@ -122457,14 +121395,14 @@
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
-                "text": "\u0017of 1 turret built"
+                "text": "\u0017of 1 Comsat built"
                }
               },
               {
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Build a turret next to the Beacon: press D, then 4"
+                "text": "\u0004Build a Comsat Station: press D, click it, and place it"
                }
               },
               {
@@ -122486,7 +121424,7 @@
                        }
                       },
                       "cmp": ">=",
-                      "b": "30"
+                      "b": "20"
                      }
                     }
                    ]
@@ -122498,7 +121436,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "goalT",
-                   "text": "\u0004The refinery makes your gas. A turret needs 30"
+                   "text": "\u0004The refinery makes your gas (R). A Comsat needs 20"
                   }
                  }
                 ]
@@ -122523,7 +121461,7 @@
                        }
                       },
                       "cmp": ">=",
-                      "b": "80"
+                      "b": "60"
                      }
                     }
                    ]
@@ -122535,7 +121473,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "goalT",
-                   "text": "\u0004A turret costs 80 minerals and 30 gas. Mine some more"
+                   "text": "\u0004A Comsat costs 60 minerals and 20 gas. Mine some more"
                   }
                  }
                 ]
@@ -122577,7 +121515,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Zerg! Defend the Beacon together with your turret"
+                "text": "\u0004Zerg! Defend the Beacon"
                }
               }
              ]
@@ -122655,7 +121593,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Make your weapon stronger: press V, then 3"
+                "text": "\u0004Make your weapon stronger: press C, then click Tune"
                }
               }
              ]
