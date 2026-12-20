@@ -270,8 +270,18 @@ def first_day():
     eq(g.get("menu"), 5, "Build is open")
     g.purse(200, 0)
     ok(card_texts(g).get(1, "").startswith("Build Comsat Station"), "the add-ons are open: %s" % card_texts(g).get(1))
-    g.button("9"); g.button("R"); g.step(80)
-    eq(g.get("quest"), 2, "refined (R at the refinery)")
+    g.button("9")
+    g("select", ids=[g.hero()["id"]])
+    g("build", unit=MILL, x=(CAMP[0] - 220) // 32, y=(CAMP[1] + 200) // 32, order=30)
+    for _ in range(ADDON_TIME + 12):
+        g.step(24)
+        if g.get("aMill"):
+            break
+    eq(g.get("aMill"), 1, "the Refinery is built")
+    g("select", ids=[g.of(0, MILL)[0]["id"]])
+    g("train", unit=PROCESS_UNIT)
+    g.step((REFINE_T + 3) * 24)
+    eq(g.get("quest"), 2, "gas made (R at the Refinery)")
     g.purse(0, 0); g.step(20)
     ok(message(g, "A Comsat costs"), "what is missing")
     g.purse(100, 30); g.step(20)
@@ -469,6 +479,7 @@ def kills_in_a_row():
     g.poke("fury", FURY[0] - 1)
     e = g.put(LING, 60)
     g("set_unit", id=e["id"], hp=1)
+    g("select", ids=[g.hero()["id"]]); g("right_click", target=e["id"])        # the hero shoots first: not the Beacon's side
     cd = g.get("wCd")
     for _ in range(20):
         g.step(4)
@@ -486,6 +497,8 @@ def kills_in_a_row():
 def the_orb():
     g = Play()
     g.poke("orbK", 100)
+    g.jump_near(CAMP[0] + 420, CAMP[1], 0)        # away from the camp: there the orb lies by the Beacon, next to a hero who stands there
+    g.step(6)
     e = g.put(LING, 90)
     g("set_unit", id=e["id"], hp=1)
     for _ in range(30):
@@ -848,27 +861,28 @@ def own_name():
 
 @test
 def refinery():
-    """Minerals in, gas out: one each second for each refinery."""
+    """A Refinery add-on trains a load: minerals in, and when it is done, gas out. Two Refineries work side by side, and the map has no other refinery."""
     g = Play()
-    r = g.of(5, REFINERY)
-    eq(len(r), 1, "a refinery at the Beacon")
+    g.poke("quest", OPEN_ALL)
+    eq(len(g.of(5, REFINERY)), 0, "no refinery on the map")
+    b = g.of(5, BEACON)[0]
+    ms = [g.spawn(unit=MILL, player=0, x=b["x"] + dx, y=b["y"] + 260, force=True)["ids"][0] for dx in (-200, 200)]
+    g.step(24)
+    eq(g.get("aMill"), 1, "a Refinery stands")
     g.purse(300, 0)
-    g.jump(W["camp"][0] - 320, W["camp"][1])
-    g.step(30)
-    g.button("R"); g.step(4)
-    eq(g.get("inWork"), 0, "not from far away")
-    g.jump(r[0]["x"] - 40, r[0]["y"] + 90)
-    g.step(30)
-    eq(g.get("refNear"), 1, "at the refinery")
-    for _ in range(4):
-        g.button("R"); g.step(4)
+    for m in ms:
+        g("select", ids=[m])
+        g("train", unit=PROCESS_UNIT)
+    no_zerg(g, 1)
+    eq(g.purse(), (300 - 2 * REFINE_M, 0), "two loads are paid, at two Refineries")
+    g.jump(b["x"], b["y"] + 200)
+    g("select", ids=[ms[0]])
+    no_zerg(g, REFINE_T // 2)
     g.shot(os.path.join(os.path.dirname(MAP), "refinery.png"))
-    ok(REFINE_MOST - 4 <= g.get("inWork") + g.purse()[1] <= REFINE_MOST, "three loads, not four")
-    eq(g.purse()[0], 300 - 3 * REFINE_M, "their price")
-    g.step(24 * REFINE_MOST + 30)
-    eq((g.get("inWork"), g.purse()[1]), (0, REFINE_MOST), "the gas")
+    no_zerg(g, REFINE_T // 2 + 3)
+    eq((g.purse()[1], g.get("processed")), (2 * REFINE_E, 2), "the gas, from both")
+    eq(len(g.of(0, PROCESS_UNIT)), 0, "and the loads are taken away")
     g.close()
-
 
 @test
 def weapons_hurt():
@@ -1959,7 +1973,7 @@ def buttons_say_what_they_do():
     g.button("9")
     g.button("D")
     g.step(8)
-    has({**{i + 1: "Build " + s[2] for i, s in enumerate(ADDONS)}, 7: "Status", 8: "Cheats", 9: "Back"}, "the build menu")
+    has({**{i + 1: "Build " + s[2] for i, s in enumerate(BUILD_ADDONS)}, 7: "Status", 8: "Cheats", 9: "Back"}, "the build menu")
     g.button("9")
     g.button("C")
     g.step(30)
@@ -2039,7 +2053,7 @@ def add_ons_from_the_start():
     g.button("D"); g.step(6)
     eq(g.get("menu"), 5, "the build card")
     card = card_texts(g)
-    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in ADDONS], "the six add-ons")
+    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in BUILD_ADDONS] + [""], "the add-ons, and no silo")
     g.close()
 
 
@@ -2231,13 +2245,13 @@ def build_like_an_scv():
     for z in g.units(6):
         g("kill", id=z["id"])
     g("select", ids=[g.hero()["id"]])
-    g("build", unit=LAB, x=(b["x"] + 320) // 32, y=(b["y"] + 260) // 32, order=30)
+    g("build", unit=MILL, x=(b["x"] + 320) // 32, y=(b["y"] + 260) // 32, order=30)
     g.step(5 * 24)
     ok(len(g.of(5, SPARKLER)) == 1, "sparks on the add-on while the Ghost builds")
     g("select", ids=[g.hero()["id"]])
     g("action", order=1, x=b["x"], y=b["y"])
     g.step(24)
-    t = g.of(0, LAB)[0]
+    t = g.of(0, MILL)[0]
     hp = g.unit(t["id"])["hp"]
     g.step(3 * 24)
     eq(g.unit(t["id"])["hp"], hp, "a stop leaves it half built")
@@ -2246,9 +2260,9 @@ def build_like_an_scv():
     g("right_click", target=t["id"])
     for _ in range(ADDON_TIME + 8):
         g.step(24)
-        if g.get("aLab") == 1:
+        if g.get("aMill") == 1:
             break
-    eq(g.get("aLab"), 1, "a right-click on it: the Ghost builds on, to the end")
+    eq(g.get("aMill"), 1, "a right-click on it: the Ghost builds on, to the end")
     # Zerg that come hurt the Ghost at the work.
     g("select", ids=[g.hero()["id"]])
     g("build", unit=SHOP, x=(b["x"] - 320) // 32, y=(b["y"] + 260) // 32, order=30)
@@ -2266,7 +2280,7 @@ def build_like_an_scv():
 
 @test
 def add_ons():
-    """The Ghost builds six add-ons that stand alone, as an SCV builds: each with one use. The Comsat trains a scan, the lab a research."""
+    """The Ghost builds six add-ons that stand alone, as an SCV builds: each with one use. The Comsat trains a scan, the Refinery gas."""
     g = Play()
     g.poke("quest", OPEN_ALL)
     g.purse(3000, 1000)
@@ -2313,15 +2327,14 @@ def add_ons():
     g.step((SCAN[2] + 3) * 24)
     eq(g.get("scanN"), 1, "the scan finds a place")
     eq(len(g.of(0, SCAN_UNIT)), 0, "and is taken away")
-    # A research at the lab: a draft.
-    p = g.get("points")
-    g.purse(500, 200)
-    g("select", ids=[g.of(0, LAB)[0]["id"]])
-    g("train", unit=RESEARCH_UNIT)
+    # A load of gas at the Refinery.
+    g.purse(500, 0)
+    g("select", ids=[g.of(0, MILL)[0]["id"]])
+    g("train", unit=PROCESS_UNIT)
     g.step(24)
-    eq(g.purse()[1], 200 - RESEARCH[1], "a research is paid")
-    g.step((RESEARCH[2] + 3) * 24)
-    ok(g.get("points") >= p + 1, "a draft from the research")
+    eq(g.purse()[0], 500 - REFINE_M, "a load is paid")
+    g.step((REFINE_T + 3) * 24)
+    eq(g.purse()[1], REFINE_E, "and gas comes")
     g.close()
 
 def one(f):

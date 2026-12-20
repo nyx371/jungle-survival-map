@@ -211,21 +211,27 @@ LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's.
 ADDONS = [
     ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched. New ones come each day", 300),
-    ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: turrets (T), buildings (B), your suit (A)", 300),
+    ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: buildings (B), your suit (A)", 300),
     ("silo", 108, "Nuclear Silo", 120, 60, 1, 108, "Select it and arm a nuke (N). Then the Ghost launches it", 400),
-    ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Select it and research (A): one more upgrade to draft (T)", 300),
+    ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and process (R): %d minerals become %d gas", 300),
     ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
 ]
-SCANNER, SHOP, SILO, LAB, TOWER, DECOY = [s[1] for s in ADDONS]
-# 1 while one stands: a loop over the units sets them.
-ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aLab", "aTower", "aDecoy")))
+SCANNER, SHOP, SILO, MILL, TOWER, DECOY = [s[1] for s in ADDONS]
+# 1 while one stands: a loop over the units sets them. There can be many of each.
+ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aMill", "aTower", "aDecoy")))
+# What the build menu (D) offers: the silo is kept, but hidden for now.
+BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
 BUILDS = STRUCTURES + ADDONS
-# A scan and a research are made as units are: the Comsat or the lab trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
-SCAN, RESEARCH = (40, 10, 12), (60, 40, 30)
-SCAN_UNIT, RESEARCH_UNIT = 9, 66           # a Science Vessel and a Dragoon: never in the game otherwise
+# Gas is made, not found: a Refinery trains a load (minerals in, the time it takes), and when it is done the load goes and the gas comes.
+REFINE_M, REFINE_E, REFINE_T = 40, 30, 20
+ADDONS[3] = ADDONS[3][:7] + (ADDONS[3][7] % (REFINE_M, REFINE_E), ADDONS[3][8])
+BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
+# A scan and a load of gas are made as units are: the Comsat or the Refinery trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
+SCAN, PROCESS = (40, 10, 12), (REFINE_M, 0, REFINE_T)
+SCAN_UNIT, PROCESS_UNIT = 9, 66           # a Science Vessel and a Dragoon: never in the game otherwise
 # What the Machine Shop trains, each with a cost that grows by half with each level: key, unit (none is in the game otherwise), variable, name, key of the card, icon, what it says.
-UPGRADES = [("gun", 0, "upGun", "Rifle rails", "T", 288, "+10% weapon damage"), ("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
+UPGRADES = [("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
             ("suit", 8, "upSuit", "Power suit", "A", 1, "+1 armor and +15 hit points for you")]
 UP_COST = (60, 25, 20)                        # minerals, gas, seconds
 NUKE, NUKE_COST = 14, (200, 120, 45)
@@ -233,8 +239,6 @@ HEAL_UNIT, HEAL_TIME, HEAL_RATE = 3, 60, 4      # what the Med Tower trains whil
 PLACE_EVERY = 40                              # seconds of day between two new places to search
 ADDON_TIME = 15                               # seconds the Ghost builds an add-on
 DECOY_R = 480                                 # reach of the decoy
-# Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
-REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
 TURRET_WEAPON = 96
 # A stun mine: a Spider Mine that stays where it is put. An enemy on the ground that walks over it sets it off, and the enemies there stop for a while. It goes off by itself after MINE_LIFE seconds.
 MINE_R, MINE_LIFE, MINE_WEAPON = 30, 60, 6        # reach in pixels, seconds before it goes off by itself, its weapon (the Spider Mine's, made a maelstrom)

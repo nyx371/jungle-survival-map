@@ -1310,19 +1310,11 @@
         },
         {
          "kind": "variable",
-         "name": "researched",
+         "name": "processed",
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "Drafts from the Physics Lab"
-        },
-        {
-         "kind": "variable",
-         "name": "upGun",
-         "type": "number",
-         "size": 8,
-         "initial": "0",
-         "comment": "Level of the rifle rails"
+         "comment": "Loads of gas the Refineries made"
         },
         {
          "kind": "variable",
@@ -1390,11 +1382,11 @@
         },
         {
          "kind": "variable",
-         "name": "aLab",
+         "name": "aMill",
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "1 while a Physics Lab stands"
+         "comment": "1 while a Refinery stands"
         },
         {
          "kind": "variable",
@@ -2177,30 +2169,6 @@
          "type": "number",
          "size": 8,
          "initial": "0"
-        },
-        {
-         "kind": "variable",
-         "name": "inWork",
-         "type": "number",
-         "size": 8,
-         "initial": "0",
-         "comment": "Gas that the refineries still have to make"
-        },
-        {
-         "kind": "variable",
-         "name": "refN",
-         "type": "number",
-         "size": 8,
-         "initial": "0",
-         "comment": "Refineries"
-        },
-        {
-         "kind": "variable",
-         "name": "refNear",
-         "type": "number",
-         "size": 8,
-         "initial": "0",
-         "comment": "1 when the hero is at one"
         },
         {
          "kind": "variable",
@@ -3983,7 +3951,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "(100 + 12 * tune) * (100 + 15 * aug[0]) / 100 * (10 + upGun) / 10",
+          "value": "(100 + 12 * tune) * (100 + 15 * aug[0]) / 100",
           "var": "pow"
          }
         },
@@ -7869,305 +7837,6 @@
         }
        ],
        "comment": "The news log on message lines 8 to 10: the new line comes in at the bottom and pushes the others up, as messages do."
-      },
-      {
-       "kind": "trigger",
-       "name": "Refine",
-       "conditions": [
-        {
-         "type": "cond.always"
-        }
-       ],
-       "actions": [
-        {
-         "type": "act.if",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "refNear",
-             "cmp": "==",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.text.set",
-            "args": {
-             "var": "newsT",
-             "text": "\u001eGo to a refinery for that"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "144",
-             "var": "newsN"
-            }
-           },
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Push the news"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "120",
-             "var": "toastN"
-            }
-           },
-           {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\Buzz.wav",
-             "to": "P1"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.if",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "inWork + 30",
-                "cmp": ">",
-                "b": "refN * 90"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "newsT",
-                "text": "\u001eThe refineries are full. Wait, or build one more."
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "144",
-                "var": "newsN"
-               }
-              },
-              {
-               "type": "act.runtrigger",
-               "args": {
-                "trigger": "Push the news"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "120",
-                "var": "toastN"
-               }
-              },
-              {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\Buzz.wav",
-                "to": "P1"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.if",
-               "lists": [
-                [
-                 {
-                  "type": "cond.compare",
-                  "args": {
-                   "a": "dark",
-                   "cmp": "==",
-                   "b": "1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.text.set",
-                  "args": {
-                   "var": "newsT",
-                   "text": "\u0008Too dark to work here. Go to a light."
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "144",
-                   "var": "newsN"
-                  }
-                 },
-                 {
-                  "type": "act.runtrigger",
-                  "args": {
-                   "trigger": "Push the news"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": "120",
-                   "var": "toastN"
-                  }
-                 },
-                 {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\Buzz.wav",
-                   "to": "P1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.if",
-                  "lists": [
-                   [
-                    {
-                     "type": "cond.compare",
-                     "args": {
-                      "a": {
-                       "type": "val.resources",
-                       "args": {
-                        "res": "Ore",
-                        "player": "P1"
-                       }
-                      },
-                      "cmp": ">=",
-                      "b": "40"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.setresources",
-                     "args": {
-                      "mod": "Subtract",
-                      "n": "40",
-                      "res": "Ore",
-                      "player": "P1"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "Add",
-                      "value": "30",
-                      "var": "inWork"
-                     }
-                    },
-                    {
-                     "type": "act.text.set",
-                     "args": {
-                      "var": "newsT",
-                      "text": "\u000730 gas on its way. In work: {inWork}"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "144",
-                      "var": "newsN"
-                     }
-                    },
-                    {
-                     "type": "act.runtrigger",
-                     "args": {
-                      "trigger": "Push the news"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "120",
-                      "var": "toastN"
-                     }
-                    },
-                    {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "sound\\Misc\\TBldgPlc.wav",
-                      "to": "P1"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "1",
-                      "var": "dirty"
-                     }
-                    }
-                   ],
-                   [
-                    {
-                     "type": "act.text.set",
-                     "args": {
-                      "var": "newsT",
-                      "text": "\u0008Not enough minerals or gas"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "144",
-                      "var": "newsN"
-                     }
-                    },
-                    {
-                     "type": "act.runtrigger",
-                     "args": {
-                      "trigger": "Push the news"
-                     }
-                    },
-                    {
-                     "type": "act.setvar",
-                     "args": {
-                      "mod": "SetTo",
-                      "value": "120",
-                      "var": "toastN"
-                     }
-                    },
-                    {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "sound\\Misc\\Buzz.wav",
-                      "to": "P1"
-                     }
-                    }
-                   ]
-                  ]
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        }
-       ],
-       "comment": "A load of minerals for the refineries. See the trigger Refineries."
       },
       {
        "kind": "trigger",
@@ -30061,7 +29730,7 @@
                "args": {
                 "set": "1",
                 "index": "4",
-                "button": "5,294,4358864,4338864,0,11,646,0"
+                "button": "5,294,4358864,4338864,0,11,645,0"
                }
               }
              ],
@@ -30085,7 +29754,7 @@
                   "args": {
                    "set": "1",
                    "index": "4",
-                   "button": "5,262,4358864,4340288,0,0,705,0"
+                   "button": "5,262,4358864,4340288,0,0,704,0"
                   }
                  }
                 ],
@@ -30539,7 +30208,7 @@
                "args": {
                 "set": "1",
                 "index": "1",
-                "button": "2,275,4363488,4338864,12,92,644,644"
+                "button": "2,275,4363488,4338864,12,92,643,643"
                }
               }
              ],
@@ -34791,7 +34460,7 @@
                "args": {
                 "set": "1",
                 "index": "0",
-                "button": "1,107,4358864,4341424,0,107,654,0"
+                "button": "1,107,4358864,4341424,0,107,653,0"
                }
               },
               {
@@ -34799,7 +34468,7 @@
                "args": {
                 "set": "1",
                 "index": "1",
-                "button": "2,120,4358864,4341424,0,120,655,0"
+                "button": "2,120,4358864,4341424,0,120,654,0"
                }
               },
               {
@@ -34807,7 +34476,7 @@
                "args": {
                 "set": "1",
                 "index": "2",
-                "button": "3,108,4358864,4341424,0,108,656,0"
+                "button": "3,118,4358864,4341424,0,118,655,0"
                }
               },
               {
@@ -34815,7 +34484,7 @@
                "args": {
                 "set": "1",
                 "index": "3",
-                "button": "4,118,4358864,4341424,0,118,657,0"
+                "button": "4,115,4358864,4341424,0,115,656,0"
                }
               },
               {
@@ -34823,7 +34492,7 @@
                "args": {
                 "set": "1",
                 "index": "4",
-                "button": "5,115,4358864,4341424,0,115,658,0"
+                "button": "5,117,4358864,4341424,0,117,657,0"
                }
               },
               {
@@ -34831,7 +34500,7 @@
                "args": {
                 "set": "1",
                 "index": "5",
-                "button": "6,117,4358864,4341424,0,117,659,0"
+                "button": "6,230,4359296,4338864,0,0,0,0"
                }
               },
               {
@@ -34839,7 +34508,7 @@
                "args": {
                 "set": "1",
                 "index": "6",
-                "button": "7,250,4358864,4338864,0,27,647,0"
+                "button": "7,250,4358864,4338864,0,27,646,0"
                }
               },
               {
@@ -34861,7 +34530,7 @@
                   "args": {
                    "set": "1",
                    "index": "7",
-                   "button": "8,262,4358864,4340288,0,0,705,0"
+                   "button": "8,262,4358864,4340288,0,0,704,0"
                   }
                  }
                 ],
@@ -34871,7 +34540,7 @@
                   "args": {
                    "set": "1",
                    "index": "7",
-                   "button": "8,256,4358864,4338864,0,28,648,0"
+                   "button": "8,256,4358864,4338864,0,28,647,0"
                   }
                  }
                 ]
@@ -34907,7 +34576,7 @@
                "args": {
                 "set": "1",
                 "index": "0",
-                "button": "1,234,4358864,4338864,0,19,649,0"
+                "button": "1,234,4358864,4338864,0,19,648,0"
                }
               },
               {
@@ -34915,7 +34584,7 @@
                "args": {
                 "set": "1",
                 "index": "1",
-                "button": "2,256,4358864,4338864,0,29,650,0"
+                "button": "2,256,4358864,4338864,0,29,649,0"
                }
               },
               {
@@ -34923,7 +34592,7 @@
                "args": {
                 "set": "1",
                 "index": "2",
-                "button": "3,283,4358864,4338864,0,102,651,0"
+                "button": "3,283,4358864,4338864,0,102,650,0"
                }
               },
               {
@@ -34931,7 +34600,7 @@
                "args": {
                 "set": "1",
                 "index": "3",
-                "button": "4,245,4358864,4338864,0,23,652,0"
+                "button": "4,245,4358864,4338864,0,23,651,0"
                }
               },
               {
@@ -34939,7 +34608,7 @@
                "args": {
                 "set": "1",
                 "index": "4",
-                "button": "5,324,4358864,4338864,0,21,653,0"
+                "button": "5,324,4358864,4338864,0,21,652,0"
                }
               },
               {
@@ -48564,15 +48233,6 @@
        }
       },
       {
-       "type": "act.createunit",
-       "args": {
-        "n": "1",
-        "unit": "123",
-        "where": "3",
-        "player": "P6"
-       }
-      },
-      {
        "type": "act.setvar",
        "args": {
         "mod": "SetTo",
@@ -48733,7 +48393,7 @@
       {
        "type": "act.objectives",
        "args": {
-        "text": "Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate, refinery)   F: repair the Beacon",
+        "text": "Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, make gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate)   F: repair the Beacon",
         "to": "P1"
        }
       }
@@ -56467,7 +56127,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "aLab",
+          "value": "aMill",
           "var": "tmp"
          }
         },
@@ -56476,7 +56136,7 @@
          "args": {
           "mod": "SetTo",
           "value": "0",
-          "var": "aLab"
+          "var": "aMill"
          }
         },
         {
@@ -56507,7 +56167,7 @@
                "args": {
                 "mod": "SetTo",
                 "value": "1",
-                "var": "aLab"
+                "var": "aMill"
                }
               }
              ]
@@ -56531,7 +56191,7 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "aLab",
+             "a": "aMill",
              "cmp": "==",
              "b": "1"
             }
@@ -57016,7 +56676,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Research done",
+       "name": "Gas made",
        "conditions": [
         {
          "type": "cond.compare",
@@ -57059,159 +56719,32 @@
             "args": {
              "unit": "the unit"
             }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "Add",
-          "value": "1",
-          "var": "points"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "Add",
-          "value": "1",
-          "var": "researched"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "1",
-          "var": "dirty"
-         }
-        },
-        {
-         "type": "act.text.set",
-         "args": {
-          "var": "newsT",
-          "text": "\u0007Research done: one more upgrade to draft (T)"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "144",
-          "var": "newsN"
-         }
-        },
-        {
-         "type": "act.runtrigger",
-         "args": {
-          "trigger": "Push the news"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "120",
-          "var": "toastN"
-         }
-        },
-        {
-         "type": "act.playsound",
-         "args": {
-          "sound": "sound\\Misc\\TBldgPlc.wav",
-          "to": "P1"
-         }
-        }
-       ],
-       "comment": "The lab has trained a research: it goes, and gives a draft."
-      },
-      {
-       "kind": "trigger",
-       "name": "Upgrade: Rifle rails",
-       "conditions": [
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "started",
-          "cmp": "==",
-          "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 6",
-          "cmp": "==",
-          "b": "4"
-         }
-        },
-        {
-         "type": "cond.bring",
-         "args": {
-          "player": "P1",
-          "cmp": "AtLeast",
-          "n": "1",
-          "unit": "0",
-          "where": "64"
-         }
-        }
-       ],
-       "actions": [
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "0",
-          "player": "P1"
-         },
-         "lists": [
-          [
+           },
            {
-            "type": "act.unitremove",
+            "type": "act.setresources",
             "args": {
-             "unit": "the unit"
+             "mod": "Add",
+             "n": "30",
+             "res": "Gas",
+             "player": "P1"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "1",
+             "var": "processed"
             }
            }
           ]
          ]
         },
         {
-         "type": "act.setvar",
-         "args": {
-          "mod": "Add",
-          "value": "1",
-          "var": "upGun"
-         }
-        },
-        {
-         "type": "act.prop.unittype",
-         "args": {
-          "type": "0",
-          "prop": "mineralCost",
-          "mod": "SetTo",
-          "value": "60 * (2 + upGun) / 2"
-         }
-        },
-        {
-         "type": "act.prop.unittype",
-         "args": {
-          "type": "0",
-          "prop": "gasCost",
-          "mod": "SetTo",
-          "value": "25 * (2 + upGun) / 2"
-         }
-        },
-        {
-         "type": "act.runtrigger",
-         "args": {
-          "trigger": "Apply the hero"
-         }
-        },
-        {
          "type": "act.text.set",
          "args": {
           "var": "newsT",
-          "text": "\u0007Rifle rails {upGun}: +10% weapon damage"
+          "text": "\u000730 gas made"
          }
         },
         {
@@ -57244,7 +56777,7 @@
          }
         }
        ],
-       "comment": "The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more."
+       "comment": "A Refinery has trained a load: it goes, and the gas comes. Each Refinery trains on its own."
       },
       {
        "kind": "trigger",
@@ -80101,45 +79634,6 @@
             "args": {
              "a": "btn",
              "cmp": "==",
-             "b": "4"
-            }
-           },
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "refNear",
-             "cmp": "==",
-             "b": "1"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "0",
-             "var": "btn"
-            }
-           },
-           {
-            "type": "act.runtrigger",
-            "args": {
-             "trigger": "Refine"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "btn",
-             "cmp": "==",
              "b": "5"
             }
            },
@@ -80493,7 +79987,7 @@
          ]
         }
        ],
-       "comment": "R does what there is to do where the hero is: a gate travels or wakes, a node strikes, a refinery refines. F is the second thing: at the Beacon it repairs it."
+       "comment": "R does what there is to do where the hero is: a gate travels or wakes, a node strikes. F is the second thing: at the Beacon it repairs it."
       },
       {
        "kind": "trigger",
@@ -97763,274 +97257,6 @@
          ]
         }
        ]
-      },
-      {
-       "kind": "trigger",
-       "name": "Refineries",
-       "conditions": [
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "started",
-          "cmp": "==",
-          "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 24",
-          "cmp": "==",
-          "b": "13"
-         }
-        }
-       ],
-       "actions": [
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": {
-           "type": "val.unitcount",
-           "args": {
-            "unit": "123",
-            "player": "P6"
-           }
-          },
-          "var": "refN"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "0",
-          "var": "refNear"
-         }
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "123",
-          "player": "P6"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "hx"
-                 }
-                },
-                "cmp": "<=",
-                "b": "230"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "hy"
-                 }
-                },
-                "cmp": "<=",
-                "b": "230"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "1",
-                "var": "refNear"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "refN",
-          "var": "amt"
-         }
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "quest",
-             "cmp": "==",
-             "b": "2"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Add",
-             "value": "refN",
-             "var": "amt"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "amt",
-             "cmp": ">",
-             "b": "inWork"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "inWork",
-             "var": "amt"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "amt",
-             "cmp": ">",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "Subtract",
-             "value": "amt",
-             "var": "inWork"
-            }
-           },
-           {
-            "type": "act.setresources",
-            "args": {
-             "mod": "Add",
-             "n": "amt",
-             "res": "Gas",
-             "player": "P1"
-            }
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "inWork",
-                "cmp": "==",
-                "b": "0"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "toastN",
-                "cmp": "==",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "newsT",
-                "text": "\u0007The refineries are done. Bring more minerals."
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "144",
-                "var": "newsN"
-               }
-              },
-              {
-               "type": "act.runtrigger",
-               "args": {
-                "trigger": "Push the news"
-               }
-              },
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "120",
-                "var": "toastN"
-               }
-              },
-              {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\TBldgPlc.wav",
-                "to": "P1"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        }
-       ],
-       "comment": "One gas each second for each refinery, wherever the hero is."
       },
       {
        "kind": "trigger",
@@ -118993,7 +118219,7 @@
         {
          "type": "act.settbl",
          "args": {
-          "string": "647",
+          "string": "646",
           "text": "{statS}",
           "lang": "any"
          }
@@ -119320,7 +118546,7 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "inWork",
+             "a": "processed",
              "cmp": ">",
              "b": "0"
             }
@@ -121485,19 +120711,17 @@
                   "lists": [
                    [
                     {
-                     "type": "cond.compare",
+                     "type": "cond.unitalive",
                      "args": {
-                      "a": "refNear",
-                      "cmp": "==",
-                      "b": "1"
+                      "unit": "hero"
                      }
                     },
                     {
-                     "type": "cond.compare",
+                     "type": "cond.memory",
                      "args": {
-                      "a": "rk",
-                      "cmp": "==",
-                      "b": "99"
+                      "addr": "6456504",
+                      "cmp": "Exactly",
+                      "n": "0"
                      }
                     }
                    ],
@@ -121505,7 +120729,7 @@
                     {
                      "type": "act.showtext",
                      "args": {
-                      "text": "\u0004A refinery. \u0017R\u0004: 40 minerals for 30 gas. In work: {inWork}",
+                      "text": "\u001eClick your Ghost to see its command card",
                       "where": "line7",
                       "to": "P1"
                      }
@@ -121513,45 +120737,12 @@
                    ],
                    [
                     {
-                     "type": "act.if",
-                     "lists": [
-                      [
-                       {
-                        "type": "cond.unitalive",
-                        "args": {
-                         "unit": "hero"
-                        }
-                       },
-                       {
-                        "type": "cond.memory",
-                        "args": {
-                         "addr": "6456504",
-                         "cmp": "Exactly",
-                         "n": "0"
-                        }
-                       }
-                      ],
-                      [
-                       {
-                        "type": "act.showtext",
-                        "args": {
-                         "text": "\u001eClick your Ghost to see its command card",
-                         "where": "line7",
-                         "to": "P1"
-                        }
-                       }
-                      ],
-                      [
-                       {
-                        "type": "act.showtext",
-                        "args": {
-                         "text": "",
-                         "where": "line7",
-                         "to": "P1"
-                        }
-                       }
-                      ]
-                     ]
+                     "type": "act.showtext",
+                     "args": {
+                      "text": "",
+                      "where": "line7",
+                      "to": "P1"
+                     }
                     }
                    ]
                   ]
@@ -121962,7 +121153,7 @@
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "0",
+                "value": "processed",
                 "var": "goalN"
                }
               },
@@ -121977,7 +121168,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Make gas: go to the refinery and press R"
+                "text": "\u0004Make gas: build a Refinery (D), then select it and process (R)"
                }
               }
              ]
@@ -122050,7 +121241,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "goalT",
-                   "text": "\u0004The refinery makes your gas (R). A Comsat needs 20"
+                   "text": "\u0004Your Refinery makes gas (R). A Comsat needs 20"
                   }
                  }
                 ]

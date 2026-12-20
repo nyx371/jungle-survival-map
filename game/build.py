@@ -84,7 +84,7 @@ def plan(ground):
     for b, kinds in (("temple", (4, 4, 3)), ("mire", (4, 4, 3)), ("cinder", (5, 4, 3)), ("crater", (5, 5, 4))):
         for k in kinds:
             rock(k, BIOMES[b], 150, 800, 2)
-    # Three at the refinery, so the first day's work is all on one screen.
+    # Three near the camp, so the first day's work is all on one screen.
     mill = (CAMP[0] + 190, CAMP[1] + 40)
     near = sorted((p for p in roomy if 110 < far(p, mill) < 330 and far(p, CAMP) > 240), key=lambda p: far(p, mill))
     for kind in (1, 1, 2):
@@ -136,7 +136,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", RESEARCH_UNIT: "Research", **{u[1]: u[3] for u in UPGRADES}, NUKE: "Nuke", HEAL_UNIT: "Heal", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", PROCESS_UNIT: "Gas", **{u[1]: u[3] for u in UPGRADES}, NUKE: "Nuke", HEAL_UNIT: "Heal", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in BUILDS})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -145,7 +145,7 @@ def furnish(path, world):
     for u, n in names.items():
         ops.append({"op": "set_unit_settings", "unit": u, "name": n})
     ops.append({"op": "set_tech_settings", "tech": "Lockdown", "use_default": False, "available": False, "researched": False})
-    ops.append({"op": "set_scenario", "name": TITLE, "description": "Aiur, after the Overmind fell. The Norad II is down in the jungle, the Zerg are feral, and the Tal'darim watch from the dark. Keep the rescue Beacon in its wreck lit for ten nights. Mine, refine, hunt and build by day. Hold the light by night."})
+    ops.append({"op": "set_scenario", "name": TITLE, "description": "Aiur, after the Overmind fell. The Norad II is down in the jungle, the Zerg are feral, and the Tal'darim watch from the dark. Keep the rescue Beacon in its wreck lit for ten nights. Mine, make gas, hunt and build by day. Hold the light by night."})
     ops.append({"op": "set_briefings", "briefings": [{"players": [1], "actions": [
         {"type": "objectives", "text": "Keep the Beacon lit for ten nights."},
         {"type": "text", "text": "Aiur. The Overmind is dead, the Protoss are gone, and the Zerg they left behind are feral. The Norad II went down here with a squad of Ghosts. The rescue Beacon in the wreck still runs, and everything in the jungle can see it. Ten nights.", "time": 12000}]}]})
@@ -173,11 +173,11 @@ def tooltips():
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
     # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
-    for i, s in enumerate(ADDONS):
+    for i, s in enumerate(BUILD_ADDONS):
         tips["addon%d" % i] = PLAIN + "Build %s\n%s\nStop, and right-click it later to build on" % (s[2], s[7])
     tips["addons"] = PLAIN + "Add-ons\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
-    tips["research"] = "A\x01Research (A)\nOne more upgrade to draft (T)"
+    tips["process"] = "R\x01Process (R)\n%d minerals become %d gas" % (REFINE_M, REFINE_E)
     for k, u, v, name, key, icon, says in UPGRADES:
         tips["up_" + k] = "%s\x01%s (%s)\n%s" % (key, name, key, says)
     tips["nuke"] = "N\x01Arm a nuke (N)\nThe Ghost launches it. The silo holds one"
@@ -189,7 +189,7 @@ def tooltips():
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = PLAIN + "Travel to " + n
     tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
-                build=PLAIN + "Build (D)\nThe add-ons: Comsat, Machine Shop, Nuclear Silo, Physics Lab, Med Tower, Covert Ops.", back=PLAIN + "Back", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", refine=PLAIN + "Refine (at a refinery)\n%d minerals become %d gas, one each second" % (REFINE_M, REFINE_E), repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
+                build=PLAIN + "Build (D)\nThe add-ons: " + ", ".join(s[2] for s in BUILD_ADDONS) + ".", back=PLAIN + "Back", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
                 wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.",
                 cheats=PLAIN + "Cheats\nFor a playtest.", cheat1=PLAIN + "Money\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence\nEnough for a draft", cheat3=PLAIN + "Heal\nFull health and energy, and the Beacon repaired",
                 cheat4=PLAIN + "Skip ahead\nOn to the next day or night", cheat5=PLAIN + "Everything\nAll weapons and abilities")
@@ -260,7 +260,7 @@ def dat(project):
     for s in ADDONS:
         fields("units", s[1], {"Special Ability Flags": get("units", s[1])["Special Ability Flags"] & ~(1 << 1), "Mineral Cost": s[3], "Vespene Cost": s[4], "Build Time": ADDON_TIME * 24})
     # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
-    for u, (m, e, sec) in [(SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH), (NUKE, NUKE_COST), (HEAL_UNIT, (0, 0, HEAL_TIME))] + [(u[1], UP_COST) for u in UPGRADES]:
+    for u, (m, e, sec) in [(SCAN_UNIT, SCAN), (PROCESS_UNIT, PROCESS), (NUKE, NUKE_COST), (HEAL_UNIT, (0, 0, HEAL_TIME))] + [(u[1], UP_COST) for u in UPGRADES]:
         fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, "Ready Sound": 0})
     # The Watchtower sees far and finds what hides (a detector).
     # The Watchtower: the Ghost goes in and hides (only a Bunker lets the one in it shoot). It sees far and finds what hides.
@@ -327,7 +327,7 @@ def dat(project):
     lists += [{"kind": "tech use", "entry": t, "used": False, "ops": []} for t in (0, 1, 3, 5, 7, 11)]
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
     lists += [{"kind": "units", "entry": s[1], "used": True, "ops": [is_ghost]} for s in ADDONS]
-    lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": RESEARCH_UNIT, "used": True, "ops": [[0xFF02, LAB]]}, {"kind": "units", "entry": HEAL_UNIT, "used": True, "ops": [[0xFF02, TOWER]]}]
+    lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": PROCESS_UNIT, "used": True, "ops": [[0xFF02, MILL]]}, {"kind": "units", "entry": HEAL_UNIT, "used": True, "ops": [[0xFF02, TOWER]]}]
     lists += [{"kind": "units", "entry": u[1], "used": True, "ops": [[0xFF02, SHOP]]} for u in UPGRADES] + [{"kind": "units", "entry": NUKE, "used": True, "ops": [[0xFF02, SILO], [0xFF10]]}]
     # The order to paint a target for a nuke.
     lists += [{"kind": "orders", "entry": 126, "used": True, "ops": [is_ghost]}]
@@ -340,7 +340,7 @@ def dat(project):
     first = [[1, 230, 0x428F30, 0x424380, 0, 0, 666, 0]] + [[i, 230, RESEARCHED, 0x424380, NEVER, 0, 666, 0] for i in range(2, 10)]
     with open(os.path.join(folder_, "buttons.json"), "w", encoding="utf-8") as h:
         # The Comsat and the lab: one button each, that trains a scan or a research (0x4282D0: always there, 0x4234B0: make a unit).
-        own = [{"set": u, "buttons": [[1, u, 0x4282D0, 0x4234B0, 0, made, TIPS[k], 0]]} for u, made, k in ((SCANNER, SCAN_UNIT, "scan"), (LAB, RESEARCH_UNIT, "research"))]
+        own = [{"set": u, "buttons": [[1, icon, 0x4282D0, 0x4234B0, 0, made, TIPS[k], 0]]} for u, icon, made, k in ((SCANNER, SCANNER, SCAN_UNIT, "scan"), (MILL, 233, PROCESS_UNIT, "process"))]      # 233: Return Cargo
         own.append({"set": SHOP, "buttons": [[i, u[5], 0x4282D0, 0x4234B0, 0, u[1], TIPS["up_" + u[0]], 0] for i, u in enumerate(UPGRADES, 1)]})
         own.append({"set": SILO, "buttons": [[1, NUKE, 0x428960, 0x4234B0, NUKE, NUKE, TIPS["nuke"], 0]]})
         # The Watchtower: one button, out (0x423B00: unload, all from a building).

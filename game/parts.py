@@ -8,8 +8,8 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair refine wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split()
-            + ["addon%d" % i for i in range(len(ADDONS))] + ["addons", "scan", "research", "out"])
+            + ["build%d" % i for i in range(len(STRUCTURES))] + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split()
+            + ["addon%d" % i for i in range(len(BUILD_ADDONS))] + ["addons", "scan", "process", "out"])
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
@@ -52,7 +52,7 @@ def card():
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
         # The add-ons are the only buildings: real build buttons, the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
-        5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(ADDONS, 1)], signal(7, 250, "7", TIPS["status"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 256, "8", TIPS["cheats"])), back],
+        5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(BUILD_ADDONS, 1)], [none(p) for p in range(len(BUILD_ADDONS) + 1, 7)], signal(7, 250, "7", TIPS["status"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 256, "8", TIPS["cheats"])), back],
         9: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
@@ -81,7 +81,7 @@ def definitions(world):
     cam = world["camp"]
 
     T("Apply the weapon", [], [
-        put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100 * (10 + upGun) / 10" % aug("dmg")),
+        put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
         If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * (4 + flow) / 4")), If(cmp("edge", ">", 0), put("pow", "pow * (100 + 5 * edge) / 100")),
@@ -155,8 +155,6 @@ def definitions(world):
     T("Push the news", [], [act("text.set", var="nw0", text="{nw1}"), put("nw0T", "nw1T"), act("text.set", var="nw1", text="{nw2}"), put("nw1T", "nw2T"),
                              act("text.set", var="nw2", text="{newsT}"), put("nw2T", "newsN")],
       comment="The news log on message lines 8 to 10: the new line comes in at the bottom and pushes the others up, as messages do.")
-    T("Refine", [], IfElse(cmp("refNear", "==", 0), toast("\x1eGo to a refinery for that", "no"), IfElse(cmp("inWork + %d" % REFINE_E, ">", "refN * %d" % REFINE_MOST), toast("\x1eThe refineries are full. Wait, or build one more.", "no"),
-        buy(REFINE_M, 0, inc("inWork", REFINE_E), toast("\x07%d gas on its way. In work: {inWork}" % REFINE_E, "buy")))), comment="A load of minerals for the refineries. See the trigger Refineries.")
     T("Earn essence", [], [
         put("es", "es * (100 + 20 * %s) / 100" % aug("ess")), If([cmp("event", "==", 5), IN_NIGHT], put("es", "es * 2")), If(cmp("dark", "==", 1), put("es", "(es * 3 + 1) / 2")),
         points("es * 2"), inc("bank", "es"), While(4, [cmp("bank", ">=", "need")], [dec("bank", "need"), inc("drafts"), inc("points"), put("need", "22 + 12 * drafts + drafts * drafts / 2"), put("dirty", 1)]),
@@ -368,9 +366,9 @@ def start(world):
         # Each player's hero has a unit type of its own, with the player's name on it.
         [[act("raw", code="v_nameT%d.insertf(0, \"{:n}\", $P%d); TrgUnit(%d).nameString = v_nameT%d.StringIndex;" % (i, i + 1, h["u"], i)), act("wireframe", unit=h["u"], to=h["wire"])] for i, h in enumerate(HEROES)],
         goto(L_BEACON, *cam, 160), act("createunitvar", unit=BEACON, where=L_BEACON, player="P6", var="beacon"), If(alive("beacon"), put("beaconUp", 1), put("beaconHp", BEACON_HP)),
-        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), act("createunit", n=1, unit=REFINERY, where=L_SPAWN, player="P6"), put("rk", 99), put("wk", 99), put("clN", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
+        put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), put("rk", 99), put("wk", 99), put("clN", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a node")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),
         act("setresources", mod="SetTo", n=40, res="Ore", player="P1"), act("setresources", mod="SetTo", n=0, res="Gas", player="P1"), act("clearmessages", to="P1"),
-        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, refine gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate, refinery)   F: repair the Beacon", to="P1"),
+        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, make gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate)   F: repair the Beacon", to="P1"),
     ])
     return [folder("Tables", tables), begin]

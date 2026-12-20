@@ -93,8 +93,8 @@ def day_and_night(world):
              IfElse(cmp("j", "!=", 99), [inc("scanN"), put("x", "pX[j]"), put("y", "pY[j]"), ping("x", "y"), run("Say where"), toast("\x1f" + "Scan done: a place to search, {dirT}. See the minimap", "loot")],
                     toast("\x1e" + "Scan done: nothing left to search", "no")),
              comment="The Comsat has trained a scan: it goes, and the nearest place not yet searched is shown."),
-        trig("Research done", [STARTED, cmp("t % 6", "==", 3), cond("bring", player="P1", cmp="AtLeast", n=1, unit=RESEARCH_UNIT, where=64)], Each(RESEARCH_UNIT, "P1", act("unitremove", unit=THE)),
-             inc("points"), inc("researched"), put("dirty", 1), toast("\x07" + "Research done: one more upgrade to draft (T)", "buy"), comment="The lab has trained a research: it goes, and gives a draft."),
+        trig("Gas made", [STARTED, cmp("t % 6", "==", 3), cond("bring", player="P1", cmp="AtLeast", n=1, unit=PROCESS_UNIT, where=64)], Each(PROCESS_UNIT, "P1", [act("unitremove", unit=THE), give(None, REFINE_E), inc("processed")]),
+             toast("\x07" + "%d gas made" % REFINE_E, "buy"), comment="A Refinery has trained a load: it goes, and the gas comes. Each Refinery trains on its own."),
         [trig("Upgrade: " + name, [STARTED, cmp("t % 6", "==", 4), cond("bring", player="P1", cmp="AtLeast", n=1, unit=u, where=64)], Each(u, "P1", act("unitremove", unit=THE)), inc(v),
               act("prop.unittype", type=u, prop="mineralCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[0], v)), act("prop.unittype", type=u, prop="gasCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[1], v)),
               run("Apply the hero"), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))) if k == "wall" else [], toast("\x07" + "%s {%s}: %s" % (name, v, says), "buy"),
@@ -189,8 +189,8 @@ def card_triggers(world):
         trig("Cheats", [cmp("menu", "==", 9), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), do, toast("\x1f" + "Cheat: " + say, "buy")]) for i, (say, do) in enumerate(CHEATS, 1)],
              comment="For a playtest (Build, then Cheats)."),
         trig("Interact", [STARTED, ALIVE, cmp("menu", "==", 0), cmp("btn", "!=", 0), cmp("gateAt", "==", 99), cmp("rk", "==", 99)],
-             If([press("R"), cmp("refNear", "==", 1)], [put("btn", 0), run("Refine")]), If([press("F"), near(*cam, 260)], [put("btn", 0), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no")))]),
-             comment="R does what there is to do where the hero is: a gate travels or wakes, a node strikes, a refinery refines. F is the second thing: at the Beacon it repairs it."),
+             If([press("F"), near(*cam, 260)], [put("btn", 0), IfElse(cmp("beaconHp", ">=", "beaconMax"), toast("\x1eThe Beacon has no damage", "no"), IfElse(near(*cam, 260), buy(REPAIR[0], 0, heal("beacon", REPAIR[1]), toast("\x07The Beacon is repaired", "buy")), toast("\x1eGo to the Beacon to repair it", "no")))]),
+             comment="R does what there is to do where the hero is: a gate travels or wakes, a node strikes. F is the second thing: at the Beacon it repairs it."),
         trig("Draft", [STARTED, cmp("points", ">", 0), cmp("pickN", "==", 0)], run("Offer upgrades"), If(cmp("toastN", "==", 0), IfElse(cmp("legN", ">", 0), toast("\x11" + "A LEGEND waits. \x17T\x04: keep 1 of 3. It changes how you play", "player_amplify"), toast("\x07" + "A draft is ready. \x17T\x04: keep 1 of 3", "level")))),
         trig("Pick", [cmp("menu", "==", 1), cmp("pickN", "==", 1), cmp("btn", "!=", 0)], [If([press(str(i)), cmp("pickN", "==", 1)], [put("q", "a%d" % i), put("btn", 0), run("Take the upgrade")]) for i in (1, 2, 3)],
              If(press("7"), IfElse(has(0, 8), [take(0, 8), run("Offer upgrades"), snd("click")], toast("\x08Not enough gas", "no")))),
@@ -382,9 +382,6 @@ def jungle(world):
              comment="The hero first lets go of it, then walks to the nearest one, and the work goes on there. A walk, not the game's order to mine: see A click on a picture."),
         trig("Name of a node", [STARTED, cmp("t % 4", "==", 1)], put("k", 99), B("act.foreachselected", lists=[[If(ucmp(THE, "unitType", "==", NODE), [put("i", up(THE, "unknown0x106")), put("k", "rK[i]")])]], player="P1"),
              If([cmp("k", "!=", 99), cmp("k", "!=", "selN")], [put("selN", "k"), choose("k", [(k, act("unitname", unit=NODE, text="%s (%s)" % (r["name"], r["rich"]), lang="any")) for k, r in enumerate(ROCKS)])])),
-        trig("Refineries", [STARTED, cmp("t % 24", "==", 13)], put("refN", val("unitcount", unit=REFINERY, player="P6")), put("refNear", 0), Each(REFINERY, "P6", If(unear(THE, "hx", "hy", 230), put("refNear", 1))),
-             put("amt", "refN"), If(cmp("quest", "==", 2), inc("amt", "refN")), If(cmp("amt", ">", "inWork"), put("amt", "inWork")), If(cmp("amt", ">", 0), [dec("inWork", "amt"), give(None, "amt"), If([cmp("inWork", "==", 0), cmp("toastN", "==", 0)], toast("\x07The refineries are done. Bring more minerals.", "buy"))]),
-             comment="One gas each second for each refinery, wherever the hero is."),
         trig("Stun mines", [STARTED], Each(MINE, "P6", [
              # It goes off as soon as it has a target and comes up, before the game sends it running after it; or when its time is up. Its kill count counts the seconds.
              If([ucmp(THE, "order", "==", 20), ucmp(THE, "orderState", "==", 4), ucmp(THE, "rankIncrease", "!=", 77)], [setup(THE, "rankIncrease", 77), put("mx", up(THE, "posX")), put("my", up(THE, "posY")), act("unitkill", unit=THE), snd("small"), stun]),
@@ -555,9 +552,9 @@ LESSON_FIGHT = 3
 LEARN_M, LEARN_K = 60, 8
 QUESTS = [
     dict(say="Right-click a tree, a bush or a rock to mine it", done=cmp("mined", ">=", LEARN_M), num="mined", label="of %d minerals" % LEARN_M, gives=(0, 0)),
-    dict(say="Make gas: go to the refinery and press R", done=cmp("inWork", ">", 0), num="0", label="of 1 load of gas", gives=(0, 0)),
+    dict(say="Make gas: build a Refinery (D), then select it and process (R)", done=cmp("processed", ">", 0), num="processed", label="of 1 load of gas", gives=(0, 0)),
     dict(say="Build a Comsat Station: press D, click it, and place it", done=cmp(ADDON_VAR["scanner"], "==", 1), num="0", label="of 1 Comsat built", gives=(0, 0),
-         other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", ADDONS[0][3])), "A Comsat costs %d minerals and %d gas. Mine some more" % ADDONS[0][3:5]), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", ADDONS[0][4])), "The refinery makes your gas (R). A Comsat needs %d" % ADDONS[0][4])]),
+         other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", ADDONS[0][3])), "A Comsat costs %d minerals and %d gas. Mine some more" % ADDONS[0][3:5]), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", ADDONS[0][4])), "Your Refinery makes gas (R). A Comsat needs %d" % ADDONS[0][4])]),
     dict(say="Zerg! Defend the Beacon", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),
     dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade", gives=(0, 0), new="New: Craft (C)"),
     dict(say="Make your weapon stronger: press C, then click Tune", done=cmp("crafted", ">=", 1), num="0", label="of 1 weapon tuned", gives=(25, 0)),
@@ -633,7 +630,7 @@ def screen(world):
                  If([cmp("taskX", "!=", 0), cmp("taskP", "==", 0)], [ping("taskX", "taskY"), put("taskP", 12)]), If(cmp("taskP", ">", 0), dec("taskP")),
                  If(cmp("tmp", "==", 1), [put("taskS", 2), give("20 + 8 * night", "10 + 3 * night"), points("10 * night"), snd("loot"), put("dirty", 1), IfElse(Any(*[cmp("task", "==", i) for i, t in enumerate(TASKS) if t and t.get("draft")]), [inc("points"), toast("\x07The goal of the day is done: minerals, gas and an upgrade (T)")], toast("\x07The goal of the day is done: minerals and gas"))])])),
         trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "Three others: 8 gas. Back: later"), put("shown", 1)], [If(cmp("shown", "==", 1), [[line(i, "") for i in (4, 5, 6)], put("shown", 0)]),
-             IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "R\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "R\x04: wake it for 50 minerals and 20 gas")), IfElse(cmp("rk", "!=", 99), line(7, ""), IfElse([cmp("refNear", "==", 1), cmp("rk", "==", 99)], line(7, "\x04" + "A refinery. \x17" + "R\x04: %d minerals for %d gas. In work: {inWork}" % (REFINE_M, REFINE_E)), IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1e" + "Click your Ghost to see its command card"), line(7, "")))))])),
+             IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "R\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "R\x04: wake it for 50 minerals and 20 gas")), IfElse(cmp("rk", "!=", 99), line(7, ""), IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1e" + "Click your Ghost to see its command card"), line(7, ""))))])),
         trig("News", [shown], [If(cmp(n, ">", 0), dec(n)) for n in ("toastN", "storyN", "nw0T", "nw1T", "nw2T")],
              If([cmp("t % 8", "==", 3)], [IfElse(cmp("nw%dT" % i, ">", 0), line(8 + i, "{nw%d}" % i), line(8 + i, "")) for i in range(3)])),
     ])
