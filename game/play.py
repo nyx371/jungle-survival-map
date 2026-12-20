@@ -117,8 +117,8 @@ class Bot:
         if s["dark"]:
             return
         home = self.dist(dict(x=CX, y=CY)) < 330
-        if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40:
-            self.menu("D", "8")
+        if home and s["beaconHp"] < s["beaconMax"] * .65 and self.ore >= 40 and self.dist(dict(x=CX, y=CY)) < 250:
+            self.g.button("F")          # repair, at the Beacon
             return True
         if s["quest"] < LESSONS:                # the first day: what the goal asks for, and nothing else is open
             do = {1: (s["refNear"] and self.ore >= REFINE_M, "gas", "D", "7"), 5: (self.ore >= 20 and self.gas >= 5, "tune", "C", "3")}.get(s["quest"])
