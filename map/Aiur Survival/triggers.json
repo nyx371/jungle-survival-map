@@ -1263,6 +1263,45 @@
         },
         {
          "kind": "variable",
+         "name": "bk",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 while the Ghost builds an add-on"
+        },
+        {
+         "kind": "variable",
+         "name": "bWas",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "bk a moment ago"
+        },
+        {
+         "kind": "variable",
+         "name": "wasB",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 when the Ghost was building a moment ago"
+        },
+        {
+         "kind": "variable",
+         "name": "bx",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Where the add-on is that the Ghost builds"
+        },
+        {
+         "kind": "variable",
+         "name": "by",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
          "name": "scanN",
          "type": "number",
          "size": 8,
@@ -1307,7 +1346,7 @@
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "1 while a Watchtower stands"
+         "comment": "1 while a finished Bunker stands"
         },
         {
          "kind": "variable",
@@ -5224,10 +5263,10 @@
         {
          "type": "act.prop.unittype",
          "args": {
-          "type": "115",
+          "type": "125",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "300 * (75 + 25 * night) / 100"
+          "value": "350 * (75 + 25 * night) / 100"
          }
         },
         {
@@ -35360,7 +35399,7 @@
                   "args": {
                    "set": "1",
                    "index": "4",
-                   "button": "5,115,4358864,4341424,0,115,658,0"
+                   "button": "5,125,4358864,4341424,0,125,658,0"
                   }
                  }
                 ],
@@ -51442,7 +51481,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "115",
+          "unit": "125",
           "player": "P6"
          },
          "lists": [
@@ -51512,7 +51551,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "300 * (75 + 25 * night) / 100",
+                   "value": "350 * (75 + 25 * night) / 100",
                    "var": "tmp2"
                   }
                  },
@@ -56949,7 +56988,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "115",
+          "unit": "125",
           "player": "P1"
          },
          "lists": [
@@ -58199,7 +58238,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "115",
+          "unit": "125",
           "player": "P1"
          },
          "lists": [
@@ -94894,6 +94933,1480 @@
          }
         }
        ]
+      },
+      {
+       "kind": "trigger",
+       "name": "Build on",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "order",
+          "cmp": "!=",
+          "value": "33"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": {
+           "type": "val.unitprop",
+           "args": {
+            "unit": "hero",
+            "prop": "moveTargetX"
+           }
+          },
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": {
+           "type": "val.unitprop",
+           "args": {
+            "unit": "hero",
+            "prop": "moveTargetY"
+           }
+          },
+          "var": "tmp2"
+         }
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "107",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "120",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "108",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "118",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "125",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.foreachunit",
+         "args": {
+          "unit": "117",
+          "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "statusFlags.Completed",
+                "cmp": "==",
+                "value": "0"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posX",
+                "cmp": "==",
+                "value": "tmp"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "the unit",
+                "prop": "posY",
+                "cmp": "==",
+                "value": "tmp2"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitorderunit",
+               "args": {
+                "unit": "hero",
+                "order": "33",
+                "target": "the unit"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "49"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setunitvartarget",
+            "args": {
+             "unit": "hero",
+             "var": "aim"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "aim"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "aim",
+                   "prop": "unitType",
+                   "cmp": "==",
+                   "value": "125"
+                  }
+                 },
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "aim",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.unitorderunit",
+                  "args": {
+                   "unit": "hero",
+                   "order": "92",
+                   "target": "aim"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A right-click on an add-on left half built: the Ghost builds on, as an SCV does (the click leaves the add-on's middle as where the Ghost goes, even when the Ghost stands by it already). On the Bunker: it goes in."
+      },
+      {
+       "kind": "trigger",
+       "name": "Done building",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "wasB",
+             "cmp": "==",
+             "b": "1"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "!=",
+             "value": "33"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "slipT"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "stuckT"
+            }
+           },
+           {
+            "type": "act.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "statusFlags.IsGathering",
+             "mod": "SetTo",
+             "value": "0"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.anyof",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "33"
+               }
+              },
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "30"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "wasB"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "wasB"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "t % 8",
+             "cmp": "==",
+             "b": "6"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "!=",
+             "value": "33"
+            }
+           },
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "pathingFlags.IsStacked",
+             "cmp": "==",
+             "value": "1"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bx",
+             "cmp": ">",
+             "b": "0"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hx",
+               "b": "bx"
+              }
+             },
+             "cmp": "<=",
+             "b": "90"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": {
+              "type": "val.diff",
+              "args": {
+               "a": "hy",
+               "b": "by"
+              }
+             },
+             "cmp": "<=",
+             "b": "90"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hx * 2 - bx",
+             "var": "x"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "hy * 2 - by",
+             "var": "y"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "(x + hx * 3) / 4",
+             "var": "x"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "(y + hy * 3) / 4",
+             "var": "y"
+            }
+           },
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "x",
+             "y": "y"
+            }
+           },
+           {
+            "type": "act.moveunit",
+            "args": {
+             "count": "1",
+             "unit": "1",
+             "player": "P1",
+             "from": "1",
+             "to": "6"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "The game's order to build marks the Ghost as a worker that gathers (it reads the Ghost's own field as an SCV's): the mark off when it builds no more. And the Ghost is bigger than an SCV: it can end a few pixels inside the add-on it built, and then cannot walk. A step away from the add-on sets it free."
+      },
+      {
+       "kind": "trigger",
+       "name": "Building sparks",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "5"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "rk",
+          "cmp": "==",
+          "b": "99"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "bk"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitprop",
+            "args": {
+             "unit": "hero",
+             "prop": "order",
+             "cmp": "==",
+             "value": "33"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "107",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "120",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "108",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "118",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "125",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.foreachunit",
+            "args": {
+             "unit": "117",
+             "player": "P1"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.unitprop",
+                  "args": {
+                   "unit": "the unit",
+                   "prop": "statusFlags.Completed",
+                   "cmp": "==",
+                   "value": "0"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posX"
+                      }
+                     },
+                     "b": "hx"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": {
+                      "type": "val.unitprop",
+                      "args": {
+                       "unit": "the unit",
+                       "prop": "posY"
+                      }
+                     },
+                     "b": "hy"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "140"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "1",
+                   "var": "bk"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posX"
+                    }
+                   },
+                   "var": "bx"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "posY"
+                    }
+                   },
+                   "var": "by"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.anyof",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bk",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bWas",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           {
+            "type": "act.removeall",
+            "args": {
+             "unit": "47",
+             "player": "P6"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "bk",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.random",
+            "args": {
+             "var": "roll",
+             "lo": "0",
+             "hi": "48"
+            }
+           },
+           {
+            "type": "act.random",
+            "args": {
+             "var": "tmp",
+             "lo": "0",
+             "hi": "32"
+            }
+           },
+           {
+            "type": "act.setloc",
+            "args": {
+             "where": "6",
+             "x": "bx - 24 + roll",
+             "y": "by - 20 + tmp"
+            }
+           },
+           {
+            "type": "act.createunit",
+            "args": {
+             "n": "1",
+             "unit": "47",
+             "where": "6",
+             "player": "P6"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "bk",
+          "var": "bWas"
+         }
+        }
+       ],
+       "comment": "While the Ghost builds an add-on, the sparks of an SCV's cut move about on it, as on a node it mines."
       },
       {
        "kind": "trigger",

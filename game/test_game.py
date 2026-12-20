@@ -2035,6 +2035,37 @@ def cheats_in_the_build_menu():
 
 
 @test
+def build_like_an_scv():
+    """The Ghost builds an add-on as an SCV does: sparks on it while it works, a stop leaves it half built, and a right-click on it builds on."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    g.purse(1000, 500)
+    b = g.of(5, BEACON)[0]
+    for z in g.units(6):
+        g("kill", id=z["id"])
+    g("select", ids=[g.hero()["id"]])
+    g("build", unit=LAB, x=(b["x"] + 320) // 32, y=(b["y"] + 260) // 32, order=30)
+    g.step(5 * 24)
+    ok(len(g.of(5, SPARKLER)) == 1, "sparks on the add-on while the Ghost builds")
+    g("select", ids=[g.hero()["id"]])
+    g("action", order=1, x=b["x"], y=b["y"])
+    g.step(24)
+    t = g.of(0, LAB)[0]
+    hp = g.unit(t["id"])["hp"]
+    g.step(3 * 24)
+    eq(g.unit(t["id"])["hp"], hp, "a stop leaves it half built")
+    eq(len(g.of(5, SPARKLER)), 0, "with no sparks")
+    g("select", ids=[g.hero()["id"]])
+    g("right_click", target=t["id"])
+    for _ in range(ADDON_TIME + 8):
+        g.step(24)
+        if g.get("aLab") == 1:
+            break
+    eq(g.get("aLab"), 1, "a right-click on it: the Ghost builds on, to the end")
+    g.close()
+
+
+@test
 def add_ons():
     """The Ghost builds six add-ons that stand alone, as an SCV builds: each with one use. The Comsat trains a scan, the lab a research."""
     g = Play()
@@ -2059,6 +2090,25 @@ def add_ons():
                 break
         ok(u and g.get(ADDON_VAR[a[0]]) == 1, "the Ghost builds the %s" % a[2])
     ok(g.purse()[0] <= 3000 - sum(a[3] for a in ADDONS), "the add-ons cost: %d minerals left" % g.purse()[0])
+    # The Bunker: the Ghost goes in, and kills from it.
+    t = g.of(0, TOWER)[0]
+    g("select", ids=[g.hero()["id"]])
+    for z in g.units(6):
+        g("kill", id=z["id"])
+    g("right_click", target=t["id"])
+    for _ in range(12):
+        g.step(24)
+        if g.hero() is None:
+            break
+    ok(g.hero() is None, "the Ghost is in the Bunker")
+    k = g.get("kills")
+    for i in range(3):
+        g.spawn(unit=37, player=6, x=t["x"] + 200, y=t["y"] - 40 + 40 * i)
+    g.step(8 * 24)
+    ok(g.get("kills") >= k + 2, "and kills from it: %d" % (g.get("kills") - k))
+    g("kill", id=t["id"])                          # (the tool sends no Unload All: a Bunker that falls lets out who is in it)
+    g.step(24)
+    ok(g.hero() is not None, "and comes out")
     # The shop mends a wall near it.
     s = g.of(0, SHOP)[0]
     w = g.spawn(unit=WALL, player=5, x=s["x"] + 100, y=s["y"] + 60, force=True)["ids"][0]

@@ -174,7 +174,7 @@ def tooltips():
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
     # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
     for i, s in enumerate(ADDONS):
-        tips["addon%d" % i] = "%d\x01Build %s (%d)\n%s" % (i + 1, s[2], i + 1, s[7])
+        tips["addon%d" % i] = "%d\x01Build %s (%d)\n%s\nStop, and right-click it later to build on" % (i + 1, s[2], i + 1, s[7])
     tips["addons"] = PLAIN + "Add-ons (8)\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
     tips["research"] = "A\x01Research (A)\nOne more upgrade to draft (T)"
@@ -256,7 +256,8 @@ def dat(project):
     # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
     for u, (m, e, sec) in ((SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH)):
         fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24})
-    # The Watchtower sees far and finds what hides (a detector).
+    # The Bunker sees far and finds what hides (a detector).
+    # The Bunker: the Ghost goes in and fires from it. It sees far and finds what hides. (A Control Tower's picture on it crashes the game when the Ghost in it fires.)
     fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15})
     # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
     # (the triggers put a new mine in its place, see "Stun mines")
