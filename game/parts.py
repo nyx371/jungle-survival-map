@@ -13,6 +13,9 @@ TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
+assert max(TIPS.values()) < 664            # from there on: texts of buttons that this map shows
+MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch"]
+TIPS.update(zip(MORE_TIPS, range(701, 701 + len(MORE_TIPS))))     # what units require
 TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
 FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
 
@@ -38,6 +41,8 @@ def none(p):
 def card():
     back = signal(9, 236, "9", TIPS["back"])
 
+    launch = lambda p: button(p, 262, 0x423A40, 0, TIPS["launch"])
+
     def pays(m, e, p, icon, k, t):
         return IfElse(has(m, e), signal(p, icon, k, TIPS[t]), signal(p, icon, k, TIPS[t], TIPS[t]))
     menus = {
@@ -48,13 +53,13 @@ def card():
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
         5: [[IfElse(cmp("quest", ">=", OPEN_B if s[0] == "turret" else OPEN_ALL), pays(s[3], s[4], i, s[6], str(i), "build%d" % (i - 1)), none(i)) for i, s in enumerate(STRUCTURES, 1)], IfElse(cmp("refNear", "==", 1), pays(REFINE_M, 0, 7, 248, "7", "refine"), signal(7, 250, "7", TIPS["status"])), signal(8, 120, "8", TIPS["addons"]), back],
         # Real build buttons: the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
-        8: [[IfElse(cmp("quest", ">=", OPEN_ALL), button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]), none(i)) for i, s in enumerate(ADDONS, 1)], signal(7, 256, "7", TIPS["cheats"]), none(8), back],
+        8: [[IfElse(cmp("quest", ">=", OPEN_ALL), button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]), none(i)) for i, s in enumerate(ADDONS, 1)], signal(7, 256, "7", TIPS["cheats"]), IfElse(cmp("armedN", "==", 1), launch(8), none(8)), back],
         9: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
     }
     # The grid of the keys: Q W E the abilities, A attack, S stop, D build, Z heal, X speed, C craft. R and F are keys for what is there (Interact).
-    out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), IfElse(cmp("wrath", ">=", WRATH_NEED), signal(5, 294, "V", TIPS["wrath"]), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0)))]
+    out = [act("btnreplace", set=SET, index=3, button="4,230,%d,%d,0,0,666,0" % (0x428F30, 0x424380)), IfElse(cmp("wrath", ">=", WRATH_NEED), signal(5, 294, "V", TIPS["wrath"]), IfElse(cmp("armedN", "==", 1), launch(5), act("btnreplace", set=SET, index=4, button="5,229,%d,%d,0,0,665,0" % (0x4283C0, 0x4233F0))))]
     for s, k in enumerate(SLOT_KEYS):
         place = (1, 2, 3)[s]
 
@@ -102,14 +107,14 @@ def definitions(world):
 
     T("Apply the hero", [], [
         put("beaconMax", "%d + 150 * fed" % BEACON_HP), act("prop.unittype", type=BEACON, prop="maxHp", mod="SetTo", value="beaconMax"),
-        put("tmp2", "hMax"), put("hMax", "%d + 30 * %s + 6 * (night - 1)" % (HERO_HP, aug("vita"))), If(cmp(aug("glass"), "==", 1), put("hMax", "hMax * 2 / 3")), act("prop.unittype", type=GHOST, prop="maxHp", mod="SetTo", value="hMax"), If([ALIVE, cmp("hMax", ">", "tmp2")], setup("hero", "hp", "hMax - tmp2", mod="Add")),
+        put("tmp2", "hMax"), put("hMax", "%d + 30 * %s + 6 * (night - 1) + 15 * upSuit" % (HERO_HP, aug("vita"))), If(cmp(aug("glass"), "==", 1), put("hMax", "hMax * 2 / 3")), act("prop.unittype", type=GHOST, prop="maxHp", mod="SetTo", value="hMax"), If([ALIVE, cmp("hMax", ">", "tmp2")], setup("hero", "hp", "hMax - tmp2", mod="Add")),
         put("sMax", "20 * %s" % aug("plate")), If(cmp("sMax", ">", 0), act("prop.unittype", type=GHOST, prop="hasShield", mod="SetTo", value=1), act("prop.unittype", type=GHOST, prop="maxShield", mod="SetTo", value="sMax")),
-        act("prop.unittype", type=GHOST, prop="armor", mod="SetTo", value=aug("plate")),
+        act("prop.unittype", type=GHOST, prop="armor", mod="SetTo", value="%s + upSuit" % aug("plate")),
         put("energyM", 100), If(cmp(syn("Overcharge"), "==", 1), put("energyM", 67)),
         # Companions and turrets grow with the nights and with Companion Support.
         put("tmp", "(100 + 18 * (night - 1)) * (100 + 30 * %s) / 100" % aug("comp")),
         [[act("prop.unittype", type=c["u"], prop="maxHp", mod="SetTo", value="%d * tmp / 100" % c["hp"])] + [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * tmp / 100" % c["dmg"]) for w in sorted({c["w"], c.get("w2", 130)} - {130})] for c in COMPANIONS],
-        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100" % s[8]) for s in BUILDS], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp / 100"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
+        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % s[8]) for s in BUILDS], act("prop.weapon", weapon=TURRET_WEAPON, prop="damage", mod="SetTo", value="10 * tmp * (4 + upGun) / 400"), act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
         run("Apply the weapon"), run("Set the sight"), put("dirty", 1),
     ], comment="Writes the hero's hit points, shields and armor, and what the companions and the structures are worth.")
 

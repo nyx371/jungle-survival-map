@@ -210,9 +210,9 @@ LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Add-ons, built on their own and not on a building: the Ghost places one and builds it, as an SCV does, and it is the player's. Each does one thing.
 # Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's.
 ADDONS = [
-    ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched", 300),
-    ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Mends walls, turrets and lights near it", 300),
-    ("silo", 108, "Converter", 80, 20, 1, 108, "Turns spare minerals into essence: 25 each 10 seconds while you have 100", 400),
+    ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched. New ones come each day", 300),
+    ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: turrets (T), buildings (B), your suit (A)", 300),
+    ("silo", 108, "Nuclear Silo", 120, 60, 1, 108, "Select it and arm a nuke (N). Then the Ghost launches it", 400),
     ("lab", 118, "Physics Lab", 70, 30, 1, 118, "Select it and research (A): one more upgrade to draft (T)", 300),
     ("tower", 115, "Watchtower", 50, 10, 1, 115, "Right-click it to go in and hide. It sees far and finds what hides", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
@@ -223,9 +223,15 @@ ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aLab",
 BUILDS = STRUCTURES + ADDONS
 # A scan and a research are made as units are: the Comsat or the lab trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
 SCAN, RESEARCH = (40, 10, 12), (60, 40, 30)
-SCAN_UNIT, RESEARCH_UNIT = 10, 17          # Gui Montag and Alan Schezar: never in the game otherwise
+SCAN_UNIT, RESEARCH_UNIT = 9, 66           # a Science Vessel and a Dragoon: never in the game otherwise
+# What the Machine Shop trains, each with a cost that grows by half with each level: key, unit (none is in the game otherwise), variable, name, key of the card, icon, what it says.
+UPGRADES = [("gun", 0, "upGun", "Turret guns", "T", 124, "+25% turret damage"), ("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
+            ("suit", 8, "upSuit", "Power suit", "A", 1, "+1 armor and +15 hit points for you")]
+UP_COST = (60, 25, 20)                        # minerals, gas, seconds
+NUKE, NUKE_COST = 14, (200, 120, 45)
+PLACE_EVERY = 40                              # seconds of day between two new places to search
 ADDON_TIME = 15                               # seconds the Ghost builds an add-on
-SHOP_R, DECOY_R, CONVERT = 320, 480, 25      # reach of the shop and the decoy; minerals the converter takes each 10 seconds
+DECOY_R = 480                                 # reach of the decoy
 # Gas is made, not found: a load of minerals in, gas out, one each second for each refinery. What is in work at most, for each refinery.
 REFINE_M, REFINE_E, REFINE_MOST = 40, 30, 90
 TURRET_WEAPON = 96
@@ -245,9 +251,9 @@ COMPANIONS = [
 
 # Each player has a unit type of their own, so the name, the picture and the weapon of one player never touch another's.
 # u: the unit type; wire: whose wireframe it shows; face: the portrait. w: the player's weapon; t: the twin of it for the special shot.
-# Both are weapons.dat entries that no unit of the game uses. The rows of WEAPONS are templates: a weapon in the hand is a copy of one in the player's
+# Both are weapons.dat entries that no unit of this map uses (not 31: the nuke is that). The rows of WEAPONS are templates: a weapon in the hand is a copy of one in the player's
 # own entries, and the triggers write the damage, the cooldown, the range and the splash of that player's upgrades and states into it.
-HEROES = [dict(u=1, wire=1, face=1, w=31, t=50), dict(u=16, wire=1, face=12, w=32, t=51), dict(u=99, wire=1, face=94, w=34, t=55), dict(u=104, wire=1, face=93, w=44, t=56),
+HEROES = [dict(u=1, wire=1, face=1, w=14, t=50), dict(u=16, wire=1, face=12, w=32, t=51), dict(u=99, wire=1, face=94, w=34, t=55), dict(u=104, wire=1, face=93, w=44, t=56),
           dict(u=100, wire=1, face=1, w=45, t=57)]
 ME = HEROES[0]              # one player for now: the triggers' hero is Player 1's
 # What a copy of a template takes over. The targets are air and ground for all of them.

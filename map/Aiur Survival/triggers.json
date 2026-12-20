@@ -1318,6 +1318,54 @@
         },
         {
          "kind": "variable",
+         "name": "upGun",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Level of the turrets' guns"
+        },
+        {
+         "kind": "variable",
+         "name": "upWall",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Level of the plating"
+        },
+        {
+         "kind": "variable",
+         "name": "upSuit",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Level of the power suit"
+        },
+        {
+         "kind": "variable",
+         "name": "armedN",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 while a silo holds a nuke"
+        },
+        {
+         "kind": "variable",
+         "name": "freshT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Seconds of day since a new place came"
+        },
+        {
+         "kind": "variable",
+         "name": "freshN",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "New places that came"
+        },
+        {
+         "kind": "variable",
          "name": "aShop",
          "type": "number",
          "size": 8,
@@ -1330,7 +1378,7 @@
          "type": "number",
          "size": 8,
          "initial": "0",
-         "comment": "1 while an Ore Silo stands"
+         "comment": "1 while a Nuclear Silo stands"
         },
         {
          "kind": "variable",
@@ -4357,7 +4405,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "damage",
           "mod": "SetTo",
           "value": "wDmg"
@@ -4366,7 +4414,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "cooldown",
           "mod": "SetTo",
           "value": "wCd"
@@ -4375,7 +4423,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "maxRange",
           "mod": "SetTo",
           "value": "wRng"
@@ -4412,7 +4460,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "31",
+          "value": "14",
           "var": "tmp"
          }
         },
@@ -4484,7 +4532,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "3"
@@ -4493,7 +4541,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "splashInnerRadius",
              "mod": "SetTo",
              "value": "tmp / 3 + 4"
@@ -4502,7 +4550,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "splashMiddleRadius",
              "mod": "SetTo",
              "value": "tmp * 2 / 3 + 4"
@@ -4511,7 +4559,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "splashOuterRadius",
              "mod": "SetTo",
              "value": "tmp + 4"
@@ -4917,7 +4965,7 @@
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "120 + 30 * aug[4] + 6 * (night - 1)",
+          "value": "120 + 30 * aug[4] + 6 * (night - 1) + 15 * upSuit",
           "var": "hMax"
          }
         },
@@ -5036,7 +5084,7 @@
           "type": "1",
           "prop": "armor",
           "mod": "SetTo",
-          "value": "aug[5]"
+          "value": "aug[5] + upSuit"
          }
         },
         {
@@ -5176,7 +5224,7 @@
           "type": "156",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "160 * (75 + 25 * night) / 100"
+          "value": "160 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5185,7 +5233,7 @@
           "type": "109",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "450 * (75 + 25 * night) / 100"
+          "value": "450 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5194,7 +5242,7 @@
           "type": "172",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "220 * (75 + 25 * night) / 100"
+          "value": "220 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5203,7 +5251,7 @@
           "type": "124",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "240 * (75 + 25 * night) / 100"
+          "value": "240 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5212,7 +5260,7 @@
           "type": "13",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "20 * (75 + 25 * night) / 100"
+          "value": "20 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5221,7 +5269,7 @@
           "type": "123",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "420 * (75 + 25 * night) / 100"
+          "value": "420 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5230,7 +5278,7 @@
           "type": "107",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "300 * (75 + 25 * night) / 100"
+          "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5239,7 +5287,7 @@
           "type": "120",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "300 * (75 + 25 * night) / 100"
+          "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5248,7 +5296,7 @@
           "type": "108",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "400 * (75 + 25 * night) / 100"
+          "value": "400 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5257,7 +5305,7 @@
           "type": "118",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "300 * (75 + 25 * night) / 100"
+          "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5266,7 +5314,7 @@
           "type": "115",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "300 * (75 + 25 * night) / 100"
+          "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5275,7 +5323,7 @@
           "type": "117",
           "prop": "maxHp",
           "mod": "SetTo",
-          "value": "700 * (75 + 25 * night) / 100"
+          "value": "700 * (75 + 25 * night) / 100 * (5 + upWall) / 5"
          }
         },
         {
@@ -5284,7 +5332,7 @@
           "weapon": "96",
           "prop": "damage",
           "mod": "SetTo",
-          "value": "10 * tmp / 100"
+          "value": "10 * tmp * (4 + upGun) / 400"
          }
         },
         {
@@ -16164,7 +16212,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "label",
           "mod": "SetTo",
           "value": "tmp"
@@ -16196,7 +16244,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "flingy",
           "mod": "SetTo",
           "value": "tmp"
@@ -16228,7 +16276,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "minRange",
           "mod": "SetTo",
           "value": "tmp"
@@ -16260,7 +16308,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "upgrade",
           "mod": "SetTo",
           "value": "tmp"
@@ -16306,7 +16354,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "damageType",
              "mod": "SetTo",
              "value": "0"
@@ -16341,7 +16389,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "damageType",
              "mod": "SetTo",
              "value": "1"
@@ -16376,7 +16424,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "damageType",
              "mod": "SetTo",
              "value": "2"
@@ -16411,7 +16459,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "damageType",
              "mod": "SetTo",
              "value": "3"
@@ -16446,7 +16494,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "damageType",
              "mod": "SetTo",
              "value": "4"
@@ -16495,7 +16543,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "0"
@@ -16530,7 +16578,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "1"
@@ -16565,7 +16613,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "2"
@@ -16600,7 +16648,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "3"
@@ -16635,7 +16683,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "4"
@@ -16670,7 +16718,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "5"
@@ -16705,7 +16753,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "6"
@@ -16740,7 +16788,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "7"
@@ -16775,7 +16823,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "8"
@@ -16810,7 +16858,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "behavior",
              "mod": "SetTo",
              "value": "9"
@@ -16845,7 +16893,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "removeAfter",
           "mod": "SetTo",
           "value": "tmp"
@@ -16891,7 +16939,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "0"
@@ -16926,7 +16974,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "1"
@@ -16961,7 +17009,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "2"
@@ -16996,7 +17044,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "3"
@@ -17031,7 +17079,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "4"
@@ -17066,7 +17114,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "5"
@@ -17101,7 +17149,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "6"
@@ -17136,7 +17184,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "7"
@@ -17171,7 +17219,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "8"
@@ -17206,7 +17254,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "9"
@@ -17241,7 +17289,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "10"
@@ -17276,7 +17324,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "11"
@@ -17311,7 +17359,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "12"
@@ -17346,7 +17394,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "13"
@@ -17381,7 +17429,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "14"
@@ -17416,7 +17464,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "15"
@@ -17451,7 +17499,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "16"
@@ -17486,7 +17534,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "17"
@@ -17521,7 +17569,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "18"
@@ -17556,7 +17604,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "19"
@@ -17591,7 +17639,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "20"
@@ -17626,7 +17674,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "21"
@@ -17661,7 +17709,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "22"
@@ -17696,7 +17744,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "23"
@@ -17731,7 +17779,7 @@
            {
             "type": "act.prop.weapon",
             "args": {
-             "weapon": "31",
+             "weapon": "14",
              "prop": "explosionType",
              "mod": "SetTo",
              "value": "24"
@@ -17766,7 +17814,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "splashInnerRadius",
           "mod": "SetTo",
           "value": "tmp"
@@ -17798,7 +17846,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "splashMiddleRadius",
           "mod": "SetTo",
           "value": "tmp"
@@ -17830,7 +17878,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "splashOuterRadius",
           "mod": "SetTo",
           "value": "tmp"
@@ -17862,7 +17910,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "damageBonus",
           "mod": "SetTo",
           "value": "tmp"
@@ -17894,7 +17942,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "damageFactor",
           "mod": "SetTo",
           "value": "tmp"
@@ -17926,7 +17974,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "attackAngle",
           "mod": "SetTo",
           "value": "tmp"
@@ -17958,7 +18006,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "launchSpin",
           "mod": "SetTo",
           "value": "tmp"
@@ -17990,7 +18038,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "forwardOffset",
           "mod": "SetTo",
           "value": "tmp"
@@ -18022,7 +18070,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "verticalOffset",
           "mod": "SetTo",
           "value": "tmp"
@@ -18054,7 +18102,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "targetErrorMessage",
           "mod": "SetTo",
           "value": "tmp"
@@ -18086,7 +18134,7 @@
         {
          "type": "act.prop.weapon",
          "args": {
-          "weapon": "31",
+          "weapon": "14",
           "prop": "icon",
           "mod": "SetTo",
           "value": "tmp"
@@ -30011,12 +30059,39 @@
              ],
              [
               {
-               "type": "act.btnreplace",
-               "args": {
-                "set": "1",
-                "index": "4",
-                "button": "5,229,4359104,4338672,0,0,665,0"
-               }
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "armedN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "4",
+                   "button": "5,262,4358864,4340288,0,0,705,0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "4",
+                   "button": "5,229,4359104,4338672,0,0,665,0"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -35459,12 +35534,39 @@
                }
               },
               {
-               "type": "act.btnreplace",
-               "args": {
-                "set": "1",
-                "index": "7",
-                "button": "8,230,4359296,4338864,0,0,0,0"
-               }
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "armedN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "7",
+                   "button": "8,262,4358864,4340288,0,0,705,0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.btnreplace",
+                  "args": {
+                   "set": "1",
+                   "index": "7",
+                   "button": "8,230,4359296,4338864,0,0,0,0"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.btnreplace",
@@ -50021,7 +50123,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "160 * (75 + 25 * night) / 100",
+                   "value": "160 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -50191,7 +50293,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "450 * (75 + 25 * night) / 100",
+                   "value": "450 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -50361,7 +50463,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "220 * (75 + 25 * night) / 100",
+                   "value": "220 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -50531,7 +50633,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "240 * (75 + 25 * night) / 100",
+                   "value": "240 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -50701,7 +50803,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "420 * (75 + 25 * night) / 100",
+                   "value": "420 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -50871,7 +50973,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "300 * (75 + 25 * night) / 100",
+                   "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -51041,7 +51143,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "300 * (75 + 25 * night) / 100",
+                   "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -51211,7 +51313,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "400 * (75 + 25 * night) / 100",
+                   "value": "400 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -51381,7 +51483,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "300 * (75 + 25 * night) / 100",
+                   "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -51551,7 +51653,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "300 * (75 + 25 * night) / 100",
+                   "value": "300 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -51721,7 +51823,7 @@
                   "type": "act.setvar",
                   "args": {
                    "mod": "SetTo",
-                   "value": "700 * (75 + 25 * night) / 100",
+                   "value": "700 * (75 + 25 * night) / 100 * (5 + upWall) / 5",
                    "var": "tmp2"
                   }
                  },
@@ -57336,7 +57438,7 @@
           "player": "P1",
           "cmp": "AtLeast",
           "n": "1",
-          "unit": "10",
+          "unit": "9",
           "where": "64"
          }
         }
@@ -57345,7 +57447,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "10",
+          "unit": "9",
           "player": "P1"
          },
          "lists": [
@@ -57629,7 +57731,7 @@
           "player": "P1",
           "cmp": "AtLeast",
           "n": "1",
-          "unit": "17",
+          "unit": "66",
           "where": "64"
          }
         }
@@ -57638,7 +57740,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "17",
+          "unit": "66",
           "player": "P1"
          },
          "lists": [
@@ -57717,7 +57819,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Converter",
+       "name": "Upgrade: Turret guns",
        "conditions": [
         {
          "type": "cond.compare",
@@ -57730,64 +57832,114 @@
         {
          "type": "cond.compare",
          "args": {
-          "a": "t % 240",
+          "a": "t % 6",
           "cmp": "==",
-          "b": "19"
+          "b": "4"
          }
         },
         {
-         "type": "cond.compare",
+         "type": "cond.bring",
          "args": {
-          "a": "aSilo",
-          "cmp": "==",
-          "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": {
-           "type": "val.resources",
-           "args": {
-            "res": "Ore",
-            "player": "P1"
-           }
-          },
-          "cmp": ">=",
-          "b": "100"
+          "player": "P1",
+          "cmp": "AtLeast",
+          "n": "1",
+          "unit": "0",
+          "where": "64"
          }
         }
        ],
        "actions": [
         {
-         "type": "act.setresources",
+         "type": "act.foreachunit",
          "args": {
-          "mod": "Subtract",
-          "n": "25",
-          "res": "Ore",
+          "unit": "0",
           "player": "P1"
+         },
+         "lists": [
+          [
+           {
+            "type": "act.unitremove",
+            "args": {
+             "unit": "the unit"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "upGun"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "0",
+          "prop": "mineralCost",
+          "mod": "SetTo",
+          "value": "60 * (2 + upGun) / 2"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "0",
+          "prop": "gasCost",
+          "mod": "SetTo",
+          "value": "25 * (2 + upGun) / 2"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Apply the hero"
+         }
+        },
+        {
+         "type": "act.text.set",
+         "args": {
+          "var": "newsT",
+          "text": "\u0007Turret guns {upGun}: +25% turret damage"
          }
         },
         {
          "type": "act.setvar",
          "args": {
           "mod": "SetTo",
-          "value": "5 + night",
-          "var": "es"
+          "value": "144",
+          "var": "newsN"
          }
         },
         {
          "type": "act.runtrigger",
          "args": {
-          "trigger": "Earn essence"
+          "trigger": "Push the news"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "120",
+          "var": "toastN"
+         }
+        },
+        {
+         "type": "act.playsound",
+         "args": {
+          "sound": "sound\\Misc\\TBldgPlc.wav",
+          "to": "P1"
          }
         }
        ],
-       "comment": "25 minerals become essence, while there are 100."
+       "comment": "The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more."
       },
       {
        "kind": "trigger",
-       "name": "Machine shop mends",
+       "name": "Upgrade: Plating",
        "conditions": [
         {
          "type": "cond.compare",
@@ -57800,17 +57952,19 @@
         {
          "type": "cond.compare",
          "args": {
-          "a": "t % 24",
+          "a": "t % 6",
           "cmp": "==",
-          "b": "17"
+          "b": "4"
          }
         },
         {
-         "type": "cond.compare",
+         "type": "cond.bring",
          "args": {
-          "a": "aShop",
-          "cmp": "==",
-          "b": "1"
+          "player": "P1",
+          "cmp": "AtLeast",
+          "n": "1",
+          "unit": "32",
+          "where": "64"
          }
         }
        ],
@@ -57818,46 +57972,56 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "120",
+          "unit": "32",
           "player": "P1"
          },
          "lists": [
           [
            {
-            "type": "act.setvar",
+            "type": "act.unitremove",
             "args": {
-             "mod": "SetTo",
-             "value": {
-              "type": "val.unitprop",
-              "args": {
-               "unit": "the unit",
-               "prop": "posX"
-              }
-             },
-             "var": "x"
-            }
-           },
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": {
-              "type": "val.unitprop",
-              "args": {
-               "unit": "the unit",
-               "prop": "posY"
-              }
-             },
-             "var": "y"
+             "unit": "the unit"
             }
            }
           ]
          ]
         },
         {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "upWall"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "32",
+          "prop": "mineralCost",
+          "mod": "SetTo",
+          "value": "60 * (2 + upWall) / 2"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "32",
+          "prop": "gasCost",
+          "mod": "SetTo",
+          "value": "25 * (2 + upWall) / 2"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Apply the hero"
+         }
+        },
+        {
          "type": "act.foreachunit",
          "args": {
-          "unit": "109",
+          "unit": "229",
           "player": "P6"
          },
          "lists": [
@@ -57867,43 +58031,21 @@
             "lists": [
              [
               {
-               "type": "cond.compare",
+               "type": "cond.unitprop",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "unit": "the unit",
+                "prop": "order",
+                "cmp": "!=",
+                "value": "0"
                }
               },
               {
-               "type": "cond.compare",
+               "type": "cond.unitprop",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "unit": "the unit",
+                "prop": "unitType",
+                "cmp": "!=",
+                "value": "126"
                }
               }
              ],
@@ -57914,7 +58056,7 @@
                 "mod": "1",
                 "unit": "the unit",
                 "vital": "0",
-                "n": "6 + 2 * night"
+                "n": "2000"
                }
               }
              ]
@@ -57924,418 +58066,193 @@
          ]
         },
         {
-         "type": "act.foreachunit",
+         "type": "act.text.set",
          "args": {
-          "unit": "124",
-          "player": "P6"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
+          "var": "newsT",
+          "text": "\u0007Plating {upWall}: +20% hit points for all you build, and mends it"
+         }
         },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "144",
+          "var": "newsN"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Push the news"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "120",
+          "var": "toastN"
+         }
+        },
+        {
+         "type": "act.playsound",
+         "args": {
+          "sound": "sound\\Misc\\TBldgPlc.wav",
+          "to": "P1"
+         }
+        }
+       ],
+       "comment": "The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more."
+      },
+      {
+       "kind": "trigger",
+       "name": "Upgrade: Power suit",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 6",
+          "cmp": "==",
+          "b": "4"
+         }
+        },
+        {
+         "type": "cond.bring",
+         "args": {
+          "player": "P1",
+          "cmp": "AtLeast",
+          "n": "1",
+          "unit": "8",
+          "where": "64"
+         }
+        }
+       ],
+       "actions": [
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "156",
-          "player": "P6"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "172",
-          "player": "P6"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "123",
-          "player": "P6"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "107",
+          "unit": "8",
           "player": "P1"
          },
          "lists": [
           [
            {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
+            "type": "act.unitremove",
+            "args": {
+             "unit": "the unit"
+            }
            }
           ]
          ]
         },
         {
-         "type": "act.foreachunit",
+         "type": "act.setvar",
          "args": {
-          "unit": "120",
-          "player": "P1"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
+          "mod": "Add",
+          "value": "1",
+          "var": "upSuit"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "8",
+          "prop": "mineralCost",
+          "mod": "SetTo",
+          "value": "60 * (2 + upSuit) / 2"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "8",
+          "prop": "gasCost",
+          "mod": "SetTo",
+          "value": "25 * (2 + upSuit) / 2"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Apply the hero"
+         }
+        },
+        {
+         "type": "act.text.set",
+         "args": {
+          "var": "newsT",
+          "text": "\u0007Power suit {upSuit}: +1 armor and +15 hit points for you"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "144",
+          "var": "newsN"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Push the news"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "120",
+          "var": "toastN"
+         }
+        },
+        {
+         "type": "act.playsound",
+         "args": {
+          "sound": "sound\\Misc\\TBldgPlc.wav",
+          "to": "P1"
+         }
+        }
+       ],
+       "comment": "The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more."
+      },
+      {
+       "kind": "trigger",
+       "name": "Nuke armed",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 6",
+          "cmp": "==",
+          "b": "0"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "tmp"
+         }
         },
         {
          "type": "act.foreachunit",
@@ -58350,54 +58267,28 @@
             "lists": [
              [
               {
-               "type": "cond.compare",
+               "type": "cond.unitprop",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "unit": "the unit",
+                "prop": "ghostNukeDot",
+                "cmp": "!=",
+                "value": "0"
                }
               },
               {
-               "type": "cond.compare",
+               "type": "cond.queueempty",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "unit": "the unit"
                }
               }
              ],
              [
               {
-               "type": "act.unitvital",
+               "type": "act.setvar",
                "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
+                "mod": "SetTo",
+                "value": "1",
+                "var": "tmp"
                }
               }
              ]
@@ -58407,82 +58298,35 @@
          ]
         },
         {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "118",
-          "player": "P1"
-         },
+         "type": "act.ifthen",
          "lists": [
           [
            {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.unitvital",
-               "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "!=",
+             "b": "armedN"
+            }
            }
-          ]
-         ]
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "115",
-          "player": "P1"
-         },
-         "lists": [
+          ],
           [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "tmp",
+             "var": "armedN"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "dirty"
+            }
+           },
            {
             "type": "act.ifthen",
             "lists": [
@@ -58490,121 +58334,47 @@
               {
                "type": "cond.compare",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "a": "tmp",
+                "cmp": "==",
+                "b": "1"
                }
               }
              ],
              [
               {
-               "type": "act.unitvital",
+               "type": "act.text.set",
                "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
-               }
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.foreachunit",
-         "args": {
-          "unit": "117",
-          "player": "P1"
-         },
-         "lists": [
-          [
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posX"
-                   }
-                  },
-                  "b": "x"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "var": "newsT",
+                "text": "\u0007The nuke is armed. N: choose where it lands. Not on the Beacon"
                }
               },
               {
-               "type": "cond.compare",
+               "type": "act.setvar",
                "args": {
-                "a": {
-                 "type": "val.diff",
-                 "args": {
-                  "a": {
-                   "type": "val.unitprop",
-                   "args": {
-                    "unit": "the unit",
-                    "prop": "posY"
-                   }
-                  },
-                  "b": "y"
-                 }
-                },
-                "cmp": "<=",
-                "b": "320"
+                "mod": "SetTo",
+                "value": "144",
+                "var": "newsN"
                }
-              }
-             ],
-             [
+              },
               {
-               "type": "act.unitvital",
+               "type": "act.runtrigger",
                "args": {
-                "mod": "1",
-                "unit": "the unit",
-                "vital": "0",
-                "n": "6 + 2 * night"
+                "trigger": "Push the news"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "120",
+                "var": "toastN"
+               }
+              },
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\TBldgPlc.wav",
+                "to": "P1"
                }
               }
              ]
@@ -58614,7 +58384,560 @@
          ]
         }
        ],
-       "comment": "Walls, turrets, lights and the other buildings near the shop get hit points back, a few each second."
+       "comment": "While a silo holds a nuke, the Ghost's card has the game's own button to launch it. Armed: the silo has its missile and builds no more (its own mark, siloReady, reads 0)."
+      },
+      {
+       "kind": "trigger",
+       "name": "Face the target",
+       "conditions": [
+        {
+         "type": "cond.unitalive",
+         "args": {
+          "unit": "hero"
+         }
+        },
+        {
+         "type": "cond.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "order",
+          "cmp": "==",
+          "value": "128"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "still",
+          "cmp": ">",
+          "b": "2"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "1",
+          "x": "hx",
+          "y": "hy"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "2",
+          "x": {
+           "type": "val.unitprop",
+           "args": {
+            "unit": "hero",
+            "prop": "orderTargetX"
+           }
+          },
+          "y": {
+           "type": "val.unitprop",
+           "args": {
+            "unit": "hero",
+            "prop": "orderTargetY"
+           }
+          }
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": {
+           "type": "val.locangle",
+           "args": {
+            "a": "1",
+            "b": "2"
+           }
+          },
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "(tmp + 255 + t % 3) % 256",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.unitprop",
+         "args": {
+          "unit": "hero",
+          "prop": "currentDirection1",
+          "mod": "SetTo",
+          "value": "tmp"
+         }
+        }
+       ],
+       "comment": "In range of the target of a nuke the game waits until the Ghost faces it to 1 of 256. This Ghost does not turn while it stands (its speed is the triggers'), so they turn it, with a step to each side."
+      },
+      {
+       "kind": "trigger",
+       "name": "New places",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "phase",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "quest",
+          "cmp": ">=",
+          "b": "3"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 24",
+          "cmp": "==",
+          "b": "11"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "freshT"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "freshT",
+             "cmp": ">=",
+             "b": "40"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "freshT"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "99",
+             "var": "j"
+            }
+           },
+           {
+            "type": "act.repeat",
+            "args": {
+             "n": "12"
+            },
+            "lists": [
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "j",
+                   "cmp": "==",
+                   "b": "99"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.random",
+                  "args": {
+                   "var": "i",
+                   "lo": "0",
+                   "hi": "10"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pState[i]",
+                      "cmp": "==",
+                      "b": "2"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pKind[i]",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "i",
+                      "var": "j"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "j",
+                "cmp": "!=",
+                "b": "99"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cx"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3072",
+                "var": "cy"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1000",
+                "var": "rMin"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "3000",
+                "var": "rMax"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Find a spawn point"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hx",
+                     "b": "x"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "700"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": {
+                    "type": "val.diff",
+                    "args": {
+                     "a": "hy",
+                     "b": "y"
+                    }
+                   },
+                   "cmp": "<=",
+                   "b": "700"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "near1"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.forrange",
+               "args": {
+                "from": "0",
+                "to": "10"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pState[counter]",
+                      "cmp": "!=",
+                      "b": "2"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pX[counter]",
+                      "cmp": ">",
+                      "b": "x - 300"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pX[counter]",
+                      "cmp": "<",
+                      "b": "x + 300"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pY[counter]",
+                      "cmp": ">",
+                      "b": "y - 300"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "pY[counter]",
+                      "cmp": "<",
+                      "b": "y + 300"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "SetTo",
+                      "value": "0",
+                      "var": "near1"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.if",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "near1",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "37",
+                   "var": "freshT"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "217",
+                   "var": "tmpU"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Put something"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.unitalive",
+                     "args": {
+                      "unit": "made"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.listset",
+                     "args": {
+                      "list": "pX",
+                      "index": "j",
+                      "mod": "SetTo",
+                      "value": "x"
+                     }
+                    },
+                    {
+                     "type": "act.listset",
+                     "args": {
+                      "list": "pY",
+                      "index": "j",
+                      "mod": "SetTo",
+                      "value": "y"
+                     }
+                    },
+                    {
+                     "type": "act.listset",
+                     "args": {
+                      "list": "pState",
+                      "index": "j",
+                      "mod": "SetTo",
+                      "value": "0"
+                     }
+                    },
+                    {
+                     "type": "act.setvar",
+                     "args": {
+                      "mod": "Add",
+                      "value": "1",
+                      "var": "freshN"
+                     }
+                    },
+                    {
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "toastN",
+                         "cmp": "==",
+                         "b": "0"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.text.set",
+                        "args": {
+                         "var": "newsT",
+                         "text": "\u001fSomething came down in the jungle. A Comsat scan finds it"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "144",
+                         "var": "newsN"
+                        }
+                       },
+                       {
+                        "type": "act.runtrigger",
+                        "args": {
+                         "trigger": "Push the news"
+                        }
+                       },
+                       {
+                        "type": "act.setvar",
+                        "args": {
+                         "mod": "SetTo",
+                         "value": "120",
+                         "var": "toastN"
+                        }
+                       },
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "sound\\Misc\\PRescue.wav",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "A crate already opened comes back at another spot, with guards when the hero comes near: there is always something to search for. Not in sight of the hero and not on another place: then it tries again 3 seconds later."
       },
       {
        "kind": "trigger",
@@ -58932,7 +59255,7 @@
               {
                "type": "act.prop.weapon",
                "args": {
-                "weapon": "31",
+                "weapon": "14",
                 "prop": "targetFlags.NonBuilding",
                 "mod": "SetTo",
                 "value": "1"
@@ -58952,7 +59275,7 @@
               {
                "type": "act.prop.weapon",
                "args": {
-                "weapon": "31",
+                "weapon": "14",
                 "prop": "targetFlags.NonBuilding",
                 "mod": "SetTo",
                 "value": "0"
@@ -96029,124 +96352,6 @@
              "sprite": "130",
              "prop": "image",
              "mod": "SetTo",
-             "value": "293"
-            }
-           },
-           {
-            "type": "act.prop.image",
-            "args": {
-             "image": "293",
-             "prop": "iscript",
-             "mod": "SetTo",
-             "value": "209"
-            }
-           },
-           {
-            "type": "act.foreachunit",
-            "args": {
-             "unit": "120",
-             "player": "P1"
-            },
-            "lists": [
-             [
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.unitprop",
-                  "args": {
-                   "unit": "the unit",
-                   "prop": "statusFlags.Completed",
-                   "cmp": "==",
-                   "value": "1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": {
-                    "type": "val.unitprop",
-                    "args": {
-                     "unit": "the unit",
-                     "prop": "posX"
-                    }
-                   },
-                   "var": "x"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": {
-                    "type": "val.unitprop",
-                    "args": {
-                     "unit": "the unit",
-                     "prop": "posY"
-                    }
-                   },
-                   "var": "y"
-                  }
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "6",
-                   "x": "x",
-                   "y": "y"
-                  }
-                 },
-                 {
-                  "type": "act.createunit",
-                  "args": {
-                   "n": "1",
-                   "unit": "47",
-                   "where": "6",
-                   "player": "P1"
-                  }
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.prop.image",
-            "args": {
-             "image": "293",
-             "prop": "iscript",
-             "mod": "SetTo",
-             "value": "117"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": "t",
-             "cmp": ">",
-             "b": "0"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.prop.sprite",
-            "args": {
-             "sprite": "130",
-             "prop": "image",
-             "mod": "SetTo",
              "value": "283"
             }
            },
@@ -96154,112 +96359,6 @@
             "type": "act.foreachunit",
             "args": {
              "unit": "115",
-             "player": "P1"
-            },
-            "lists": [
-             [
-              {
-               "type": "act.ifthen",
-               "lists": [
-                [
-                 {
-                  "type": "cond.unitprop",
-                  "args": {
-                   "unit": "the unit",
-                   "prop": "statusFlags.Completed",
-                   "cmp": "==",
-                   "value": "1"
-                  }
-                 }
-                ],
-                [
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": {
-                    "type": "val.unitprop",
-                    "args": {
-                     "unit": "the unit",
-                     "prop": "posX"
-                    }
-                   },
-                   "var": "x"
-                  }
-                 },
-                 {
-                  "type": "act.setvar",
-                  "args": {
-                   "mod": "SetTo",
-                   "value": {
-                    "type": "val.unitprop",
-                    "args": {
-                     "unit": "the unit",
-                     "prop": "posY"
-                    }
-                   },
-                   "var": "y"
-                  }
-                 },
-                 {
-                  "type": "act.setloc",
-                  "args": {
-                   "where": "6",
-                   "x": "x",
-                   "y": "y"
-                  }
-                 },
-                 {
-                  "type": "act.createunit",
-                  "args": {
-                   "n": "1",
-                   "unit": "47",
-                   "where": "6",
-                   "player": "P1"
-                  }
-                 }
-                ]
-               ]
-              }
-             ]
-            ]
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
-             "a": {
-              "type": "val.resources",
-              "args": {
-               "res": "Ore",
-               "player": "P1"
-              }
-             },
-             "cmp": ">=",
-             "b": "100"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.prop.sprite",
-            "args": {
-             "sprite": "130",
-             "prop": "image",
-             "mod": "SetTo",
-             "value": "314"
-            }
-           },
-           {
-            "type": "act.foreachunit",
-            "args": {
-             "unit": "108",
              "player": "P1"
             },
             "lists": [
@@ -96443,7 +96542,7 @@
          }
         }
        ],
-       "comment": "The game shows an add-on at work only while something is made in it (the Comsat, the lab). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. The Machine Shop turns all the time. Lights blink (their own script does it): the Watchtower's all the time, the Converter's while it converts, Covert Ops' at night."
+       "comment": "The game shows an add-on at work only while something is made in it (the Comsat, the lab, the shop, the silo). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. Lights blink (their own script does it): the Watchtower's all the time, Covert Ops' at night."
       },
       {
        "kind": "trigger",

@@ -32,7 +32,7 @@ def spell_triggers(s, k):
 
 # An add-on that works by triggers: the picture of its work, that picture's own script when it needs one that loops its four frames, and when it shows.
 ADDON_LOOP = 209
-ADDON_WORK = [(SHOP, 293, 117, []), (TOWER, 283, 0, []), (SILO, 314, 0, [cmp(val("resources", res="Ore", player="P1"), ">=", 100)]), (DECOY, 290, 0, [IN_NIGHT])]
+ADDON_WORK = [(TOWER, 283, 0, []), (DECOY, 290, 0, [IN_NIGHT])]
 
 
 def clock(world):
@@ -46,7 +46,7 @@ def clock(world):
         trig("No friendly fire", STARTED, [Each(u, "P6", If(ucmp(THE, "order", "!=", 0),
                  IfElse(ucmp(THE, "lastAttackingPlayer", "==", "P1"), [setup(THE, "lastAttackingPlayer", "P12"), put("tmp", up(THE, "killCount")), put("tmp", "tmp * 8"),
                         # A kill in this cycle adds 1. With more hit points than the most, the next hit freezes the game: it looks for one more place for a fire, for ever.
-                        put("tmp2", "%d * (75 + 25 * night) / 100" % hp), If(cmp("tmp", ">", "tmp2"), put("tmp", "tmp2")), If(cmp("tmp", ">", 0), setup(THE, "hp", "tmp"))],
+                        put("tmp2", "%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % hp), If(cmp("tmp", ">", "tmp2"), put("tmp", "tmp2")), If(cmp("tmp", ">", 0), setup(THE, "hp", "tmp"))],
                         [put("tmp", up(THE, "hp")), put("tmp", "tmp / 8"), setup(THE, "killCount", "tmp")]))) for u, hp in ((s[1], s[8]) for s in BUILDS if s[1] != MINE)],
              [[IfElse(alive("comp%d" % i), IfElse([ucmp("comp%d" % i, "lastAttackingPlayer", "==", "P1"), cmp("compH%d" % i, ">", 0)], [setup("comp%d" % i, "lastAttackingPlayer", "P12"), setup("comp%d" % i, "hp", "compH%d" % i)], put("compH%d" % i, up("comp%d" % i, "hp"))),
                        # A blow of the hero that kills a companion: it stands up again where it fell, as it was, also in fire that still burns there.
@@ -95,12 +95,23 @@ def day_and_night(world):
              comment="The Comsat has trained a scan: it goes, and the nearest place not yet searched is shown."),
         trig("Research done", [STARTED, cmp("t % 6", "==", 3), cond("bring", player="P1", cmp="AtLeast", n=1, unit=RESEARCH_UNIT, where=64)], Each(RESEARCH_UNIT, "P1", act("unitremove", unit=THE)),
              inc("points"), inc("researched"), put("dirty", 1), toast("\x07" + "Research done: one more upgrade to draft (T)", "buy"), comment="The lab has trained a research: it goes, and gives a draft."),
-        trig("Converter", [STARTED, cmp("t %% %d" % (10 * SEC), "==", 19), cmp("aSilo", "==", 1), cmp(val("resources", res="Ore", player="P1"), ">=", 100)],
-             act("setresources", mod="Subtract", n=CONVERT, res="Ore", player="P1"), put("es", "5 + night"), run("Earn essence"), comment="25 minerals become essence, while there are 100."),
-        trig("Machine shop mends", [STARTED, cmp("t %% %d" % SEC, "==", 17), cmp("aShop", "==", 1)],
-             Each(SHOP, "P1", [put("x", up(THE, "posX")), put("y", up(THE, "posY"))]),
-             [Each(u, "P6", If(unear(THE, "x", "y", SHOP_R), heal(THE, "6 + 2 * night"))) for u in (WALL, TURRET, LAMP, REGEN, REFINERY)], [Each(a[1], "P1", If(unear(THE, "x", "y", SHOP_R), heal(THE, "6 + 2 * night"))) for a in ADDONS],
-             comment="Walls, turrets, lights and the other buildings near the shop get hit points back, a few each second."),
+        [trig("Upgrade: " + name, [STARTED, cmp("t % 6", "==", 4), cond("bring", player="P1", cmp="AtLeast", n=1, unit=u, where=64)], Each(u, "P1", act("unitremove", unit=THE)), inc(v),
+              act("prop.unittype", type=u, prop="mineralCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[0], v)), act("prop.unittype", type=u, prop="gasCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[1], v)),
+              run("Apply the hero"), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))) if k == "wall" else [], toast("\x07" + "%s {%s}: %s" % (name, v, says), "buy"),
+              comment="The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more.") for k, u, v, name, key, icon, says in UPGRADES],
+        trig("Nuke armed", [STARTED, cmp("t % 6", "==", 0)], put("tmp", 0), Each(SILO, "P1", If([ucmp(THE, "ghostNukeDot", "!=", 0), cond("queueempty", unit=THE)], put("tmp", 1))), If(cmp("tmp", "!=", "armedN"), [put("armedN", "tmp"), put("dirty", 1),
+             If(cmp("tmp", "==", 1), toast("\x07" + "The nuke is armed. N: choose where it lands. Not on the Beacon", "buy"))]),
+             comment="While a silo holds a nuke, the Ghost's card has the game's own button to launch it. Armed: the silo has its missile and builds no more (its own mark, siloReady, reads 0)."),
+        trig("Face the target", [ALIVE, ucmp("hero", "order", "==", 128), cmp("still", ">", 2)], goto(L_HERO, "hx", "hy"), goto(L_POINT, up("hero", "orderTargetX"), up("hero", "orderTargetY")), put("tmp", val("locangle", a=L_HERO, b=L_POINT)),
+             put("tmp", "(tmp + 255 + t % 3) % 256"), setup("hero", "currentDirection1", "tmp"),
+             comment="In range of the target of a nuke the game waits until the Ghost faces it to 1 of 256. This Ghost does not turn while it stands (its speed is the triggers'), so they turn it, with a step to each side."),
+        trig("New places", [STARTED, IN_DAY, cmp("quest", ">=", OPEN_ALL), cmp("t %% %d" % SEC, "==", 11)], inc("freshT"), If(cmp("freshT", ">=", PLACE_EVERY), [put("freshT", 0), put("j", 99),
+             Repeat(12, If(cmp("j", "==", 99), [rnd("i", 0, len(world["pois"]) - 1), If([cmp("pState[i]", "==", 2), cmp("pKind[i]", "==", 1)], put("j", "i"))])),
+             If(cmp("j", "!=", 99), [put("cx", world["camp"][0]), put("cy", world["camp"][1]), put("rMin", 1000), put("rMax", 3000), run("Find a spawn point"), If(near("x", "y", 700), put("near1", 0)),
+                For(0, len(world["pois"]) - 1, If([cmp("pState[counter]", "!=", 2), cmp("pX[counter]", ">", "x - 300"), cmp("pX[counter]", "<", "x + 300"), cmp("pY[counter]", ">", "y - 300"), cmp("pY[counter]", "<", "y + 300")], put("near1", 0))),
+                IfElse(cmp("near1", "==", 0), put("freshT", PLACE_EVERY - 3), [put("tmpU", CRATE), run("Put something"),
+                If(alive("made"), [lst("pX", "j", "x"), lst("pY", "j", "y"), lst("pState", "j", 0), inc("freshN"), If(cmp("toastN", "==", 0), toast("\x1f" + "Something came down in the jungle. A Comsat scan finds it", "loot"))])])])]),
+             comment="A crate already opened comes back at another spot, with guards when the hero comes near: there is always something to search for. Not in sight of the hero and not on another place: then it tries again 3 seconds later."),
         trig("Covert Ops calls", [STARTED, IN_NIGHT, cmp("t %% %d" % (2 * SEC), "==", 21), cmp("aDecoy", "==", 1)],
              Each(DECOY, "P1", [put("x", up(THE, "posX")), put("y", up(THE, "posY"))]), goto(L_AREA, "x", "y", 64),
              foes("P7", [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", DECOY_R), Not(close(THE, 300, "beacon"))], act("unitorderat", unit=THE, order=14, where=L_AREA)),
@@ -343,8 +354,8 @@ def jungle(world):
                         act("prop.image", image=image, prop="iscript", mod="SetTo", value=loop) if loop else []])
               for u, image, loop, when in ADDON_WORK],
              act("prop.sprite", sprite=SPARKLER_SPRITE, prop="image", mod="SetTo", value=SPARKS),
-             comment="The game shows an add-on at work only while something is made in it (the Comsat, the lab). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. "
-                     "The Machine Shop turns all the time. Lights blink (their own script does it): the Watchtower's all the time, the Converter's while it converts, Covert Ops' at night."),
+             comment="The game shows an add-on at work only while something is made in it (the Comsat, the lab, the shop, the silo). The others work by triggers: the picture of their work goes on top, on the unit of the sparks. "
+                     "Lights blink (their own script does it): the Watchtower's all the time, Covert Ops' at night."),
         trig("Hit at the work", [STARTED, ALIVE, cmp("t % 12", "==", 4), ucmp("hero", "order", "==", 33)], [put("tmp2", 0),
              [foes(p, [ucmp(THE, "order", "==", 10), ucmp(THE, "statusFlags.InAir", "==", 0), unear(THE, "hx", "hy", 64)], inc("tmp2")) for p in ("P7", "P8")],
              If(cmp("tmp2", ">", 0), [put("amt", "tmp2 * (4 + night)"), harm("amt")])],

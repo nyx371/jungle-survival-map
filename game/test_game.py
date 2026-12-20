@@ -2036,31 +2036,140 @@ def cheats_in_the_build_menu():
 
 @test
 def add_ons_show_their_work():
-    """The add-ons that work by triggers show it: the shop and the tower all the time, the Converter with minerals to convert, Covert Ops at night."""
+    """The add-ons that work by triggers show it: the tower all the time, Covert Ops at night."""
     g = Play()
     g.poke("quest", OPEN_ALL)
     b = g.of(5, BEACON)[0]
-    ids = {}
-    for k, u, dx, dy in (("shop", SHOP, -320, 230), ("tower", TOWER, 0, 230), ("silo", SILO, 320, 230), ("decoy", DECOY, 0, 420)):
-        ids[k] = g.spawn(unit=u, player=0, x=b["x"] + dx, y=b["y"] + dy, force=True)["ids"][0]
+    ids = {k: g.spawn(unit=u, player=0, x=b["x"] + dx, y=b["y"] + 230, force=True)["ids"][0] for k, u, dx in (("tower", TOWER, 0), ("decoy", DECOY, 320))}
 
     def shown():
         on = [(p["x"], p["y"]) for p in g.of(0, SPARKLER)]
         at = {k: (g.unit(i)["x"], g.unit(i)["y"]) for k, i in ids.items()}
         return sorted(k for k, (x, y) in at.items() if any(abs(x - a) < 8 and abs(y - c) < 8 for a, c in on))
-    g.purse(50, 0)
     g.step(60)
-    eq(shown(), ["shop", "tower"], "by day with few minerals: the shop and the tower")
-    g.purse(1000, 0)
-    g.step(48)
-    eq(shown(), ["shop", "silo", "tower"], "with minerals the Converter too")
-    g("kill", id=ids["shop"])
-    g.step(60)
-    eq(len(g.of(0, SPARKLER)), 2, "an add-on that fell leaves no picture")
+    eq(shown(), ["tower"], "by day: the tower")
     g.poke("phase", 2)
     g.step(48)
-    ids.pop("shop")
-    ok("decoy" in shown(), "at night Covert Ops: %s" % shown())
+    eq(shown(), ["decoy", "tower"], "at night Covert Ops too")
+    g("kill", id=ids.pop("tower"))
+    g.step(60)
+    eq(len(g.of(0, SPARKLER)), 1, "an add-on that fell leaves no picture")
+    g.close()
+
+
+def no_zerg(g, n):
+    """n seconds without Zerg."""
+    for _ in range(n):
+        for z in g.units(6):
+            g("kill", id=z["id"])
+        g.step(24)
+
+
+@test
+def machine_shop_upgrades():
+    """The Machine Shop trains three upgrades: each does what it says, and the next one costs more."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    b = g.of(5, BEACON)[0]
+    s = g.spawn(unit=SHOP, player=0, x=b["x"] - 320, y=b["y"] + 260, force=True)["ids"][0]
+    w = g.spawn(unit=WALL, player=5, x=b["x"] + 200, y=b["y"] + 260, force=True)["ids"][0]
+    g.step(24)
+    g("set_unit", id=w, hp=200)                    # (under a third it would burn down)
+    top = g.get("hMax")
+    for level in (1, 2):
+        for k, u, v, name, *_ in UPGRADES:
+            g.purse(1000, 1000)
+            g("select", ids=[s])
+            g("train", unit=u)
+            no_zerg(g, 1)
+            m, e = (c * (1 + level) // 2 for c in UP_COST[:2])
+            eq(g.purse(), (1000 - m, 1000 - e), "%s %d is paid" % (name, level))
+            no_zerg(g, UP_COST[2] + 2)
+            eq(g.get(v), level, "%s is at level %d" % (name, level))
+            eq(len(g.of(0, u)), 0, "and its unit is taken away")
+    eq(g.get("hMax"), top + 30, "the suit gives hit points")
+    ok(g.unit(w)["hp"] > 450, "the plating mends a wall and makes it stronger: %d" % g.unit(w)["hp"])
+    g.close()
+
+
+@test
+def a_nuke():
+    """The silo arms the game's own nuke, the Ghost launches it, and it kills what stands there. Then the Ghost is free again."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    g.purse(1000, 1000)
+    b = g.of(5, BEACON)[0]
+    no_zerg(g, 1)
+    g("select", ids=[g.hero()["id"]])
+    g("build", unit=SILO, x=(b["x"] + 320) // 32, y=(b["y"] + 260) // 32, order=30)
+    for _ in range(40):
+        no_zerg(g, 1)
+        if g.get("aSilo"):
+            break
+    eq(g.get("armedN"), 0, "an empty silo is not armed")
+    g("select", ids=[g.of(0, SILO)[0]["id"]])
+    g("train", unit=NUKE)
+    no_zerg(g, NUKE_COST[2] + 3)
+    eq(g.get("armedN"), 1, "the nuke is armed")
+    x, y = b["x"] - 700, b["y"]
+    zs = [i for dx in (-60, 60) for i in g.spawn(unit=NEST["u"], player=7, x=x + dx, y=y, force=True).get("ids", [])]      # (what walks would walk away)
+    eq(len(zs), 2, "two targets")
+    for z in zs:
+        g("set_unit", id=z, hp=450)
+    g("select", ids=[g.hero()["id"]])
+    g("action", order=126, x=x, y=y)
+    seen = set()
+    for _ in range(40):
+        no_zerg(g, 1)
+        seen.add(g.hero()["order"])
+        if not any(g.unit(z) for z in zs):
+            break
+    ok(129 in seen, "the Ghost guides it: %s" % sorted(seen))
+    left = [z for z in zs if g.unit(z)]
+    ok(not left, "the nuke kills what stands there: %d of %d left" % (len(left), len(zs)))
+    eq(g.get("armedN"), 0, "the silo is empty again")
+    h = g.hero()
+    g.go(b["x"], b["y"] + 150)
+    no_zerg(g, 4)
+    n = g.hero()
+    ok(abs(n["x"] - h["x"]) + abs(n["y"] - h["y"]) > 100, "and the Ghost walks on")
+    ok(g.of(5, BEACON), "the Beacon stands")
+    g.close()
+
+
+@test
+def new_places_to_search():
+    """A crate that was opened comes back at another spot, and can be opened there."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    i, p = next((i, p) for i, p in enumerate(W["pois"]) if p["kind"] == 1)
+    g.jump(p["x"], p["y"])
+    for _ in range(10):
+        for z in g.units(6) + g.units(7):
+            g("kill", id=z["id"])
+        g.step(12)
+        if g.get("pState[%d]" % i) == 2:
+            break
+    eq(g.get("pState[%d]" % i), 2, "a place is searched")
+    was = {(c["x"], c["y"]) for c in g.units(11) if c["type"] == CRATE}
+    for _ in range(PLACE_EVERY + 5):
+        g.heal()
+        no_zerg(g, 1)
+        if g.get("freshN"):
+            break
+    eq(g.get("freshN"), 1, "a new place comes")
+    eq(g.get("pState[%d]" % i), 0, "not yet searched")
+    new = [c for c in g.units(11) if c["type"] == CRATE and (c["x"], c["y"]) not in was]
+    eq(len(new), 1, "with a crate")
+    g.jump(new[0]["x"], new[0]["y"])
+    for _ in range(12):
+        for z in g.units(6) + g.units(7):
+            g("kill", id=z["id"])
+        g.step(12)
+        if g.get("pState[%d]" % i) == 2:
+            break
+    eq(g.get("pState[%d]" % i), 2, "which opens")
+    g.close()
 
 
 @test
@@ -2145,12 +2254,6 @@ def add_ons():
     g("set_unit", id=t["id"], hp=60)               # near to falling: it lets the Ghost out (a tower that falls kills who is in it)
     g.step(48)
     ok(g.hero() is not None, "and comes out of a tower near to falling")
-    # The shop mends a wall near it.
-    s = g.of(0, SHOP)[0]
-    w = g.spawn(unit=WALL, player=5, x=s["x"] + 100, y=s["y"] + 60, force=True)["ids"][0]
-    g("set_unit", id=w, hp=50)
-    g.step(3 * 24)
-    ok(g.unit(w)["hp"] > 50, "the shop mends the wall: %d" % g.unit(w)["hp"])
     # A scan: the Comsat trains it, and when it is done the nearest place not yet searched is shown.
     g.purse(500, 200)
     g("select", ids=[g.of(0, SCANNER)[0]["id"]])
@@ -2169,12 +2272,6 @@ def add_ons():
     eq(g.purse()[1], 200 - RESEARCH[1], "a research is paid")
     g.step((RESEARCH[2] + 3) * 24)
     ok(g.get("points") >= p + 1, "a draft from the research")
-    # The converter: 25 minerals into essence each 10 seconds, while there are 100.
-    g.purse(1000, 0)
-    e = g.get("bank") + 100 * g.get("drafts")
-    g.step(11 * 24)
-    ok(g.purse()[0] <= 975, "the converter takes minerals: %d" % g.purse()[0])
-    ok(g.get("bank") + 100 * g.get("drafts") > e, "and gives essence")
     g.close()
 
 def one(f):

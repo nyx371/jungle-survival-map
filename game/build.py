@@ -136,7 +136,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", RESEARCH_UNIT: "Research", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", RESEARCH_UNIT: "Research", **{u[1]: u[3] for u in UPGRADES}, NUKE: "Nuke", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
     names.update({s[1]: s[2].replace(" (2)", "") for s in BUILDS})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -178,6 +178,10 @@ def tooltips():
     tips["addons"] = PLAIN + "Add-ons (8)\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
     tips["research"] = "A\x01Research (A)\nOne more upgrade to draft (T)"
+    for k, u, v, name, key, icon, says in UPGRADES:
+        tips["up_" + k] = "%s\x01%s (%s)\n%s" % (key, name, key, says)
+    tips["nuke"] = "N\x01Arm a nuke (N)\nThe Ghost launches it. The silo holds one"
+    tips["launch"] = "n\x03Nuclear strike (N)\nChoose a place and stand still until it lands.\nIt spares nobody: not you, not the Beacon"
     tips["out"] = "U\x01Out (U)\nThe Ghost comes out of the tower"
     for i, s in enumerate(STRUCTURES):
         tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
@@ -255,8 +259,8 @@ def dat(project):
     for s in ADDONS:
         fields("units", s[1], {"Special Ability Flags": get("units", s[1])["Special Ability Flags"] & ~(1 << 1), "Mineral Cost": s[3], "Vespene Cost": s[4], "Build Time": ADDON_TIME * 24})
     # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
-    for u, (m, e, sec) in ((SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH)):
-        fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24})
+    for u, (m, e, sec) in [(SCAN_UNIT, SCAN), (RESEARCH_UNIT, RESEARCH), (NUKE, NUKE_COST)] + [(u[1], UP_COST) for u in UPGRADES]:
+        fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, "Ready Sound": 0})
     # The Watchtower sees far and finds what hides (a detector).
     # The Watchtower: the Ghost goes in and hides (only a Bunker lets the one in it shoot). It sees far and finds what hides.
     fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15, "Space Provided": 1})
@@ -307,7 +311,8 @@ def dat(project):
     for u in SIGNALS.values():
         fields("units", u, {"Mineral Cost": 0, "Vespene Cost": 0, "Supply Required": 0, "Build Time": 30000})
     # StarCraft keeps its own table of texts, so ours must fit in it: what buildings and upgrades ask for, which this map never shows, goes.
-    for i in [*range(500, 549), *range(700, 757)]:
+    # (and the names of the campaigns' AI scripts). When it does not fit, every text falls back to the game's own.
+    for i in [*range(500, 549), *range(700, 758), *range(1099, 1150)]:
         ops.append({"op": "set_string", "index": i, "text": "-"})
     for n, i in enumerate((STAT_DETECTOR, STAT_KILLS)):        # not the same text: the table would keep one for both
         ops.append({"op": "set_string", "index": i - 1, "text": " " * (STAT_ROOM + n)})
@@ -322,6 +327,9 @@ def dat(project):
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
     lists += [{"kind": "units", "entry": s[1], "used": True, "ops": [is_ghost]} for s in ADDONS]
     lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": RESEARCH_UNIT, "used": True, "ops": [[0xFF02, LAB]]}]
+    lists += [{"kind": "units", "entry": u[1], "used": True, "ops": [[0xFF02, SHOP]]} for u in UPGRADES] + [{"kind": "units", "entry": NUKE, "used": True, "ops": [[0xFF02, SILO], [0xFF10]]}]
+    # The order to paint a target for a nuke.
+    lists += [{"kind": "orders", "entry": 126, "used": True, "ops": [is_ghost]}]
     # A right-click on a mineral field: the game asks this of the order it makes.
     lists += [{"kind": "orders", "entry": 85, "used": True, "ops": [is_ghost]}]
     # The Ghost builds the add-ons as an SCV does: order 30, build a Terran building.
@@ -332,6 +340,8 @@ def dat(project):
     with open(os.path.join(folder_, "buttons.json"), "w", encoding="utf-8") as h:
         # The Comsat and the lab: one button each, that trains a scan or a research (0x4282D0: always there, 0x4234B0: make a unit).
         own = [{"set": u, "buttons": [[1, u, 0x4282D0, 0x4234B0, 0, made, TIPS[k], 0]]} for u, made, k in ((SCANNER, SCAN_UNIT, "scan"), (LAB, RESEARCH_UNIT, "research"))]
+        own.append({"set": SHOP, "buttons": [[i, u[5], 0x4282D0, 0x4234B0, 0, u[1], TIPS["up_" + u[0]], 0] for i, u in enumerate(UPGRADES, 1)]})
+        own.append({"set": SILO, "buttons": [[1, NUKE, 0x428960, 0x4234B0, NUKE, NUKE, TIPS["nuke"], 0]]})
         # The Watchtower: one button, out (0x423B00: unload, all from a building).
         own.append({"set": TOWER, "buttons": [[1, 309, 0x4282D0, 0x423B00, 0, 0, TIPS["out"], 0]]})
         json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}] + own}, h)
