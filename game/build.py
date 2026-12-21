@@ -183,6 +183,10 @@ def tooltips():
         tips["up_" + k] = "%s\x01%s (%s)\n%s" % (key, name, key, says)
     tips["nuke"] = "N\x01Arm a nuke (N)\nThe Ghost launches it. The silo holds one"
     tips["launch"] = "n\x03Nuclear strike (N)\nChoose a place and stand still until it lands.\nIt spares nobody: not you, not the Beacon"
+    tips["deploy"] = PLAIN + "Deploy\n" + ", ".join(g["name"] for g in GADGETS)
+    for i, g in enumerate(GADGETS):
+        tips["gad%d" % i] = PLAIN + "%s\n%s.\nEnergy: %d" % (g["name"], g["says"], g["energy"])
+        tips["gadwait%d" % i] = PLAIN + "%s\nNot ready yet: it takes %d seconds" % (g["name"], g["cd"])
     tips["unheal"] = "\x1b\x01Cancel the Heal (Esc)\nYou come out"
     tips["out"] = "U\x01Out (U)\nThe Ghost comes out of the tower"
     for i, s in enumerate(STRUCTURES):
@@ -309,6 +313,34 @@ def dat(project):
     fields("units", ALARM, {"Special Ability Flags": 1 << 2, "Elevation Level": 1, "StarEdit Placement Box Width": 32, "StarEdit Placement Box Height": 32, "Sight Range": 2, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Hit Points": 10000})
     fields("units", STRIKER, {"Air Weapon": 0, "Max Air Hits": 1, "Ground Weapon": MINE_WEAPON, "Max Ground Hits": 1, "Sight Range": 0, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
     fields("weapons", 0, {"Damage Amount": 1, "Maximum Range": 2 * SIZE})         # over the hero it strikes
+    # Effects and gadgets (effects.py). The picture of a frame needs the flag 1 << 28: without it a new unit always faces up, and only frame 0 would show.
+    ghostly = {"Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
+               "Max Air Hits": 0, "Max Ground Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0, "Shield Enable": 0, "Supply Required": 0}
+    fields("units", FRAME, dict(ghostly, **{"Special Ability Flags": 1 << 2 | 1 << 28 | 1 << 29, "Elevation Level": 18}))
+    fields("sprites", FRAME_SPRITE, {"Health Bar": 0, "Sel.Circle Image": 0})
+    for image, n, script in FILMS.values():
+        assert n <= 17 and get("images", image)["Iscript ID"] == script and get("images", image)["Gfx Turns"] == 0 and get("images", image)["Use Full Iscript"] == 0, image
+    fields("units", EMITTER, dict(ghostly, **{"Special Ability Flags": 1 << 2 | 1 << 29, "Elevation Level": 4}))
+    fields("sprites", EMITTER_SPRITE, {"Image File": EMITTER_IMAGE, "Health Bar": 0, "Sel.Circle Image": 0})
+    field("units", SWEEP, "Sight Range", 0)
+    fields("images", CARRIER_IMAGE, {"Iscript ID": HIDE_SCRIPT, "Use Full Iscript": 0, "Shield Overlay": 0, "Clickable": 0})
+    # The Map Revealer has a picture, a grey dish of 4 frames. It must keep its script: the cast (animation 32) works in no other. A picture that turns shows the frame plus the
+    # direction, and one that faces 8 or more has no such frame: nothing is drawn.
+    fields("images", REVEALER_IMAGE, {"Gfx Turns": 1, "Clickable": 0})
+    # The gun is a Map Revealer in all but its type. The game keeps Map Revealers (101) and sweeps (33) in a list of their own, and when a unit dies it does not make those forget it:
+    # a real one shoots at the dead unit, and the game crashes when the missile looks for it. A unit of any other type is told. It must never die either: its death is an
+    # "end" with no wait, and the game hangs.
+    revealer = get("units", 101)
+    for gun in GUN_UNITS:
+        fields("units", gun, {k: v for k, v in revealer.items() if v != get("units", gun).get(k) and k != "Unit Map String"})
+        fields("units", gun, dict(ghostly, **{"Unit Direction": 8, "Sight Range": 1, "Special Ability Flags": revealer["Special Ability Flags"] | 1 << 28 | 1 << 29 | 1 << 2}))
+    fields("units", CARRIER, {"Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Sight Range": 1, "Supply Required": 0, "Shield Enable": 0, "Special Ability Flags": get("units", CARRIER)["Special Ability Flags"] | 1 << 29})
+    fields("units", INTERCEPTOR, {"Supply Required": 0, "Sight Range": 1, "Special Ability Flags": get("units", INTERCEPTOR)["Special Ability Flags"] | 1 << 29})
+    fields("weapons", INTERCEPTOR_WEAPON, {"Weapon Type": 4, "Damage Bonus": 0})
+    for g in GUNS:                 # the spell orders of the Medic and the Corsair, free of energy and technology (44), with the cast of a Map Revealer (animation 32)
+        fields("weapons", g["id"], dict({"Weapon Type": 4, "Target Flags": 3, "Weapon Behavior": 1, "Remove After": 120, "Minimum Range": 0, "Maximum Range": 420, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 12 * g["pct"] // 100,
+                                         "Attack Angle": 128, "Launch Spin": 0, "Forward Offset": 0, "Upward Offset": 0, "Damage Upgrade": 60}, **g["look"]))
+        fields("orders", g["order"], {"Targeting": g["id"], "Energy": 44, "Animation": 32, "Use Weapon Targeting": 0})
     for s, r in enumerate(ROCKS, NODE_SPRITE):       # triggers can create only what the editor can place
         field("sprites", s, "Image File", r["images"][0])
         for n in r["images"]:

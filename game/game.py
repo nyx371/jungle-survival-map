@@ -1,15 +1,15 @@
 """Puts the game's triggers together and writes triggers.json. With test=True, the map also shows its state to the game test tool."""
 from rules import *
-import json, parts, cycle
+import json, parts, cycle, effects
 
-POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
+POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT baT".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
 STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
          "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW offT goalN questN task taskS taskN taskX taskY quietT").split()
 
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
-MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN".split()          # Player 9 has no room left from 20 on: these go from 150 on
+MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB fxI gnN".split()          # Player 9 has no room left from 20 on: these go from 150 on
 
 
 def mirror(world):
@@ -75,7 +75,7 @@ TEST_GLYPHS = {"\u25a0": "#", "\u25a1": "=", "\u25cf": "o", "\u25cb": ".", "\u25
 
 
 def build(world, path, test=False, lab_=False):
-    defs = [variables(world), folder("Parts", in_order(parts.definitions(world)))]
+    defs = [variables(world), folder("Parts", in_order(parts.definitions(world) + effects.definitions(world) + effects.deploys(world)))]
     cyc = cycle.every(world) + ([lab(world)] if lab_ else [])
     if test:
         first, last = test_hooks(world)

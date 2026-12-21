@@ -1,5 +1,6 @@
 """Triggers on every trigger cycle: the clock, day and night, the card, the hero, work in the jungle, the horde, bosses, the screen."""
 from rules import *
+import effects
 from parts import TUNE_M, TUNE_E, FEED, PROTO, tip, PLAIN, TIPS
 
 
@@ -188,7 +189,7 @@ def card_triggers(world):
              comment="A click on an instant button puts its unit type in the hero's queue. A letter key of the first card does the same without a selection. The buttons of the other cards have no keys: they are clicked."),
         trig("Select the first weapon", [cmp("started", "==", 0), cmp("menu", "==", 7)], [If(press(SLOT_KEYS[i]), [put("btn", 0), put("c", w), run("Use a weapon"), put("started", 1), put("menu", 0), put("phT", DAY + 20 * SEC), put("roamT", 45 * SEC), act("clearmessages", to="P1"), story("\x1f" + STORY[0])]) for i, w in enumerate(START_WEAPONS)],
              If([cmp("started", "==", 0), cmp("t % 12", "==", 0)], line(1, "\x1f" + "AIUR SURVIVAL"), line(2, "\x04" + "Aiur, after the Overmind. Keep the Beacon lit for ten nights."), line(4, "\x04Select your first weapon (\x17Q\x04, \x17W\x04 or \x17E\x04):"), [line(5 + i, "\x17%s\x04 %s: %s" % (SLOT_KEYS[i], WEAPONS[w]["name"], WEAPONS[w]["says"])) for i, w in enumerate(START_WEAPONS)])),
-        trig("Back", [STARTED, cmp("menu", "!=", 0)], click("9", IfElse(Any(cmp("menu", "==", 3), cmp("menu", "==", 4)), put("menu", 2), IfElse(cmp("menu", "==", 9), put("menu", 5), put("menu", 0))))),
+        trig("Back", [STARTED, cmp("menu", "!=", 0)], click("9", IfElse(Any(cmp("menu", "==", 3), cmp("menu", "==", 4)), put("menu", 2), IfElse(Any(cmp("menu", "==", 9), cmp("menu", "==", 10)), put("menu", 5), put("menu", 0))))),
         trig("Open a menu", [STARTED, cmp("btn", "!=", 0)], [If(cmp("quest", ">=", q), click(k, put("menu", m))) for k, m, q in (("C", 2, OPEN_V), ("D", 5, OPEN_B))], If(cmp("points", ">", 0), click("T", put("menu", 1)))),
         trig("Wrath of Aiur", [STARTED, cmp("btn", "!=", 0)], click("V", If([ALIVE, cmp("wrath", ">=", WRATH_NEED)], [put("wrath", 0), put("amt", "power * 30"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", WRATH_R)], hurt(THE, "amt")) for p in ("P7", "P8")],
             [If([cmp("hx", ">", 320), cmp("hy", ">", 320), cmp("hx", "<", SIZE - 320), cmp("hy", "<", SIZE - 320)], [[goto(L_SPAWN, "hx %s %d" % ("+-"[dx < 0], abs(dx)), "hy %s %d" % ("+-"[dy < 0], abs(dy))), act("createunitvar", unit=BLAST, where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitkill", unit="made"))] for dx, dy in WRATH_RING])],
@@ -198,7 +199,7 @@ def card_triggers(world):
              If(press("5"), buy(0, PROTO, inc("protos"), inc("points"), toast("\x07" + "A prototype: one more draft (T)", "buy"))), [click(k, put("menu", m)) for k, m in (("1", 3), ("2", 4))]),
         trig("Weapons", [cmp("menu", "==", 3), cmp("btn", "!=", 0)], [If(press(str(i + 1)), [put("btn", 0), IfElse(cmp("own[%d]" % i, "==", 1), [put("c", i), run("Use a weapon"), put("menu", 0)], buy(w["m"], w["e"], put("c", i), run("Use a weapon"), snd("buy"), inc("crafted"), put("menu", 0)))]) for i, w in enumerate(WEAPONS)]),
         trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), IfElse(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)], buy(SPELLS[i]["m"], SPELLS[i]["e"], put("abil", i), run("Use an ability"), snd("buy"), inc("crafted"), put("menu", 0)))]) for n, i in enumerate(ABILITIES, 1)]),
-        trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], If(press("7"), put("statT", 6 * SEC)), If(press("8"), [put("btn", 0), put("menu", 9), put("dirty", 1), snd("click")])),
+        trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], click("6", put("menu", 10)), If(press("7"), put("statT", 6 * SEC)), If(press("8"), [put("btn", 0), put("menu", 9), put("dirty", 1), snd("click")])),
         trig("Cheats", [cmp("menu", "==", 9), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), do, toast("\x1f" + "Cheat: " + say, "buy")]) for i, (say, do) in enumerate(CHEATS, 1)],
              comment="For a playtest (Build, then Cheats)."),
         trig("Interact", [STARTED, ALIVE, cmp("menu", "==", 0), cmp("btn", "!=", 0), cmp("gateAt", "==", 99), cmp("rk", "==", 99)],
@@ -686,4 +687,4 @@ def corner(world):
 
 
 def every(world):
-    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, jungle, skill, horde, bosses, screen, corner)]
+    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, jungle, skill, effects.triggers, horde, bosses, screen, corner)]

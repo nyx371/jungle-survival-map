@@ -5,6 +5,8 @@ name: Aiur Survival
 map: Aiur Survival.scx
 output: Aiur Survival_EUD.scx
 
+[generated/orders.eps]
+
 [generated/images.eps]
 
 [generated/sprites.eps]

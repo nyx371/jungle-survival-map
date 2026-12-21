@@ -2117,7 +2117,7 @@ def add_ons_from_the_start():
     g.button("D"); g.step(6)
     eq(g.get("menu"), 5, "the build card")
     card = card_texts(g)
-    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in BUILD_ADDONS] + [""], "the add-ons, and no silo")
+    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in BUILD_ADDONS] + ["Deploy"], "the add-ons, and no silo")
     g.close()
 
 
@@ -2400,6 +2400,136 @@ def add_ons():
     g.step((REFINE_T + 3) * 24)
     eq(g.purse()[1], REFINE_E, "and gas comes")
     g.close()
+
+def count_of(g, type_, player=5):
+    """How many the game counts of a unit type: also those that the tool does not list (sweeps, Map Revealers)."""
+    return g("eud_read", addr=0x582324 + 48 * type_ + 4 * player)["value"]
+
+
+def deploy(g, i):
+    """Deploy (D, then its button), and the gadget i: 1 emitter, 2 Interceptors, 3 barrage."""
+    if g.get("menu") != 10:
+        g.button("D")
+        g.button("6")
+    eq(g.get("menu"), 10, "the menu Deploy")
+    g.button(str(i))
+
+
+def quiet_field():
+    g = Play()
+    for u in g.units(6):
+        g("remove", id=u["id"])
+    return g
+
+
+def refill(g, u, hp):
+    """The unit must outlive the test."""
+    g("eud_write", addr=0x59CCA8 + 336 * u["id"] + 8, value=256 * hp)
+
+
+@test
+def psi_emitter():
+    """It drags the Zerg to it, against their will, plays a film backwards and is gone after its time. Far from the Beacon: they would stop there."""
+    near_it = {}
+    for use in (True, False):
+        g = quiet_field()
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+        g.clear()
+        h = g.hero()
+        z = g.put(ULTRA, 230, 0)
+        e = h["energy"]
+        if use:
+            deploy(g, 1)
+            ok(g.hero()["energy"] < e - 30, "it costs energy")
+            eq(len(g.of(11, EMITTER)), 1, "an emitter")
+        g.go(h["x"] - 220, h["y"])
+        film, close = [], 999
+        for f in range(200):
+            g.step()
+            film += [g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x20)["value"] >> 8 & 255 for u in g.of(11, FRAME)[:1]]       # the newest: the one before it takes a frame to go
+            u = g.unit(z["id"])
+            close = min(close, abs(u["x"] - g.hero()["x"])) if f >= 60 else close      # the Ghost is there by then
+            refill(g, z, 320)
+            refill(g, g.hero(), 110)
+        near_it[use] = close
+        if use:
+            frames = [film[0] // 8] + [b // 8 for a, b in zip(film, film[1:]) if a != b]
+            ok(len(set(frames)) == 7 and sum(b == a - 1 or (a, b) == (4, 10) for a, b in zip(frames, frames[1:])) == len(frames) - 1, "the vortex runs backwards: %s" % frames[:20])
+            g.step(70)
+            eq((g.get("emT"), len(g.of(11, EMITTER)), len(g.of(11, FRAME))), (0, 0, 0), "all of it is gone")
+        g.close()
+    ok(near_it[True] > 100 and near_it[False] < 60, "how close an Ultralisk gets to the Ghost, with and without: %s" % near_it)
+
+
+@test
+def interceptors():
+    g = quiet_field()
+    z = [g.put(HYDRA, 230, d) for d in (0, 50)]
+    deploy(g, 2)
+    most = 0
+    for _ in range(14 * SEC // 4 + 6):
+        g.step(4)
+        most = max(most, len(g.of(0, INTERCEPTOR)))
+        h = g.hero()
+        g("eud_write", addr=0x59CCA8 + 336 * h["id"] + 8, value=256 * 110)
+    eq(most, INTERCEPTORS, "Interceptors out")
+    ok(not any(g.unit(u["id"]) and g.unit(u["id"])["type"] == HYDRA for u in z), "they are dead")
+    eq((len(g.of(0, INTERCEPTOR)), len(g.of(0, CARRIER))), (0, 0), "all are gone after their time")
+    g.close()
+
+
+@test
+def barrage():
+    """Guns that nobody sees fire missiles that hurt more than the rifle alone, and nothing is left behind."""
+    hurt = {}
+    for use in (True, False):
+        g = quiet_field()
+        z = g.put(ULTRA, 230, 0)
+        if use:
+            deploy(g, 3)
+        guns = hurt[use] = 0
+        for _ in range(100):
+            g.step()
+            guns = max(guns, sum(count_of(g, u, 0) for u in GUN_UNITS))
+            hurt[use] += 320 - g.unit(z["id"])["hp"]
+            refill(g, z, 320)
+        eq(guns >= 2, use, "guns: %d" % guns)
+        eq((guns, count_of(g, SWEEP)), (4 if use else 0, 0), "four guns take turns, and are kept")
+        g.close()
+    ok(hurt[True] > 2 * hurt[False], "damage with and without: %s" % hurt)
+
+
+@test
+def barrage_spreads():
+    """Each missile goes at another enemy."""
+    hit = {}
+    for use in (True, False):
+        g = quiet_field()
+        z = [g.put(ULTRA, dx, dy) for dx, dy in ((230, 0), (200, 150), (-220, 40), (0, -230))]
+        if use:
+            deploy(g, 3)
+        hurt = hit[use] = [0] * 4
+        for _ in range(100):
+            g.step()
+            for i, u in enumerate(z):
+                hurt[i] += 320 - g.unit(u["id"])["hp"]
+                refill(g, u, 320)
+            refill(g, g.hero(), 110)
+        g.close()
+    ok(min(a - b for a, b in zip(hit[True], hit[False])) >= 20, "all four are hit more than by the rifle: %s" % hit)
+
+
+@test
+def gadgets_cool_down():
+    g = quiet_field()
+    deploy(g, 3)
+    e = g.hero()["energy"]
+    g.button("3")
+    ok(g.hero()["energy"] >= e, "not twice in a row")
+    g.button("9")
+    eq(g.get("menu"), 5, "back to the add-ons")
+    g.close()
+
 
 def one(f):
     try:

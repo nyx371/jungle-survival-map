@@ -180,6 +180,35 @@ BOSSES = [
          add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="THE XAVA'TOR: YOU BROUGHT A LIGHT TO THIS PLACE. I HAVE COME TO PUT IT OUT."),
 ]
 
+# --- Effects and gadgets (effects.py) ---------------------------------------------------------------------------
+# Effects that end by themselves (images.dat): any image whose script ends will do. Name -> image.
+FX = dict(blood=59, bigblood=41, gore=230, spark=213, small=332, boom=333, crush=444, fire=544, acid=963, plasma=512, vortex=391, spores=57)
+# Pictures to play frame by frame. Name -> image, how many frames it has (17 at most: a frame is a direction of a unit), and its own script.
+FILMS = dict(vortex=(391, 11, 305), blast=(215, 14, 144), fire=(544, 14, 315))
+FILM_N = 5                                    # films at one time
+# Unit types that nothing else on the map uses: the sweep that makes an effect, the picture of a frame, the emitter, the hidden Carrier, its Interceptors, the gun.
+SWEEP, FRAME, EMITTER, CARRIER, INTERCEPTOR = 33, 71, 84, 72, 73
+GUN_UNITS = (57, 78, 80, 87)                  # the hidden guns, a type each so that a trigger can move the one it means: they fire by turns
+FRAME_SPRITE, EMITTER_SPRITE, EMITTER_IMAGE, EMITTER_SCRIPT = 188, 202, 394, 217
+CARRIER_IMAGE, REVEALER_IMAGE, HIDE_SCRIPT = 506, 582, 76     # the script draws nothing
+HOLD_SCRIPT = 215                             # shows frame 0 and waits for ever
+# The missiles of the gun: id: a weapons.dat entry, order: the spell order that fires it (each has its own, so two kinds can fly at once), pct: damage in percent of the ability power.
+GUNS = [
+    dict(name="Rocket", id=112, order=180, pct=130, look={"Graphics": 146, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56}),
+    dict(name="Antimatter", id=113, order=181, pct=170, look={"Graphics": 154, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56}),
+    dict(name="Spores", id=114, order=185, pct=130, look={"Graphics": 166, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 56}),
+]
+INTERCEPTORS, CARRY_T, INTERCEPTOR_WEAPON, INTERCEPTOR_PCT = 6, 14, 79, 30     # how many, seconds, their weapon, its damage in percent of the ability power
+EMIT_T = 240                                  # frames that the emitter lives: the timer of a Broodling
+PULL_ON, PULL_OFF = 30, 26                    # the pull comes in beats: frames at full strength, frames at two fifths
+PULL_R, PULL, PULL_LESS = 300, 2300, 3        # reach of the pull; its speed at the emitter (1/256 pixel a frame: a Zergling walks 1400), and what each pixel of distance takes off
+BARRAGE_T = 3
+GADGETS = [
+    dict(key="emitter", name="Psi emitter", energy=40, cd=22, icon=219, says="Drags the Zerg near it to it for 10 seconds, then falls in on itself"),
+    dict(key="interceptors", name="Interceptors", energy=50, cd=30, icon=73, says="%d Interceptors fight for you for %d seconds" % (INTERCEPTORS, CARRY_T)),
+    dict(key="barrage", name="Missile barrage", energy=35, cd=14, icon=337, says="Rockets, antimatter and spores each at another enemy near you, for %d seconds" % BARRAGE_T),
+]
+
 # --- Resource nodes ---------------------------------------------------------------------------------------------
 # All of them are mineral fields to the game (NODE), with the picture of a doodad, and all give minerals: what differs is how much.
 # u: the carried thing of the game that is made, with a new picture, and then becomes a mineral field. images: its pictures.

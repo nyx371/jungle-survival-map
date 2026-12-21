@@ -22,7 +22,10 @@ class Tool:
                 raise RuntimeError("the tool ended: code %d, last commands %s, %s" % (self.p.returncode, self.sent[-6:], self.p.stderr.read()[-800:].decode("utf-8", "replace")))
             line = line.decode("utf-8", "replace").strip()
             if line.startswith("{"):
-                return json.loads(line)
+                r = json.loads(line)
+                if r.get("crash"):          # the addresses are those of Hyperion's hyperion-headless.map, for the same build of the tool
+                    raise RuntimeError("the game crashed at %s, reading %s, stack %s, last commands %s" % (r.get("at"), r.get("read"), r.get("stack", [])[:8], self.sent[-6:]))
+                return r
 
     def __call__(self, cmd, **a):
         if cmd not in ("deaths", "units", "status", "players"):

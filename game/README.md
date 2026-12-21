@@ -8,6 +8,7 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 | `rules.py` | Constants, small block makers, the list of variables |
 | `parts.py` | Triggers that other triggers run, and the command card |
 | `cycle.py` | What happens in every trigger cycle |
+| `effects.py` | Effects, films and guns that any trigger can use, and what the Ghost deploys |
 | `game.py` | Puts the triggers together; the hooks for the tests |
 | `terrain.py`, `build.py` | The terrain, and the whole build |
 | `blocks.py`, `check_blocks.py` | Makers for StarDraft trigger blocks, and a check of the result |
@@ -95,3 +96,12 @@ How it works ("Corner board" in `cycle.py`): the leaderboard lists every human, 
 - The label needs none of this: it is text on each computer, and can change in every frame.
 - Tested with the engine of 1.17, three humans, a process each, compared every frame: 24 fights of 3000 frames on a small map, 16 of them with 250 orders to follow another player's unit, and 6 games on this one, none desynced. The comparison leaves out the pictures of units that each player remembers in the fog, which differ without the board too.
 - Not yet tried in StarCraft: Remastered. `dist/Corner board test.scx` is for that.
+
+## Effects, films and guns
+
+Helpers in `effects.py`; add images and guns in `tables.py`.
+
+- `fx(name, x, y)` plays an image of `FX` once. It makes a Scanner Sweep whose first sprite has that image, and sends the sweep away in the next frame. Use only images whose script ends. Never change the sweep's own sprite: the game crashes.
+- `play(name, x, y, back=, every=, loops=, first=, last=)` shows a picture of `FILMS` frame by frame, forwards or backwards. Each frame is a new unit that faces another way: units.dat's start direction picks the frame. The unit needs the special ability flag `1 << 28`, or it always shows frame 0. At most 17 frames, and `FILM_N` films at one time.
+- `fire(k, x, y)` shoots `GUNS[k]` from any place at the unit `gnT` ("Find a target" sets it). Four hidden guns (`GUN_UNITS`) take turns: they have the data of a Map Revealer and cast a spell order whose weapon is the missile, so nobody sees them, hits them or bumps into them. They must not be real Map Revealers (type 101): the game does not clear the target of one when that target dies, the missile then follows a unit that is gone, and the game crashes. They must never die either: the death of that picture hangs the game. Aim them with one single `unitorderunit` on a variable of its own (`gnT` in "Fire a gun", `caG` for the Carrier): eudplib keeps one address per unit variable but checks it apart in each block that reads it, so with more blocks an order can get a unit that is long gone, and that crashes the game too.
+- The psi emitter adds to `haltX` and `haltY` (1/256 pixel) of each Zerg near it. `removeTimer`, the timer of a Broodling, ends it: it counts frames.

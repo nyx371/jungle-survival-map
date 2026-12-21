@@ -14,7 +14,7 @@ TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in
 PLAIN = "\x01\x01"
 TIPS = dict(zip(TIP_KEYS, range(575, 575 + len(TIP_KEYS))))
 assert max(TIPS.values()) < 664            # from there on: texts of buttons that this map shows
-MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch", "unheal"]
+MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch", "unheal", "deploy"] + ["gad%d" % i for i in range(len(GADGETS))] + ["gadwait%d" % i for i in range(len(GADGETS))]
 TIPS.update(zip(MORE_TIPS, range(701, 701 + len(MORE_TIPS))))     # what units require
 TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
 FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
@@ -52,7 +52,8 @@ def card():
         3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
         4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], none(8), back],
         # The add-ons are the only buildings: real build buttons, the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
-        5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(BUILD_ADDONS, 1)], [none(p) for p in range(len(BUILD_ADDONS) + 1, 7)], signal(7, 250, "7", TIPS["status"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 256, "8", TIPS["cheats"])), back],
+        5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(BUILD_ADDONS, 1)], signal(6, 219, "6", TIPS["deploy"]), signal(7, 250, "7", TIPS["status"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 256, "8", TIPS["cheats"])), back],
+        10: [[IfElse(cmp("dpC[%d]" % (i - 1), "==", 0), signal(i, g["icon"], str(i), TIPS["gad%d" % (i - 1)]), signal(i, g["icon"], str(i), TIPS["gad%d" % (i - 1)], TIPS["gadwait%d" % (i - 1)])) for i, g in enumerate(GADGETS, 1)], [none(p) for p in range(len(GADGETS) + 1, 9)], back],
         9: [[signal(i, icon, str(i), TIPS["cheat%d" % i]) for i, icon in enumerate((234, 256, 283, 245, 324), 1)], [none(p) for p in (6, 7, 8)], back],
         6: [[IfElse([cmp("gOn[%d]" % i, "==", 1), cmp("gateAt", "!=", i)], signal(i + 1, 245, str(i + 1), TIPS["gate%d" % i]), none(i + 1)) for i in range(5)], [none(p) for p in (6, 7, 8)], back],
         7: [[signal(i + 1, WEAPONS[w]["icon"], SLOT_KEYS[i], TIPS["first%d" % i]) for i, w in enumerate(START_WEAPONS)], [none(p) for p in range(4, 10)]],
@@ -96,6 +97,7 @@ def definitions(world):
         If(cmp("tmp", ">", 0), act("prop.weapon", weapon=ME["w"], prop="explosionType", mod="SetTo", value=3), act("prop.weapon", weapon=ME["w"], prop="splashInnerRadius", mod="SetTo", value="tmp / 3 + 4"),
            act("prop.weapon", weapon=ME["w"], prop="splashMiddleRadius", mod="SetTo", value="tmp * 2 / 3 + 4"), act("prop.weapon", weapon=ME["w"], prop="splashOuterRadius", mod="SetTo", value="tmp + 4")),
         For(0, len(SPELLS) - 1, If(cmp("sP[counter]", ">", 0), act("prop.weapon", weapon="sW[counter]", prop="damage", mod="SetTo", value="power * sP[counter] / 100"))),
+        [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="power * %d / 100" % pct) for w, pct in [(g["id"], g["pct"]) for g in GUNS] + [(INTERCEPTOR_WEAPON, INTERCEPTOR_PCT)]],
         put("tmp", "1080 * (100 + 8 * %s) / 100" % aug("move")), If(cmp("dashT", ">", 0), put("tmp", "tmp * 17 / 10")), If(cmp("clockT", ">", 0), put("tmp", "tmp * 13 / 10")), If(cmp("spikeT", ">", 0), put("tmp", "tmp * 125 / 100")), If(cmp("driveT", ">", 0), put("tmp", "tmp * 120 / 100")), put("tmp", "tmp * (100 + 4 * furyL) / 100"), If([cmp("stride", "==", 1), cmp("dashT", "==", 0)], put("tmp", "tmp * 135 / 100")),
         act("prop.flingy", flingy=74, prop="topSpeed", mod="SetTo", value="tmp"), If(ALIVE, setup("hero", "topSpeed", "tmp")),
     ], comment="Writes the weapon's damage, cooldown and range, the abilities' damage and the hero's speed, from all that changes them now.")
