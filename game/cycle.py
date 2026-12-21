@@ -87,15 +87,15 @@ def day_and_night(world):
         trig("Add-ons stand", cmp("t % 12", "==", 3), [[put("tmp", ADDON_VAR[a[0]]), put(ADDON_VAR[a[0]], 0), Each(a[1], "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), put(ADDON_VAR[a[0]], 1))),
                                                            If([cmp("tmp", "==", 0), cmp(ADDON_VAR[a[0]], "==", 1)], snd(a[0] + "What"))] for a in ADDONS],
              comment="The add-ons the Ghost has built and finished. One just finished makes the sound it makes when selected."),
-        trig("Scan done", [STARTED, cmp("t % 6", "==", 1), cond("bring", player="P1", cmp="AtLeast", n=1, unit=SCAN_UNIT, where=64)], Each(SCAN_UNIT, "P1", act("unitremove", unit=THE)),
+        trig("Scan done", [STARTED, cond("bring", player="P1", cmp="AtLeast", n=1, unit=SCAN_UNIT, where=64)], Each(SCAN_UNIT, "P1", act("unitremove", unit=THE)),
              put("tmpU", 99999), put("j", 99), For(0, len(world["pois"]) - 1, If(cmp("pState[counter]", "!=", 2), [put("tmp", val("diff", a="pX[counter]", b="hx")), inc("tmp", val("diff", a="pY[counter]", b="hy")),
                  If(cmp("tmp", "<", "tmpU"), [put("tmpU", "tmp"), put("j", "counter")])])),
              IfElse(cmp("j", "!=", 99), [inc("scanN"), put("x", "pX[j]"), put("y", "pY[j]"), ping("x", "y"), run("Say where"), toast("\x1f" + "Scan done: a place to search, {dirT}. See the minimap", "loot")],
                     toast("\x1e" + "Scan done: nothing left to search", "no")),
              comment="The Comsat has trained a scan: it goes, and the nearest place not yet searched is shown."),
-        trig("Gas made", [STARTED, cmp("t % 6", "==", 3), cond("bring", player="P1", cmp="AtLeast", n=1, unit=PROCESS_UNIT, where=64)], Each(PROCESS_UNIT, "P1", [act("unitremove", unit=THE), give(None, REFINE_E), inc("processed")]),
+        trig("Gas made", [STARTED, cond("bring", player="P1", cmp="AtLeast", n=1, unit=PROCESS_UNIT, where=64)], Each(PROCESS_UNIT, "P1", [act("unitremove", unit=THE), give(None, REFINE_E), inc("processed")]),
              toast("\x07" + "%d gas made" % REFINE_E, "buy"), comment="A Refinery has trained a load: it goes, and the gas comes. Each Refinery trains on its own."),
-        [trig("Upgrade: " + name, [STARTED, cmp("t % 6", "==", 4), cond("bring", player="P1", cmp="AtLeast", n=1, unit=u, where=64)], Each(u, "P1", act("unitremove", unit=THE)), inc(v),
+        [trig("Upgrade: " + name, [STARTED, cond("bring", player="P1", cmp="AtLeast", n=1, unit=u, where=64)], Each(u, "P1", act("unitremove", unit=THE)), inc(v),
               act("prop.unittype", type=u, prop="mineralCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[0], v)), act("prop.unittype", type=u, prop="gasCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[1], v)),
               run("Apply the hero"), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))) if k == "wall" else [], toast("\x07" + "%s {%s}: %s" % (name, v, says), "buy"),
               comment="The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more.") for k, u, v, name, key, icon, says in UPGRADES],
@@ -170,7 +170,10 @@ def card_triggers(world):
               ("full health and energy, and the Beacon repaired", [If(ALIVE, [setup("hero", "hp", "hMax"), setup("hero", "energy", 200)]), If(alive("beacon"), setup("beacon", "hp", "beaconMax"))]),
               ("on to the next day or night", put("phT", 1)), ("all weapons and abilities", [[lst("own", i, 1) for i in range(len(WEAPONS))], [lst("ownAb", i, 1) for i in ABILITIES]])]
     return folder("Card", [
-        trig("Buttons and keys", [], put("btn", 0), If(ALIVE, [If(cond("trains", unit="hero", type=u), put("btn", SIG[k]), act("unitclearq", unit="hero")) for k, u in SIGNALS.items()]),
+        trig("Buttons and keys", [], put("btn", 0), If(ALIVE, [put("bq", 0), If(ucmp("hero", "order", "==", 30), put("bq", up("hero", "buildQueue1"))),
+             [If(cond("trains", unit="hero", type=u), put("btn", SIG[k]), act("unitclearq", unit="hero")) for k, u in SIGNALS.items()],
+             # A button clicked while the Ghost walks to place an add-on: the add-on it carries in its queue stays (without it, it would build nothing and the game would stop).
+             If([cmp("bq", "!=", 0), cmp("btn", "!=", 0)], setup("hero", "buildQueue1", "bq"))]),
              [If([cmp("btn", "==", 0), key(k)], put("btn", SIG[k])) for k in SIGNALS if not k.isdigit()], If(cmp("over", "!=", 0), put("btn", 0)),
              comment="A click on an instant button puts its unit type in the hero's queue. A letter key of the first card does the same without a selection. The buttons of the other cards have no keys: they are clicked."),
         trig("Select the first weapon", [cmp("started", "==", 0), cmp("menu", "==", 7)], [If(press(SLOT_KEYS[i]), [put("btn", 0), put("c", w), run("Use a weapon"), put("started", 1), put("menu", 0), put("phT", DAY + 20 * SEC), put("roamT", 45 * SEC), act("clearmessages", to="P1"), story("\x1f" + STORY[0])]) for i, w in enumerate(START_WEAPONS)],
@@ -552,7 +555,7 @@ LESSON_FIGHT = 3
 LEARN_M, LEARN_K = 60, 8
 QUESTS = [
     dict(say="Right-click a tree, a bush or a rock to mine it", done=cmp("mined", ">=", LEARN_M), num="mined", label="of %d minerals" % LEARN_M, gives=(0, 0)),
-    dict(say="Make gas: build a Refinery (D), then select it and process (R)", done=cmp("processed", ">", 0), num="processed", label="of 1 load of gas", gives=(0, 0)),
+    dict(say="Make gas: build a Refinery (D), then select it and convert (R)", done=cmp("processed", ">", 0), num="processed", label="of 1 load of gas", gives=(0, 0)),
     dict(say="Build a Comsat Station: press D, click it, and place it", done=cmp(ADDON_VAR["scanner"], "==", 1), num="0", label="of 1 Comsat built", gives=(0, 0),
          other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", ADDONS[0][3])), "A Comsat costs %d minerals and %d gas. Mine some more" % ADDONS[0][3:5]), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", ADDONS[0][4])), "Your Refinery makes gas (R). A Comsat needs %d" % ADDONS[0][4])]),
     dict(say="Zerg! Defend the Beacon", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),

@@ -860,6 +860,26 @@ def own_name():
 
 
 @test
+def a_button_on_the_way_to_build():
+    """A button clicked while the Ghost walks to place an add-on: it still builds it (a cleared queue would leave it nothing to build, and the game stopped)."""
+    g = Play()
+    g.poke("quest", OPEN_ALL)
+    g.purse(500, 100)
+    h = g.hero()
+    g("select", ids=[h["id"]])
+    g("build", unit=MILL, x=(h["x"] + 400) // 32, y=h["y"] // 32, order=30)
+    g.step(6)
+    eq(g.hero()["order"], 30, "on its way")
+    g.button("Z")
+    for _ in range(40):
+        no_zerg(g, 1)
+        if g.of(0, MILL):
+            break
+    ok(g.of(0, MILL), "and it builds the Refinery")
+    g.close()
+
+
+@test
 def refinery():
     """A Refinery add-on trains a load: minerals in, and when it is done, gas out. Two Refineries work side by side, and the map has no other refinery."""
     g = Play()
@@ -878,8 +898,16 @@ def refinery():
     g.jump(b["x"], b["y"] + 200)
     g("select", ids=[ms[0]])
     no_zerg(g, REFINE_T // 2)
+    sets = json.load(open(os.path.join(os.path.dirname(MAP), "dat", "buttons.json"), encoding="utf-8"))["sets"]
+    mine = {b[0]: b for b in next(x for x in sets if x["set"] == MILL)["buttons"]}
+    ok(mine[1][5] == PROCESS_UNIT and mine[1][1] == 233 and mine[9][3] == 0x423490, "the Refinery's card: convert, with the Return Cargo icon, and Esc cancels: %s" % mine)
+    ok(tip_text(g, mine[1][6]).startswith("Convert (R)") and tip_text(g, mine[9][6]).startswith("Cancel the conversion (Esc)"), "their tooltips: %r %r" % (tip_text(g, mine[1][6]), tip_text(g, mine[9][6])))
+    n = 0
+    for _ in range((REFINE_T // 2 + 3) * 24):
+        g.step(1)
+        n += len(g.of(0, PROCESS_UNIT))
+    ok(n <= len(ms), "a load is on the map for one frame at most, and has no picture: %d frames" % n)
     g.shot(os.path.join(os.path.dirname(MAP), "refinery.png"))
-    no_zerg(g, REFINE_T // 2 + 3)
     eq((g.purse()[1], g.get("processed")), (2 * REFINE_E, 2), "the gas, from both")
     eq(len(g.of(0, PROCESS_UNIT)), 0, "and the loads are taken away")
     g.close()
@@ -1938,6 +1966,15 @@ def long_run():
     ok(len(g.units()) < 260, "%d units" % len(g.units()))
     print("  ", g.state("night", "phase", "kills", "beaconHp", "drafts", "over"))
     g.close()
+
+
+def tip_text(g, i):
+    """A text of the game's own table, as a tooltip shows it."""
+    word = lambda a: g("eud_read", addr=a)["value"] & 0xFFFFFFFF
+    raw = lambda a, n: b"".join(struct.pack("<I", word(x)) for x in range(a & ~3, a + n + 4, 4))[a & 3:][:n]
+    texts = word(0x6D5A30)
+    at = texts + struct.unpack("<H", raw(texts + 2 * i, 2))[0]
+    return raw(at, 120)[2:].split(b"\0")[0].decode("utf-8", "replace")
 
 
 def card_texts(g):

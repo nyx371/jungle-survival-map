@@ -1390,6 +1390,14 @@
         },
         {
          "kind": "variable",
+         "name": "bq",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The add-on the Ghost walks to place, while a button is read"
+        },
+        {
+         "kind": "variable",
          "name": "aTower",
          "type": "number",
          "size": 8,
@@ -56394,14 +56402,6 @@
          }
         },
         {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 6",
-          "cmp": "==",
-          "b": "1"
-         }
-        },
-        {
          "type": "cond.bring",
          "args": {
           "player": "P1",
@@ -56687,20 +56687,12 @@
          }
         },
         {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 6",
-          "cmp": "==",
-          "b": "3"
-         }
-        },
-        {
          "type": "cond.bring",
          "args": {
           "player": "P1",
           "cmp": "AtLeast",
           "n": "1",
-          "unit": "66",
+          "unit": "68",
           "where": "64"
          }
         }
@@ -56709,7 +56701,7 @@
         {
          "type": "act.foreachunit",
          "args": {
-          "unit": "66",
+          "unit": "68",
           "player": "P1"
          },
          "lists": [
@@ -56789,14 +56781,6 @@
           "a": "started",
           "cmp": "==",
           "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 6",
-          "cmp": "==",
-          "b": "4"
          }
         },
         {
@@ -56956,14 +56940,6 @@
           "a": "started",
           "cmp": "==",
           "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 6",
-          "cmp": "==",
-          "b": "4"
          }
         },
         {
@@ -71427,6 +71403,46 @@
           ],
           [
            {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "bq"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "order",
+                "cmp": "==",
+                "value": "30"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "hero",
+                  "prop": "buildQueue1"
+                 }
+                },
+                "var": "bq"
+               }
+              }
+             ]
+            ]
+           },
+           {
             "type": "act.ifthen",
             "lists": [
              [
@@ -72021,6 +72037,40 @@
                "type": "act.unitclearq",
                "args": {
                 "unit": "hero"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bq",
+                "cmp": "!=",
+                "b": "0"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "btn",
+                "cmp": "!=",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.unitprop",
+               "args": {
+                "unit": "hero",
+                "prop": "buildQueue1",
+                "mod": "SetTo",
+                "value": "bq"
                }
               }
              ]
@@ -121168,7 +121218,7 @@
                "type": "act.text.set",
                "args": {
                 "var": "goalT",
-                "text": "\u0004Make gas: build a Refinery (D), then select it and process (R)"
+                "text": "\u0004Make gas: build a Refinery (D), then select it and convert (R)"
                }
               }
              ]

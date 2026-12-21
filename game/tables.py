@@ -213,7 +213,7 @@ ADDONS = [
     ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched. New ones come each day", 300),
     ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: buildings (B), your suit (A)", 300),
     ("silo", 108, "Nuclear Silo", 120, 60, 1, 108, "Select it and arm a nuke (N). Then the Ghost launches it", 400),
-    ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and process (R): %d minerals become %d gas", 300),
+    ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and convert (R): %d minerals become %d gas", 300),
     ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
 ]
@@ -229,7 +229,8 @@ ADDONS[3] = ADDONS[3][:7] + (ADDONS[3][7] % (REFINE_M, REFINE_E), ADDONS[3][8])
 BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
 # A scan and a load of gas are made as units are: the Comsat or the Refinery trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
 SCAN, PROCESS = (40, 10, 12), (REFINE_M, 0, REFINE_T)
-SCAN_UNIT, PROCESS_UNIT = 9, 66           # a Science Vessel and a Dragoon: never in the game otherwise
+SCAN_UNIT, PROCESS_UNIT = 9, 68           # a Science Vessel and an Archon: never in the game otherwise. The queue shows a unit by its own icon: a load of gas is a glowing ball (only types up to 105 can be trained)
+STAND_IN = 66                             # the Archon takes over all of a Dragoon, so it trains and comes out as a unit does
 # What the Machine Shop trains, each with a cost that grows by half with each level: key, unit (none is in the game otherwise), variable, name, key of the card, icon, what it says.
 UPGRADES = [("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
             ("suit", 8, "upSuit", "Power suit", "A", 1, "+1 armor and +15 hit points for you")]

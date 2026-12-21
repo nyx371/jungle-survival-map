@@ -177,7 +177,8 @@ def tooltips():
         tips["addon%d" % i] = PLAIN + "Build %s\n%s\nStop, and right-click it later to build on" % (s[2], s[7])
     tips["addons"] = PLAIN + "Add-ons\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
-    tips["process"] = "R\x01Process (R)\n%d minerals become %d gas" % (REFINE_M, REFINE_E)
+    tips["process"] = "R\x01Convert (R)\n%d minerals become %d gas" % (REFINE_M, REFINE_E)
+    tips["unconvert"] = "\x1b\x01Cancel the conversion (Esc)\nYou get the minerals back"
     for k, u, v, name, key, icon, says in UPGRADES:
         tips["up_" + k] = "%s\x01%s (%s)\n%s" % (key, name, key, says)
     tips["nuke"] = "N\x01Arm a nuke (N)\nThe Ghost launches it. The silo holds one"
@@ -259,9 +260,13 @@ def dat(project):
     # Add-ons stand on their own: without the add-on flag the Ghost can place one anywhere, and it stays the player's. The game takes the cost and the time.
     for s in ADDONS:
         fields("units", s[1], {"Special Ability Flags": get("units", s[1])["Special Ability Flags"] & ~(1 << 1), "Mineral Cost": s[3], "Vespene Cost": s[4], "Build Time": ADDON_TIME * 24})
-    # A scan and a research: trained, with a cost and a time, then taken away by the triggers.
+    # A scan and a load of gas: trained, with a cost and a time, then taken away by the triggers.
+    fields("units", PROCESS_UNIT, {k: v for k, v in get("units", STAND_IN).items() if "Sound" not in k})       # (a building has no sounds of its own)
+    # What a building trains here is never seen: it has the Map Revealer's empty picture, and the triggers take it away in the frame it comes out.
+    for u in [SCAN_UNIT, PROCESS_UNIT] + [u[1] for u in UPGRADES]:
+        field("units", u, "Graphics", get("units", 101)["Graphics"])
     for u, (m, e, sec) in [(SCAN_UNIT, SCAN), (PROCESS_UNIT, PROCESS), (NUKE, NUKE_COST), (HEAL_UNIT, (0, 0, HEAL_TIME))] + [(u[1], UP_COST) for u in UPGRADES]:
-        fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, "Ready Sound": 0})
+        fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, **({"Ready Sound": 0} if u < 106 else {})})      # (only the units before the buildings have sounds)
     # The Watchtower sees far and finds what hides (a detector).
     # The Watchtower: the Ghost goes in and hides (only a Bunker lets the one in it shoot). It sees far and finds what hides.
     fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15, "Space Provided": 1})
@@ -345,6 +350,7 @@ def dat(project):
         own.append({"set": SILO, "buttons": [[1, NUKE, 0x428960, 0x4234B0, NUKE, NUKE, TIPS["nuke"], 0]]})
         # The Watchtower: one button, out (0x423B00: unload, all from a building).
         own.append({"set": TOWER, "buttons": [[1, 309, 0x4282D0, 0x423B00, 0, 0, TIPS["out"], 0], [9, 236, 0x428530, 0x423490, 0, 0, TIPS["unheal"], 0]]})      # Esc: cancel the Heal (the last one in the queue)
+        own[1]["buttons"].append([9, 236, 0x428530, 0x423490, 0, 0, TIPS["unconvert"], 0])      # Esc: cancel the last load in the queue
         json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}] + own}, h)
     f = os.path.join(os.path.dirname(project), "dat-ops.json")
     with open(f, "w", encoding="utf-8") as h:

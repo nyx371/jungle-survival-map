@@ -7,7 +7,7 @@ Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur ser
 One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Each one opens the next button.
 
 1. Mine 60 minerals.
-2. Build a Refinery (D) and process 40 of them into gas (R).
+2. Build a Refinery (D) and convert 40 of them into gas (R).
 3. Build a Comsat Station (D).
 4. Eight Zerg attack: hold them. Gives the first upgrade.
 5. Keep one of three upgrades. Opens Craft.
@@ -32,7 +32,7 @@ A first one appears soon after dawn, off the screen, and more come while the her
 
 ## A day
 
-1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Process gas at a Refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. A last pack of the night comes first. Packs roam: when nothing has been near the hero for two seconds, one comes from ahead, and it keeps hunting when it misses. Noise from the rich nodes calls more. A hero who waits at the Beacon near sunset makes the clock run four times as fast.
+1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Convert minerals to gas at a Refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. A last pack of the night comes first. Packs roam: when nothing has been near the hero for two seconds, one comes from ahead, and it keeps hunting when it misses. Noise from the rich nodes calls more. A hero who waits at the Beacon near sunset makes the clock run four times as fast.
 2. **Sunset (6 seconds).** From day 2 on, two packs follow the hero in the last 20 seconds of light. Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
 3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster. A hero who sees no enemy for 10 seconds gets a visit.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
@@ -45,7 +45,7 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
 - **8 weapons** with a passive and a special (Q). **7 abilities**, one in use (W). Stun (E), Heal (Z) and Speed (X) are always there.
-- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage is Tune in Craft), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), and Covert Ops that calls the Zerg near it away from the Beacon at night. Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
+- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage is Tune in Craft), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, and Esc cancels it, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), and Covert Ops that calls the Zerg near it away from the Beacon at night. Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
 - **The keys** are the letters of the first command card; the buttons of the other cards (build, craft, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node), F the second thing (repair the Beacon at it), T opens a draft.
 
 ## Danger
