@@ -163,6 +163,13 @@ def day_and_night(world):
     ])
 
 
+def zerg_flag(on):
+    """units.dat, the Staredit Group Flags of the hero's unit type: bit 0."""
+    a = GROUP_FLAGS + ME["u"]
+    bit = 1 << 8 * (a & 3)
+    return act("setmemoryx", mod="SetTo", n=bit if on else 0, addr="0x%X" % (a & ~3), mask=bit)
+
+
 def card_triggers(world):
     cam = world["camp"]
     click = lambda k, *do: If(press(k), [put("btn", 0), put("dirty", 1), snd("click"), do])
@@ -171,6 +178,9 @@ def card_triggers(world):
               ("on to the next day or night", put("phT", 1)), ("all weapons and abilities", [[lst("own", i, 1) for i in range(len(WEAPONS))], [lst("ownAb", i, 1) for i in ABILITIES]])]
     return folder("Card", [
         trig("Buttons and keys", [], put("btn", 0), If(ALIVE, [put("bq", 0), If(ucmp("hero", "order", "==", 30), put("bq", up("hero", "buildQueue1"))),
+             # While it walks to place, its unit type counts as Zerg: the engine's train order then ends at once. Else a button clicked in the frame it places trains from the Ghost, and the game crashes.
+             # Only then: the Med Tower is a bunker, and lets no Zerg in.
+             IfElse(cmp("bq", "!=", 0), zerg_flag(1), zerg_flag(0)),
              [If(cond("trains", unit="hero", type=u), put("btn", SIG[k]), act("unitclearq", unit="hero")) for k, u in SIGNALS.items()],
              # A button clicked while the Ghost walks to place an add-on: the add-on it carries in its queue stays (without it, it would build nothing and the game would stop).
              If([cmp("bq", "!=", 0), cmp("btn", "!=", 0)], setup("hero", "buildQueue1", "bq"))]),

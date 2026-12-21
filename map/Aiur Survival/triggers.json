@@ -71443,6 +71443,43 @@
             ]
            },
            {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "bq",
+                "cmp": "!=",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setmemoryx",
+               "args": {
+                "mod": "SetTo",
+                "n": "256",
+                "addr": "0x6637A0",
+                "mask": "256"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setmemoryx",
+               "args": {
+                "mod": "SetTo",
+                "n": "0",
+                "addr": "0x6637A0",
+                "mask": "256"
+               }
+              }
+             ]
+            ]
+           },
+           {
             "type": "act.ifthen",
             "lists": [
              [

@@ -27,6 +27,7 @@ BLOOD_LIFE, BLOOD_N = 144, 6   # 3 frames of 50 ticks and then the end; a unit w
 TENT, TENT_SPRITE, TENT_IMAGE, TENT_SCRIPT = 82, 190, 506, 409     # the tentacle that strikes (a Gantrithor's place, a Sunken Colony's tentacle, out and back in again)
 TENT_T = 20             # frames the tentacle is out
 SCRIPT_OF = 0x66EC48    # images.dat in memory: the script of each image, 4 bytes
+GROUP_FLAGS = 0x6637A0  # units.dat in memory: the group flags of each unit type, 1 byte
 SPARKLER, SPARKLER_SPRITE, SPARKS = 47, 130, 526     # the unit that is the sparks of mining (a Scourge), its sprite, and the picture of what an SCV cuts
 MARK, GLOW, BLAST, ORB, BEAST, SHRINE = 60, 69, 12, 219, 89, 216     # the ring of a shell, a glow, the unit whose end is the blast, the overdrive orb, the golden beast, the blood shrine
 REDRAW = 94             # a Kakaru that is there for an instant, so the game draws the card again

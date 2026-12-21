@@ -880,6 +880,33 @@ def a_button_on_the_way_to_build():
 
 
 @test
+def a_button_as_the_ghost_arrives():
+    """A button clicked in the very frame the Ghost places the add-on: the engine once trained from the Ghost in that frame, and the game crashed."""
+    def walk(press=None):
+        g = Play()
+        g.poke("quest", OPEN_ALL)
+        g.purse(500, 100)
+        h = g.hero()
+        g("select", ids=[h["id"]])
+        g("build", unit=MILL, x=(h["x"] + 400) // 32, y=h["y"] // 32, order=30)
+        n = 0
+        while g.hero()["order"] == 30 and n < 200:
+            if n == press:
+                g("select", ids=[h["id"]])
+                g("train", unit=SIGNALS["T"])
+            g.step(1)
+            n += 1
+        g.step(48)
+        ok(g.of(0, MILL), "the Refinery is placed (a click in frame %s)" % press)
+        g.close()
+        return n
+    there = walk()
+    ok(4 < there < 200, "the Ghost arrives after %d frames" % there)
+    for n in range(there - 3, there + 1):
+        walk(n)
+
+
+@test
 def refinery():
     """A Refinery add-on trains a load: minerals in, and when it is done, gas out. Two Refineries work side by side, and the map has no other refinery."""
     g = Play()
