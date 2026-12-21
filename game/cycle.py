@@ -88,6 +88,11 @@ def day_and_night(world):
         trig("Add-ons stand", cmp("t % 12", "==", 3), [[put("tmp", ADDON_VAR[a[0]]), put(ADDON_VAR[a[0]], 0), Each(a[1], "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), put(ADDON_VAR[a[0]], 1))),
                                                            If([cmp("tmp", "==", 0), cmp(ADDON_VAR[a[0]], "==", 1)], snd(a[0] + "What"))] for a in ADDONS],
              comment="The add-ons the Ghost has built and finished. One just finished makes the sound it makes when selected."),
+        trig("Traps", [], Each(TRAP, "P1", If([ucmp(THE, "statusFlags.Completed", "==", 0), ucmp(THE, "remainingBuildTime", "<=", 2)],
+                                               [put("x", up(THE, "posX")), put("y", up(THE, "posY")), act("unitremove", unit=THE), goto(L_STEP, "x", "y"),
+                                                trap_building(0), act("createunit", n=1, unit=TRAP, where=L_STEP, player="P1"), trap_building(1)])),
+             comment="A Floor Gun Trap that is nearly built becomes a finished one, made while the type is not a building: its picture has no animation for being finished, and the game would wait for it forever. "
+                     "A finished one is as one put in the map: it hides in the ground until a Zerg comes near."),
         trig("Scan done", [STARTED, cond("bring", player="P1", cmp="AtLeast", n=1, unit=SCAN_UNIT, where=64)], Each(SCAN_UNIT, "P1", act("unitremove", unit=THE)),
              put("tmpU", 99999), put("j", 99), For(0, len(world["pois"]) - 1, If(cmp("pState[counter]", "!=", 2), [put("tmp", val("diff", a="pX[counter]", b="hx")), inc("tmp", val("diff", a="pY[counter]", b="hy")),
                  If(cmp("tmp", "<", "tmpU"), [put("tmpU", "tmp"), put("j", "counter")])])),
@@ -171,6 +176,11 @@ def zerg_flag(on):
     return act("setmemoryx", mod="SetTo", n=bit if on else 0, addr="0x%X" % (a & ~3), mask=bit)
 
 
+def trap_building(on):
+    """units.dat, the Special Ability Flags of the Floor Gun Trap: bit 0, a building. The Ghost places it as one; a trap made as one hangs the game."""
+    return act("setmemoryx", mod="SetTo", n=1 if on else 0, addr="0x%X" % (0x664080 + 4 * TRAP), mask=1)
+
+
 def card_triggers(world):
     cam = world["camp"]
     click = lambda k, *do: If(press(k), [put("btn", 0), put("dirty", 1), snd("click"), do])
@@ -199,7 +209,7 @@ def card_triggers(world):
              If(press("5"), buy(0, PROTO, inc("protos"), inc("points"), toast("\x07" + "A prototype: one more draft (T)", "buy"))), [click(k, put("menu", m)) for k, m in (("1", 3), ("2", 4))]),
         trig("Weapons", [cmp("menu", "==", 3), cmp("btn", "!=", 0)], [If(press(str(i + 1)), [put("btn", 0), IfElse(cmp("own[%d]" % i, "==", 1), [put("c", i), run("Use a weapon"), put("menu", 0)], buy(w["m"], w["e"], put("c", i), run("Use a weapon"), snd("buy"), inc("crafted"), put("menu", 0)))]) for i, w in enumerate(WEAPONS)]),
         trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), IfElse(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)], buy(SPELLS[i]["m"], SPELLS[i]["e"], put("abil", i), run("Use an ability"), snd("buy"), inc("crafted"), put("menu", 0)))]) for n, i in enumerate(ABILITIES, 1)]),
-        trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], click("6", put("menu", 10)), If(press("7"), put("statT", 6 * SEC)), If(press("8"), [put("btn", 0), put("menu", 9), put("dirty", 1), snd("click")])),
+        trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], click("7", put("menu", 10)), If(press("8"), put("statT", 6 * SEC))),
         trig("Cheats", [cmp("menu", "==", 9), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), do, toast("\x1f" + "Cheat: " + say, "buy")]) for i, (say, do) in enumerate(CHEATS, 1)],
              comment="For a playtest (Build, then Cheats)."),
         trig("Interact", [STARTED, ALIVE, cmp("menu", "==", 0), cmp("btn", "!=", 0), cmp("gateAt", "==", 99), cmp("rk", "==", 99)],

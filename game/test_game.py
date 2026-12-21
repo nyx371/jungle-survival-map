@@ -2037,7 +2037,7 @@ def buttons_say_what_they_do():
     g.button("9")
     g.button("D")
     g.step(8)
-    has({**{i + 1: "Build " + s[2] for i, s in enumerate(BUILD_ADDONS)}, 7: "Status", 8: "Cheats", 9: "Back"}, "the build menu")
+    has({**{i + 1: "Build " + s[2] for i, s in enumerate(BUILD_ADDONS)}, 7: "Deploy", 8: "Status", 9: "Back"}, "the build menu")
     g.button("9")
     g.button("C")
     g.step(30)
@@ -2061,13 +2061,14 @@ def the_first_weapon_is_a_click():
 
 
 @test
-def cheats_in_the_build_menu():
+def cheats_in_the_deploy_menu():
     g = Play()
     g.poke("quest", OPEN_ALL)
     g.purse(0, 0)
     g.button("D"); g.step(4)
+    g.button("7"); g.step(4)
     g.button("8"); g.step(4)
-    eq(g.get("menu"), 9, "the cheats menu after D, Cheats")
+    eq(g.get("menu"), 9, "the cheats menu after D, Deploy, Cheats")
     g.button("1"); g.step(4)
     eq(g.purse(), (1000, 500), "minerals and gas from cheat 1")
     g.button("5"); g.step(4)
@@ -2117,7 +2118,7 @@ def add_ons_from_the_start():
     g.button("D"); g.step(6)
     eq(g.get("menu"), 5, "the build card")
     card = card_texts(g)
-    eq([card.get(p, "").split("\n")[0] for p in range(1, 7)], ["Build " + a[2] for a in BUILD_ADDONS] + ["Deploy"], "the add-ons, and no silo")
+    eq([card.get(p, "").split("\n")[0] for p in range(1, 8)], ["Build " + a[2] for a in BUILD_ADDONS] + ["Deploy"], "the add-ons, and no silo")
     g.close()
 
 
@@ -2406,11 +2407,41 @@ def count_of(g, type_, player=5):
     return g("eud_read", addr=0x582324 + 48 * type_ + 4 * player)["value"]
 
 
+@test
+def floor_gun_trap():
+    """The Ghost builds a Floor Gun Trap (the triggers swap the nearly built one for a finished one, or the game hangs), and it comes up and shoots the Zerg near it."""
+    g = quiet_field()
+    g.poke("quest", OPEN_ALL)
+    g.purse(500, 200)
+    g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+    g.clear()
+    h = g.hero()
+    g("select", ids=[h["id"]])
+    g("build", unit=TRAP, x=(h["x"] + 128) // 32, y=h["y"] // 32, order=30)
+    for _ in range(ADDON_TIME + 10):
+        g.step(24)
+        if g.get("aTrap") == 1:
+            break
+    traps = g.of(0, TRAP)
+    eq((len(traps), g.get("aTrap")), (1, 1), "one finished trap")
+    eq(g.purse(), (500 - ADDONS[-1][3], 200 - ADDONS[-1][4]), "the trap's cost")
+    t = traps[0]
+    z = [g.spawn(unit=37, player=6, x=t["x"] + dx, y=t["y"] + dy, force=True)["ids"][0] for dx, dy in ((90, 0), (100, 40))]
+    orders, hurt = set(), False
+    for _ in range(24):
+        g.step(4)
+        orders.add(g.unit(t["id"])["order"])
+        hurt |= any(u is None or u["hp"] < 34 for u in (g.unit(i) for i in z))
+    ok(19 in orders, "the trap attacks: orders %s" % sorted(orders))
+    ok(hurt, "the Zerg near it are hit")
+    g.close()
+
+
 def deploy(g, i):
     """Deploy (D, then its button), and the gadget i: 1 emitter, 2 Interceptors, 3 barrage."""
     if g.get("menu") != 10:
         g.button("D")
-        g.button("6")
+        g.button("7")
     eq(g.get("menu"), 10, "the menu Deploy")
     g.button(str(i))
 

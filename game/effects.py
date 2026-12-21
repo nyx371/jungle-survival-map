@@ -82,7 +82,7 @@ def triggers(world):
     return folder("Effects and gadgets", [
         trig("Blood", [ALIVE, STARTED, cmp("calm", "<", 8), cmp("t % 8", "==", 0)], fx("blood", "hx", "hy - 6"), comment="The Ghost bleeds when something hurts it."),
         trig("Films", [], slots, comment="Shows the next frame of each film: the unit of the last frame goes, and one that faces the next way comes. A frame is a direction, so a film can go backwards, wait or start in the middle."),
-        trig("Deploy", [cmp("menu", "==", 10), ALIVE, cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), IfElse(cmp("dpC[%d]" % (i - 1), ">", 0), snd("no"),
+        trig("Deploy", [cmp("menu", "==", 10), ALIVE, cmp("btn", "!=", 0)], If(press("8"), [put("btn", 0), put("menu", 9), put("dirty", 1), snd("click")]), [If(press(str(i)), [put("btn", 0), IfElse(cmp("dpC[%d]" % (i - 1), ">", 0), snd("no"),
              IfElse(ucmp("hero", "energy", "<", "%d * energyM / 100" % g["energy"]), toast("\x1eNot enough energy", "no"), [setup("hero", "energy", "%d * energyM / 100" % g["energy"], mod="Subtract"), put("eLow", 0), lst("dpC", i - 1, g["cd"] * SEC), put("dirty", 1), run("Deploy " + g["key"])]))])
              for i, g in enumerate(GADGETS, 1)]),
         trig("Gadgets cool down", STARTED, For(0, len(GADGETS) - 1, If(cmp("dpC[counter]", ">", 0), [lst("dpC", "counter", 1, "Subtract"), If(cmp("dpC[counter]", "==", 0), put("dirty", 1))]))),

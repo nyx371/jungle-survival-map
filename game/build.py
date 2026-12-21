@@ -273,6 +273,9 @@ def dat(project):
         fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, **({"Ready Sound": 0} if u < 106 else {})})      # (only the units before the buildings have sounds)
     # The Watchtower sees far and finds what hides (a detector).
     # The Watchtower: the Ghost goes in and hides (only a Bunker lets the one in it shoot). It sees far and finds what hides.
+    # The Floor Gun Trap: a building of the Terrans, so the Ghost can place it, with the Comsat's picture while it is built, and one the triggers can make. Its own orders hide it in the ground until a Zerg comes near.
+    fields("units", TRAP, {"Special Ability Flags": get("units", TRAP)["Special Ability Flags"] | 1, "Staredit Group Flags": 18, "Construction Animation": get("units", SCANNER)["Construction Animation"],
+                           "Staredit Availability Flags": get("units", TRAP)["Staredit Availability Flags"] | 2})        # (the triggers make the finished one: see "Traps")
     fields("units", TOWER, {"Sight Range": 11, "Special Ability Flags": get("units", TOWER)["Special Ability Flags"] & ~(1 << 1) | 1 << 15, "Space Provided": 1})
     # A stun mine is a Spider Mine as the game has it: it burrows, pops up at an enemy near and goes off. Its blast is a maelstrom on the area, with no damage
     # (the triggers put a new mine in its place, see "Stun mines")
@@ -362,6 +365,9 @@ def dat(project):
     lists = [{"kind": "tech use", "entry": t, "used": True, "ops": [is_ghost]} for t in sorted({t for o, t in CASTS.values()} | {10})] + [{"kind": "tech use", "entry": NEVER, "used": True, "ops": [[0xFF0F], is_ghost]}]
     # The game has room for 4260 bytes of these lists, and a full block breaks the key presses: technologies that nobody has here give theirs.
     lists += [{"kind": "tech use", "entry": t, "used": False, "ops": []} for t in (0, 1, 3, 5, 7, 11)]
+    # The same for the units: nobody builds a Protoss building here (the triggers make the lights and the Regen Stations). Without their lists all of the
+    # units' lists fit where the game keeps them: the Floor Gun Trap's was past it, and Hyperion, which copies only that room, would not build it.
+    lists += [{"kind": "units", "entry": u, "used": False, "ops": []} for u in (154, 155, 156, 157, 159, 160, 162, 163, 164, 165, 166, 167, 169, 170, 171, 172)]
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
     lists += [{"kind": "units", "entry": s[1], "used": True, "ops": [is_ghost]} for s in ADDONS]
     lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": PROCESS_UNIT, "used": True, "ops": [[0xFF02, MILL]]}, {"kind": "units", "entry": HEAL_UNIT, "used": True, "ops": [[0xFF02, TOWER]]}]

@@ -237,7 +237,7 @@ STRUCTURES = [
 ]
 LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Add-ons, built on their own and not on a building: the Ghost places one and builds it, as an SCV does, and it is the player's. Each does one thing.
-# Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's.
+# Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's (the trap has none: the Missile Turret's).
 ADDONS = [
     ("scanner", 107, "Comsat Station", 60, 20, 1, 107, "Select it and scan (S): it finds the nearest place not yet searched. New ones come each day", 300),
     ("shop", 120, "Machine Shop", 60, 10, 1, 120, "Select it and upgrade: buildings (B), your suit (A)", 300),
@@ -245,10 +245,11 @@ ADDONS = [
     ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and convert (R): %d minerals become %d gas", 300),
     ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
+    ("trap", 209, "Floor Gun Trap", 70, 20, 1, 124, "Hides in the ground and comes up to shoot the Zerg that come near", 200),
 ]
-SCANNER, SHOP, SILO, MILL, TOWER, DECOY = [s[1] for s in ADDONS]
+SCANNER, SHOP, SILO, MILL, TOWER, DECOY, TRAP = [s[1] for s in ADDONS]
 # 1 while one stands: a loop over the units sets them. There can be many of each.
-ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aMill", "aTower", "aDecoy")))
+ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aMill", "aTower", "aDecoy", "aTrap")))
 # What the build menu (D) offers: the silo is kept, but hidden for now.
 BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
 BUILDS = STRUCTURES + ADDONS
