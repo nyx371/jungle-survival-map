@@ -1519,6 +1519,23 @@ def footsteps():
 
 
 @test
+def sounds_near_the_camera():
+    """The sounds of the world are heard only while the camera is on the hero or near it."""
+    g = Play()
+    h = g.hero()
+    g("view", x=h["x"], y=h["y"], center=True)
+    g.step(3)
+    eq(g.get("camN"), 1, "the camera on the hero")
+    g("view", x=h["x"] + 1400, y=h["y"], center=True)
+    g.step(3)
+    eq(g.get("camN"), 0, "the camera far away")
+    g("view", x=h["x"] + 300, y=h["y"] - 150, center=True)
+    g.step(3)
+    eq(g.get("camN"), 1, "the hero at the edge of the screen")
+    g.close()
+
+
+@test
 def the_jungle_stirs():
     """A day with nothing new for a while: a critter rustles out near the hero."""
     g = Play()

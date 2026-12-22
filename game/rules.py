@@ -76,8 +76,14 @@ SND = dict(level=GAME + "Misc\\TRescue.wav", loot=GAME + "Misc\\PRescue.wav", no
 OWN_SOUNDS = [k + ".ogg" for k, v in SND.items() if v.startswith(OWN)]
 
 
+# Sounds of the menus, alerts and story: always heard. The rest are sounds of the world, heard only while the camera is near the Ghost (camN, see "The hero").
+ALWAYS = {"click", "no", "buy", "talk", "level", "loot", "boss", "night", "elite", "stasis"}
+VIEW_X, VIEW_Y = 0x62848C, 0x6284A8         # the top left corner of the screen, in pixels; each player's own
+
+
 def snd(k):
-    return act("playsound", sound=SND[k], to="P1")
+    play = act("playsound", sound=SND[k], to="P1")
+    return play if k in ALWAYS else If(cmp("camN", "==", 1), play)
 
 
 def line(n, text):
@@ -249,7 +255,7 @@ def variables(world):
     num("Clock", [("t", "Frames since the map started"), ("clock", "Frames since the game began (a weapon was selected)"), ("started", "1 when the game runs"),
                   ("phase", "0 day, 1 dusk, 2 night, 3 dawn"), ("phT", "Frames that the phase has left"), ("night=1", "The night that comes, or that it is now"), ("tier=1", "The horde's tier: 1 black, 2 brown, 3 orange, 4 red"), ("band", "The row of the enemy pools"),
                   ("hpM=100", "The enemies' hit points in percent"), ("dmM=100", "The enemies' damage in percent"), ("event", "What is different today: see EVENTS"), ("over", "1 won, 2 lost"), ("overT", ""), ("held", "1: the last night waits for the boss")])
-    num("Hero", [("hx", "The hero's place"), ("hy", ""), ("wx", "The place one cycle ago"), ("wy", ""), ("still", "Frames without a step"), ("moved", "Frames that the hero walked, and a moment after"), ("hMax=%d" % HERO_HP, "Most hit points"), ("sMax", "Most shields"), ("hpNow", ""),
+    num("Hero", [("hx", "The hero's place"), ("hy", ""), ("vx", "The middle of the screen"), ("vy", ""), ("camN", "1 while the hero is on the screen or near it, so its sounds are heard"), ("wx", "The place one cycle ago"), ("wy", ""), ("still", "Frames without a step"), ("moved", "Frames that the hero walked, and a moment after"), ("hMax=%d" % HERO_HP, "Most hit points"), ("sMax", "Most shields"), ("hpNow", ""),
                  ("vit", "Hit points and shields"), ("vitWas", ""), ("calm", "Frames without damage"), ("deadT", "Frames since the hero died"), ("eWas", "The energy one cycle ago"), ("eLow", "eWas less 3: below it, a spell paid"), ("energyM=100", "The price of abilities in percent"),
                  ("power=12", "The damage that abilities are based on"), ("cdH", "Cooldown of Heal"), ("cdQ", "Cooldown of Speed"), ("dashT", "Frames of Speed left"), ("clockT", "Frames of Overclock Sprint left"), ("burstT", "Frames of Burst Fire left"), ("spikeT", "Frames of the Twin-Spike's speed left"),
                  ("flags", "What changes the weapon and the speed now"), ("flagsWas=99", ""), ("lowHp", "1 under half health"), ("hurtS", "Frames to the next cry"), ("stT", "Frames to the next Static Field"), ("barP", "What the Kinetic Barrier has left behind the 250 hit points of the game's shield"), ("stasT", "Frames of Resurrection Stasis left"), ("stasCd", "Frames until it is ready again"), ("slipT", "Frames that the hero goes through units"), ("stuckT", "Frames that it wants to walk and gets nowhere"), ("ax", "Where that began"), ("ay", ""), ("bleedT", "Frames that the hero bleeds"), ("leapT", "Frames to the next jump of an elite"), ("leapW", "Frames until it lands"), ("leapX", "Where it lands"), ("leapY", ""), ("toxT", "Frames that the Toxic Cloud has left"), ("toxX", ""), ("toxY", "")])

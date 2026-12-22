@@ -149,6 +149,29 @@
         },
         {
          "kind": "variable",
+         "name": "vx",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The middle of the screen"
+        },
+        {
+         "kind": "variable",
+         "name": "vy",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "camN",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 while the hero is on the screen or near it, so its sounds are heard"
+        },
+        {
+         "kind": "variable",
          "name": "wx",
          "type": "number",
          "size": 8,
@@ -8662,11 +8685,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ],
           [
@@ -9157,11 +9197,28 @@
                      }
                     },
                     {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "staredit\\wav\\player_amplify.ogg",
-                      "to": "P1"
-                     }
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "camN",
+                         "cmp": "==",
+                         "b": "1"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "staredit\\wav\\player_amplify.ogg",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
                     }
                    ]
                   ]
@@ -9316,11 +9373,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -9391,11 +9465,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -9466,11 +9557,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -9594,11 +9702,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\ExploMed.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\ExploMed.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.ifthen",
@@ -10094,11 +10219,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Zerg\\LURKER\\ZLuBurrw.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Zerg\\LURKER\\ZLuBurrw.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -10183,11 +10325,28 @@
          ]
         },
         {
-         "type": "act.playsound",
-         "args": {
-          "sound": "sound\\Zerg\\LURKER\\ZLuHit00.wav",
-          "to": "P1"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "camN",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Zerg\\LURKER\\ZLuHit00.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
         },
         {
          "type": "act.setvar",
@@ -10713,11 +10872,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_hurt_02.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_hurt_02.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ],
              [
@@ -10819,11 +10995,28 @@
                      }
                     },
                     {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "sound\\Misc\\ExploLrg.wav",
-                      "to": "P1"
-                     }
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "camN",
+                         "cmp": "==",
+                         "b": "1"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "sound\\Misc\\ExploLrg.wav",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
                     },
                     {
                      "type": "act.foreachunit",
@@ -12948,11 +13141,28 @@
             ]
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\breath.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\breath.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.ifthen",
@@ -15719,11 +15929,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -15797,11 +16024,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -15875,11 +16119,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -15953,11 +16214,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -16031,11 +16309,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -16109,11 +16404,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_amplify.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_amplify.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -22885,11 +23197,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -23024,11 +23353,28 @@
          ]
         },
         {
-         "type": "act.playsound",
-         "args": {
-          "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-          "to": "P1"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "camN",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
         }
        ],
        "comment": "Eight of them, from two sides: the player's first fight at the Beacon."
@@ -23072,11 +23418,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\breath.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\breath.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -37472,11 +37835,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -37704,11 +38084,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -37741,11 +38138,28 @@
          }
         },
         {
-         "type": "act.playsound",
-         "args": {
-          "sound": "sound\\Misc\\PBldgPlc.wav",
-          "to": "P1"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "camN",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Misc\\PBldgPlc.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
         }
        ]
       }
@@ -51420,6 +51834,101 @@
             "args": {
              "mod": "SetTo",
              "value": {
+              "type": "val.memory",
+              "args": {
+               "addr": "0x62848C"
+              }
+             },
+             "var": "vx"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "426",
+             "var": "vx"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
+              "type": "val.memory",
+              "args": {
+               "addr": "0x6284A8"
+              }
+             },
+             "var": "vy"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "200",
+             "var": "vy"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "0",
+             "var": "camN"
+            }
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": "hx",
+                  "b": "vx"
+                 }
+                },
+                "cmp": "<=",
+                "b": "560"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": {
+                 "type": "val.diff",
+                 "args": {
+                  "a": "hy",
+                  "b": "vy"
+                 }
+                },
+                "cmp": "<=",
+                "b": "340"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "camN"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": {
               "type": "val.unitprop",
               "args": {
                "unit": "hero",
@@ -58838,11 +59347,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tcswht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tcswht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -58923,11 +59449,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tmswht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tmswht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -59008,11 +59551,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tnswht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tnswht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -59093,11 +59653,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tplwht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tplwht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -59178,11 +59755,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tddwht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tddwht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -59263,11 +59857,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tglwht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tglwht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -59348,11 +59959,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Terran\\bldg\\tmtwht00.WAV",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Terran\\bldg\\tmtwht00.WAV",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -61927,11 +62555,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\heartbeat.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\heartbeat.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -62470,11 +63115,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -62509,11 +63171,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\breath.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\breath.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -62758,11 +63437,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.text.set",
@@ -62875,11 +63571,28 @@
             ]
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\breath.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\breath.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.text.set",
@@ -73855,11 +74568,28 @@
          ]
         },
         {
-         "type": "act.playsound",
-         "args": {
-          "sound": "sound\\Misc\\ExploLrg.wav",
-          "to": "P1"
-         }
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "camN",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.playsound",
+            "args": {
+             "sound": "sound\\Misc\\ExploLrg.wav",
+             "to": "P1"
+            }
+           }
+          ]
+         ]
         },
         {
          "type": "act.text.set",
@@ -77353,11 +78083,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\ExploLrg.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\ExploLrg.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.text.set",
@@ -77806,11 +78553,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.setvar",
@@ -83275,11 +84039,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_amplify.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_amplify.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ],
              [
@@ -85036,11 +85817,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.setvar",
@@ -85262,11 +86060,28 @@
                ]
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\breath.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\breath.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.setvar",
@@ -86021,11 +86836,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\PBldgPlc.wav",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Misc\\PBldgPlc.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.unitprop",
@@ -86217,11 +87049,28 @@
                   ]
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\player_amplify.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\player_amplify.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.unitprop",
@@ -86292,11 +87141,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\breath.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\breath.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.unitprop",
@@ -86527,11 +87393,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\PBldgPlc.wav",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Misc\\PBldgPlc.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.unitprop",
@@ -91955,11 +92838,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\heartbeat.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\heartbeat.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -92107,11 +93007,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_01.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_01.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92131,11 +93048,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_02.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_02.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92155,11 +93089,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_03.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_03.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92179,11 +93130,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_04.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_04.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92203,11 +93171,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_05.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_05.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92227,11 +93212,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\player_step_grass_06.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\player_step_grass_06.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -92293,11 +93295,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_hurt_01.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_hurt_01.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -92317,11 +93336,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_hurt_02.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_hurt_02.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -92341,11 +93377,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_hurt_03.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_hurt_03.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -92365,11 +93418,28 @@
           ],
           [
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\player_hurt_04.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\player_hurt_04.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -92795,11 +93865,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\PBldgPlc.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\PBldgPlc.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ],
              [
@@ -94178,11 +95265,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\grass1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\grass1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94202,11 +95306,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\grass2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\grass2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94226,11 +95347,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\grass3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\grass3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94250,11 +95388,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\grass4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\grass4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94291,11 +95446,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\wood1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\wood1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94315,11 +95487,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\wood2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\wood2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94339,11 +95528,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\wood3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\wood3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94363,11 +95569,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\wood4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\wood4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94404,11 +95627,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94428,11 +95668,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94452,11 +95709,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94476,11 +95750,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94517,11 +95808,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94541,11 +95849,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94565,11 +95890,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94589,11 +95931,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94630,11 +95989,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94654,11 +96030,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94678,11 +96071,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94702,11 +96112,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94743,11 +96170,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94767,11 +96211,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone2.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone2.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94791,11 +96252,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone3.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone3.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -94815,11 +96293,28 @@
                 ],
                 [
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\stone4.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\stone4.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ]
                ]
@@ -95194,11 +96689,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\pop.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\pop.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.unitorderxy",
@@ -98065,11 +99577,28 @@
                         }
                        },
                        {
-                        "type": "act.playsound",
-                        "args": {
-                         "sound": "staredit\\wav\\pop.ogg",
-                         "to": "P1"
-                        }
+                        "type": "act.ifthen",
+                        "lists": [
+                         [
+                          {
+                           "type": "cond.compare",
+                           "args": {
+                            "a": "camN",
+                            "cmp": "==",
+                            "b": "1"
+                           }
+                          }
+                         ],
+                         [
+                          {
+                           "type": "act.playsound",
+                           "args": {
+                            "sound": "staredit\\wav\\pop.ogg",
+                            "to": "P1"
+                           }
+                          }
+                         ]
+                        ]
                        }
                       ]
                      ]
@@ -100709,11 +102238,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\ExploMed.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\ExploMed.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.ifthen",
@@ -101081,11 +102627,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\ExploMed.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\ExploMed.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.ifthen",
@@ -102392,11 +103955,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\eat1.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\eat1.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -102548,11 +104128,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "staredit\\wav\\eat2.ogg",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "staredit\\wav\\eat2.ogg",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -104306,11 +105903,28 @@
              ],
              [
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\grass2.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\grass2.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.ifthen",
@@ -105520,11 +107134,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\PBldgPlc.wav",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Misc\\PBldgPlc.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  }
                 ],
                 [
@@ -106008,11 +107639,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -106384,11 +108032,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -106760,11 +108425,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -107136,11 +108818,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -107512,11 +109211,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\PBldgPlc.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\PBldgPlc.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -109907,11 +111623,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "staredit\\wav\\eat1.ogg",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "staredit\\wav\\eat1.ogg",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.setvar",
@@ -110389,11 +112122,28 @@
                      }
                     },
                     {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "staredit\\wav\\player_amplify.ogg",
-                      "to": "P1"
-                     }
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "camN",
+                         "cmp": "==",
+                         "b": "1"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "staredit\\wav\\player_amplify.ogg",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
                     },
                     {
                      "type": "act.setvar",
@@ -111302,11 +113052,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "staredit\\wav\\pop.ogg",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "staredit\\wav\\pop.ogg",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               },
               {
                "type": "act.if",
@@ -115006,11 +116773,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\ExploLrg.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\ExploLrg.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.setvar",
@@ -115933,11 +117717,28 @@
                ]
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\ExploMed.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\ExploMed.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]
@@ -117502,11 +119303,28 @@
             ]
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Zerg\\Ultra\\ZUlYes00.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -117662,11 +119480,28 @@
             }
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Zerg\\Zergling\\ZZeYes00.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Zerg\\Zergling\\ZZeYes00.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            },
            {
             "type": "act.ifthen",
@@ -120533,11 +122368,28 @@
                   }
                  },
                  {
-                  "type": "act.playsound",
-                  "args": {
-                   "sound": "sound\\Misc\\ExploMed.wav",
-                   "to": "P1"
-                  }
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "camN",
+                      "cmp": "==",
+                      "b": "1"
+                     }
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.playsound",
+                     "args": {
+                      "sound": "sound\\Misc\\ExploMed.wav",
+                      "to": "P1"
+                     }
+                    }
+                   ]
+                  ]
                  },
                  {
                   "type": "act.ifthen",
@@ -120708,11 +122560,28 @@
                      }
                     },
                     {
-                     "type": "act.playsound",
-                     "args": {
-                      "sound": "staredit\\wav\\player_hurt_01.ogg",
-                      "to": "P1"
-                     }
+                     "type": "act.ifthen",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": "camN",
+                         "cmp": "==",
+                         "b": "1"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.playsound",
+                        "args": {
+                         "sound": "staredit\\wav\\player_hurt_01.ogg",
+                         "to": "P1"
+                        }
+                       }
+                      ]
+                     ]
                     }
                    ]
                   ]
@@ -124609,11 +126478,28 @@
             ]
            },
            {
-            "type": "act.playsound",
-            "args": {
-             "sound": "sound\\Misc\\ExploLrg.wav",
-             "to": "P1"
-            }
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "camN",
+                "cmp": "==",
+                "b": "1"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.playsound",
+               "args": {
+                "sound": "sound\\Misc\\ExploLrg.wav",
+                "to": "P1"
+               }
+              }
+             ]
+            ]
            }
           ]
          ]
@@ -124873,11 +126759,28 @@
                }
               },
               {
-               "type": "act.playsound",
-               "args": {
-                "sound": "sound\\Misc\\PBldgPlc.wav",
-                "to": "P1"
-               }
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "camN",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.playsound",
+                  "args": {
+                   "sound": "sound\\Misc\\PBldgPlc.wav",
+                   "to": "P1"
+                  }
+                 }
+                ]
+               ]
               }
              ]
             ]

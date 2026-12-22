@@ -39,7 +39,7 @@ ADDON_WORK = [(TOWER, 283, 0, []), (DECOY, 290, 0, [IN_NIGHT])]
 def clock(world):
     return folder("Clock", [
         trig("Frame", [], act("setcurplayer", player="P1"), inc("t"), If(cmp("t", "==", 3), act("clearmessages", to="P1")),
-             If(ALIVE, [put("wx", "hx"), put("wy", "hy"), put("hx", up("hero", "posX")), put("hy", up("hero", "posY")), put("hpNow", up("hero", "hp")), act("unitlocation", where=L_HERO, unit="hero"),
+             If(ALIVE, [put("wx", "hx"), put("wy", "hy"), put("hx", up("hero", "posX")), put("hy", up("hero", "posY")), put("vx", val("memory", addr="0x%X" % VIEW_X)), inc("vx", 426), put("vy", val("memory", addr="0x%X" % VIEW_Y)), inc("vy", 200), put("camN", 0), If([cmp(val("diff", a="hx", b="vx"), "<=", 560), cmp(val("diff", a="hy", b="vy"), "<=", 340)], put("camN", 1)), put("hpNow", up("hero", "hp")), act("unitlocation", where=L_HERO, unit="hero"),
                         IfElse([cmp("hx", "==", "wx"), cmp("hy", "==", "wy")], [inc("still"), If(cmp("moved", ">", 0), dec("moved"))], [put("still", 0), put("moved", 30)]),
                         put("vit", "hpNow"), If(cmp("sMax", ">", 0), inc("vit", up("hero", "shield"))), inc("calm"), If(cmp("vit", "<", "vitWas"), put("calm", 0)), put("vitWas", "vit"),
                         put("lowHp", 0), If(cmp("hpNow", "<", "hMax / 2"), put("lowHp", 1))]),
