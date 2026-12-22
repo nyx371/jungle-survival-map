@@ -42192,6 +42192,15 @@
          }
         },
         {
+         "type": "act.prop.sprite",
+         "args": {
+          "sprite": "188",
+          "prop": "image",
+          "mod": "SetTo",
+          "value": "130"
+         }
+        },
+        {
          "type": "act.ifthen",
          "lists": [
           [
@@ -42474,6 +42483,15 @@
           "where": "6",
           "player": "P6",
           "var": "flU"
+         }
+        },
+        {
+         "type": "act.prop.sprite",
+         "args": {
+          "sprite": "188",
+          "prop": "image",
+          "mod": "SetTo",
+          "value": "130"
          }
         },
         {

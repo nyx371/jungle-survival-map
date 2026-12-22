@@ -342,6 +342,7 @@ def dat(project):
     ghostly = {"Unit Size Left": 0, "Unit Size Up": 0, "Unit Size Right": 0, "Unit Size Down": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Return to Idle": 23, "Attack Unit": 23, "Attack Move": 23, "Air Weapon": 130, "Ground Weapon": 130,
                "Max Air Hits": 0, "Max Ground Hits": 0, "Right-click Action": 0, "Sight Range": 0, "Target Acquisition Range": 0, "Shield Enable": 0, "Supply Required": 0}
     fields("units", FRAME, dict(ghostly, **{"Special Ability Flags": 1 << 2 | 1 << 28 | 1 << 29, "Elevation Level": 18}))
+    assert get("sprites", FRAME_SPRITE)["Image File"] == FRAME_IMAGE
     fields("sprites", FRAME_SPRITE, {"Health Bar": 0, "Sel.Circle Image": 0})
     for image, n, script in FILMS.values():
         assert n <= 17 and get("images", image)["Iscript ID"] == script and get("images", image)["Gfx Turns"] == 0 and get("images", image)["Use Full Iscript"] == 0, image

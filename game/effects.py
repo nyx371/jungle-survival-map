@@ -36,7 +36,7 @@ def definitions(world):
     T("Show a frame", [],
       act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value="frI"), act("prop.image", image="frI", prop="isTurnable", mod="SetTo", value=1), act("prop.image", image="frI", prop="iscript", mod="SetTo", value=HOLD_SCRIPT),
       act("prop.unittype", type=FRAME, prop="startDirection", mod="SetTo", value="frF"), act("prop.unittype", type=FRAME, prop="elevation", mod="SetTo", value="frV"),
-      goto(L_STEP, "frX", "frY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="frU"), If(alive("frU"), setup("frU", "statusFlags.NoCollide", 1), act("unitgive", unit="frU", player="P12")),
+      goto(L_STEP, "frX", "frY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="frU"), act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FRAME_IMAGE), If(alive("frU"), setup("frU", "statusFlags.NoCollide", 1), act("unitgive", unit="frU", player="P12")),
       act("prop.image", image="frI", prop="isTurnable", mod="SetTo", value=0), act("prop.image", image="frI", prop="iscript", mod="SetTo", value="frS"),
       comment="Frame frF (0 to 16) of the image frI at frX, frY, as the unit frU. The image is told that it turns, so the game draws the frame of the unit's direction, and the direction is the one that units.dat gives a new unit. "
               "Its script holds still. All is put back in the same cycle, so nothing else sees it.")
@@ -46,7 +46,7 @@ def definitions(world):
 
     T("Flame", [],
       act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FLAME_IMAGE), act("prop.unittype", type=FRAME, prop="startDirection", mod="SetTo", value="flD"), act("prop.unittype", type=FRAME, prop="elevation", mod="SetTo", value=18),
-      goto(L_STEP, "flX", "flY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="flU"),
+      goto(L_STEP, "flX", "flY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="flU"), act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FRAME_IMAGE),
       If(alive("flU"), [setup("flU", "statusFlags.NoCollide", 1), setup("flU", "removeTimer", FLAME_T), act("unitgive", unit="flU", player="P12")]),
       comment="The Firebat's flame at flX, flY, toward flD. The image turns and has its own script, so the game picks the frames for the way the unit faces, moves them on and plays the sound. The unit's own timer, that of a Broodling, takes it away before the script ends: a unit whose picture is gone crashes the game.")
     T("Find a target", [], put("gnB", 9999), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "statusFlags.Burrowed", "==", 0), ucmp(THE, "statusFlags.Invincible", "==", 0), unear(THE, "hx", "hy", "gnR")],

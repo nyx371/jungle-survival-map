@@ -234,6 +234,7 @@ SWEEP, FRAME, EMITTER, CARRIER, INTERCEPTOR = 33, 71, 84, 72, 73
 FLAME_IMAGE, FLAME_T, FLAME_REACH = 421, 7, 104
 GUN_UNITS = (57, 78, 80, 87)                  # the hidden guns, a type each so that a trigger can move the one it means: they fire by turns
 FRAME_SPRITE, EMITTER_SPRITE, EMITTER_IMAGE, EMITTER_SCRIPT = 188, 202, 394, 217
+FRAME_IMAGE = 130                             # the sprite's own image, put back after each use: the Veil (86) has the same sprite, and one made with a flame for a body crashes the game when the flame ends
 CARRIER_IMAGE, REVEALER_IMAGE, HIDE_SCRIPT = 506, 582, 76     # the script draws nothing
 HOLD_SCRIPT = 215                             # shows frame 0 and waits for ever
 # The missiles of the gun: id: a weapons.dat entry, order: the spell order that fires it (each has its own, so two kinds can fly at once), pct: damage in percent of the ability power.

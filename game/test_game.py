@@ -264,6 +264,30 @@ def goals_and_moments():
 
 
 @test
+def the_veil_after_a_flame():
+    """The picture unit has the sprite of the Veil: after a flame or a film the Veil must still be a ship. (It was a flame, and the game crashed when that ended.)"""
+    for film in (False, True):
+        g = quiet_field()
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500); g.clear()
+        g.poke("alt2", 1)
+        if film:
+            g.poke("c", 4)
+            g.button("D"); g.step(4); g.button("7"); g.step(4); g.button("1"); g.step(60)
+            ok(g.get("emT") > 0, "the psi emitter and its film")
+        else:
+            g.poke("c", 1); g.command(2); g.step(4)
+            u = g.put(ULTRA, 85); n = g.get("shots")
+            while g.get("shots") == n:
+                g.step(1)
+            g("remove", id=u["id"])
+        g.phase(2, 7)
+        g.step(60)
+        eq(g.get("bossK"), 5, "the Veil is there")
+        ok(not g("status")["eud_halted"], "the game runs")
+        g.close()
+
+
+@test
 def flamethrower():
     """The Ghost's flame: a picture that faces the target and is gone again, damage to all on the way, and fire that goes on burning."""
     for dx, dy in ((85, 0), (0, 85), (-85, 0), (0, -85), (60, -60)):
