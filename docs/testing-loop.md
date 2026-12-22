@@ -22,13 +22,13 @@ Run everything from `game/`. On Windows set `PYTHONIOENCODING=utf-8`: the tests 
 
 ```bash
 python build.py <new folder> --test                      # the map with the test hooks: for tests and bots
-python build.py <new folder> --test --terrain <base.scx> # the same, on the terrain of an earlier build: faster
+python build.py <new folder> --test --terrain <terrain.scx> # the same, on the terrain of an earlier build: faster
 python build.py <new folder>                             # the release: no hooks
 python build.py <new folder> --lab                       # the hero starts by a cage, tentacles strike beside it: to look at one thing
 ```
 
 - The folder must be new; the build stops if it exists.
-- `--terrain` takes the `base.scx` of an earlier build (its folder's `base.scx`), so the terrain is not made again.
+- `--terrain` takes the `terrain.scx` of an earlier build, so the terrain is not made again. Not its `base.scx`: that one has the units already, and they would all be there twice.
 - The map is `<folder>/Aiur Survival/Aiur Survival_EUD.scx`. `world.json` beside it says where the camp, gates, places, nests and nodes are; the tests read it.
 - `check_blocks.py` runs inside the build and stops it on a broken trigger block.
 

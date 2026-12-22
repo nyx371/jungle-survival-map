@@ -1,6 +1,6 @@
 # Aiur Survival gameplay loop
 
-Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur serve a master in the caverns, the Xava'tor. One Ghost, one Beacon, ten nights, about 35 minutes. The game is lost when the Beacon goes out.
+Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur serve a master in the caverns, the Xava'tor. One Ghost, one Beacon, ten nights, about 35 minutes. The game is lost when the Beacon goes out. The first card also sets how hard it is (Easy, Normal, Nightmare), and after the tenth night T stays for endless nights, each worse than the last, with a boss every third one.
 
 ## The first day
 
@@ -17,6 +17,27 @@ One goal at a time, with a count in the corner and a sentence at the bottom of t
 ## The goal of a day
 
 From day 2 on, each day has one goal, with minerals and gas for it: burn a nest, free a survivor, wake a gate, harvest two critters, kill a pack's leader, stop the drones that come for the buildings, or stock up before the last night. The leader and the drones give an upgrade too. Most days pick one of two, so games differ. A goal far away stays open for one more day. It comes as a lead and not as an order: a smell, a voice, a hum, and how far it is.
+
+## The path
+
+At the first dawn the player takes one of eight paths, for the whole game (T). Each has three ranks, and what a path asks for makes it grow: a rank makes it stronger and gives a draft. The Status text shows how far it is.
+
+| Path | What it does | What makes it grow |
+| --- | --- | --- |
+| Deadeye | 12 / 18 / 24% critical hits (2.5 times the damage) | critical hits |
+| Warsmith | traps, turrets and towers shoot 60 / 100 / 140% harder, are tougher and are built twice as fast | buildings that stand |
+| Psion | abilities hit 40 / 65 / 90% harder and cost less | abilities used |
+| Captain | militia and companions 40 / 60 / 80% stronger, and 2 / 4 / 6 more militia | soldiers led |
+| Warden | the Beacon strikes the Zerg around it, and the Ghost hits harder in a light | kills in a light |
+| Hivecaller | 14 / 20 / 26% of the kills rise and fight for the Ghost for 20 seconds | Zerg raised |
+| Nightwalker | the dark does not hurt, and the Ghost hits 30 / 45 / 60% harder in it | kills in the dark |
+| Prospector | 40 / 60 / 80% more minerals, and a wider green | minerals mined |
+
+## Omens
+
+From the second night on, most nights have an omen, and it is told in the morning, so the day can be used to get ready: Swift blood, Thick hide, Spite (the ground stirs where they die), Mending flesh, The swarm (twice as many, weaker), The hunt (they come for the Ghost), Tal'darim raid, Black wings, The long dark (a small light), From below (they dig, and come up close to the Beacon). Blood moons and calm nights have none.
+
+**Dare the night** (Craft, 7): once a day the player can ask for a second omen. A night survived so gives one more draft, minerals and gas.
 
 ## Things to come across
 
@@ -42,10 +63,10 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **Minerals** come from six kinds of nodes and from salvage. A second of work gives: bush 3, tree 6, rock 9, ore vein 14, crystal 20, magma rock 27 (it burns). The rich ones stand far from the camp, and all run out.
 - **Gas** is made: a Refinery (an add-on) trains a load, 40 minerals in, and 20 seconds later 30 gas come out. More Refineries work side by side. Crates, bosses and the salvage at dawn have some too. Weapons, abilities, tuning, add-ons and gates cost minerals and gas (an add-on 60 and 20, a gate 50 and 20, the Railgun 120 and 35).
 - **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
-- **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
-- **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
-- **8 weapons** with a passive and a special (Q). **7 abilities**, one in use (W). Stun (E), Heal (Z) and Speed (X) are always there.
-- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage is Tune in Craft), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, and Esc cancels it, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), Covert Ops that calls the Zerg near it away from the Beacon at night, and a Floor Gun Trap that hides in the ground and comes up to shoot the Zerg that come near (the triggers make a finished one when it is nearly built: its picture has no animation for being finished). Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
+- **13 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health; critical hits blow up; every 60 kills make you stronger for good; Speed strikes all near you; what you raise rises as Hydralisks; the Beacon flares every night. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
+- **31 upgrades, 12 synergies.** Two stacks of each half open a synergy. Twelve of the upgrades change what a shot does or where to fight: critical hits, fire, cold, jumps, a last blow for the weak, kills that rise, damage in the dark or in a light, first shots, big game, a faster Wrath, a magnet for orbs. Six times in ten the first of the three is one that you have begun, so a build can grow.
+- **8 weapons** with a passive and a special (Q). **8 abilities**, one in use (W): the newest, Blink Strike, jumps to a point and strikes all there. Stun (E), Heal (Z) and Speed (X) are always there.
+- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage is Tune in Craft), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, and Esc cancels it, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), Covert Ops that calls the Zerg near it away from the Beacon at night, and the defenses, on a card of their own (D, then 6): a Floor Gun Trap that hides in the ground and comes up to shoot the Zerg that come near (the triggers make a finished one when it is nearly built: its picture has no animation for being finished), a Missile Turret that shoots far but only at what flies, an Arc Tower whose lightning strikes up to four Zerg near it, and Barracks that train militia (M): four can be led, they are the player's to send, and they stay until they fall. What shoots for the player grows with the horde, at two fifths of its pace. Dawn makes all buildings whole. Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
 - **Deploy** (D, then 7; the build card's 8 is Status, and the Deploy card's 8 the playtest Cheats) costs energy and has a cooldown, nothing else. **Psi emitter**: dropped at the Ghost's feet, it drags the Zerg within 300 pixels to it for 10 seconds, in beats, so they gain ground and lose it again; then it falls in on itself and hurts those at it. **Interceptors**: six fight for you for 14 seconds. **Missile barrage**: 3 seconds of rockets, antimatter and spores, each at another enemy in reach.
 - **The keys** are the letters of the first command card; the buttons of the other cards (build, craft, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node), F the second thing (repair the Beacon at it), T opens a draft.
 
@@ -66,10 +87,12 @@ A first one appears soon after dawn, off the screen, and more come while the her
 ## Danger
 
 - Four tiers of enemies: Black, Brown, Orange, Red. Elites are one tier up.
+- **Brood carriers** (from night 3) fly to the Beacon and drop a pack there. Shot down on the way, they drop nothing.
+- **Tal'darim** Zealots and Dragoons march with the horde from night 6 on, and in a raid.
 - Queens ensnare and leave broodlings, defilers burst, and nests send broodlings at a hero who comes near. What is left of the horde dies at sunrise.
 - Some elites crouch for a second and then jump to where the hero stood. The hit slows and makes the hero bleed. Step aside, or stun them. Heal stops the bleeding.
 - A surge comes in the middle of each night without a boss. Ten seconds before it, the map names the side it comes from. From night 2 on, guardians shell the Beacon from outside its light, so someone has to go out.
-- Bosses come on nights 4, 7 and 10. The Sky Mother (night 7) flies over the walls and dives at the hero. The last night does not end while the last boss, the Xava'tor, stands.
+- Bosses come on nights 4, 7 and 10. Night 4 brings The Crushing One or The Pale Queen, who appears where the ground stirred; night 7 The Sky Mother or The Veil, a Tal'darim ship that hides what flies and walks under it. The flyers go over the walls and dive at the hero. The last night does not end while the last boss, the Xava'tor, stands.
 - **Resurrection Stasis:** at 15% of the hit points nothing can hurt the hero for up to 5 seconds. Once in 4 minutes.
 - A dead hero comes back after 8 seconds, without half of what was carried. It lies where the hero fell. Upgrades stay.
 

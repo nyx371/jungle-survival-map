@@ -109,7 +109,7 @@ if __name__ == "__main__":
     jobs = [(k, s) for k in (0, 1, 2) for s in range(1, a.seeds + 1)]
 
     def one(j):
-        return play.one(SimpleNamespace(map=a.map, minutes=45, v=False, shots=None, style="normal", skill=j[0]), j[1])
+        return play.one(SimpleNamespace(map=a.map, minutes=45, v=False, shots=None, style="normal", skill=j[0], path=0, dare=None, threat=1), j[1])
     games, trouble = {0: [], 1: [], 2: []}, []
     with ThreadPoolExecutor(12) as ex:
         for (k, s), b in zip(jobs, ex.map(one, jobs)):

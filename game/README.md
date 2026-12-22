@@ -67,7 +67,9 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
 - A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to click the Ghost.
 - A trap type (the Floor Gun Trap, 209) has no "Built" animation: finishing one, or creating one while units.dat says it is a building, hangs the game. "Traps" in `cycle.py` swaps a nearly built one for one made with the building flag cleared for that instant.
-- Create Unit makes only types whose Staredit Availability Flags have 0x2.
+- Create Unit makes only types whose Staredit Availability Flags have 0x2. Without it nothing is made and nothing is said: the Scanner Sweep lacked it, so for a while no effect of `fx` was ever drawn.
+- An effect whose script deals the damage of a shot (images 519, 520, 531, 548, 985) crashes the game: there is no shot. To look at an image as an effect in a `--test` build, set the deaths of Player 11 for unit 93 to its number.
+- A burning enemy keeps the time that it burns in its kill count. Militia are marked with `unknown0x106`.
 - The test tool copies only the units' part of the requirement block (0x442 bytes). A list placed past it is never buildable there: `build.py` frees the stock lists of the Protoss buildings to keep all lists inside.
 - Sounds are played with `snd()`: world sounds only while the camera is near the Ghost (see [`../docs/design-rules.md`](../docs/design-rules.md#sound)).
 
@@ -80,6 +82,14 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 From day 2 on, `TASKS` and `DAYS` in `tables.py` give each day a goal: "Set the goal of the day" in `parts.py` picks one of two and puts it in the world, "The goal of the day" in `cycle.py` counts and pays. A trip (nest, survivor, gate, leader) stays open for one more day.
 
 "Begin" calls `randomize()`. Without it, the random numbers are the same in every game.
+
+## Paths, omens and what shoots for the player
+
+- `PATHS` in `tables.py`: the variable `deed` counts what a path asks for, `at` is what ranks II and III need. What a path does is in "Apply the weapon" and "Apply the hero" (`parts.py`), and in `paths()` in `cycle.py`. `path("smith")` is the condition.
+- `OMENS`: `omOn` has a 1 for each omen of the coming night, also the one that was dared. `om("swift")` is true only by night.
+- `gunM` and `squadM` are the strength of guns and militia in percent. They follow `grow`, the horde's hit points before the threat, the event and the omen change them.
+- The room for militia is the Terran supply: "What stands" writes `milCap`, and the game itself says when there is no more.
+- `play.py --path n --dare 1 --threat 2` plays a path, dares each night, or plays Nightmare. Without `--path` the seed picks it.
 
 ## A unit type for each player
 

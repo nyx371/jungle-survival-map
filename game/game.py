@@ -2,21 +2,21 @@
 from rules import *
 import json, parts, cycle, effects
 
-POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT baT".split() + ["aug[%d]" % i for i in range(len(AUGMENTS))]
+POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT baT path rank pathN omen spiteT alt1 alt2 threat endless".split() + ["omOn[%d]" % i for i in range(1, len(OMENS))] + ["aug[%d]" % i for i in range(len(AUGMENTS))]
 STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
          "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW offT goalN questN task taskS taskN taskX taskY quietT").split()
 
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
-MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB fxI gnN camN".split()          # Player 9 has no room left from 20 on: these go from 150 on
+MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB fxI gnN camN critP critsN raiseP raiseN soulK wNeed path pathN rank deed deedA standN castN milN squadN litK darkK gunM squadM milCap omen omen2 dareN dared aTurret aArc aBarr".split()          # Player 9 has no room left from 20 on: these go from 150 on
 
 
 def mirror(world):
     """Death counts of Players 10 and 11 that show the variables to the test tool."""
     m = {("P11", 94 + i): n for i, n in enumerate(STATE)}
-    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 50, "own", range(len(WEAPONS))), ("P9", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
-            ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
+    rows = [("P11", 200, "cd", range(3)), ("P11", 204, "sp", range(3)), ("P11", 210, "gOn", range(5)), ("P10", 40, "syn", range(len(SYNERGIES))), ("P10", 60, "own", range(len(WEAPONS))), ("P9", 60, "aug", range(len(AUGMENTS))), ("P10", 20, "ownAb", ABILITIES), ("P11", 216, "score", [0]),
+            ("P10", 70, "omOn", range(len(OMENS))), ("P10", 85, "nOn", range(len(world["nests"]))), ("P10", 100, "pState", range(len(world["pois"]))), ("P10", 130, "rA", range(len(world["rocks"])))]
     m.update({("P9", 20 + i): n for i, n in enumerate(MORE)})
     m.update({("P9", 150 + i): n for i, n in enumerate(MORE2)})
     for p, base, name, items in rows:
@@ -34,7 +34,8 @@ def test_hooks(world):
                     If(cmp(D(90), "==", 3), run("Loot")),
                     [If(cmp(D(90), "==", 10 + i), put(n, D(91))) for i, n in enumerate(POKE)], act("setdeaths", mod="SetTo", n=0, unit=90, player="P11"),
                     comment="Deaths of Player 11 for unit 90: 1 moves the hero, 2 takes the weapon c, applies and heals, 3 opens a crate, 10 and up set a variable.")
-    return commands, trig("State for the test tool", [], [act("setdeaths", mod="SetTo", n=e, unit=u, player=p) for (p, u), e in mirror(world).items()])
+    return commands, trig("State for the test tool", [], [act("setdeaths", mod="SetTo", n=e, unit=u, player=p) for (p, u), e in mirror(world).items()],
+                          If(cmp(D(93), ">", 0), [put("fxI", D(93)), put("fxX", "hx + 80"), put("fxY", "hy"), run("Effect"), act("setdeaths", mod="SetTo", n=0, unit=93, player="P11")]), comment="Deaths of Player 11 for unit 93: an image to show as an effect beside the hero.")
 
 
 def in_order(triggers):

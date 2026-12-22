@@ -14,13 +14,14 @@ import argparse, math, os, random, sys
 from concurrent.futures import ThreadPoolExecutor
 from harness import *
 
-WANT = ["echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "dmg", "rate", "vita", "siphon", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "vision"]
+WANT = ["reaper", "soul", "brood", "echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "sun", "thunder", "dmg", "crit", "raise", "rate", "burn", "exec", "vita", "siphon", "chain", "ambush", "giant", "home", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "chill", "zeal", "shade", "magnet", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
 FIELDS = ("aScan beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
-          "still rk aMill processed quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects wrath hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power cd[0] cd[1] cd[2] sp[0] sp[1]").split()
+          "still rk aMill processed quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects wrath wNeed hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power path pathN rank squadN milCap dareN aBarr aArc cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 class Bot:
-    def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal", skill=1):
+    def __init__(self, path, seed, minutes, verbose=False, shots=None, style="normal", skill=1, way=0, dare=None, threat=1):
+        self.dare, self.threat = (skill == 2 and seed % 2 == 0) if dare is None else dare, threat
         self.g, self.r, self.seed, self.v, self.shots = Game(path, seed), random.Random(seed), seed, verbose, shots
         self.w, self.limit = self.g.world, minutes * 60 * SEC
         self.log, self.deaths, self.trouble, self.marks, self.tries = [], [], [], {}, {}
@@ -32,6 +33,7 @@ class Bot:
         if skill:        # a player who has seen a ring does not walk through it: it waits for the shell
             walk, self.free = self.g.go, False
             self.g.go = lambda x, y, order="move": walk(self.h["x"], self.h["y"]) if not self.free and getattr(self, "h", None) and self.ringed(x, y) else walk(x, y, order)
+        self.path = way or 1 + seed % (len(PATHS) - 1)
         self.skill, self.doing, self.line, self.cells, self.danger, self.saves = skill, "", [], {}, 0, {}
 
     def read(self):
@@ -40,6 +42,7 @@ class Bot:
         self.h = next((u for u in us if u["player"] == 0 and u["type"] == GHOST), None)
         self.foes = [u for u in us if u["player"] in (6, 7) and u["order"] != 0]
         self.mine = [u for u in us if u["player"] == 5]
+        self.own = [u for u in us if u["player"] == 0]
         self.rings = [u for u in us if u["type"] == MARK and u["order"] != 0]
         self.beast = next((u for u in us if u["type"] == BEAST and u["order"] != 0), None)
         self.critters = [u for u in us if u["type"] == CRITTER and u["order"] != 0]
@@ -104,6 +107,12 @@ class Bot:
 
     def draft(self):
         g, s = self.g, self.s
+        if s["pathN"]:
+            if s["menu"] != 11:
+                g.button("T")
+            g.button(str(self.path))
+            self.mark("path " + PATHS[self.path]["key"])
+            return True
         if s["points"] and s["pickN"]:
             if s["menu"] != 1:
                 g.button("T")
@@ -149,6 +158,10 @@ class Bot:
             self.menu("C", "2", "1" if self.seed % 2 else "3")
             self.mark("ability")
             return True
+        if home and self.defend():
+            return True
+        if s["path"] in (PATH["smith"], PATH["captain"]) and self.gas < 60:        # these save for what they build
+            return
         if self.gas >= 15 + 8 * s["fed"] + 10 and s["fed"] <= s["night"] and s["night"] > 1:
             self.menu("C", "4")
             self.mark("fed")
@@ -156,10 +169,49 @@ class Bot:
         if self.gas >= 60 + 20 * s["protos"]:
             self.menu("C", "5")
             return True
+        if self.dare and s["phase"] == 0 and s["night"] >= 2 and not s["dareN"]:
+            self.menu("C", "7")
+            self.mark("dared")
+            return True
         if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 5 + 6 * s["tune"]:
             self.menu("C", "3")
             self.mark("tune")
             return True
+
+    def defend(self):
+        """A trap, a turret, an Arc Tower or the Barracks, and militia: more of them on the paths that live by them."""
+        s, us = self.s, self.g.units(0)
+        n = {k: sum(u["type"] == t for u in us) for k, t in (("trap", TRAP), ("turret", TURRET), ("arc", ARC), ("barracks", BARRACKS))}
+        keen = PATHS[s["path"]]["key"] if s["path"] else ""
+        if n["barracks"] and sum(u["type"] == MILITIA for u in us) < s["milCap"] and self.ore >= MILITIA_COST[0] + 20:
+            for u in us:
+                if u["type"] == BARRACKS and self.g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x98)["value"] & 0xFFFF == 0xE4:
+                    self.g("select", ids=[u["id"]])
+                    self.g("train", unit=MILITIA)
+                    self.g.step(2)
+                    return True
+        if s["night"] < 2 or s["phase"] == 1 or s["phase"] == 0 and s["phT"] < 14 * SEC:
+            return
+        a = self.wanted(n, keen)
+        if a:
+            self.put_up(a[1])
+            return True
+
+    def wanted(self, n=None, keen=None):
+        """The next thing to build that it can pay."""
+        s = self.s
+        if n is None:
+            n = {k: sum(u["type"] == t for u in self.own) for k, t in (("trap", TRAP), ("turret", TURRET), ("arc", ARC), ("barracks", BARRACKS))}
+            keen = PATHS[s["path"]]["key"] if s["path"] else ""
+        want = dict(trap=2 + s["night"] // 3, arc=s["night"] // 3, turret=int(s["night"] >= 5), barracks=int(s["night"] >= 5))
+        if keen == "smith":
+            want = dict(trap=2 + s["night"] // 2, arc=1 + s["night"] // 2, turret=1 + int(s["night"] >= 5), barracks=0)
+        if keen == "captain":
+            want["barracks"] = 1
+        for k in ("barracks", "arc", "turret", "trap"):
+            a = next(a for a in ADDONS if a[0] == k)
+            if n[k] < want[k] and self.ore >= a[3] and self.gas >= a[4] and self.tries.get(a[1], 0) < 30:
+                return a
 
     def make_gas(self):
         """A load of gas at a Refinery that is not at work."""
@@ -179,14 +231,15 @@ class Bot:
             a = (k + self.tries.get(unit, 0)) * 2.4
             n = sum(u["type"] == unit for u in g.units(0))
             g("select", ids=[self.h["id"]])
-            g("build", unit=unit, x=int(CX + 210 * math.cos(a)) // 32, y=int(CY + 170 * math.sin(a)) // 32, order=30)
-            g.step(48)
+            g("build", unit=unit, x=int(CX + (210 + 60 * (self.tries.get(unit, 0) % 4)) * math.cos(a)) // 32, y=int(CY + (170 + 60 * (self.tries.get(unit, 0) % 4)) * math.sin(a)) // 32, order=30)
+            g.step(60)
             if sum(u["type"] == unit for u in g.units(0)) > n:
                 break
             self.tries[unit] = self.tries.get(unit, 0) + 1
         for _ in range(ADDON_TIME + 10):
             g.step(24)
-            if g.get(ADDON_VAR[[a[0] for a in ADDONS if a[1] == unit][0]]):
+            h = g.hero()
+            if not h or h["order"] not in (33, 30):
                 break
         self.mark("add-on")
 
@@ -251,7 +304,7 @@ class Bot:
             # Slow: it shoots by itself, and uses a key now and then.
             if near and self.r.random() > .12:
                 return
-        if s["wrath"] >= 30 + 10 * s["night"] and sum(self.dist(u) < 300 for u in self.foes) >= (8, 5, 5)[self.skill]:      # Wrath of Aiur into a crowd
+        if s["wrath"] >= s["wNeed"] and sum(self.dist(u) < 300 for u in self.foes) >= (8, 5, 5)[self.skill]:      # Wrath of Aiur into a crowd
             g.button("V")
             return True
         if s["hpNow"] < s["hMax"] * .5 and not s["cdH"] and h["energy"] >= 20:
@@ -308,6 +361,8 @@ class Bot:
         left = s["phT"] / SEC
         if s["dropM"] + s["dropE"] > 15 and self.dist(dict(x=s["dropX"], y=s["dropY"])) < left * 45:
             return ("drop", s["dropX"], s["dropY"])
+        if s["night"] > 1 and s["path"] in (PATH["smith"], PATH["captain"]) and left > 30 and self.wanted():
+            return home
         reach = lambda x, y, stay=10: (self.dist(dict(x=x, y=y)) + math.hypot(x - CX, y - CY)) / 100 + stay < left
         if s["crateOn"] and reach(s["crateX"], s["crateY"]):
             return ("crate", s["crateX"], s["crateY"])
@@ -365,11 +420,14 @@ class Bot:
     def note(self):
         s = self.s
         row = dict(min=s["clock"] // 1440, night=s["night"], hp="%d/%d" % (s["hpNow"], s["hMax"]), dps=round(s["wDmg"] * 24 / max(1, s["wCd"])), kills=s["kills"], drafts=s["drafts"], ore=self.ore, gas=self.gas, foes=len(self.foes), nests=s["nestN"], beacon=s["beaconHp"], poi=s["poiN"], saved=s["rescued"], gates=s["gatesOn"],
-                   tune=s["tune"], turrets=self.count("turret"), fed=s["fed"], mined=s["mined"], work=s["processed"], quest=s["quest"], low=self.low, dead=len(self.deaths), held=self.held)
+                   tune=s["tune"], guns=sum(u["type"] in (TRAP, TURRET, ARC) for u in self.own), militia=sum(u["type"] == MILITIA for u in self.own), path="%s%d" % (PATHS[s["path"]]["key"] if s["path"] else "-", s["rank"]), fed=s["fed"], mined=s["mined"], work=s["processed"], quest=s["quest"], low=self.low, dead=len(self.deaths), held=self.held)
         return row
 
     def run(self):
         g = self.g
+        g.step(20)
+        if self.threat != 1:
+            g.poke("threat", self.threat)
         g.begin(1 + self.seed % 3)
         phase, minute, where, since = -1, -1, None, 0
         while True:
@@ -408,7 +466,7 @@ class Bot:
                     g("view", x=h["x"], y=h["y"] + 30, center=True)
                     g.step(9)
                     g.shot(os.path.join(self.shots, "s%d_%03d.png" % (self.seed, minute)))
-            for c, n in ((s["drafts"], "draft 1"), (s["drafts"] >= 5, "draft 5"), (s["rescued"], "rescue 1"), (s["nestsDown"], "nest 1"), (s["gatesOn"] > 1, "gate 1"), (s["hunted"], "hunt 1"), *[(s["bossK"] == i, "boss %d" % i) for i in (1, 2, 3)], (s["kills"], "kill 1")):
+            for c, n in ((s["drafts"], "draft 1"), (s["drafts"] >= 5, "draft 5"), (s["rescued"], "rescue 1"), (s["nestsDown"], "nest 1"), (s["gatesOn"] > 1, "gate 1"), (s["hunted"], "hunt 1"), *[(s["bossK"] == i, "boss %d" % i) for i in range(1, len(BOSSES) + 1)], (s["kills"], "kill 1")):
                 if c:
                     self.mark(n)
             if s["bossK"]:
@@ -521,7 +579,7 @@ def camp(path):
 
 def one(a, seed):
     try:
-        return Bot(a.map, seed, a.minutes, a.v, a.shots, a.style, a.skill).run()
+        return Bot(a.map, seed, a.minutes, a.v, a.shots, a.style, a.skill, getattr(a, "path", 0), getattr(a, "dare", None), getattr(a, "threat", 1)).run()
     except Exception:
         import traceback
         return "seed %d: %s" % (seed, traceback.format_exc()[-1500:])
@@ -534,6 +592,9 @@ if __name__ == "__main__":
     p.add_argument("--minutes", type=int, default=45)
     p.add_argument("--style", default="normal", choices=("normal", "camper", "idle"))
     p.add_argument("--skill", type=int, default=1, choices=(0, 1, 2))
+    p.add_argument("--path", type=int, default=0, help="a row of PATHS; 0: by the seed")
+    p.add_argument("--dare", type=int, help="1: dares each night")
+    p.add_argument("--threat", type=int, default=1, choices=(0, 1, 2))
     p.add_argument("--shots")
     p.add_argument("-v", action="store_true")
     a = p.parse_args()
@@ -546,7 +607,7 @@ if __name__ == "__main__":
             if isinstance(b, str):
                 print(b)
                 continue
-            print("seed %d %s: %s" % (b.seed, WEAPONS[START_WEAPONS[b.seed % 3]]["name"], ", ".join("%s %s" % kv for kv in b.marks.items())))
+            print("seed %d %s: %s" % (b.seed, WEAPONS[START_WEAPONS[b.seed % 3]]["name"] + ", " + PATHS[b.path]["name"], ", ".join("%s %s" % kv for kv in b.marks.items())))
             n = b.note()
             print("   last", " ".join("%s=%s" % kv for kv in n.items()), "| deaths:", ", ".join(b.deaths), "|", "; ".join(sorted(set(b.trouble)))[:300])
             print("   boss fights, seconds:", {k: (b_ - a_) // SEC for k, (a_, b_) in b.fights.items()}, "essence at dusk:", [r["gas"] for ph, r in b.log if ph == 2])

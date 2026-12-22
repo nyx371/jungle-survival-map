@@ -64,6 +64,8 @@ SPELLS = [
          look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 72, "Medium Splash Range": 104, "Outer Splash Range": 136}),
     dict(slot=1, name="Toxic Cloud", says="A cloud that hurts enemies and stops their attacks for 7 seconds", m=115, e=75, id=101, energy=50, cd=20, pct=0, cast="point", icon=285, look=None),
     dict(slot=1, name="Rewind", says="Puts you back where you were 3 seconds ago, with the hit points you had", m=85, e=50, id=130, energy=45, cd=24, pct=0, cast="now", icon=255),
+    dict(slot=1, name="Blink Strike", says="Jumps to a point and strikes all who stand there", m=105, e=60, id=89, energy=45, cd=13, pct=560, cast="point", icon=379,
+         look={"Graphics": 156, "Weapon Behavior": 4, "Explosion Type": 3, "Inner Splash Range": 56, "Medium Splash Range": 84, "Outer Splash Range": 112}),
     dict(slot=2, name="Stun", says="Stops all living things in the area. Use it to hunt critters", id=108, energy=20, cd=10, pct=0, cast="point", icon=240, look={"Graphics": 172, "Weapon Behavior": 4, "Explosion Type": 22}),
 ]
 SPELL = {w["name"]: i for i, w in enumerate(SPELLS)}
@@ -94,6 +96,19 @@ AUGMENTS = [
     ("adren", "Adrenal Surge", "under half health: +20% damage and fire rate", 4, 287),
     ("amp", "Psi Amplifier", "+20% ability damage", 6, 275),
     ("flux", "Flux Capacitor", "faster energy and cooldowns", 5, 384),
+    # What a shot does, and where you fight: these make a build.
+    ("crit", "Hollow Points", "+8% chance that a shot does 2.5 times the damage", 5, 324),
+    ("burn", "Incendiary Rounds", "shots set the target on fire for 3 seconds", 5, 245),
+    ("chill", "Cryo Rounds", "shots slow, and 6% of them freeze the target", 4, 267),
+    ("chain", "Arc Rounds", "every 4th shot jumps to one more enemy", 4, 281),
+    ("exec", "Executioner", "enemies under 7% health die at your shot", 4, 311),
+    ("raise", "Parasite Rounds", "7% of your kills rise and fight for you", 5, 260),
+    ("shade", "Night Stalker", "+15% damage while you are in the dark", 5, 372),
+    ("home", "Home Guard", "+12% damage while you are in a light", 5, 282),
+    ("ambush", "Ambush", "+35% damage to enemies nobody has hurt yet", 4, 380),
+    ("giant", "Giant Slayer", "+20% damage to elites and bosses", 4, 288),
+    ("zeal", "Zealotry", "Wrath of Aiur needs 12% fewer kills", 4, 294),
+    ("magnet", "Orb Magnet", "orbs come 20% sooner, and you catch them from farther", 3, 249),
 ]
 NORMAL = len(AUGMENTS)
 # Legends: they change how the hero plays. One of each, and only now and then: see LEGEND_NIGHTS, and each boss leaves one.
@@ -106,6 +121,11 @@ AUGMENTS += [
     ("mirror", "LEGEND Shell Mirror", "shells hurt the Zerg twice as much, in a larger ring", 1, 247),
     ("stand", "LEGEND Last Stand", "under half health: kills heal you, and you shoot 30% faster", 1, 383),
     ("echo", "LEGEND Echo Rounds", "every 3rd shot hits all enemies around the target", 1, 324),
+    ("reaper", "LEGEND Reaper", "+10% critical hits, and each one blows up around the target", 1, 337),
+    ("soul", "LEGEND Soul Eater", "every 60 kills make you 5% stronger, for good", 1, 285),
+    ("thunder", "LEGEND Thunder Step", "Speed (X) strikes all near you, and you run through them", 1, 237),
+    ("brood", "LEGEND Broodmother", "+10% of your kills rise, and they rise as Hydralisks", 1, 260),
+    ("sun", "LEGEND Second Sun", "the Beacon can flare again every night", 1, 247),
 ]
 LEGEND_NIGHTS = (1, 3, 6, 8)        # dawns that bring a legend
 AUG = {a[0]: i for i, a in enumerate(AUGMENTS)}
@@ -117,6 +137,12 @@ SYNERGIES = [
     ("Gold Rush", "harv", "scav", "mining also gives essence"),
     ("Overcharge", "amp", "flux", "abilities cost a third less energy"),
     ("Pack Leader", "comp", "vita", "companion and turret kills give all their essence"),
+    ("Firestorm", "burn", "chain", "an enemy that dies on fire sets fire to all near it"),
+    ("Shatter", "chill", "exec", "a frozen enemy dies under a third of its health"),
+    ("Night Terror", "shade", "crit", "in the dark you hit critically twice as often"),
+    ("Hive Mind", "raise", "ess", "the Zerg you raise live twice as long, and more of them can"),
+    ("Sunguard", "home", "plate", "in a light you heal three times as fast"),
+    ("First Blood", "ambush", "momen", "a first shot that kills gives energy"),
 ]
 SYN = {s[0]: i for i, s in enumerate(SYNERGIES)}
 
@@ -136,6 +162,7 @@ ENEMIES = [
     dict(u=44, key="guardian", names=("Siegewing", "Bulwark", "Shellwing", "Dreadwing"), hp=120, dmg=12, w=46, cd=30, es=9, ar=1, fly=1),
     dict(u=46, key="defiler", names=("Bloater", "Gorger", "Plaguebearer", "Pestilence"), hp=78, dmg=0, w=130, cd=None, es=7, ar=0),
     dict(u=39, key="ultralisk", names=("Crusher", "Juggernaut", "Mauler", "Behemoth"), hp=320, dmg=15, w=40, cd=15, es=16, ar=2),
+    dict(u=42, key="carrier", names=("Carrier", "Hauler", "Broodbarge", "Hiveship"), hp=130, dmg=0, w=130, cd=None, es=14, ar=0, fly=1),
 ]
 # trait: 1 swift, 3 regenerates, 5 bursts
 ELITES = [
@@ -153,10 +180,14 @@ VOICES = {
     41: ["Zerg\\DRONE\\ZDrWht0%d.WAV" % i for i in range(5)], 103: ["Zerg\\LURKER\\ZLuWht0%d.WAV" % i for i in range(4)], 45: ["Zerg\\Queen\\ZQuWht0%d.WAV" % i for i in range(4)],
     43: ["Zerg\\Mutalid\\ZMuWht0%d.WAV" % i for i in range(4)], 44: ["Zerg\\Guardian\\ZGuWht0%d.WAV" % i for i in range(4)], 46: ["Zerg\\DEFILER\\ZDeWht0%d.WAV" % i for i in range(3)],
     39: ["Zerg\\Ultra\\ZUlYes0%d.WAV" % i for i in range(4)], 54: ["Zerg\\Zergling\\ZZeWht0%d.WAV" % i for i in range(4)], 53: ["Zerg\\Hydra\\ZHyWht0%d.WAV" % i for i in range(3)],
-    55: ["Zerg\\Mutalid\\ZMuWht0%d.WAV" % i for i in range(4)], 52: ["Zerg\\DEFILER\\ZDeWht0%d.WAV" % i for i in range(3)], 74: ["Protoss\\DARKTEMPLAR\\PDTWht0%d.WAV" % i for i in range(4)],
+    55: ["Zerg\\Mutalid\\ZMuWht0%d.WAV" % i for i in range(4)], 52: ["Zerg\\DEFILER\\ZDeWht0%d.WAV" % i for i in range(3)], 74: ["Protoss\\DARKTEMPLAR\\PDTWht0%d.WAV" % i for i in range(4)], 65: ["Protoss\\ZEALOT\\PZeYes0%d.WAV" % i for i in range(4)], 66: ["Protoss\\DRAGOON\\PDrYes0%d.WAV" % i for i in range(4)], 42: ["Zerg\\OVERLORD\\ZOvWht0%d.WAV" % i for i in range(4)],
 }
 STALKER = dict(u=74, key="stalker", name="Tal'darim Stalker", hp=70, dmg=11, w=86, cd=30, es=12, ar=1, night=4, every=13, most=3)
-BROOD, LING, HYDRA, DRONE, LURKER, QUEEN, MUTA, GUARD, DEFILER, ULTRA = [e["u"] for e in ENEMIES]
+# The Tal'darim who come with the horde: in a raid (OMENS), and a few of them from night TALDARIM_FROM on.
+TALDARIM = [dict(u=65, key="zealot", name="Tal'darim Zealot", hp=95, dmg=6, w=64, cd=22, es=7, ar=1), dict(u=66, key="dragoon", name="Tal'darim Dragoon", hp=110, dmg=12, w=66, cd=30, es=9, ar=1)]
+ZEALOT, DRAGOON = [e["u"] for e in TALDARIM]
+TALDARIM_FROM = 6
+BROOD, LING, HYDRA, DRONE, LURKER, QUEEN, MUTA, GUARD, DEFILER, ULTRA, LORD = [e["u"] for e in ENEMIES]
 # Which enemies come, by pairs of nights: 10 places each.
 POOLS = [
     [LING, LING, LING, LING, LING, BROOD, BROOD, BROOD, HYDRA, DRONE],
@@ -178,11 +209,21 @@ BOSSES = [
     dict(night=10, u=76, name="The Xava'tor", w=71, hp=16150, dmg=32, es=0, ar=3, sp=94, sp_dmg=44, sp_cd=140, sp_len=60,
          sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 256, "Weapon Cooldown": 18},
          add_cd=340, add_n=4, add_u=HYDRA, dash=1, hunts=1, says="THE XAVA'TOR: YOU BROUGHT A LIGHT TO THIS PLACE. I HAVE COME TO PUT IT OUT."),
+    # alt: it comes in place of the one above for the same night, in half of the games.
+    dict(night=4, alt=1, u=51, name="The Pale Queen", w=37, hp=2300, dmg=24, es=90, ar=2, sp=87, sp_dmg=15, sp_cd=170, sp_len=48,
+         sp_look={"Graphics": 166, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 40, "Outer Splash Range": 60, "Maximum Range": 224, "Weapon Cooldown": 16},
+         add_cd=300, add_n=4, add_u=BROOD, dash=1, hunts=1, says="The Pale Queen: They were mine before they were nobody's. Give me your light, little ghost."),
+    dict(night=7, alt=1, u=86, name="The Veil", w=78, hp=2200, dmg=17, es=120, ar=2, sp=88, sp_dmg=22, sp_cd=170, sp_len=60, fly=1,
+         sp_look={"Graphics": 154, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 24, "Medium Splash Range": 48, "Outer Splash Range": 72, "Maximum Range": 288, "Weapon Cooldown": 22},
+         add_cd=330, add_n=2, add_u=ZEALOT, dash=0, hunts=0, dive=1, says="The stars go out one by one. A Tal'darim ship, and what flies under it can not be seen by your guns."),
 ]
+# How hard the game is: name, the horde's hit points and damage in percent, what the player reads.
+THREATS = [("Easy", 75, 75, "The horde has a quarter less health and bite"), ("Normal", 100, 100, "The game as it is meant to be"), ("Nightmare", 135, 125, "A third more health, a quarter more bite")]
 
 # --- Effects and gadgets (effects.py) ---------------------------------------------------------------------------
 # Effects that end by themselves (images.dat): any image whose script ends will do. Name -> image.
-FX = dict(blood=59, bigblood=41, gore=230, spark=213, small=332, boom=333, crush=444, fire=544, acid=963, plasma=512, vortex=391, spores=57)
+FX = dict(blood=59, bigblood=41, gore=230, spark=213, small=332, boom=333, crush=444, fire=544, acid=963, plasma=512, vortex=391, spores=510, hit=530, bolt=550, bolt2=552, ice=364, star=545, cloud=557, twinkle=967, purple=973)
+# (Not 519, 520, 531, 548 or 985: their scripts deal the damage of a shot, and there is none: the game crashes.)
 # Pictures to play frame by frame. Name -> image, how many frames it has (17 at most: a frame is a direction of a unit), and its own script.
 FILMS = dict(vortex=(391, 11, 305), blast=(215, 14, 144), fire=(544, 14, 315))
 FILM_N = 5                                    # films at one time
@@ -231,11 +272,10 @@ STRUCTURES = [
     ("lamp", 156, "Light Pylon", 30, 0, 8, 282, "Light: you heal here at night, and the dark does not fill you", 160),
     ("wall", 109, "Barricade", 20, 0, 16, 282, "Stops the horde for a time", 450),
     ("regen", 172, "Regen Station", 70, 20, 3, 282, "Heals you and your companions near it, day and night", 220),
-    ("turret", 124, "Sentry Turret", 80, 30, 8, 282, "Shoots ground and air", 240),
     ("mine", 13, "Plant Stun Mine", 25, 0, 14, 260, "Burrows. Blows up in a maelstrom when an enemy walks over it, or after 60 seconds", 20),
     ("refinery", 123, "Refinery", 90, 0, 3, 282, "Makes gas out of minerals: go to one and refine", 420),
 ]
-LAMP, WALL, REGEN, TURRET, MINE, REFINERY = [s[1] for s in STRUCTURES]
+LAMP, WALL, REGEN, MINE, REFINERY = [s[1] for s in STRUCTURES]
 # Add-ons, built on their own and not on a building: the Ghost places one and builds it, as an SCV does, and it is the player's. Each does one thing.
 # Same fields as STRUCTURES; "most" is not checked (the game builds them), the icon is the unit's (the trap has none: the Missile Turret's).
 ADDONS = [
@@ -245,18 +285,24 @@ ADDONS = [
     ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and convert (R): %d minerals become %d gas", 300),
     ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
-    ("trap", 209, "Floor Gun Trap", 70, 20, 1, 124, "Hides in the ground and comes up to shoot the Zerg that come near", 200),
+    ("trap", 209, "Floor Gun Trap", 70, 20, 1, 249, "Hides in the ground and comes up to shoot the Zerg that come near", 200),
+    ("turret", 124, "Missile Turret", 80, 15, 1, 124, "Shoots far, but only what flies", 240),
+    ("arc", 112, "Arc Tower", 110, 45, 1, 112, "Lightning strikes up to four Zerg near it, again and again", 260),
+    ("barracks", 111, "Barracks", 100, 20, 1, 111, "Trains militia (M) that fight where you send them. You can lead 4", 400),
 ]
-SCANNER, SHOP, SILO, MILL, TOWER, DECOY, TRAP = [s[1] for s in ADDONS]
+SCANNER, SHOP, SILO, MILL, TOWER, DECOY, TRAP, TURRET, ARC, BARRACKS = [s[1] for s in ADDONS]
 # 1 while one stands: a loop over the units sets them. There can be many of each.
-ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aMill", "aTower", "aDecoy", "aTrap")))
-# What the build menu (D) offers: the silo is kept, but hidden for now.
-BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
+ADDON_VAR = dict(zip([s[0] for s in ADDONS], ("aScan", "aShop", "aSilo", "aMill", "aTower", "aDecoy", "aTrap", "aTurret", "aArc", "aBarr")))
 BUILDS = STRUCTURES + ADDONS
 # Gas is made, not found: a Refinery trains a load (minerals in, the time it takes), and when it is done the load goes and the gas comes.
 REFINE_M, REFINE_E, REFINE_T = 40, 30, 20
 ADDONS[3] = ADDONS[3][:7] + (ADDONS[3][7] % (REFINE_M, REFINE_E), ADDONS[3][8])
-BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo"]
+# What the build menu (D) offers: the silo is kept, but hidden for now. The ones that fight are on a card of their own (Defenses).
+DEFENSES = [s for s in ADDONS if s[0] in ("trap", "turret", "arc", "barracks")]
+BUILD_ADDONS = [s for s in ADDONS if s[0] != "silo" and s not in DEFENSES]
+ARC_R, ARC_EVERY, ARC_HITS = 230, 36, 4         # reach of the Arc Tower, frames between two strikes, how many it hits
+AIR_WEAPON = 97                                 # the Missile Turret's
+MILITIA, MILITIA_WEAPON, MILITIA_COST, MILITIA_MOST = 0, 110, (45, 0, 12), 4        # minerals, gas, seconds
 # A scan and a load of gas are made as units are: the Comsat or the Refinery trains one (minerals, gas, seconds), the triggers take it away when it is done and act.
 SCAN, PROCESS = (40, 10, 12), (REFINE_M, 0, REFINE_T)
 SCAN_UNIT, PROCESS_UNIT = 9, 68           # a Science Vessel and an Archon: never in the game otherwise. The queue shows a unit by its own icon: a load of gas is a glowing ball (only types up to 105 can be trained)
@@ -318,7 +364,7 @@ STORY = [
     "Dispatch: The Norad II went down on Aiur. Its Beacon still calls from the wreck. Keep it lit for ten nights and we can reach you.",
     "Dispatch: The Overmind is dead, and these Zerg are feral. But they still come to a light. Defend it.",
     "Dispatch: One contact on the scanner is not Zerg. Protoss, alone, at the edge of your camp. Do not go to it.",
-    "Dispatch: Heavy tremors north of you. Something big is coming tonight. Build walls.",
+    "Dispatch: Heavy tremors north of you. Something big is coming tonight. Build, and be ready.",
     "Dispatch: You killed THAT? The old Protoss warp gates answered when it fell. Use them.",
     "Dispatch: They are Tal'darim. They live in the caverns and come up in the dark. Stay in the light.",
     "Dispatch: The sky is wrong. Birds, we thought. They are not birds.",
@@ -341,10 +387,45 @@ SIGHTS = [None,
 SIGHT = {t["key"]: i for i, t in enumerate(SIGHTS) if t}
 # Two lines of the game's texts (stat_txt.tbl, from 1) under the name of the selected hero: they carry its status, and the map makes room for it.
 STAT_DETECTOR, STAT_KILLS, STAT_ROOM = 831, 764, 110
-WRATH_NEED = "30 + 10 * night"     # kills that fill Wrath of Aiur
+# --- Paths ------------------------------------------------------------------------------------------------------
+# After the first night the player takes one path for the whole game. It has three ranks. deed: the variable that counts what the path asks for,
+# what: its name on the screen, at: how much of it the second and the third rank need. Each rank gives a draft too.
+PATHS = [None,
+    dict(key="deadeye", name="Deadeye", icon=324, says="12% of your shots are critical hits: 2.5 times the damage", more="6% more with each rank", deed="critsN", what="critical hits", at=(60, 300)),
+    dict(key="smith", name="Warsmith", icon=124, says="What you build shoots 60% harder, is tougher, costs a third less and takes half the time", more="40% more with each rank", deed="standN", what="buildings standing", at=(5, 9)),
+    dict(key="psion", name="Psion", icon=275, says="Abilities hit 40% harder and cost 15% less energy", more="25% and 10% more with each rank", deed="castN", what="abilities used", at=(30, 110)),
+    dict(key="captain", name="Captain", icon=0, says="Militia and companions are 40% stronger, and 2 more militia follow you", more="20% and 2 more with each rank", deed="squadN", what="soldiers led", at=(4, 12)),
+    dict(key="warden", name="Warden", icon=247, says="The Beacon strikes the Zerg around it, and you hit 10% harder in a light", more="faster strikes and 10% more with each rank", deed="litK", what="kills in a light", at=(120, 450)),
+    dict(key="hive", name="Hivecaller", icon=260, says="14% of your kills rise and fight for you", more="6% more with each rank", deed="raiseN", what="Zerg raised", at=(30, 150)),
+    dict(key="walker", name="Nightwalker", icon=372, says="The dark does not hurt you, and you hit 30% harder in it", more="15% more with each rank", deed="darkK", what="kills in the dark", at=(60, 240)),
+    dict(key="digger", name="Prospector", icon=234, says="40% more minerals, and a wider green to strike in", more="20% more with each rank", deed="mined", what="minerals mined", at=(700, 1800)),
+]
+PATH = {p["key"]: i for i, p in enumerate(PATHS) if p}
+RANKS = ("", "I", "II", "III")
+
+# --- Omens ------------------------------------------------------------------------------------------------------
+# What is different in a night, from the second on. It is read in the morning, so a player can get ready. first: the first night that can have it.
+OMENS = [None,
+    dict(key="swift", name="Swift blood", says="they run and bite faster", first=2),
+    dict(key="hide", name="Thick hide", says="their armor is thicker: hit them hard, not often", first=2),
+    dict(key="spite", name="Spite", says="the ground stirs where they die. Do not stand still", first=2),
+    dict(key="mend", name="Mending flesh", says="their wounds close. Kill them, do not scratch them", first=3),
+    dict(key="swarm", name="The swarm", says="twice as many, and weaker", first=2),
+    dict(key="hunt", name="The hunt", says="they come for you, not for the Beacon", first=2),
+    dict(key="raid", name="Tal'darim raid", says="Protoss march with them", first=4),
+    dict(key="wings", name="Black wings", says="most of them fly", first=3),
+    dict(key="long", name="The long dark", says="the Beacon's light is small, and the dark fills you twice as fast", first=3),
+    dict(key="below", name="From below", says="they dig, and come up close to the Beacon", first=3),
+]
+OMEN = {o["key"]: i for i, o in enumerate(OMENS) if o}
+
+WRATH_NEED = "wNeed"         # kills that fill Wrath of Aiur: 30 + 10 for each night, less with Zealotry
+RAISE_T, RAISE_MOST = 20, 10     # seconds that a raised Zerg lives, and how many of them there can be
+BURN_TICKS = 6               # a burning enemy is hurt each half second: 3 seconds
 WRATH_R = 360                # how far it burns
 WRATH_RING = [(160, 0), (113, 113), (0, 160), (-113, 113), (-160, 0), (-113, -113), (0, -160), (113, -113), (300, 0), (0, 300), (-300, 0), (0, -300)]     # where it explodes, around the hero
 STIR_AFTER = 7               # seconds of a day with nothing new, then something rustles near the hero
+BELOW_AT = [(400, 0), (300, 300), (0, 400), (-300, 300), (-400, 0), (-300, -300), (0, -400), (300, -300)]     # where the horde digs itself out, around the Beacon
 STIR_AT = [(440, 0), (310, 310), (0, 440), (-310, 310), (-440, 0), (-310, -310), (0, -440), (310, -310)]     # where it can come out, around the hero
 SIGHT_EVERY = 7             # seconds of a day between two of them
 WISPS = 5                   # lights in a row

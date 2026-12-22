@@ -5,7 +5,7 @@ Rules that every feature follows. They come from playtests and decisions on the 
 ## The player's controls
 
 - **Command cards only.** Everything the player does is a button on a command card, with the button's hotkey. No number keys (1, 2, 3, 4) or other hidden shortcuts.
-- **New things go in the build menu (D).** A new building, gadget or screen is a button there, shown from the start, not hidden until something unlocks it. When a card is full, a button opens a second card (Deploy, slot 7) and the last slot goes back.
+- **New things go in the build menu (D).** A new building, gadget or screen is a button there, shown from the start, not hidden until something unlocks it. When a card is full, a button opens a second card (Defenses, slot 6; Deploy, slot 7) and the last slot goes back.
 - **Add-ons are the only buildings.** The Ghost places and builds them as an SCV does. No light posts, regeneration stations or other structures outside the add-on list (`ADDONS` in `tables.py`). Each add-on has one clear role, and no two do the same work.
 - **What the player owns stays out of sight when it is machinery.** Loads, hidden guns and helper units are never seen or selected: the player sees a button, a picture or an effect, not the unit behind it.
 - **Every queue can be cancelled** (Esc), and the tooltip says so.

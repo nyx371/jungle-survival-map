@@ -136,7 +136,7 @@ def furnish(path, world):
     for name, w, h in LOCATIONS:
         x, y = CAMP
         ops.append({"op": "create_location", "area": [x - w // 2, y - h // 2, x + w // 2, y + h // 2], "name": name})
-    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", PROCESS_UNIT: "Gas", **{u[1]: u[3] for u in UPGRADES}, NUKE: "Nuke", HEAL_UNIT: "Heal", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", STALKER["u"]: STALKER["name"]}
+    names = {**{h["u"]: HERO_NAME for h in HEROES}, SCAN_UNIT: "Scan", PROCESS_UNIT: "Gas", **{u[1]: u[3] for u in UPGRADES}, NUKE: "Nuke", HEAL_UNIT: "Heal", CRITTER: "Neural critter", BEACON: "Crashed Norad II", GATE: "Warp Gate", CRATE: "Supply crate", DROP: "Your pack", CONTACT: "Tal'darim", **{e["u"]: e["name"] for e in [STALKER] + TALDARIM}, MILITIA: "Militia"}
     names.update({s[1]: s[2].replace(" (2)", "") for s in BUILDS})
     names.update({c["u"]: c["name"] for c in COMPANIONS})
     names.update({r["u"]: r["name"] for r in ROCKS + BOSSES})
@@ -173,7 +173,7 @@ def tooltips():
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
     # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
-    for i, s in enumerate(BUILD_ADDONS):
+    for i, s in enumerate(BUILD_ADDONS + DEFENSES):
         tips["addon%d" % i] = PLAIN + "Build %s\n%s\nStop, and right-click it later to build on" % (s[2], s[7])
     tips["addons"] = PLAIN + "Add-ons\nBuildings that stand on their own, each with one use."
     tips["scan"] = "S\x01Scan (S)\nFinds the nearest place not yet searched"
@@ -187,14 +187,21 @@ def tooltips():
     for i, g in enumerate(GADGETS):
         tips["gad%d" % i] = PLAIN + "%s\n%s.\nEnergy: %d" % (g["name"], g["says"], g["energy"])
         tips["gadwait%d" % i] = PLAIN + "%s\nNot ready yet: it takes %d seconds" % (g["name"], g["cd"])
+    for i, p in enumerate(PATHS):
+        if p:
+            tips["path%d" % i] = PLAIN + "%s\n%s.\n%s.\nRanks grow with: %s" % (p["name"], p["says"], cap(p["more"]), p["what"])
+    for i, t in enumerate(THREATS):
+        tips["threat%d" % i] = PLAIN + "%s\n%s" % (t[0], t[3])
+    tips["defend"] = PLAIN + "Defenses\n" + ", ".join(s[2] for s in DEFENSES)
+    tips["dare"] = PLAIN + "Dare the night\nA second omen for tonight, the Zerg get\nstronger by it. Survive: one more draft,\nminerals and gas"
+    tips["dare0"] = PLAIN + "Dare the night: by day, once, from day 2 on"
+    tips["militia"] = "M\x01Train militia (M)\nIt fights where you send it.\nIt stays until it falls"
     tips["unheal"] = "\x1b\x01Cancel the Heal (Esc)\nYou come out"
     tips["out"] = "U\x01Out (U)\nThe Ghost comes out of the tower"
-    for i, s in enumerate(STRUCTURES):
-        tips["build%d" % i] = PLAIN + "%s\n%s\n%d minerals%s" % (s[2], s[7], s[3], ", %d gas" % s[4] if s[4] else "")
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = PLAIN + "Travel to " + n
     tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
-                build=PLAIN + "Build (D)\nThe add-ons: " + ", ".join(s[2] for s in BUILD_ADDONS) + ".", back=PLAIN + "Back", status=PLAIN + "status" + " " * 280, reroll=PLAIN + "Three others\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
+                build=PLAIN + "Build (D)\nThe add-ons: " + ", ".join(s[2] for s in BUILD_ADDONS) + ".", back=PLAIN + "Back", status=PLAIN + "status" + " " * 440, reroll=PLAIN + "Three others\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
                 wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.",
                 cheats=PLAIN + "Cheats\nFor a playtest.", cheat1=PLAIN + "Money\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence\nEnough for a draft", cheat3=PLAIN + "Heal\nFull health and energy, and the Beacon repaired",
                 cheat4=PLAIN + "Skip ahead\nOn to the next day or night", cheat5=PLAIN + "Everything\nAll weapons and abilities")
@@ -241,10 +248,23 @@ def dat(project):
             fields("weapons", w, {"Damage Factor": 1, "Damage Bonus": 0})
     # The turret's weapon is an entry of its own, for ground and air.
     like = get("weapons", 8)
+    # The trap keeps its place in weapons.dat, 96. The Missile Turret shoots at what flies, far, with a splash. The militia's rifle is an entry of its own: the marine's is the alarm's.
+    fields("weapons", AIR_WEAPON, dict({k: like[k] for k in COPY if k in like}, **{"Weapon Type": 3, "Target Flags": 1, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 16, "Weapon Cooldown": 15, "Maximum Range": 288, "Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 28, "Outer Splash Range": 44}))
+    rifle = get("weapons", 0)
+    fields("weapons", MILITIA_WEAPON, dict({k: rifle[k] for k in COPY if k in rifle}, **{"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 7, "Weapon Cooldown": 14, "Maximum Range": 160, "Label": rifle["Label"]}))
+    fields("units", MILITIA, {"Ground Weapon": MILITIA_WEAPON, "Air Weapon": MILITIA_WEAPON, "Hit Points": 55, "Mineral Cost": MILITIA_COST[0], "Vespene Cost": MILITIA_COST[1], "Build Time": MILITIA_COST[2] * 24, "Supply Required": 2, "Sight Range": 9})
+    # The room for militia is the Terran supply: nothing else takes any.
+    for u in [h["u"] for h in HEROES] + [ALARM, HYDRA, BROOD]:
+        field("units", u, "Supply Required", 0)
+    for e in TALDARIM:
+        field("units", e["u"], "Shield Enable", 0)
+    for u in (ARC, BARRACKS):
+        field("units", u, "Supply Provided", 0)
     fields("weapons", TURRET_WEAPON, dict({k: like[k] for k in COPY if k in like}, **{"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 10, "Weapon Cooldown": 16, "Maximum Range": 200, "Explosion Type": 1}))
     for u in (TURRET, get("units", TURRET)["Subunit 1"]):
         if u != 228:
-            fields("units", u, {"Ground Weapon": TURRET_WEAPON, "Air Weapon": TURRET_WEAPON, "Max Ground Hits": 1, "Max Air Hits": 1})
+            fields("units", u, {"Ground Weapon": 130, "Air Weapon": AIR_WEAPON, "Max Ground Hits": 0, "Max Air Hits": 1, "Target Acquisition Range": 9})
+    fields("units", TRAP, {"Ground Weapon": TURRET_WEAPON})
     # The Ghost moves by its flingy values, so the triggers can change its speed. Its animation sets the speed back to 1024 each frame, so the acceleration has to be large.
     fields("flingy", 74, {"Movement Control": 0, "Speed": 1080, "Acceleration": 1500, "Halt Distance": 1, "Turn Radius": 127})
     # All players' heroes are Ghosts, whatever the unit type was. The flag: it sees the burrowed. Right-click 4: a mineral field is an order to mine it.
@@ -325,7 +345,7 @@ def dat(project):
         assert n <= 17 and get("images", image)["Iscript ID"] == script and get("images", image)["Gfx Turns"] == 0 and get("images", image)["Use Full Iscript"] == 0, image
     fields("units", EMITTER, dict(ghostly, **{"Special Ability Flags": 1 << 2 | 1 << 29, "Elevation Level": 4}))
     fields("sprites", EMITTER_SPRITE, {"Image File": EMITTER_IMAGE, "Health Bar": 0, "Sel.Circle Image": 0})
-    field("units", SWEEP, "Sight Range", 0)
+    fields("units", SWEEP, {"Sight Range": 0, "Staredit Availability Flags": get("units", SWEEP)["Staredit Availability Flags"] | 2})      # (without it Create Unit makes no sweep, and no effect shows)
     fields("images", CARRIER_IMAGE, {"Iscript ID": HIDE_SCRIPT, "Use Full Iscript": 0, "Shield Overlay": 0, "Clickable": 0})
     # The Map Revealer has a picture, a grey dish of 4 frames. It must keep its script: the cast (animation 32) works in no other. A picture that turns shows the frame plus the
     # direction, and one that faces 8 or more has no such frame: nothing is drawn.
@@ -353,7 +373,7 @@ def dat(project):
         fields("units", u, {"Mineral Cost": 0, "Vespene Cost": 0, "Supply Required": 0, "Build Time": 30000})
     # StarCraft keeps its own table of texts, so ours must fit in it: what buildings and upgrades ask for, which this map never shows, goes.
     # (and the names of the campaigns' AI scripts). When it does not fit, every text falls back to the game's own.
-    for i in [*range(500, 549), *range(700, 758), *range(1099, 1150)]:
+    for i in [*range(500, 549), *range(700, 758), *range(1047, 1145), *range(1342, 1516), *range(1520, 1536)]:
         ops.append({"op": "set_string", "index": i, "text": "-"})
     for n, i in enumerate((STAT_DETECTOR, STAT_KILLS)):        # not the same text: the table would keep one for both
         ops.append({"op": "set_string", "index": i - 1, "text": " " * (STAT_ROOM + n)})
@@ -368,7 +388,9 @@ def dat(project):
     # The same for the units: nobody builds a Protoss building here (the triggers make the lights and the Regen Stations). Without their lists all of the
     # units' lists fit where the game keeps them: the Floor Gun Trap's was past it, and Hyperion, which copies only that room, would not build it.
     lists += [{"kind": "units", "entry": u, "used": False, "ops": []} for u in (154, 155, 156, 157, 159, 160, 162, 163, 164, 165, 166, 167, 169, 170, 171, 172)]
+    lists += [{"kind": "units", "entry": u, "used": False, "ops": []} for u in [106, 109, 110, 113, 114, 116, 122, 123, 125] + list(range(130, 143)) + [144, 146, 149, 5, 12, 58] if u not in {s[1] for s in ADDONS}]
     lists += [{"kind": "units", "entry": u, "used": True, "ops": [is_ghost]} for u in SIGNALS.values()]
+    lists += [{"kind": "units", "entry": MILITIA, "used": True, "ops": [[0xFF02, BARRACKS]]}]
     lists += [{"kind": "units", "entry": s[1], "used": True, "ops": [is_ghost]} for s in ADDONS]
     lists += [{"kind": "units", "entry": SCAN_UNIT, "used": True, "ops": [[0xFF02, SCANNER]]}, {"kind": "units", "entry": PROCESS_UNIT, "used": True, "ops": [[0xFF02, MILL]]}, {"kind": "units", "entry": HEAL_UNIT, "used": True, "ops": [[0xFF02, TOWER]]}]
     lists += [{"kind": "units", "entry": u[1], "used": True, "ops": [[0xFF02, SHOP]]} for u in UPGRADES] + [{"kind": "units", "entry": NUKE, "used": True, "ops": [[0xFF02, SILO], [0xFF10]]}]
@@ -389,6 +411,7 @@ def dat(project):
         # The Watchtower: one button, out (0x423B00: unload, all from a building).
         own.append({"set": TOWER, "buttons": [[1, 309, 0x4282D0, 0x423B00, 0, 0, TIPS["out"], 0], [9, 236, 0x428530, 0x423490, 0, 0, TIPS["unheal"], 0]]})      # Esc: cancel the Heal (the last one in the queue)
         own[1]["buttons"].append([9, 236, 0x428530, 0x423490, 0, 0, TIPS["unconvert"], 0])      # Esc: cancel the last load in the queue
+        own.append({"set": BARRACKS, "buttons": [[1, MILITIA, 0x4282D0, 0x4234B0, 0, MILITIA, TIPS["militia"], 0], [9, 236, 0x428530, 0x423490, 0, 0, TIPS["unconvert"], 0]]})
         json.dump({"version": 1, "sets": [{"set": SET, "buttons": first}] + own}, h)
     f = os.path.join(os.path.dirname(project), "dat-ops.json")
     with open(f, "w", encoding="utf-8") as h:
@@ -408,6 +431,8 @@ def make(folder, test=False, base=None, lab=False):
     ground = Ground(cli("get", path, "walk")["walk"]["rows"])
     if sum(map(sum, ground.tile)) > TILES * TILES * .95:
         raise SystemExit("the terrain is blank: was it saved?")
+    cli("save", path, "--anyway")
+    shutil.copyfile(path, os.path.join(folder, "terrain.scx"))        # for --terrain: base.scx has its units already, and would get them twice
     world = plan(ground)
     world["gates"] = [fit(path, GATE, *p) for p in world["gates"]]
     furnish(path, world)
@@ -420,6 +445,8 @@ def make(folder, test=False, base=None, lab=False):
     game.build(world, os.path.join(folder, TITLE, "triggers.json"), test, lab)
     r = subprocess.run([terrain.CLI, "project-build", project], capture_output=True, text=True, encoding="utf-8")
     d = json.loads(r.stdout)
+    with open(os.path.join(folder, TITLE, "generated", "strings.eps"), encoding="utf-8") as f:
+        assert "f_repmovsd_epd(f_epdread_epd" in f.read(), "the texts take more room than the game's own table: StarCraft: Remastered would show its own texts. Free some in dat()"
     out = os.path.join(folder, TITLE, TITLE + "_EUD.scx")
     if not d.get("built") or not os.path.exists(out):
         raise SystemExit(json.dumps(d, indent=1)[:8000])
