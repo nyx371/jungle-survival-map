@@ -2305,3 +2305,9 @@ pre code .tok-function { color: #f4d35e; }
 .play-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
 .play-keys { color: var(--muted); }
 @media (max-width: 760px) { .play-panel { grid-template-columns: minmax(0, 1fr); } }
+
+#survival-upgrade-grid .card,
+#passive-upgrade-grid .card,
+#legend-grid .card {
+  min-height: 0;
+}

@@ -12,6 +12,7 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 | `game.py` | Puts the triggers together; the hooks for the tests |
 | `terrain.py`, `build.py` | The terrain, and the whole build |
 | `blocks.py`, `check_blocks.py` | Makers for StarDraft trigger blocks, and a check of the result |
+| `make_site.py`, `site_guide.html` | Write the website's weapons, abilities, upgrades and `upgrades.html` from the tables. Run it after a change to them |
 | `harness.py`, `test_game.py`, `play.py` | Control of the game test tool, the tests, and a bot that plays whole games |
 | `fun.py` | A scorecard of how the game plays, from many games of the bot |
 

@@ -20,6 +20,14 @@
     "path": "game/cycle.py"
   },
   {
+    "label": "effects.py",
+    "path": "game/effects.py"
+  },
+  {
+    "label": "fun.py",
+    "path": "game/fun.py"
+  },
+  {
     "label": "game.py",
     "path": "game/game.py"
   },
@@ -30,6 +38,10 @@
   {
     "label": "build.py",
     "path": "game/build.py"
+  },
+  {
+    "label": "make_site.py",
+    "path": "game/make_site.py"
   },
   {
     "label": "terrain.py",

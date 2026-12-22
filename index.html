@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Aiur Survival Map</title>
     <meta name="description" content="Play, read about and look inside Aiur Survival, a StarCraft: Remastered survival map." />
-    <link rel="stylesheet" href="styles.css?v=play-1" />
+    <link rel="stylesheet" href="styles.css?v=play-2" />
   </head>
   <body>
     <main>
@@ -57,9 +57,10 @@
           <div>
             <p class="eyebrow">Playable now</p>
             <h2>Keep the Beacon lit</h2>
-            <p>The first full version is here: a dropship of Terran Ghosts is down on Aiur, the Zerg are feral, and the Tal'darim wait in the dark. Ten nights, three bosses, about 35 minutes, for one player. Put the file in your StarCraft: Remastered maps folder and start it as a custom game with Use Map Settings.</p>
+            <p>The first full version is here: a dropship of Terran Ghosts is down on Aiur, the Zerg are feral, and the Tal'darim wait in the dark. Ten nights, a boss on three of them, about 35 minutes, for one player. Put the file in your StarCraft: Remastered maps folder and start it as a custom game with Use Map Settings.</p>
             <a class="inline-cta" href="map/Aiur%20Survival.scx" download>Download the map</a>
-            <p class="play-keys"><strong>Keys:</strong> 1 selects your Ghost. H heal, Q speed, D stun, C weapon special, R ability, T draft, V craft, B build, E gate.</p>
+            <a class="inline-cta" href="upgrades.html">How upgrades work</a>
+            <p class="play-keys"><strong>Keys:</strong> Q weapon special, W ability, E stun, A attack, S stop, D build, Z heal, X speed, C craft, R interact, F repair the Beacon, T draft, V Wrath of Aiur.</p>
           </div>
           <div class="play-shots">
             <img src="assets/ingame/draft.jpg" alt="The draft: three upgrades to choose from on the command card" loading="lazy" width="640" height="480" />
@@ -218,14 +219,15 @@ Not every contact belongs to the common brood ladder. Commanders should expect h
           <div class="section-heading vertical compact-heading">
             <p class="eyebrow">Roguelike drafts</p>
             <h2>Upgrades</h2>
-            <p>Essence from kills opens a draft of three randomized upgrades; keep one and the swarm funds the next. Every pick belongs to one of three families, and the families are built to combine.</p>
+            <p>Essence from kills opens a draft of three randomized upgrades; keep one and the swarm funds the next. Minerals and gas also tune every weapon you own.</p>
+            <a class="inline-cta" href="upgrades.html">Try the upgrade guide</a>
           </div>
 
           <div class="upgrade-section">
             <div class="section-heading vertical compact-heading upgrade-subheading">
               <p class="eyebrow">Family 1 &middot; Weapons &amp; actives</p>
               <h3>Weapon systems</h3>
-              <p>Your primary weapon &mdash; with its single- or ground-target special &mdash; plus one equipped active ability. Weapons are crafted with minerals and can be freely re-equipped; only one active ability is slotted at a time.</p>
+              <p>Your primary weapon &mdash; with its single- or ground-target special &mdash; plus one equipped active ability. Weapons are crafted with minerals and gas, or found in crates, and can be freely re-equipped; only one active ability is slotted at a time.</p>
             </div>
             <div id="weapon-upgrade-grid" class="grid"></div>
             <div class="upgrade-subgroup">
@@ -250,6 +252,15 @@ Not every contact belongs to the common brood ladder. Commanders should expect h
               <p>Always-on passive effects that reshape how the whole build behaves &mdash; lifesteal, reflect, kill-spread, momentum. This is where synergies snowball.</p>
             </div>
             <div id="passive-upgrade-grid" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Rare</p>
+              <h3>Legends</h3>
+              <p>They change how you play. Choose 1 of 3 after nights 1, 3, 6 and 8, and after each boss.</p>
+            </div>
+            <div id="legend-grid" class="grid"></div>
           </div>
         </section>
       </section>
@@ -311,6 +322,6 @@ Development notes for field commands, weapon target abilities, passives, and exp
       </section>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
   </body>
 </html>

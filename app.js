@@ -684,6 +684,7 @@ async function init() {
     renderWeapons(state.content.weapons);
     renderActiveAbilities(state.content.activeAbilities);
     renderPassives(state.content.passives);
+    renderUpgradeCards("#legend-grid", state.content.legends || []);
   } catch (error) {
     document.querySelector('#home-grid').innerHTML = `<p class="muted">Unable to load site content: ${escapeHtml(error.message)}</p>`;
   }
