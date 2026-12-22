@@ -124,11 +124,11 @@ def definitions(world):
         # What shoots for the player grows with the horde, at two fifths of its pace, and with Companion Support.
         put("gunM", "(100 + (grow - 100) * 2 / 5) * (100 + 30 * %s) / 100" % aug("comp")), put("squadM", "gunM"), put("milCap", MILITIA_MOST),
         If(path("smith"), put("gunM", "gunM * (120 + 40 * rank) / 100")), If(path("captain"), [put("squadM", "squadM * (120 + 20 * rank) / 100"), inc("milCap", "2 * rank")]),
-        [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * %s / 100" % (n, m)) for w, n, m in ((TURRET_WEAPON, 9, "gunM"), (AIR_WEAPON, 16, "gunM"), (MILITIA_WEAPON, 7, "squadM"))], act("prop.unittype", type=MILITIA, prop="maxHp", mod="SetTo", value="55 * squadM / 100"),
+        [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * %s / 100" % (n, m)) for w, n, m in ((TURRET_WEAPON, 9, "gunM"), (AIR_WEAPON, 16, "gunM"), (MILITIA_WEAPON, 7, "squadM"))], act("prop.unittype", type=MILITIA, prop="maxHp", mod="SetTo", value="70 * squadM / 100"),
         # Companions grow with the nights and with Companion Support.
         put("tmp", "(100 + 18 * (night - 1)) * (100 + 30 * %s) / 100" % aug("comp")), If(path("captain"), put("tmp", "tmp * (120 + 20 * rank) / 100")), put("tmp2", 5), If(path("smith"), put("tmp2", "5 + rank * 2")),
         [[act("prop.unittype", type=c["u"], prop="maxHp", mod="SetTo", value="%d * tmp / 100" % c["hp"])] + [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * tmp / 100" % c["dmg"]) for w in sorted({c["w"], c.get("w2", 130)} - {130})] for c in COMPANIONS],
-        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % s[8]) for s in STRUCTURES], [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5 * tmp2 / 5" % s[8]) for s in ADDONS], act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
+        [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (75 + 25 * night) / 100 * (5 + upWall) / 5" % s[8]) for s in STRUCTURES], [act("prop.unittype", type=s[1], prop="maxHp", mod="SetTo", value="%d * (60 + 40 * night) / 100 * (5 + upWall) / 5 * tmp2 / 5" % s[8]) for s in ADDONS], act("prop.weapon", weapon=6, prop="damage", mod="SetTo", value="70 * tmp / 100"),
         run("Apply the weapon"), run("Set the sight"), put("dirty", 1),
     ], comment="Writes the hero's hit points, shields and armor, and what the companions and the structures are worth.")
 
@@ -137,7 +137,7 @@ def definitions(world):
 
     T("Apply the night", [], [
         put("n", "night - 1"), put("band", "n / 2"), [If(cmp("night", "==", i), put("tier", t)) for i, t in enumerate(TIER_OF_NIGHT, 1)],
-        put("hpM", "100 + 84 * n + 8 * n * n"), put("grow", "hpM"), If(cmp("band", ">", 4), put("band", 4)), [If(cmp("threat", "==", i), [put("hpM", "hpM * %d / 100" % t[1])]) for i, t in enumerate(THREATS) if t[1] != 100], If(om("swarm"), put("hpM", "hpM * 3 / 5")), put("dmM", "100 + 21 * n"), [If(cmp("threat", "==", i), [put("dmM", "dmM * %d / 100" % t[2])]) for i, t in enumerate(THREATS) if t[2] != 100], If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
+        put("hpM", "100 + 88 * n + 10 * n * n"), put("grow", "hpM"), If(cmp("band", ">", 4), put("band", 4)), [If(cmp("threat", "==", i), [put("hpM", "hpM * %d / 100" % t[1])]) for i, t in enumerate(THREATS) if t[1] != 100], If(om("swarm"), put("hpM", "hpM * 3 / 5")), put("dmM", "100 + 21 * n"), [If(cmp("threat", "==", i), [put("dmM", "dmM * %d / 100" % t[2])]) for i, t in enumerate(THREATS) if t[2] != 100], If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
         put("tmp2", 0), If(om("hide"), put("tmp2", "2 + night / 2")),
         For(1, len(ROWS) - 1, [
             put("tmpU", "eType[counter]"), put("tmp", "hpM"), If(cmp("eKind[counter]", "==", 2), [put("tmp", 100), If(cmp("night", ">", NIGHTS), put("tmp", "500 + 150 * (night - %d)" % NIGHTS))]),

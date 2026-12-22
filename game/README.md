@@ -40,9 +40,13 @@ The seed also selects the first weapon. `--style` selects how the bot plays. At 
 
 | Style | What it does | Won |
 | --- | --- | --- |
-| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day, dodges three shells of four | 27 of 32, over the last four builds |
-| `camper` | Buys and drafts, but never leaves the Beacon | 0 of 6 |
-| `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 6 |
+| `normal` | A careful beginner: mines, refines, builds, explores, burns nests, goes for the goal of the day, dodges three shells of four. The seed picks its path | 14 of 20 (8 of 16 before the buildings got tougher) |
+| `normal --skill 0` | Slow, and forgets its keys and its way home | 2 of 8 |
+| `normal --skill 2` | Sharper, and dares the night in every second game | 6 of 8 |
+| `camper` | Buys and drafts, but never leaves the Beacon | 1 of 3 (on an easier horde than now) |
+| `idle` | Fights at the Beacon, buys and drafts nothing | 0 of 3 |
+
+The horde's hit points are `100 + 88n + 10n²` percent, n nights after the first. Each path has won at least one game. The Captain's bot is a poor officer: it leaves its militia where they come out.
 
 `python fun.py "<map>" --seeds 8 --save new.json --old old.json` plays `normal` at three levels of skill (`--skill 0`, `1`, `2` in `play.py`) and prints a scorecard: quiet stretches, kinds of things to do, finds, new ground, close calls, moments of power, deaths, and wins for each skill, each with a target. Eight games for each skill take ten minutes and say little about wins: two builds that were nearly the same gave 88% and 38%. Compare wins over 12 games or more. The expert (2) is the careful bot (1) with sharper dodges and strikes. Kiting between shots, running from each jump and going home early made it worse, so it does not do them. On this map the careful bot wins too often to show a difference: with the horde's hit points at `100 + 95n + 10n²` percent they won 5 and 7 of 12, and the clumsy one (0) none.
 

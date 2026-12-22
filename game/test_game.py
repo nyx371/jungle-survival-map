@@ -2876,8 +2876,13 @@ def defenses():
     m = g.of(0, MILITIA)[0]
     u = g.spawn(unit=LING, player=6, x=m["x"] + 90, y=m["y"] + 40, force=True)["ids"][0]
     g.aim(m["x"], m["y"]); g.shot(os.path.join(os.path.dirname(MAP), "militia.png"))
-    g.step(100)
-    ok(g.unit(u) is None or g.unit(u)["type"] != LING, "they shoot what comes")
+    for _ in range(12):
+        g.step(6)
+        v = g.unit(u)
+        if v is None or v["type"] != LING or math.hypot(v["x"] - m["x"], v["y"] - m["y"]) > 400:        # (its place among the units can have a new one)
+            break
+    else:
+        ok(False, "they shoot what comes")
     g.close()
 
 

@@ -252,7 +252,7 @@ def dat(project):
     fields("weapons", AIR_WEAPON, dict({k: like[k] for k in COPY if k in like}, **{"Weapon Type": 3, "Target Flags": 1, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 16, "Weapon Cooldown": 15, "Maximum Range": 288, "Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 28, "Outer Splash Range": 44}))
     rifle = get("weapons", 0)
     fields("weapons", MILITIA_WEAPON, dict({k: rifle[k] for k in COPY if k in rifle}, **{"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 7, "Weapon Cooldown": 14, "Maximum Range": 160, "Label": rifle["Label"]}))
-    fields("units", MILITIA, {"Ground Weapon": MILITIA_WEAPON, "Air Weapon": MILITIA_WEAPON, "Hit Points": 55, "Mineral Cost": MILITIA_COST[0], "Vespene Cost": MILITIA_COST[1], "Build Time": MILITIA_COST[2] * 24, "Supply Required": 2, "Sight Range": 9})
+    fields("units", MILITIA, {"Ground Weapon": MILITIA_WEAPON, "Air Weapon": MILITIA_WEAPON, "Hit Points": 70, "Mineral Cost": MILITIA_COST[0], "Vespene Cost": MILITIA_COST[1], "Build Time": MILITIA_COST[2] * 24, "Supply Required": 2, "Sight Range": 9})
     # The room for militia is the Terran supply: nothing else takes any.
     for u in [h["u"] for h in HEROES] + [ALARM, HYDRA, BROOD]:
         field("units", u, "Supply Required", 0)
@@ -260,6 +260,8 @@ def dat(project):
         field("units", e["u"], "Shield Enable", 0)
     for u in (ARC, BARRACKS):
         field("units", u, "Supply Provided", 0)
+    for s in DEFENSES:
+        field("units", s[1], "Armor", 3)
     fields("weapons", TURRET_WEAPON, dict({k: like[k] for k in COPY if k in like}, **{"Weapon Type": 3, "Target Flags": 3, "Minimum Range": 0, "Damage Factor": 1, "Damage Bonus": 0, "Damage Amount": 10, "Weapon Cooldown": 16, "Maximum Range": 200, "Explosion Type": 1}))
     for u in (TURRET, get("units", TURRET)["Subunit 1"]):
         if u != 228:

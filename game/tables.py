@@ -285,10 +285,10 @@ ADDONS = [
     ("mill", 118, "Refinery", 50, 0, 1, 118, "Select it and convert (R): %d minerals become %d gas", 300),
     ("tower", 115, "Med Tower", 50, 10, 1, 115, "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal", 300),
     ("decoy", 117, "Covert Ops", 60, 20, 1, 117, "At night it calls the Zerg near it away from the Beacon", 700),
-    ("trap", 209, "Floor Gun Trap", 70, 20, 1, 249, "Hides in the ground and comes up to shoot the Zerg that come near", 200),
-    ("turret", 124, "Missile Turret", 80, 15, 1, 124, "Shoots far, but only what flies", 240),
-    ("arc", 112, "Arc Tower", 110, 45, 1, 112, "Lightning strikes up to four Zerg near it, again and again", 260),
-    ("barracks", 111, "Barracks", 100, 20, 1, 111, "Trains militia (M) that fight where you send them. You can lead 4", 400),
+    ("trap", 209, "Floor Gun Trap", 70, 20, 1, 249, "Hides in the ground and comes up to shoot the Zerg that come near", 320),
+    ("turret", 124, "Missile Turret", 80, 15, 1, 124, "Shoots far, but only what flies", 340),
+    ("arc", 112, "Arc Tower", 110, 45, 1, 112, "Lightning strikes up to four Zerg near it, again and again", 400),
+    ("barracks", 111, "Barracks", 100, 20, 1, 111, "Trains militia (M) that fight where you send them. You can lead 4", 600),
 ]
 SCANNER, SHOP, SILO, MILL, TOWER, DECOY, TRAP, TURRET, ARC, BARRACKS = [s[1] for s in ADDONS]
 # 1 while one stands: a loop over the units sets them. There can be many of each.
@@ -391,14 +391,14 @@ STAT_DETECTOR, STAT_KILLS, STAT_ROOM = 831, 764, 110
 # After the first night the player takes one path for the whole game. It has three ranks. deed: the variable that counts what the path asks for,
 # what: its name on the screen, at: how much of it the second and the third rank need. Each rank gives a draft too.
 PATHS = [None,
-    dict(key="deadeye", name="Deadeye", icon=324, says="12% of your shots are critical hits: 2.5 times the damage", more="6% more with each rank", deed="critsN", what="critical hits", at=(60, 300)),
-    dict(key="smith", name="Warsmith", icon=124, says="What you build shoots 60% harder, is tougher, costs a third less and takes half the time", more="40% more with each rank", deed="standN", what="buildings standing", at=(5, 9)),
-    dict(key="psion", name="Psion", icon=275, says="Abilities hit 40% harder and cost 15% less energy", more="25% and 10% more with each rank", deed="castN", what="abilities used", at=(30, 110)),
-    dict(key="captain", name="Captain", icon=0, says="Militia and companions are 40% stronger, and 2 more militia follow you", more="20% and 2 more with each rank", deed="squadN", what="soldiers led", at=(4, 12)),
-    dict(key="warden", name="Warden", icon=247, says="The Beacon strikes the Zerg around it, and you hit 10% harder in a light", more="faster strikes and 10% more with each rank", deed="litK", what="kills in a light", at=(120, 450)),
-    dict(key="hive", name="Hivecaller", icon=260, says="14% of your kills rise and fight for you", more="6% more with each rank", deed="raiseN", what="Zerg raised", at=(30, 150)),
-    dict(key="walker", name="Nightwalker", icon=372, says="The dark does not hurt you, and you hit 30% harder in it", more="15% more with each rank", deed="darkK", what="kills in the dark", at=(60, 240)),
-    dict(key="digger", name="Prospector", icon=234, says="40% more minerals, and a wider green to strike in", more="20% more with each rank", deed="mined", what="minerals mined", at=(700, 1800)),
+    dict(key="deadeye", short="critical hits", name="Deadeye", icon=324, says="12% of your shots are critical hits: 2.5 times the damage", more="6% more with each rank", deed="critsN", what="critical hits", at=(60, 300)),
+    dict(key="smith", short="traps and towers", name="Warsmith", icon=124, says="What you build shoots 60% harder, is tougher, costs a third less and takes half the time", more="40% more with each rank", deed="standN", what="buildings standing", at=(5, 9)),
+    dict(key="psion", short="abilities", name="Psion", icon=275, says="Abilities hit 40% harder and cost 15% less energy", more="25% and 10% more with each rank", deed="castN", what="abilities used", at=(30, 110)),
+    dict(key="captain", short="militia and companions", name="Captain", icon=0, says="Militia and companions are 40% stronger, and 2 more militia follow you", more="20% and 2 more with each rank", deed="squadN", what="soldiers led", at=(3, 10)),
+    dict(key="warden", short="the Beacon fights", name="Warden", icon=247, says="The Beacon strikes the Zerg around it, and you hit 10% harder in a light", more="faster strikes and 10% more with each rank", deed="litK", what="kills in a light", at=(120, 450)),
+    dict(key="hive", short="the dead rise for you", name="Hivecaller", icon=260, says="14% of your kills rise and fight for you", more="6% more with each rank", deed="raiseN", what="Zerg raised", at=(30, 150)),
+    dict(key="walker", short="strong in the dark", name="Nightwalker", icon=372, says="The dark does not hurt you, and you hit 30% harder in it", more="15% more with each rank", deed="darkK", what="kills in the dark", at=(50, 200)),
+    dict(key="digger", short="minerals", name="Prospector", icon=234, says="40% more minerals, and a wider green to strike in", more="20% more with each rank", deed="mined", what="minerals mined", at=(450, 1300)),
 ]
 PATH = {p["key"]: i for i, p in enumerate(PATHS) if p}
 RANKS = ("", "I", "II", "III")

@@ -25,7 +25,7 @@ At the first dawn the player takes one of eight paths, for the whole game (T). E
 | Path | What it does | What makes it grow |
 | --- | --- | --- |
 | Deadeye | 12 / 18 / 24% critical hits (2.5 times the damage) | critical hits |
-| Warsmith | traps, turrets and towers shoot 60 / 100 / 140% harder, are tougher and are built twice as fast | buildings that stand |
+| Warsmith | traps, turrets and towers shoot 60 / 100 / 140% harder, are tougher, cost a third less and take half the time | buildings that stand |
 | Psion | abilities hit 40 / 65 / 90% harder and cost less | abilities used |
 | Captain | militia and companions 40 / 60 / 80% stronger, and 2 / 4 / 6 more militia | soldiers led |
 | Warden | the Beacon strikes the Zerg around it, and the Ghost hits harder in a light | kills in a light |

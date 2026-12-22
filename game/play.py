@@ -212,6 +212,8 @@ class Bot:
             a = next(a for a in ADDONS if a[0] == k)
             if n[k] < want[k] and self.ore >= a[3] and self.gas >= a[4] and self.tries.get(a[1], 0) < 30:
                 return a
+            if k == "barracks" and n[k] < want[k] and keen == "captain":        # it saves for them
+                return
 
     def make_gas(self):
         """A load of gas at a Refinery that is not at work."""
@@ -611,7 +613,7 @@ if __name__ == "__main__":
             n = b.note()
             print("   last", " ".join("%s=%s" % kv for kv in n.items()), "| deaths:", ", ".join(b.deaths), "|", "; ".join(sorted(set(b.trouble)))[:300])
             print("   boss fights, seconds:", {k: (b_ - a_) // SEC for k, (a_, b_) in b.fights.items()}, "essence at dusk:", [r["gas"] for ph, r in b.log if ph == 2])
-            print("   Beacon at each dusk:", [r["beacon"] for ph, r in b.log if ph == 2], "drafts", [r["drafts"] for ph, r in b.log if ph == 2], "dps", [r["dps"] for ph, r in b.log if ph == 2])
+            print("   Beacon at each dusk:", [r["beacon"] for ph, r in b.log if ph == 2], "drafts", [r["drafts"] for ph, r in b.log if ph == 2], "dps", [r["dps"] for ph, r in b.log if ph == 2], "guns", [r["guns"] for ph, r in b.log if ph == 2], "militia", [r["militia"] for ph, r in b.log if ph == 2])
             for part in ("day", "night"):
                 t = [v for k, v in sorted(b.tel.items()) if k[1] == part]
                 print("   %-5s fight%%" % part, [v["near"] * 100 // v["n"] for v in t], "low hp%", [v["low"] for v in t], "Beacon%", [v["beacon"] for v in t], "longest lull s", [v["gap"] for v in t])
