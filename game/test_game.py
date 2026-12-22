@@ -264,6 +264,25 @@ def goals_and_moments():
 
 
 @test
+def drops_of_a_hurt_ghost():
+    """Hurt, the Ghost loses a few small drops at its feet, one lot at a time, and none when nothing hurts it."""
+    g = quiet_field()
+    g.jump_near(CAMP[0] + 700, CAMP[1] + 500); g.clear(); g.step(60)
+    eq(len(g.of(11, FRAME)), 0, "unhurt: no drops")
+    u, most, shown = g.put(LING, 30), 0, 0
+    for _ in range(120):
+        if g.unit(u["id"]): g("set_unit", id=u["id"], hp=30)
+        g("set_unit", id=g.hero()["id"], hp=119)
+        g.step(1)
+        n = len(g.of(11, FRAME))
+        most, shown = max(most, n), shown + n
+    ok(most == 1 and 20 <= shown <= 100, "one at a time (%d), and not always (%d of 120 frames)" % (most, shown))
+    g.clear(); g.step(60)
+    eq(len(g.of(11, FRAME)), 0, "gone after it")
+    g.close()
+
+
+@test
 def the_veil_after_a_flame():
     """The picture unit has the sprite of the Veil: after a flame or a film the Veil must still be a ship. (It was a flame, and the game crashed when that ended.)"""
     for film in (False, True):
@@ -2584,6 +2603,11 @@ def refill(g, u, hp):
     g("eud_write", addr=0x59CCA8 + 336 * u["id"] + 8, value=256 * hp)
 
 
+def films(g):
+    """The picture units of films. (Drops of blood and flames are picture units too, but have a timer.)"""
+    return [u for u in g.of(11, FRAME) if not g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x110)["value"] & 0xFFFF]
+
+
 @test
 def psi_emitter():
     """It drags the Zerg to it, against their will, plays a film backwards and is gone after its time. Far from the Beacon: they would stop there."""
@@ -2603,7 +2627,7 @@ def psi_emitter():
         film, close = [], 999
         for f in range(200):
             g.step()
-            film += [g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x20)["value"] >> 8 & 255 for u in g.of(11, FRAME)[:1]]       # the newest: the one before it takes a frame to go
+            film += [g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x20)["value"] >> 8 & 255 for u in films(g)[:1]]       # the newest: the one before it takes a frame to go
             u = g.unit(z["id"])
             close = min(close, abs(u["x"] - g.hero()["x"])) if f >= 60 else close      # the Ghost is there by then
             refill(g, z, 320)
@@ -2613,7 +2637,7 @@ def psi_emitter():
             frames = [film[0] // 8] + [b // 8 for a, b in zip(film, film[1:]) if a != b]
             ok(len(set(frames)) == 7 and sum(b == a - 1 or (a, b) == (4, 10) for a, b in zip(frames, frames[1:])) == len(frames) - 1, "the vortex runs backwards: %s" % frames[:20])
             g.step(70)
-            eq((g.get("emT"), len(g.of(11, EMITTER)), len(g.of(11, FRAME))), (0, 0, 0), "all of it is gone")
+            eq((g.get("emT"), len(g.of(11, EMITTER)), len(films(g))), (0, 0, 0), "all of it is gone")
         g.close()
     ok(near_it[True] > 100 and near_it[False] < 60, "how close an Ultralisk gets to the Ghost, with and without: %s" % near_it)
 

@@ -44,11 +44,13 @@ def definitions(world):
       If(cmp("j", "!=", 99), [lst(a, "j", v) for a, v in (("anI", "frI"), ("anS", "frS"), ("anX", "frX"), ("anY", "frY"), ("anA", "frA"), ("anB", "frB"), ("anW", "frW"), ("anV", "frV"), ("anF", "frA"), ("anT", 0), ("anL", "frL"))]),
       comment="Starts a film in a free place: the image frI from frame frA to frB (backwards when frB is the smaller), frW frames of the game for each, frL times. The trigger Films shows it.")
 
-    T("Flame", [],
-      act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FLAME_IMAGE), act("prop.unittype", type=FRAME, prop="startDirection", mod="SetTo", value="flD"), act("prop.unittype", type=FRAME, prop="elevation", mod="SetTo", value=18),
+    T("Picture", [],
+      act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value="piI"), act("prop.unittype", type=FRAME, prop="startDirection", mod="SetTo", value="flD"), act("prop.unittype", type=FRAME, prop="elevation", mod="SetTo", value="piV"),
       goto(L_STEP, "flX", "flY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="flU"), act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FRAME_IMAGE),
-      If(alive("flU"), [setup("flU", "statusFlags.NoCollide", 1), setup("flU", "removeTimer", FLAME_T), act("unitgive", unit="flU", player="P12")]),
-      comment="The Firebat's flame at flX, flY, toward flD. The image turns and has its own script, so the game picks the frames for the way the unit faces, moves them on and plays the sound. The unit's own timer, that of a Broodling, takes it away before the script ends: a unit whose picture is gone crashes the game.")
+      If(alive("flU"), [setup("flU", "statusFlags.NoCollide", 1), setup("flU", "removeTimer", "piT"), act("unitgive", unit="flU", player="P12")]),
+      comment="The image piI at flX, flY, at the elevation piV, for piT frames. A picture unit (FRAME) with the image's own script. An image that turns, such as the Firebat's flame, faces flD: the game picks the frames for the way the unit faces. "
+              "The unit's own timer, that of a Broodling, takes it away. It must go before a script that ends does: a unit whose picture is gone crashes the game.")
+    T("Flame", [], put("piI", FLAME_IMAGE), put("piV", 18), put("piT", FLAME_T), run("Picture"), comment="The Firebat's flame at flX, flY, toward flD.")
     T("Find a target", [], put("gnB", 9999), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "statusFlags.Burrowed", "==", 0), ucmp(THE, "statusFlags.Invincible", "==", 0), unear(THE, "hx", "hy", "gnR")],
         [put("tmp", val("diff", a=up(THE, "posX"), b="hx")), inc("tmp", val("diff", a=up(THE, "posY"), b="hy")), If(cmp("tmp", "<", "gnB"), [put("gnB", "tmp"), act("setunitvar", unit=THE, var="gnT")])]) for p in ("P7", "P8")],
       comment="gnT: the enemy nearest to the hero, not farther than gnR. gnB is 9999 when there is none.")
@@ -85,7 +87,9 @@ def triggers(world):
                    If([ucmp(THE, "order", "!=", WALK), ucmp(THE, "maelstromTimer", "==", 0)], act("unitorderxy", unit=THE, order=WALK, x="emX", y="emY")))]),
         If([cmp("t % 24", "==", 6), ucmp(THE, "order", "==", WALK), ALIVE], act("unitorderat", unit=THE, order=14, where=L_HERO))])
     return folder("Effects and gadgets", [
-        trig("Blood", [ALIVE, STARTED, cmp("calm", "<", 8), cmp("t % 8", "==", 0)], fx("blood", "hx", "hy - 6"), comment="The Ghost bleeds when something hurts it."),
+        trig("Blood", [], IfElse(cmp("dropT", ">", 0), dec("dropT"), If([ALIVE, STARTED, cmp("calm", "<", 8)], [put("dropT", DROPS_EVERY), put("dropI", "1 - dropI"), [If(cmp("dropI", "==", k), put("piI", v)) for k, v in enumerate(DROPS)],
+             put("piV", DROPS_LEVEL), put("piT", DROPS_T), put("flD", 0), put("flX", "hx - 6"), put("flY", "hy + 2"), run("Picture")])),
+             comment="The Ghost loses a few drops when something hurts it: small, at its feet and under it, so they never hide it."),
         trig("Films", [], slots, comment="Shows the next frame of each film: the unit of the last frame goes, and one that faces the next way comes. A frame is a direction, so a film can go backwards, wait or start in the middle."),
         trig("Deploy", [cmp("menu", "==", 10), ALIVE, cmp("btn", "!=", 0)], If(press("8"), [put("btn", 0), put("menu", 9), put("dirty", 1), snd("click")]), [If(press(str(i)), [put("btn", 0), IfElse(cmp("dpC[%d]" % (i - 1), ">", 0), snd("no"),
              IfElse(ucmp("hero", "energy", "<", "%d * energyM / 100" % g["energy"]), toast("\x1eNot enough energy", "no"), [setup("hero", "energy", "%d * energyM / 100" % g["energy"], mod="Subtract"), put("eLow", 0), lst("dpC", i - 1, g["cd"] * SEC), put("dirty", 1), run("Deploy " + g["key"])]))])

@@ -2457,6 +2457,46 @@
         },
         {
          "kind": "variable",
+         "name": "piI",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The picture to show for a moment"
+        },
+        {
+         "kind": "variable",
+         "name": "piV",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Its elevation"
+        },
+        {
+         "kind": "variable",
+         "name": "piT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames that it stays"
+        },
+        {
+         "kind": "variable",
+         "name": "dropT",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Frames until the hurt Ghost loses drops again"
+        },
+        {
+         "kind": "variable",
+         "name": "dropI",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Which drops"
+        },
+        {
+         "kind": "variable",
          "name": "burnL",
          "type": "number",
          "size": 8,
@@ -42434,7 +42474,7 @@
       },
       {
        "kind": "trigger",
-       "name": "Flame",
+       "name": "Picture",
        "conditions": [
         {
          "type": "cond.always"
@@ -42447,7 +42487,7 @@
           "sprite": "188",
           "prop": "image",
           "mod": "SetTo",
-          "value": "421"
+          "value": "piI"
          }
         },
         {
@@ -42465,7 +42505,7 @@
           "type": "71",
           "prop": "elevation",
           "mod": "SetTo",
-          "value": "18"
+          "value": "piV"
          }
         },
         {
@@ -42521,7 +42561,7 @@
              "unit": "flU",
              "prop": "removeTimer",
              "mod": "SetTo",
-             "value": "7"
+             "value": "piT"
             }
            },
            {
@@ -42535,7 +42575,49 @@
          ]
         }
        ],
-       "comment": "The Firebat's flame at flX, flY, toward flD. The image turns and has its own script, so the game picks the frames for the way the unit faces, moves them on and plays the sound. The unit's own timer, that of a Broodling, takes it away before the script ends: a unit whose picture is gone crashes the game."
+       "comment": "The image piI at flX, flY, at the elevation piV, for piT frames. A picture unit (FRAME) with the image's own script. An image that turns, such as the Firebat's flame, faces flD: the game picks the frames for the way the unit faces. The unit's own timer, that of a Broodling, takes it away. It must go before a script that ends does: a unit whose picture is gone crashes the game."
+      },
+      {
+       "kind": "trigger",
+       "name": "Flame",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "421",
+          "var": "piI"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "18",
+          "var": "piV"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "7",
+          "var": "piT"
+         }
+        },
+        {
+         "type": "act.runtrigger",
+         "args": {
+          "trigger": "Picture"
+         }
+        }
+       ],
+       "comment": "The Firebat's flame at flX, flY, toward flD."
       },
       {
        "kind": "trigger",
@@ -132580,69 +132662,182 @@
        "name": "Blood",
        "conditions": [
         {
-         "type": "cond.unitalive",
-         "args": {
-          "unit": "hero"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "started",
-          "cmp": "==",
-          "b": "1"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "calm",
-          "cmp": "<",
-          "b": "8"
-         }
-        },
-        {
-         "type": "cond.compare",
-         "args": {
-          "a": "t % 8",
-          "cmp": "==",
-          "b": "0"
-         }
+         "type": "cond.always"
         }
        ],
        "actions": [
         {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "59",
-          "var": "fxI"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "hx",
-          "var": "fxX"
-         }
-        },
-        {
-         "type": "act.setvar",
-         "args": {
-          "mod": "SetTo",
-          "value": "hy - 6",
-          "var": "fxY"
-         }
-        },
-        {
-         "type": "act.runtrigger",
-         "args": {
-          "trigger": "Effect"
-         }
+         "type": "act.if",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "dropT",
+             "cmp": ">",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Subtract",
+             "value": "1",
+             "var": "dropT"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "hero"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "started",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "calm",
+                "cmp": "<",
+                "b": "8"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "24",
+                "var": "dropT"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1 - dropI",
+                "var": "dropI"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "dropI",
+                   "cmp": "==",
+                   "b": "0"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "461",
+                   "var": "piI"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "dropI",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "465",
+                   "var": "piI"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "2",
+                "var": "piV"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "16",
+                "var": "piT"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "0",
+                "var": "flD"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "hx - 6",
+                "var": "flX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "hy + 2",
+                "var": "flY"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Picture"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
         }
        ],
-       "comment": "The Ghost bleeds when something hurts it."
+       "comment": "The Ghost loses a few drops when something hurts it: small, at its feet and under it, so they never hide it."
       },
       {
        "kind": "trigger",

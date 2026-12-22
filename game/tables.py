@@ -222,7 +222,7 @@ THREATS = [("Easy", 75, 75, "The horde has a quarter less health and bite"), ("N
 
 # --- Effects and gadgets (effects.py) ---------------------------------------------------------------------------
 # Effects that end by themselves (images.dat): any image whose script ends will do. Name -> image.
-FX = dict(blood=59, bigblood=41, gore=230, spark=213, small=332, boom=333, crush=444, fire=544, acid=963, plasma=512, vortex=391, spores=510, hit=530, bolt=550, bolt2=552, ice=364, star=545, cloud=557, twinkle=967, purple=973)
+FX = dict(bigblood=41, gore=230, spark=213, small=332, boom=333, crush=444, fire=544, acid=963, plasma=512, vortex=391, spores=510, hit=530, bolt=550, bolt2=552, ice=364, star=545, cloud=557, twinkle=967, purple=973)
 # (Not 519, 520, 531, 548 or 985: their scripts deal the damage of a shot, and there is none: the game crashes.)
 # Pictures to play frame by frame. Name -> image, how many frames it has (17 at most: a frame is a direction of a unit), and its own script.
 FILMS = dict(vortex=(391, 11, 305), blast=(215, 14, 144), fire=(544, 14, 315))
@@ -232,6 +232,8 @@ SWEEP, FRAME, EMITTER, CARRIER, INTERCEPTOR = 33, 71, 84, 72, 73
 # The Flamethrower: the Firebat's flame. The game draws it only from the Firebat's own script, so a picture unit (FRAME) that faces the way the hero does plays it, with its own script.
 # FLAME_T: frames that it stays, by the unit's own timer. It has 10 pictures, and when its script ends before the unit is gone, the game crashes. FLAME_REACH: how far one flame goes, in pixels.
 FLAME_IMAGE, FLAME_T, FLAME_REACH = 421, 7, 104
+# What the Ghost loses when something hurts it: a few small drops at its feet, under it (a Ghost has elevation 4), by turns. Their scripts go round for ever, so the unit's timer ends them.
+DROPS, DROPS_LEVEL, DROPS_T, DROPS_EVERY = (461, 465), 2, 16, 24
 GUN_UNITS = (57, 78, 80, 87)                  # the hidden guns, a type each so that a trigger can move the one it means: they fire by turns
 FRAME_SPRITE, EMITTER_SPRITE, EMITTER_IMAGE, EMITTER_SCRIPT = 188, 202, 394, 217
 FRAME_IMAGE = 130                             # the sprite's own image, put back after each use: the Veil (86) has the same sprite, and one made with a flame for a body crashes the game when the flame ends
