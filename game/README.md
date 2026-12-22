@@ -15,6 +15,8 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 | `harness.py`, `test_game.py`, `play.py` | Control of the game test tool, the tests, and a bot that plays whole games |
 | `fun.py` | A scorecard of how the game plays, from many games of the bot |
 
+The whole loop of a change, with the test hooks, what a test can do and what to do when the game hangs or crashes, is in [`../docs/testing-loop.md`](../docs/testing-loop.md). The rules every feature follows are in [`../docs/design-rules.md`](../docs/design-rules.md).
+
 ## Build
 
 `stardraft-cli` is needed. Set `STARDRAFT_CLI` to its path if it is not in the default place.
@@ -22,6 +24,7 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 ```bash
 python build.py <new folder>           # the map to play
 python build.py <new folder> --test    # with the hooks that the tests and the bot need
+python build.py <new folder> --lab     # to look at one thing: the hero starts by a cage
 ```
 
 ## Test and balance
@@ -62,7 +65,11 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 - A picture unit (the ring of a shell) shoves the hero out of itself, so a dodge went the wrong way. Its size is 0 and it has `NoCollide`.
 - `NoCollide` does nothing for a unit that walks. `IsGathering` lets it go through units.
 - Create Unit on a place that is taken writes "WARNING: Unit unplaceable!" on the screen. The build triggers wipe the free lines.
-- A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to press 1.
+- A trigger can select a unit for the game, but the panel on the screen does not change. The map asks the player to click the Ghost.
+- A trap type (the Floor Gun Trap, 209) has no "Built" animation: finishing one, or creating one while units.dat says it is a building, hangs the game. "Traps" in `cycle.py` swaps a nearly built one for one made with the building flag cleared for that instant.
+- Create Unit makes only types whose Staredit Availability Flags have 0x2.
+- The test tool copies only the units' part of the requirement block (0x442 bytes). A list placed past it is never buildable there: `build.py` frees the stock lists of the Protoss buildings to keep all lists inside.
+- Sounds are played with `snd()`: world sounds only while the camera is near the Ghost (see [`../docs/design-rules.md`](../docs/design-rules.md#sound)).
 
 ## The first day
 

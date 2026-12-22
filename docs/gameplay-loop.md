@@ -4,7 +4,7 @@ Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur ser
 
 ## The first day
 
-One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Each one opens the next button.
+One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Build (D) is open from the start; holding the attack opens the draft (T), and the draft opens Craft. The first day is 20 seconds longer than the others, and its clock waits with 45 seconds left until the lessons are done (at most 6 minutes).
 
 1. Mine 60 minerals.
 2. Build a Refinery (D) and convert 40 of them into gas (R).
@@ -24,23 +24,23 @@ A first one appears soon after dawn, off the screen, and more come while the her
 
 ## Skill
 
-- **Tentacles.** Burrow dust stirs where a tentacle strikes out of the ground a second and a half later, often on the hero. Standing still costs more than a third of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, six seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
+- **Tentacles.** Burrow dust stirs where a tentacle strikes out of the ground 40 frames (about 1.7 seconds) later, often on the hero. Standing still costs more than a third of the health. Stepping out at the last moment is a near miss: energy, essence, and **Focus**, six seconds of faster and harder shots. Near misses in a row build **Flow**: the first makes shots 25% harder, the fifth 125%, and one hit ends it. The shell hurts the Zerg in the ring too, so a pack can be led into it.
 - **Fury.** 10, 25 and 50 kills in a row each make the hero shoot faster. It ends four seconds after the last kill, or at a hit from a shell.
 - **Wrath of Aiur.** The hero's kills fill a charge of 30 + 10 per night (shown by Essence). When it is full, the Stop button turns into Wrath (V): every enemy within 360 px takes 30 times the weapon's power, twelve blasts go off around the hero, and it heals a fifth. The bots save it for a crowd.
-- **Orbs.** Many kills, or an elite, leave an orb for 13 seconds. Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
+- **Orbs.** Every 80 kills leave an orb for 13 seconds (30 when the last one was an elite). Going out to get it gives **Overdrive**: eight seconds of double fire rate, more damage and more speed.
 - **Clean strikes.** While the hero mines, a white square goes to and fro on the harvest bar in the status text. Press R when it is on the green; the yellow middle of the green is perfect; red means wait. R while it is in the green pays extra, and more for each in a row; the green is smaller and the square faster on a richer node and in a long row. The middle of the green is a perfect strike: twice as much, the bar flashes, and now and then gas (more often on a rich node). R outside it ends the row. Each perfect strike of a day hones the edge: shots are 5% harder until dawn, up to five (the white diamonds after the bar).
 
 ## A day
 
-1. **Day (92 seconds).** Right-click a bush, tree, rock or crystal to mine it. Convert minerals to gas at a Refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. A last pack of the night comes first. Packs roam: when nothing has been near the hero for two seconds, one comes from ahead, and it keeps hunting when it misses. Noise from the rich nodes calls more. A hero who waits at the Beacon near sunset makes the clock run four times as fast.
-2. **Sunset (6 seconds).** From day 2 on, two packs follow the hero in the last 20 seconds of light. Scouts come first. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
+1. **Day (92 seconds; 112 on the first).** Right-click a bush, tree, rock or crystal to mine it. Convert minerals to gas at a Refinery. Stun a neural critter and touch it for essence. Open supply crates, free survivors, burn nests, wake warp gates. A last pack of the night comes first. Packs roam: when the hero is away from the camp and nothing has been near it for three seconds, one comes from ahead (at most one every 14 seconds, a little sooner each night), and it keeps hunting when it misses. Noise from the rich nodes calls more. A hero who waits at the Beacon near sunset makes the clock run four times as fast.
+2. **Sunset (6 seconds).** From day 2 on, two packs follow the hero in the last 20 seconds of light, and scouts set out for the Beacon when the sun goes down. Go home, or stay out: the dark gives 50% more essence, but it fills the hero and then hurts. From night 4 on, Tal'darim Stalkers come for a hero who stays in the dark; a light drives them off.
 3. **Night (67 seconds at first, longer each time).** The horde goes for the Beacon, and for a hero who is close to it. Each nest that stands makes the packs come faster. A hero who sees no enemy for 10 seconds gets a visit.
 4. **Dawn.** Salvage, one free draft, new rocks and critters, and an event for the day.
 
 ## Growth
 
 - **Minerals** come from six kinds of nodes and from salvage. A second of work gives: bush 3, tree 6, rock 9, ore vein 14, crystal 20, magma rock 27 (it burns). The rich ones stand far from the camp, and all run out.
-- **Gas** is made: a Refinery (an add-on) trains a load, 40 minerals in, and 20 seconds later 30 gas come out. More Refineries work side by side. Crates, bosses and the salvage at dawn have some too. Gas is half the price of weapons, abilities, tuning, add-ons and gates.
+- **Gas** is made: a Refinery (an add-on) trains a load, 40 minerals in, and 20 seconds later 30 gas come out. More Refineries work side by side. Crates, bosses and the salvage at dawn have some too. Weapons, abilities, tuning, add-ons and gates cost minerals and gas (an add-on 60 and 20, a gate 50 and 20, the Railgun 120 and 35).
 - **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
 - **8 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
 - **19 upgrades, 6 synergies.** Two stacks of each half open a synergy.
@@ -49,9 +49,24 @@ A first one appears soon after dawn, off the screen, and more come while the her
 - **Deploy** (D, then 7; the build card's 8 is Status, and the Deploy card's 8 the playtest Cheats) costs energy and has a cooldown, nothing else. **Psi emitter**: dropped at the Ghost's feet, it drags the Zerg within 300 pixels to it for 10 seconds, in beats, so they gain ground and lose it again; then it falls in on itself and hurts those at it. **Interceptors**: six fight for you for 14 seconds. **Missile barrage**: 3 seconds of rockets, antimatter and spores, each at another enemy in reach.
 - **The keys** are the letters of the first command card; the buttons of the other cards (build, craft, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node), F the second thing (repair the Beacon at it), T opens a draft.
 
+## More to do
+
+- **Craft (C)** also has Feed the Beacon (gas for hit points and a brighter light) and Prototype (gas for one more draft). A draft can be rolled again for 8 gas.
+- **Crates** hold a weapon, an ability or a prototype draft.
+- **Companions.** Five named warriors can be freed. They fight beside the hero and come back at each dawn.
+- **Warp gates.** A woken gate lights the ground around it, gives a draft, and lets the hero travel between woken gates (R).
+- **The Beacon's flare.** Once a game, below a quarter of its hit points, the Beacon flares; its light burns the enemies standing in it.
+- **Events of the day:** a supply drop, quakes, a blood moon or a calm night.
+- **Quiet days.** When nothing new has happened for a while by day, a lone Zergling and a critter come.
+- **Weapons** have a passive (spin-up, corrosion, a cycle of ammo) and a special shot every few rounds.
+- **The hero** heals slowly over time and faster in the light, walks faster by day when unhurt for 3 seconds, and sees 11 by day, 7 at night and 4 in the dark.
+- **The Protoss** watch: they make contact on nights 3, 6 and 8.
+- **The score** shows in the corner at dawn and at the end: minerals mined, essence, nights, bosses and nests.
+
 ## Danger
 
 - Four tiers of enemies: Black, Brown, Orange, Red. Elites are one tier up.
+- Queens ensnare and leave broodlings, defilers burst, and nests send broodlings at a hero who comes near. What is left of the horde dies at sunrise.
 - Some elites crouch for a second and then jump to where the hero stood. The hit slows and makes the hero bleed. Step aside, or stun them. Heal stops the bleeding.
 - A surge comes in the middle of each night without a boss. Ten seconds before it, the map names the side it comes from. From night 2 on, guardians shell the Beacon from outside its light, so someone has to go out.
 - Bosses come on nights 4, 7 and 10. The Sky Mother (night 7) flies over the walls and dives at the hero. The last night does not end while the last boss, the Xava'tor, stands.
@@ -61,3 +76,5 @@ A first one appears soon after dawn, off the screen, and more come while the her
 ## Later
 
 Co-op for two to five players, with transfers between them, and tests with several bots.
+
+The rules that every feature follows are in [`design-rules.md`](design-rules.md).

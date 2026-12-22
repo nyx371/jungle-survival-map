@@ -22,7 +22,10 @@ The map is for one player now. Co-op for up to five is planned.
 ## Docs
 
 - [`docs/gameplay-loop.md`](docs/gameplay-loop.md): how the game plays
+- [`docs/design-rules.md`](docs/design-rules.md): the rules every feature follows: controls, where text goes, sound, and when a feature counts as done
 - [`docs/code-systems-map.md`](docs/code-systems-map.md): how it is built
+- [`docs/testing-loop.md`](docs/testing-loop.md): how a change is made and tested: build, tests in the headless game, screenshots, bots, install, commit
+- [`game/README.md`](game/README.md): the source files, balance goals, and traps of the engine
 
 ## Local preview of the site
 
