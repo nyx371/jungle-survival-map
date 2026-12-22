@@ -396,8 +396,8 @@
       "passive": "Every 5th shot overcharges and fires an extra armor-piercing round."
     },
     {
-      "title": "Riot Scattergun",
-      "body": "Close-range Gauss scattergun. Very fast, short reach, and each blast hits everything near the target. Once crafted, it can be freely re-equipped later.",
+      "title": "Flamethrower",
+      "body": "Close-range flames. Short reach, but they burn everything on the way to the target and set it on fire. Kills give energy. Once crafted, it can be freely re-equipped later.",
       "special": "Ignites a cone in front of the Ghost, burning every enemy caught inside over a few seconds.",
       "icon": "Flame Thrower",
       "specialIcon": "Fragmentation Grenade",

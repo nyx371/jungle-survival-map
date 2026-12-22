@@ -8,10 +8,10 @@ NIGHTS = 10
 WEAPONS = [
     dict(key="rail", name="Railgun Carbine", m=120, e=35, id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
          says="Long range. Every 5th shot is a heavy bolt: double damage.", special="Charged Shot", every=5, mul=200, shot={"flingy": 158, "behavior": 0, "explosionType": 1}),
-    dict(key="riot", name="Riot Scattergun", m=100, e=45, id=119, like=0, base=96, cd=10, rng=112, icon=323,
-         look={"Weapon Type": 3, "Explosion Type": 3, "Inner Splash Range": 16, "Medium Splash Range": 28, "Outer Splash Range": 40},
-         says="Short range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.", special="Buckshot", every=4, mul=200,
-         shot={"flingy": 142, "behavior": 2, "explosionType": 3, "splashInnerRadius": 32, "splashMiddleRadius": 56, "splashOuterRadius": 80}),
+    dict(key="riot", name="Flamethrower", m=100, e=45, id=119, like=25, base=96, cd=11, rng=96, icon=335,
+         look={"Weapon Type": 3, "Weapon Behavior": 2, "Forward Offset": 0, "Inner Splash Range": 16, "Medium Splash Range": 28, "Outer Splash Range": 40},
+         says="Short range. Burns all in its path and sets them on fire. Kills give energy.", special="Ignite", every=4, mul=200,
+         shot={"flingy": 172, "behavior": 2, "explosionType": 3, "splashInnerRadius": 32, "splashMiddleRadius": 56, "splashOuterRadius": 80}),
     dict(key="arc", name="Arc Laser", m=135, e=55, id=120, like=22, base=170, cd=20, rng=176, icon=345,
          look={"Weapon Behavior": 7, "Remove After": 60, "Forward Offset": 15},
          says="Spins up on one target, up to twice as fast. Its bolts jump to two more.", special="Chain Bolt"),
@@ -229,6 +229,9 @@ FILMS = dict(vortex=(391, 11, 305), blast=(215, 14, 144), fire=(544, 14, 315))
 FILM_N = 5                                    # films at one time
 # Unit types that nothing else on the map uses: the sweep that makes an effect, the picture of a frame, the emitter, the hidden Carrier, its Interceptors, the gun.
 SWEEP, FRAME, EMITTER, CARRIER, INTERCEPTOR = 33, 71, 84, 72, 73
+# The Flamethrower: the Firebat's flame. The game draws it only from the Firebat's own script, so a picture unit (FRAME) that faces the way the hero does plays it, with its own script.
+# FLAME_T: frames that it stays, by the unit's own timer. It has 10 pictures, and when its script ends before the unit is gone, the game crashes. FLAME_REACH: how far one flame goes, in pixels.
+FLAME_IMAGE, FLAME_T, FLAME_REACH = 421, 7, 104
 GUN_UNITS = (57, 78, 80, 87)                  # the hidden guns, a type each so that a trigger can move the one it means: they fire by turns
 FRAME_SPRITE, EMITTER_SPRITE, EMITTER_IMAGE, EMITTER_SCRIPT = 188, 202, 394, 217
 CARRIER_IMAGE, REVEALER_IMAGE, HIDE_SCRIPT = 506, 582, 76     # the script draws nothing
@@ -443,11 +446,11 @@ FURY = (10, 25, 50)         # kills in a row for each level
 
 # The goal of a day, from day 2 on. n: how many. say: the line at the bottom. label: the corner, after the number. draft: an upgrade on top of the pay.
 TASKS = [None,
-    dict(key="nest", n=1, far=1, label="m. to the stench", say="The wind stinks of Zerg, {leadT}. A nest. Each one feeds the nights"),
-    dict(key="rescue", n=1, far=1, label="m. to the voice", say="A weak radio voice, {leadT}. Someone is still alive out there"),
-    dict(key="gate", n=1, far=1, label="m. to the hum", say="Something old hums in the ground, {leadT}. A warp gate, maybe"),
+    dict(key="nest", n=1, far=1, label="m. to the nest", say="The wind stinks of Zerg, {leadT}. A nest. Each one feeds the nights"),
+    dict(key="rescue", n=1, far=1, label="m. to a survivor", say="A weak radio voice, {leadT}. Someone is still alive out there"),
+    dict(key="gate", n=1, far=1, label="m. to a warp gate", say="Something old hums in the ground, {leadT}. A warp gate, maybe"),
     dict(key="hunt", n=2, label="of 2 critters", say="The critters are fat today. Stun one with D and touch it. Two will do"),
-    dict(key="bounty", n=1, far=1, label="m. to the pack", say="A pack gathers around a purple leader, {leadT}. Break it before dark", draft=1),
+    dict(key="bounty", n=1, far=1, label="m. to the leader", say="A pack gathers around a purple leader, {leadT}. Break it before dark", draft=1),
     dict(key="convoy", n=0, label="drones left", say="Drones are on their way to eat your walls and turrets. Stop them all", draft=1),
     dict(key="ore", n=150, label="of 150 minerals", say="Last day to stock up. Mine 150 minerals before dark"),
 ]

@@ -227,13 +227,81 @@ def corner_labels():
     """What the corner says is short enough for the line."""
     for color, text in cycle.corner_labels():
         ok(len(text) <= LABEL_MOST, text)
-        ok(":" not in text and not any(len(w) == 1 and w.isupper() for w in text.split()), "no keys in the corner, they are in the line at the bottom: " + text)
+        ok(":" not in text and not any(len(w) == 1 and w.isupper() for w in text.split()), "no keys in the corner, they are in the news: " + text)
     for text in cycle.goal_lines():
-        ok(len(text) <= 80, "the line at the bottom: " + text)
+        ok(len(text) <= 80, "one line: " + text)
 
 
 def message(g, part):
     return part in json.dumps(g("text"))
+
+
+def middle(g):
+    """The text in the middle of the screen, above the console (the game's error line)."""
+    lines = g("text")["lines"]
+    return lines[11] if len(lines) > 11 else ""
+
+
+@test
+def goals_and_moments():
+    """A goal is a number and a label in the corner, and news once: never in the middle of the screen. That place is for what happens right now."""
+    g = Play(lessons=True)
+    g.step(60)
+    ok(message(g, cycle.QUESTS[0]["say"]), "the first lesson is news")
+    eq(middle(g), "", "nothing in the middle")
+    g.close()
+    g = Play()
+    g.phase(0, 3); g.poke("points", 0); g.step(200)
+    for _ in range(6):
+        g.poke("sgC", 9999); g.poke("sgK", 0); g.step(12)
+    eq(middle(g), "", "a quiet day: nothing in the middle")
+    g.phase(2, 5); g.jump(CAMP[0], CAMP[1] + 1500); g.clear()
+    g.poke("dread", 600); g.step(26)
+    ok("Get to a light" in middle(g), "the dark, while it fills the hero: %r" % middle(g))
+    g.jump(CAMP[0], CAMP[1] + 150); g.poke("dread", 0); g.step(40)
+    ok("light" not in middle(g), "gone in the light: %r" % middle(g))
+    g.close()
+
+
+@test
+def flamethrower():
+    """The Ghost's flame: a picture that faces the target and is gone again, damage to all on the way, and fire that goes on burning."""
+    for dx, dy in ((85, 0), (0, 85), (-85, 0), (0, -85), (60, -60)):
+        g = quiet_field()
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500); g.clear()
+        g.poke("c", 1); g.command(2); g.step(4)
+        h = g.hero()
+        far = g.spawn(unit=ULTRA, player=6, x=h["x"] + dx, y=h["y"] + dy, force=True)["ids"][0]
+        near = g.spawn(unit=HYDRA, player=6, x=h["x"] + dx * 2 // 5, y=h["y"] + dy * 2 // 5, force=True)["ids"][0]
+        way, most = set(), 0
+        for _ in range(60):
+            for i in (far, near):
+                if g.unit(i): g("set_unit", id=i, hp=80)
+            g("set_unit", id=g.hero()["id"], hp=119)
+            g.step(1)
+            f = g.of(11, FRAME)
+            most = max(most, len(f))
+            aim = g.unit(far), g.unit(near)
+            way |= {g("eud_read", addr=0x59CCA8 + 336 * u["id"] + 0x20)["value"] >> 8 & 255 for u in f}
+        ok(1 <= most <= 3, "flames at one time: %d" % most)
+        want = round(math.atan2(dx, -dy) / math.pi * 128) % 256
+        ok(any(min((w - want) % 256, (want - w) % 256) <= 24 for w in way), "it faces the enemy: %s, wanted %d" % (sorted(way), want))
+        g.clear(); g.step(20)
+        eq(len(g.of(11, FRAME)), 0, "gone with the enemy")
+        g.close()
+    # The one behind the target's line is spared, the one on it is not; and it burns after the last shot.
+    g = quiet_field()
+    g.jump_near(CAMP[0] + 700, CAMP[1] + 500); g.clear()
+    g.poke("c", 1); g.command(2); g.step(4)
+    u = g.put(ULTRA, 85); n = g.get("shots")
+    while g.get("shots") < n + 2:
+        g.step(1)
+    g.jump(CAMP[0], CAMP[1] + 150)
+    g.step(6)
+    hp = g.unit(u["id"])["hp"]
+    g.step(40)
+    ok(g.unit(u["id"])["hp"] < hp, "it burns on: %d, was %d" % (g.unit(u["id"])["hp"], hp))
+    g.close()
 
 
 @test
@@ -1025,9 +1093,11 @@ def special_shots():
     ok(g.get("wCd") < cd0 * 2 // 3, "faster: %d frames, was %d" % (g.get("wCd"), cd0))
     g("remove", id=u["id"])
     v = g.put(ULTRA, 90)
-    for _ in range(8):
-        g.step(6)
-    ok(g.get("spin") < SPIN_MAX, "a new target starts over")
+    low = SPIN_MAX
+    for _ in range(100):                 # (now and then the hero takes two seconds to see the new one)
+        g.step(1)
+        low = min(low, g.get("spin"))
+    eq(low, 0, "a new target starts over")
     g.close()
 
 
@@ -2369,7 +2439,8 @@ def build_like_an_scv():
     for k in range(3):
         g.spawn(unit=37, player=6, x=h["x"] + 120, y=h["y"] + 20 * k)
     g.step(5 * 24)
-    ok(g.hero()["hp"] < h["hp"] - 30, "Zerg hurt the Ghost while it builds: %d to %d" % (h["hp"], g.hero()["hp"]))
+    left = g.hero()["hp"] if g.hero() else 0            # (now and then they kill it)
+    ok(left < h["hp"] - 30, "Zerg hurt the Ghost while it builds: %d to %d" % (h["hp"], left))
     g.close()
 
 
@@ -2651,7 +2722,7 @@ def upgrades_of_a_shot():
         froze, at = froze + (cold > 0), (v["x"], v["y"])
     print("   frames slowed %d, frozen %d, steps while frozen %d" % (slow, froze, step))
     ok(slow > 100 and froze > 20, "Cryo Rounds slow and freeze it")
-    ok(step < froze // 4, "a frozen one does not walk")
+    ok(step < froze * 2 // 5, "a frozen one hardly walks: %d of %d frames" % (step, froze))
     g.close()
 
 

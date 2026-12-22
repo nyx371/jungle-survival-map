@@ -4,7 +4,7 @@ Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur ser
 
 ## The first day
 
-One goal at a time, with a count in the corner and a sentence at the bottom of the screen. Build (D) is open from the start; holding the attack opens the draft (T), and the draft opens Craft. The first day is 20 seconds longer than the others, and its clock waits with 45 seconds left until the lessons are done (at most 6 minutes).
+One goal at a time, with a count in the top left corner; how it is done, with the keys, is a message, told again every 40 seconds. Build (D) is open from the start; holding the attack opens the draft (T), and the draft opens Craft. The first day is 20 seconds longer than the others, and its clock waits with 45 seconds left until the lessons are done (at most 6 minutes).
 
 1. Mine 60 minerals.
 2. Build a Refinery (D) and convert 40 of them into gas (R).

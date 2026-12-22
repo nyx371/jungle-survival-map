@@ -2434,6 +2434,37 @@
        "children": [
         {
          "kind": "variable",
+         "name": "flX",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Where a flame starts"
+        },
+        {
+         "kind": "variable",
+         "name": "flY",
+         "type": "number",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
+         "name": "flD",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The way it goes: 0 to 31, 0 is up"
+        },
+        {
+         "kind": "variable",
+         "name": "burnL",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "How strong the hero's fire is: the upgrade, and 1 for the Flamethrower"
+        },
+        {
+         "kind": "variable",
          "name": "fxI",
          "type": "number",
          "size": 8,
@@ -2668,6 +2699,46 @@
        "kind": "folder",
        "name": "Screen",
        "children": [
+        {
+         "kind": "variable",
+         "name": "goalK",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "Half seconds since the goal was told"
+        },
+        {
+         "kind": "variable",
+         "name": "goalM",
+         "type": "number",
+         "size": 8,
+         "initial": "999",
+         "comment": "The number in the middle of the screen, 999 none"
+        },
+        {
+         "kind": "variable",
+         "name": "midOn",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "1 when the middle of the screen has a text"
+        },
+        {
+         "kind": "variable",
+         "name": "goalR",
+         "type": "number",
+         "size": 8,
+         "initial": "0",
+         "comment": "The row of the goal now: a new one is told once, as news"
+        },
+        {
+         "kind": "variable",
+         "name": "goalWas",
+         "type": "number",
+         "size": 8,
+         "initial": "99",
+         "comment": "The row that was told last"
+        },
         {
          "kind": "variable",
          "name": "toastN",
@@ -3795,6 +3866,13 @@
         },
         {
          "kind": "variable",
+         "name": "flU",
+         "type": "unit",
+         "size": 8,
+         "initial": "0"
+        },
+        {
+         "kind": "variable",
          "name": "gun0",
          "type": "unit",
          "size": 8,
@@ -4800,6 +4878,13 @@
         },
         {
          "kind": "variable",
+         "name": "midT",
+         "type": "text",
+         "size": 180,
+         "initial": ""
+        },
+        {
+         "kind": "variable",
          "name": "mineS",
          "type": "text",
          "size": 260,
@@ -5519,6 +5604,39 @@
           "value": "cRng[c] + 24 * aug[2]",
           "var": "wRng"
          }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "aug[20]",
+          "var": "burnL"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "c",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "Add",
+             "value": "1",
+             "var": "burnL"
+            }
+           }
+          ]
+         ]
         },
         {
          "type": "act.prop.weapon",
@@ -12212,7 +12330,7 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "aug[20]",
+             "a": "burnL",
              "cmp": ">",
              "b": "0"
             }
@@ -23934,7 +24052,7 @@
             "type": "act.text.set",
             "args": {
              "var": "newsT",
-             "text": "\u0007Riot Scattergun\u0004: Short range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy. Q: Buckshot."
+             "text": "\u0007Flamethrower\u0004: Short range. Burns all in its path and sets them on fire. Kills give energy. Q: Ignite."
             }
            },
            {
@@ -23970,7 +24088,7 @@
             "type": "act.settbl",
             "args": {
              "string": "599",
-             "text": "\u0001\u0001Use the Riot Scattergun\nShort range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
+             "text": "\u0001\u0001Use the Flamethrower\nShort range. Burns all in its path and sets them on fire. Kills give energy.",
              "lang": "any"
             }
            },
@@ -24016,7 +24134,7 @@
              "weapon": "50",
              "prop": "flingy",
              "mod": "SetTo",
-             "value": "142"
+             "value": "172"
             }
            },
            {
@@ -25570,7 +25688,7 @@
                   "type": "act.text.set",
                   "args": {
                    "var": "newsT",
-                   "text": "\u0011The crate has a Riot Scattergun! Craft menu (C): use it"
+                   "text": "\u0011The crate has a Flamethrower! Craft menu (C): use it"
                   }
                  },
                  {
@@ -25606,7 +25724,7 @@
                   "type": "act.settbl",
                   "args": {
                    "string": "599",
-                   "text": "\u0001\u0001Use the Riot Scattergun\nShort range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
+                   "text": "\u0001\u0001Use the Flamethrower\nShort range. Burns all in its path and sets them on fire. Kills give energy.",
                    "lang": "any"
                   }
                  }
@@ -39823,7 +39941,7 @@
                   "args": {
                    "set": "1",
                    "index": "1",
-                   "button": "2,323,4358864,4338864,0,29,599,0"
+                   "button": "2,335,4358864,4338864,0,29,599,0"
                   }
                  }
                 ],
@@ -39867,7 +39985,7 @@
                      "args": {
                       "set": "1",
                       "index": "1",
-                      "button": "2,323,4358864,4338864,0,29,599,0"
+                      "button": "2,335,4358864,4338864,0,29,599,0"
                      }
                     }
                    ],
@@ -39877,7 +39995,7 @@
                      "args": {
                       "set": "1",
                       "index": "1",
-                      "button": "2,323,4363488,4338864,12,29,599,599"
+                      "button": "2,335,4363488,4338864,12,29,599,599"
                      }
                     }
                    ]
@@ -41914,7 +42032,7 @@
                "args": {
                 "set": "1",
                 "index": "1",
-                "button": "2,323,4358864,4338864,0,92,615,0"
+                "button": "2,335,4358864,4338864,0,92,615,0"
                }
               },
               {
@@ -42304,6 +42422,102 @@
         }
        ],
        "comment": "Starts a film in a free place: the image frI from frame frA to frB (backwards when frB is the smaller), frW frames of the game for each, frL times. The trigger Films shows it."
+      },
+      {
+       "kind": "trigger",
+       "name": "Flame",
+       "conditions": [
+        {
+         "type": "cond.always"
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.prop.sprite",
+         "args": {
+          "sprite": "188",
+          "prop": "image",
+          "mod": "SetTo",
+          "value": "421"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "71",
+          "prop": "startDirection",
+          "mod": "SetTo",
+          "value": "flD"
+         }
+        },
+        {
+         "type": "act.prop.unittype",
+         "args": {
+          "type": "71",
+          "prop": "elevation",
+          "mod": "SetTo",
+          "value": "18"
+         }
+        },
+        {
+         "type": "act.setloc",
+         "args": {
+          "where": "6",
+          "x": "flX",
+          "y": "flY"
+         }
+        },
+        {
+         "type": "act.createunitvar",
+         "args": {
+          "unit": "71",
+          "where": "6",
+          "player": "P6",
+          "var": "flU"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.unitalive",
+            "args": {
+             "unit": "flU"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.unitprop",
+            "args": {
+             "unit": "flU",
+             "prop": "statusFlags.NoCollide",
+             "mod": "SetTo",
+             "value": "1"
+            }
+           },
+           {
+            "type": "act.unitprop",
+            "args": {
+             "unit": "flU",
+             "prop": "removeTimer",
+             "mod": "SetTo",
+             "value": "7"
+            }
+           },
+           {
+            "type": "act.unitgive",
+            "args": {
+             "unit": "flU",
+             "player": "P12"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "The Firebat's flame at flX, flY, toward flD. The image turns and has its own script, so the game picks the frames for the way the unit faces, moves them on and plays the sound. The unit's own timer, that of a Broodling, takes it away before the script ends: a unit whose picture is gone crashes the game."
       },
       {
        "kind": "trigger",
@@ -44124,7 +44338,7 @@
           "list": "cCd",
           "index": "1",
           "mod": "SetTo",
-          "value": "10"
+          "value": "11"
          }
         },
         {
@@ -44133,7 +44347,7 @@
           "list": "cRng",
           "index": "1",
           "mod": "SetTo",
-          "value": "112"
+          "value": "96"
          }
         },
         {
@@ -85792,7 +86006,7 @@
            {
             "type": "act.showtext",
             "args": {
-             "text": "\u0017W\u0004 Riot Scattergun: Short range, very fast, hits all near the target; every 4th blast is twice as big. Kills give energy.",
+             "text": "\u0017W\u0004 Flamethrower: Short range. Burns all in its path and sets them on fire. Kills give energy.",
              "where": "line6",
              "to": "P1"
             }
@@ -100818,6 +101032,683 @@
                "args": {
                 "a": "c",
                 "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.unitalive",
+               "args": {
+                "unit": "aim"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posX"
+                 }
+                },
+                "var": "ox"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "aim",
+                  "prop": "posY"
+                 }
+                },
+                "var": "oy"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": {
+                 "type": "val.unitprop",
+                 "args": {
+                  "unit": "hero",
+                  "prop": "currentDirection1"
+                 }
+                },
+                "var": "flD"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "(flD + 4) / 8 % 32",
+                "var": "flD"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "hx",
+                "var": "flX"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "hy",
+                "var": "flY"
+               }
+              },
+              {
+               "type": "act.runtrigger",
+               "args": {
+                "trigger": "Flame"
+               }
+              },
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.not",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "ox",
+                        "b": "hx"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "104"
+                     }
+                    },
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": {
+                       "type": "val.diff",
+                       "args": {
+                        "a": "oy",
+                        "b": "hy"
+                       }
+                      },
+                      "cmp": "<=",
+                      "b": "104"
+                     }
+                    }
+                   ]
+                  ]
+                 }
+                ],
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "(hx + ox) / 2",
+                   "var": "flX"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "(hy + oy) / 2",
+                   "var": "flY"
+                  }
+                 },
+                 {
+                  "type": "act.runtrigger",
+                  "args": {
+                   "trigger": "Flame"
+                  }
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "wDmg * (1 + armed)",
+                "var": "q"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "(hx * 2 + ox) / 3",
+                "var": "x"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "(hy * 2 + oy) / 3",
+                "var": "y"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "(hx + ox * 2) / 3",
+                "var": "tmp"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "(hy + oy * 2) / 3",
+                "var": "tmp2"
+               }
+              },
+              {
+               "type": "act.foreachunit",
+               "args": {
+                "unit": "229",
+                "player": "P7"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "unitType"
+                    }
+                   },
+                   "var": "uT"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rowOf[uT]",
+                      "cmp": "!=",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "order",
+                      "cmp": "!=",
+                      "value": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.anyof",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "x"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "y"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "tmp"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "tmp2"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       }
+                      ]
+                     ]
+                    },
+                    {
+                     "type": "cond.not",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "ox"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "32"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "oy"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "32"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "killCount",
+                      "mod": "SetTo",
+                      "value": "6"
+                     }
+                    },
+                    {
+                     "type": "act.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "lastAttackingPlayer",
+                      "mod": "SetTo",
+                      "value": "P1"
+                     }
+                    },
+                    {
+                     "type": "act.if",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "hp",
+                         "cmp": "<=",
+                         "value": "q"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitkill",
+                        "args": {
+                         "unit": "the unit"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "hp",
+                         "mod": "Subtract",
+                         "value": "q"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              },
+              {
+               "type": "act.foreachunit",
+               "args": {
+                "unit": "229",
+                "player": "P8"
+               },
+               "lists": [
+                [
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": {
+                    "type": "val.unitprop",
+                    "args": {
+                     "unit": "the unit",
+                     "prop": "unitType"
+                    }
+                   },
+                   "var": "uT"
+                  }
+                 },
+                 {
+                  "type": "act.ifthen",
+                  "lists": [
+                   [
+                    {
+                     "type": "cond.compare",
+                     "args": {
+                      "a": "rowOf[uT]",
+                      "cmp": "!=",
+                      "b": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "order",
+                      "cmp": "!=",
+                      "value": "0"
+                     }
+                    },
+                    {
+                     "type": "cond.anyof",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "x"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "y"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "tmp"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "tmp2"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "28"
+                        }
+                       }
+                      ]
+                     ]
+                    },
+                    {
+                     "type": "cond.not",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posX"
+                            }
+                           },
+                           "b": "ox"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "32"
+                        }
+                       },
+                       {
+                        "type": "cond.compare",
+                        "args": {
+                         "a": {
+                          "type": "val.diff",
+                          "args": {
+                           "a": {
+                            "type": "val.unitprop",
+                            "args": {
+                             "unit": "the unit",
+                             "prop": "posY"
+                            }
+                           },
+                           "b": "oy"
+                          }
+                         },
+                         "cmp": "<=",
+                         "b": "32"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ],
+                   [
+                    {
+                     "type": "act.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "killCount",
+                      "mod": "SetTo",
+                      "value": "6"
+                     }
+                    },
+                    {
+                     "type": "act.unitprop",
+                     "args": {
+                      "unit": "the unit",
+                      "prop": "lastAttackingPlayer",
+                      "mod": "SetTo",
+                      "value": "P1"
+                     }
+                    },
+                    {
+                     "type": "act.if",
+                     "lists": [
+                      [
+                       {
+                        "type": "cond.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "hp",
+                         "cmp": "<=",
+                         "value": "q"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitkill",
+                        "args": {
+                         "unit": "the unit"
+                        }
+                       }
+                      ],
+                      [
+                       {
+                        "type": "act.unitprop",
+                        "args": {
+                         "unit": "the unit",
+                         "prop": "hp",
+                         "mod": "Subtract",
+                         "value": "q"
+                        }
+                       }
+                      ]
+                     ]
+                    }
+                   ]
+                  ]
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "c",
+                "cmp": "==",
                 "b": "3"
                }
               },
@@ -102078,7 +102969,7 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "aug[20]",
+             "a": "burnL",
              "cmp": ">",
              "b": "0"
             }
@@ -102089,7 +102980,7 @@
             "type": "act.setvar",
             "args": {
              "mod": "SetTo",
-             "value": "power * aug[20] * 22 / 100 + 1",
+             "value": "power * burnL * 22 / 100 + 1",
              "var": "amt"
             }
            },
@@ -112772,11 +113663,11 @@
           ],
           [
            {
-            "type": "act.showtext",
+            "type": "act.setvar",
             "args": {
-             "text": "{goalT}",
-             "where": "middle",
-             "to": "P1"
+             "mod": "SetTo",
+             "value": "1",
+             "var": "midOn"
             }
            }
           ]
@@ -150216,6 +151107,39 @@
          }
         },
         {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "99",
+          "var": "goalR"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "phase",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "99",
+             "var": "goalWas"
+            }
+           }
+          ]
+         ]
+        },
+        {
          "type": "act.ifthen",
          "lists": [
           [
@@ -150260,17 +151184,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 60 minerals"
+                "mod": "SetTo",
+                "value": "0",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Right-click a tree, a bush or a rock to mine it"
+                "var": "cornerT",
+                "text": "\u0017of 60 minerals"
                }
               }
              ]
@@ -150299,17 +151224,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 load of gas"
+                "mod": "SetTo",
+                "value": "1",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Make gas: build a Refinery (D), then select it and convert (R)"
+                "var": "cornerT",
+                "text": "\u0017of 1 load of gas"
                }
               }
              ]
@@ -150338,17 +151264,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 Comsat built"
+                "mod": "SetTo",
+                "value": "2",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Build a Comsat Station: press D, click it, and place it"
+                "var": "cornerT",
+                "text": "\u0017of 1 Comsat built"
                }
               },
               {
@@ -150379,10 +151306,11 @@
                 ],
                 [
                  {
-                  "type": "act.text.set",
+                  "type": "act.setvar",
                   "args": {
-                   "var": "goalT",
-                   "text": "\u0004Your Refinery makes gas (R). A Comsat needs 20"
+                   "mod": "SetTo",
+                   "value": "22",
+                   "var": "goalR"
                   }
                  }
                 ]
@@ -150416,10 +151344,11 @@
                 ],
                 [
                  {
-                  "type": "act.text.set",
+                  "type": "act.setvar",
                   "args": {
-                   "var": "goalT",
-                   "text": "\u0004A Comsat costs 60 minerals and 20 gas. Mine some more"
+                   "mod": "SetTo",
+                   "value": "12",
+                   "var": "goalR"
                   }
                  }
                 ]
@@ -150451,17 +151380,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 8 Zerg killed"
+                "mod": "SetTo",
+                "value": "3",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Zerg! Defend the Beacon"
+                "var": "cornerT",
+                "text": "\u0017of 8 Zerg killed"
                }
               }
              ]
@@ -150490,17 +151420,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 upgrade"
+                "mod": "SetTo",
+                "value": "4",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Kills give essence, and essence gives upgrades. Press T and keep 1 of 3"
+                "var": "cornerT",
+                "text": "\u0017of 1 upgrade taken"
                }
               }
              ]
@@ -150529,17 +151460,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 1 weapon tuned"
+                "mod": "SetTo",
+                "value": "5",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Make your weapon stronger: press C, then click Tune"
+                "var": "cornerT",
+                "text": "\u0017of 1 weapon tuned"
                }
               }
              ]
@@ -150568,17 +151500,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017sec. to night"
+                "mod": "SetTo",
+                "value": "6",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0004Night comes. Mine and build until then, and stay in the light at the Beacon"
+                "var": "cornerT",
+                "text": "\u0017sec. to night"
                }
               },
               {
@@ -150596,10 +151529,11 @@
                 ],
                 [
                  {
-                  "type": "act.text.set",
+                  "type": "act.setvar",
                   "args": {
-                   "var": "goalT",
-                   "text": "\u0004Night 1. Keep the Beacon alive until dawn"
+                   "mod": "SetTo",
+                   "value": "16",
+                   "var": "goalR"
                   }
                  }
                 ]
@@ -150639,18 +151573,19 @@
                }
               },
               {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "40",
+                "var": "goalR"
+               }
+              },
+              {
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
                 "text": "\u0004Zerg nests left"
                }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0004Done for today: mine, upgrade and burn nests before it gets dark"
-               }
               }
              ]
             ]
@@ -150702,17 +151637,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017m. to the stench"
+                "mod": "SetTo",
+                "value": "41",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017The wind stinks of Zerg, {leadT}. A nest. Each one feeds the nights"
+                "var": "cornerT",
+                "text": "\u0017m. to the nest"
                }
               }
              ]
@@ -150765,17 +151701,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017m. to the voice"
+                "mod": "SetTo",
+                "value": "42",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017A weak radio voice, {leadT}. Someone is still alive out there"
+                "var": "cornerT",
+                "text": "\u0017m. to a survivor"
                }
               }
              ]
@@ -150828,17 +151765,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017m. to the hum"
+                "mod": "SetTo",
+                "value": "43",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017Something old hums in the ground, {leadT}. A warp gate, maybe"
+                "var": "cornerT",
+                "text": "\u0017m. to a warp gate"
                }
               }
              ]
@@ -150891,17 +151829,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017of 2 critters"
+                "mod": "SetTo",
+                "value": "44",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017The critters are fat today. Stun one with D and touch it. Two will do"
+                "var": "cornerT",
+                "text": "\u0017of 2 critters"
                }
               }
              ]
@@ -150954,17 +151893,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017m. to the pack"
+                "mod": "SetTo",
+                "value": "45",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017A pack gathers around a purple leader, {leadT}. Break it before dark"
+                "var": "cornerT",
+                "text": "\u0017m. to the leader"
                }
               }
              ]
@@ -151017,17 +151957,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0017drones left"
+                "mod": "SetTo",
+                "value": "46",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0017Drones are on their way to eat your walls and turrets. Stop them all"
+                "var": "cornerT",
+                "text": "\u0017drones left"
                }
               }
              ]
@@ -151080,56 +152021,18 @@
                }
               },
               {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "47",
+                "var": "goalR"
+               }
+              },
+              {
                "type": "act.text.set",
                "args": {
                 "var": "cornerT",
                 "text": "\u0017of 150 minerals"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0017Last day to stock up. Mine 150 minerals before dark"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "sgK",
-                "cmp": "!=",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "sgT / 24",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0017sec. until it goes"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0017{sightT}"
                }
               }
              ]
@@ -151171,13 +152074,6 @@
                 "var": "cornerT",
                 "text": "\u0011sec. to night"
                }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0011Night is close. Get back to the Beacon"
-               }
               }
              ]
             ]
@@ -151210,13 +152106,6 @@
                 "var": "cornerT",
                 "text": "\u0008sec. to dawn"
                }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008Night {night}: keep the Beacon alive until dawn"
-               }
               }
              ]
             ]
@@ -151248,13 +152137,6 @@
                "args": {
                 "var": "cornerT",
                 "text": "\u001fpoints"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u001fThe night is over. Press T for your upgrade"
                }
               }
              ]
@@ -151304,13 +152186,6 @@
                 "var": "cornerT",
                 "text": "\u0007upgrades to pick"
                }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0007You have an upgrade. Press T and keep 1 of 3"
-               }
               }
              ]
             ]
@@ -151346,17 +152221,18 @@
                }
               },
               {
-               "type": "act.text.set",
+               "type": "act.setvar",
                "args": {
-                "var": "cornerT",
-                "text": "\u0011path to choose"
+                "mod": "SetTo",
+                "value": "52",
+                "var": "goalR"
                }
               },
               {
                "type": "act.text.set",
                "args": {
-                "var": "goalT",
-                "text": "\u0011Choose your path: press T. Point at a button to read about it"
+                "var": "cornerT",
+                "text": "\u0011path to choose"
                }
               }
              ]
@@ -151396,60 +152272,6 @@
                 "var": "cornerT",
                 "text": "\u0008% boss left"
                }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008Kill {bossT}"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "dark",
-                "cmp": "==",
-                "b": "1"
-               }
-              },
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "dread",
-                "cmp": ">",
-                "b": "250"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "dread / 10",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0008% darkness"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008The dark fills you, and at 100 it kills. Get to a light"
-               }
               }
              ]
             ]
@@ -151485,42 +152307,11 @@
                }
               },
               {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0008% Beacon left"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008The Beacon is failing. Go there and press F to repair it"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "alarmT",
-                "cmp": ">",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
                "type": "act.setvar",
                "args": {
                 "mod": "SetTo",
-                "value": "beaconHp * 100 / beaconMax",
-                "var": "goalN"
+                "value": "54",
+                "var": "goalR"
                }
               },
               {
@@ -151528,77 +152319,6 @@
                "args": {
                 "var": "cornerT",
                 "text": "\u0008% Beacon left"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008The Beacon is under attack. Go back"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "deadT",
-                "cmp": ">",
-                "b": "0"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.setvar",
-               "args": {
-                "mod": "SetTo",
-                "value": "8 - deadT / 24",
-                "var": "goalN"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "cornerT",
-                "text": "\u0008sec. to return"
-               }
-              },
-              {
-               "type": "act.text.set",
-               "args": {
-                "var": "goalT",
-                "text": "\u0008You are down. You come back at the Beacon"
-               }
-              }
-             ]
-            ]
-           },
-           {
-            "type": "act.ifthen",
-            "lists": [
-             [
-              {
-               "type": "cond.compare",
-               "args": {
-                "a": "rk",
-                "cmp": "==",
-                "b": "99"
-               }
-              }
-             ],
-             [
-              {
-               "type": "act.showtext",
-               "args": {
-                "text": "{goalT}",
-                "where": "middle",
-                "to": "P1"
                }
               }
              ]
@@ -151630,17 +152350,18 @@
             }
            },
            {
-            "type": "act.text.set",
+            "type": "act.setvar",
             "args": {
-             "var": "cornerT",
-             "text": "\u0004points"
+             "mod": "SetTo",
+             "value": "99",
+             "var": "goalR"
             }
            },
            {
             "type": "act.text.set",
             "args": {
-             "var": "goalT",
-             "text": ""
+             "var": "cornerT",
+             "text": "\u0004points"
             }
            }
           ]
@@ -151662,7 +152383,1089 @@
          }
         }
        ],
-       "comment": "What Player 1 has to do now: a number and a label in the corner, and a sentence at the bottom of the screen that never goes away. An alarm goes before the quest. The corner has room for about 24 letters, the number counted, and leaves out a word that does not fit."
+       "comment": "What Player 1 has to do now: a number and a label in the corner. The corner has room for about 24 letters, the number counted, and leaves out a word that does not fit."
+      },
+      {
+       "kind": "trigger",
+       "name": "A new goal",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "over",
+          "cmp": "==",
+          "b": "0"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "8"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "goalR",
+          "cmp": "!=",
+          "b": "99"
+         }
+        },
+        {
+         "type": "cond.anyof",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "!=",
+             "b": "goalWas"
+            }
+           },
+           {
+            "type": "cond.not",
+            "lists": [
+             [
+              {
+               "type": "cond.anyof",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "goalR",
+                   "cmp": ">=",
+                   "b": "40"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "goalK",
+                   "cmp": "<",
+                   "b": "80"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "goalR",
+          "var": "goalWas"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "goalK"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "0",
+          "var": "tmp"
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Right-click a tree, a bush or a rock to mine it"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Make gas: build a Refinery (D), then select it and convert (R)"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "2"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Build a Comsat Station: press D, click it, and place it"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "3"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Zerg! Defend the Beacon"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "4"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Kills give essence, and essence gives upgrades. Press T and keep 1 of 3"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "5"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Make your weapon stronger: press C, then click Tune"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "6"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Night comes. Mine and build until then, and stay in the light at the Beacon"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "12"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004A Comsat costs 60 minerals and 20 gas. Mine some more"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "22"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Your Refinery makes gas (R). A Comsat needs 20"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "16"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Night 1. Keep the Beacon alive until dawn"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "40"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0004Done for today: mine, upgrade and burn nests before it gets dark"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "41"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017The wind stinks of Zerg, {leadT}. A nest. Each one feeds the nights"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "42"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017A weak radio voice, {leadT}. Someone is still alive out there"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "43"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017Something old hums in the ground, {leadT}. A warp gate, maybe"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "44"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017The critters are fat today. Stun one with D and touch it. Two will do"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "45"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017A pack gathers around a purple leader, {leadT}. Break it before dark"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "46"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017Drones are on their way to eat your walls and turrets. Stop them all"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "47"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0017Last day to stock up. Mine 150 minerals before dark"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "52"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0011Choose your path: press T. Point at a button to read about it"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "54"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "goalT",
+             "text": "\u0008The Beacon is failing. Go there and press F to repair it"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "1",
+             "var": "tmp"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "tmp",
+             "cmp": "==",
+             "b": "1"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.text.set",
+            "args": {
+             "var": "newsT",
+             "text": "{goalT}"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "144",
+             "var": "newsN"
+            }
+           },
+           {
+            "type": "act.runtrigger",
+            "args": {
+             "trigger": "Push the news"
+            }
+           },
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "120",
+             "var": "toastN"
+            }
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds."
+      },
+      {
+       "kind": "trigger",
+       "name": "The moment",
+       "conditions": [
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "started",
+          "cmp": "==",
+          "b": "1"
+         }
+        },
+        {
+         "type": "cond.compare",
+         "args": {
+          "a": "t % 12",
+          "cmp": "==",
+          "b": "9"
+         }
+        }
+       ],
+       "actions": [
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "Add",
+          "value": "1",
+          "var": "goalK"
+         }
+        },
+        {
+         "type": "act.setvar",
+         "args": {
+          "mod": "SetTo",
+          "value": "999",
+          "var": "goalM"
+         }
+        },
+        {
+         "type": "act.text.set",
+         "args": {
+          "var": "midT",
+          "text": ""
+         }
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "over",
+             "cmp": "==",
+             "b": "0"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "sgK",
+                "cmp": "!=",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "sgT / 24",
+                "var": "goalM"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "midT",
+                "text": "\u0017{sightT} ({goalM})"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "dark",
+                "cmp": "==",
+                "b": "1"
+               }
+              },
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "dread",
+                "cmp": ">",
+                "b": "250"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "dread / 10",
+                "var": "goalM"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "midT",
+                "text": "\u0008The dark fills you: {goalM} of 100. Get to a light"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "alarmT",
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "beaconHp * 100 / beaconMax",
+                "var": "goalM"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "midT",
+                "text": "\u0008The Beacon is under attack: {goalM}% left. Go back"
+               }
+              }
+             ]
+            ]
+           },
+           {
+            "type": "act.ifthen",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "deadT",
+                "cmp": ">",
+                "b": "0"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "8 - deadT / 24",
+                "var": "goalM"
+               }
+              },
+              {
+               "type": "act.text.set",
+               "args": {
+                "var": "midT",
+                "text": "\u0008You are down. Back at the Beacon in {goalM}"
+               }
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "rk",
+             "cmp": "==",
+             "b": "99"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.if",
+            "lists": [
+             [
+              {
+               "type": "cond.compare",
+               "args": {
+                "a": "goalM",
+                "cmp": "!=",
+                "b": "999"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.showtext",
+               "args": {
+                "text": "{midT}",
+                "where": "middle",
+                "to": "P1"
+               }
+              },
+              {
+               "type": "act.setvar",
+               "args": {
+                "mod": "SetTo",
+                "value": "1",
+                "var": "midOn"
+               }
+              }
+             ],
+             [
+              {
+               "type": "act.ifthen",
+               "lists": [
+                [
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "midOn",
+                   "cmp": "==",
+                   "b": "1"
+                  }
+                 }
+                ],
+                [
+                 {
+                  "type": "act.showtext",
+                  "args": {
+                   "text": "",
+                   "where": "middle",
+                   "to": "P1"
+                  }
+                 },
+                 {
+                  "type": "act.setvar",
+                  "args": {
+                   "mod": "SetTo",
+                   "value": "0",
+                   "var": "midOn"
+                  }
+                 }
+                ]
+               ]
+              }
+             ]
+            ]
+           }
+          ]
+         ]
+        }
+       ],
+       "comment": "The middle of the screen is for what happens right now: a sighting that will go, the dark, an attack on the Beacon. While the hero mines, the harvest bar has it. A goal never stands there."
       },
       {
        "kind": "trigger",

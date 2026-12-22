@@ -96,7 +96,7 @@ def definitions(world):
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
         If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), If(cmp("spin", ">", 0), put("f1", "f1 * 100 / (100 + %d * spin)" % SPIN)), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
-        put("wRng", "cRng[c] + 24 * %s" % aug("range")),
+        put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("burnL", aug("burn")), If(cmp("c", "==", 1), inc("burnL")),
         [act("prop.weapon", weapon=ME["w"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         [act("prop.weapon", weapon=ME["t"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg * cMul[c] / 100"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         put("tmp", ME["w"]), If(cmp("armed", "==", 1), put("tmp", ME["t"])), [act("prop.unittype", type=ME["u"], prop=p, mod="SetTo", value="tmp") for p in ("groundWeapon", "airWeapon")],
@@ -204,7 +204,7 @@ def definitions(world):
         put("k", "rowOf[tmpU]"), put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), put("tmp2", val("prop.unittype", type="tmpU", prop="maxHp")), put("q", up("aim", "hp")),
         If([cmp(aug("ambush"), ">", 0), cmp("q", ">=", "tmp2")], [inc("amt", "wDmg * 35 * %s / 100" % aug("ambush")), If([cmp(syn("First Blood"), "==", 1), cmp("q", "<=", "wDmg + amt")], setup("hero", "energy", 3, mod="Add"))]),
         If([cmp(aug("giant"), ">", 0), Any(cmp("eKind[k]", "==", 1), cmp("eKind[k]", "==", 2))], inc("amt", "wDmg * %s / 5" % aug("giant"))),
-        If(cmp(aug("burn"), ">", 0), setup("aim", "killCount", BURN_TICKS)),
+        If(cmp("burnL", ">", 0), setup("aim", "killCount", BURN_TICKS)),
         If([cmp(aug("chill"), ">", 0), cmp("eKind[k]", "<", 2)], [If(ucmp("aim", "ensnareTimer", "<", 6), setup("aim", "ensnareTimer", 8)), rnd("roll", 1, 100), If([cmp("roll", "<=", "6 * %s" % aug("chill")), ucmp("aim", "maelstromTimer", "==", 0)], [setup("aim", "maelstromTimer", 6), fx("ice", "ox", "oy"), snd("freeze")])]),
         If(cmp("critP", ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "critP"), [inc("critsN"), inc("amt", "wDmg * 3 / 2"), fx("hit", "ox", "oy"), snd("crit"),
             If(cmp(aug("reaper"), "==", 1), [fx("small", "ox", "oy"), both(unear(THE, "ox", "oy", 70), hurt(THE, "wDmg * 3 / 2"))])])]),

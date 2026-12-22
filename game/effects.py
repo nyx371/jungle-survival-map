@@ -44,6 +44,11 @@ def definitions(world):
       If(cmp("j", "!=", 99), [lst(a, "j", v) for a, v in (("anI", "frI"), ("anS", "frS"), ("anX", "frX"), ("anY", "frY"), ("anA", "frA"), ("anB", "frB"), ("anW", "frW"), ("anV", "frV"), ("anF", "frA"), ("anT", 0), ("anL", "frL"))]),
       comment="Starts a film in a free place: the image frI from frame frA to frB (backwards when frB is the smaller), frW frames of the game for each, frL times. The trigger Films shows it.")
 
+    T("Flame", [],
+      act("prop.sprite", sprite=FRAME_SPRITE, prop="image", mod="SetTo", value=FLAME_IMAGE), act("prop.unittype", type=FRAME, prop="startDirection", mod="SetTo", value="flD"), act("prop.unittype", type=FRAME, prop="elevation", mod="SetTo", value=18),
+      goto(L_STEP, "flX", "flY"), act("createunitvar", unit=FRAME, where=L_STEP, player="P6", var="flU"),
+      If(alive("flU"), [setup("flU", "statusFlags.NoCollide", 1), setup("flU", "removeTimer", FLAME_T), act("unitgive", unit="flU", player="P12")]),
+      comment="The Firebat's flame at flX, flY, toward flD. The image turns and has its own script, so the game picks the frames for the way the unit faces, moves them on and plays the sound. The unit's own timer, that of a Broodling, takes it away before the script ends: a unit whose picture is gone crashes the game.")
     T("Find a target", [], put("gnB", 9999), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "statusFlags.Burrowed", "==", 0), ucmp(THE, "statusFlags.Invincible", "==", 0), unear(THE, "hx", "hy", "gnR")],
         [put("tmp", val("diff", a=up(THE, "posX"), b="hx")), inc("tmp", val("diff", a=up(THE, "posY"), b="hy")), If(cmp("tmp", "<", "gnB"), [put("gnB", "tmp"), act("setunitvar", unit=THE, var="gnT")])]) for p in ("P7", "P8")],
       comment="gnT: the enemy nearest to the hero, not farther than gnR. gnB is 9999 when there is none.")

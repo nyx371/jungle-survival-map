@@ -273,6 +273,11 @@ def hero(world):
         trig("Shots", [ALIVE, STARTED], put("gc", val("max", a=up("hero", "groundWeaponCooldown"), b=up("hero", "airWeaponCooldown"))), If(cmp("gc", ">", "gcWas"), [
             inc("shots"), put("amt", 0), act("setunitvartarget", unit="hero", var="aim"),
             If([cmp(aug("echo"), "==", 1), cmp("shots % 3", "==", 0), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 70)], hurt(THE, "wDmg")) for p in ("P7", "P8")]]),
+            # The Flamethrower: the weapon hits the target and what is near it, and this all on the way there. The flame starts at the hero; for a target farther than one flame goes, a second one starts halfway.
+            If([cmp("c", "==", 1), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), put("flD", up("hero", "currentDirection1")), put("flD", "(flD + 4) / 8 % 32"), put("flX", "hx"), put("flY", "hy"), run("Flame"),
+                If(Not(near("hx", "hy", FLAME_REACH, "ox", "oy")), [put("flX", "(hx + ox) / 2"), put("flY", "(hy + oy) / 2"), run("Flame")]),
+                put("q", "wDmg * (1 + armed)"), put("x", "(hx * 2 + ox) / 3"), put("y", "(hy * 2 + oy) / 3"), put("tmp", "(hx + ox * 2) / 3"), put("tmp2", "(hy + oy * 2) / 3"),
+                [foes(p, [ucmp(THE, "order", "!=", 0), Any(unear(THE, "x", "y", 28), unear(THE, "tmp", "tmp2", 28)), Not(unear(THE, "ox", "oy", 32))], setup(THE, "killCount", BURN_TICKS), hurt(THE, "q")) for p in ("P7", "P8")]]),
             If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC)), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
             If([cmp("c", "==", 7), cmp("armed", "==", 1), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, unear(THE, "ox", "oy", 56), If(ucmp(THE, "ensnareTimer", "<", 10), setup(THE, "ensnareTimer", 12))) for p in ("P7", "P8")]]),
             If(cmp(siph, ">", 0), [put("tmp", "(%s * 2 + wCd / 10) * wCd / 24 + 1" % siph), If([cmp(syn("Blood Engine"), "==", 1), cmp("lowHp", "==", 1)], put("tmp", "tmp * 3")), heal("hero", "tmp")]),
@@ -287,7 +292,7 @@ def hero(world):
         trig("Ammo cycle", [ALIVE, STARTED, cmp("cCycle[c]", ">", 0)], inc("cycT"), If(cmp("cycT", ">=", "cCycle[c]"), [put("cycT", 0), put("armed", "1 - armed"), run("Apply the weapon"), snd("click")]),
              comment="A weapon with a cycle changes to its twin and back by turns."),
         trig("Fire", [STARTED, cmp("t % 12", "==", 10)], If(cmp("igN", ">", 0), [For(0, BLASTS - 1, If(cmp("counter", "<", "igN"), [put("ox", "igX[counter]"), put("oy", "igY[counter]"), fx("fire", "ox", "oy"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 80)], setup(THE, "killCount", BURN_TICKS)) for p in ("P7", "P8")]])), put("igN", 0)]),
-             If(cmp(aug("burn"), ">", 0), [put("amt", "power * %s * 22 / 100 + 1" % aug("burn")), put("j", 0), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "killCount", ">", 0)], [setup(THE, "killCount", 1, mod="Subtract"), If([cmp("j", "<", 3), cmp("t % 24", "==", 10)], [inc("j"), fx("hit", up(THE, "posX"), up(THE, "posY"))]), hurt(THE, "amt")]) for p in ("P7", "P8")]]),
+             If(cmp("burnL", ">", 0), [put("amt", "power * burnL * 22 / 100 + 1"), put("j", 0), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "killCount", ">", 0)], [setup(THE, "killCount", 1, mod="Subtract"), If([cmp("j", "<", 3), cmp("t % 24", "==", 10)], [inc("j"), fx("hit", up(THE, "posX"), up(THE, "posY"))]), hurt(THE, "amt")]) for p in ("P7", "P8")]]),
              comment="A burning enemy keeps the half seconds that it burns in its kill count, which the horde does not need. With Firestorm, one that died on fire sets fire to those near it. At most three flames a second are drawn."),
         trig("The raised", cmp("raN", ">", 0), For(0, BLASTS - 1, If([cmp("counter", "<", "raN"), cmp(val("unitcount", unit=BROOD, player="P1") , "<", "raiseM")], [goto(L_SPAWN, "raX[counter]", "raY[counter]"), put("tmpU", BROOD), If(cmp(aug("brood"), "==", 1), If(cmp(val("unitcount", unit=HYDRA, player="P1"), "<", "raiseM / 2"), put("tmpU", HYDRA))),
              act("createunitvar", unit="tmpU", where=L_SPAWN, player="P1", var="made"), If(alive("made"), [inc("raiseN"), setup("made", "removeTimer", "%d * (1 + %s)" % (RAISE_T * SEC, syn("Hive Mind"))), act("unitorderat", unit="made", order=14, where=L_HERO), fx("spores", "raX[counter]", "raY[counter]"), snd("rise")])])), put("raN", 0),
@@ -376,7 +381,7 @@ def jungle(world):
              # Any other order of the player (a walk that is not to a node, an attack, a stop) ends the work, also a short walk that ends near the node: the next work begins with a click on a node.
              If([cmp("wk", "!=", 99), cmp("clN", "==", 99), Not(Any(*[ucmp("hero", "order", "==", o) for o in (IDLE, NOTHING, GUARD, TO_NODE, TO_NODE + 1, MINING)]))], put("wk", 99)),
              If([cmp("wk", "!=", 99), Any(ucmp("hero", "order", "==", IDLE), ucmp("hero", "order", "==", NOTHING))], [put("j", "wk"), If(ucmp("hero", "order", "==", IDLE), act("unitorderxy", unit="hero", order=NOTHING, x="hx", y="hy"))])], put("wk", 99)),
-             If([cmp("j", "==", 99), cmp("rk", "!=", 99)], act("showtext", text="{goalT}", where="middle", to="P1")),
+             If([cmp("j", "==", 99), cmp("rk", "!=", 99)], put("midOn", 1)),
              If(cmp("j", "!=", "rk"), [put("rk", "j"), put("mineT", 0), put("chopT", 0), put("hvP", 0), put("hvD", 1), put("strT", 0), run("Green")]),
              comment="The game's own order to mine only brings the hero to the node. Then the hero stands there, and the triggers do the work: the game must never begin to mine. It keeps the node where a Ghost keeps the target of its nuke, and freezes when the Ghost dies. A walk ends it. At work the hero does nothing else (order 23): it does not go for an enemy by itself."),
         trig("Work", cmp("rk", "!=", 99), inc("mineT"), put("k", "rK[rk]"),
@@ -632,7 +637,7 @@ def bosses(world):
 
 LESSON_FIGHT = 3
 # The first day teaches one thing at a time, and each step opens the next button: see OPEN_B, OPEN_ALL and OPEN_V. Its sunset waits for the player.
-# say: the line at the bottom of the screen, always there. done: when the goal is reached. num and label: the corner, "22 of 60 minerals"
+# say: how it is done, with the keys: news, when the goal comes and every 40 seconds after that. done: when the goal is reached. num and label: the corner, "22 of 60 minerals"
 # (LABEL_MOST letters). gives: minerals, gas. new: what opens with it. other: another line when a condition is true.
 LEARN_M, LEARN_K = 60, 8
 QUESTS = [
@@ -641,36 +646,40 @@ QUESTS = [
     dict(say="Build a Comsat Station: press D, click it, and place it", done=cmp(ADDON_VAR["scanner"], "==", 1), num="0", label="of 1 Comsat built", gives=(0, 0),
          other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", ADDONS[0][3])), "A Comsat costs %d minerals and %d gas. Mine some more" % ADDONS[0][3:5]), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", ADDONS[0][4])), "Your Refinery makes gas (R). A Comsat needs %d" % ADDONS[0][4])]),
     dict(say="Zerg! Defend the Beacon", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),
-    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade", gives=(0, 0), new="New: Craft (C)"),
+    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade taken", gives=(0, 0), new="New: Craft (C)"),
     dict(say="Make your weapon stronger: press C, then click Tune", done=cmp("crafted", ">=", 1), num="0", label="of 1 weapon tuned", gives=(25, 0)),
     dict(say="Night comes. Mine and build until then, and stay in the light at the Beacon", done=cmp("night", ">=", 2), num="phT / 16", label="sec. to night", gives=(20, 10),
          other=[(IN_NIGHT, "Night 1. Keep the Beacon alive until dawn")]),
 ]
-# What goes before the quest, the last one that is true: when, color, number, label, the line at the bottom.
-ALARMS = [
+# What goes before the quest, the last one that is true: when, color, number, label, and a sentence with the keys that the news tells once, when this becomes the goal (None: other news says it).
+GOALS = [
     ([cmp("quest", ">=", len(QUESTS)), cmp("phase", "==", 0)], "\x04", "nestN", "Zerg nests left", "Done for today: mine, upgrade and burn nests before it gets dark"),
     *[([cmp("night", ">=", 2), cmp("phase", "==", 0), cmp("taskS", "==", 1), cmp("task", "==", i)], "\x17", "taskM" if t.get("far") else "taskN", t["label"], t["say"]) for i, t in enumerate(TASKS) if t],
-    ([cmp("sgK", "!=", 0)], "\x17", "sgT / 24", "sec. until it goes", "{sightT}"),
-    ([cmp("night", ">=", 2), cmp("phase", "==", 1)], "\x11", "phT / 16", "sec. to night", "Night is close. Get back to the Beacon"),
-    ([cmp("phase", "==", 2)], "\x08", "phT / 16", "sec. to dawn", "Night {night}: keep the Beacon alive until dawn"),
-    ([cmp("phase", "==", 3)], "\x1f", "score[0]", "points", "The night is over. Press T for your upgrade"),
-    ([cmp("points", ">", 0), cmp("phase", "==", 0), cmp("night", ">=", 2)], "\x07", "points", "upgrades to pick", "You have an upgrade. Press T and keep 1 of 3"),
+    ([cmp("night", ">=", 2), cmp("phase", "==", 1)], "\x11", "phT / 16", "sec. to night", None),
+    ([cmp("phase", "==", 2)], "\x08", "phT / 16", "sec. to dawn", None),
+    ([cmp("phase", "==", 3)], "\x1f", "score[0]", "points", None),
+    ([cmp("points", ">", 0), cmp("phase", "==", 0), cmp("night", ">=", 2)], "\x07", "points", "upgrades to pick", None),
     ([cmp("pathN", "==", 1), cmp("phase", "==", 0)], "\x11", "1", "path to choose", "Choose your path: press T. Point at a button to read about it"),
-    ([cmp("bossK", "!=", 0), BALIVE], "\x08", "bossHp * 100 / bossMax", "% boss left", "Kill {bossT}"),
-    ([cmp("dark", "==", 1), cmp("dread", ">", 250)], "\x08", "dread / 10", "% darkness", "The dark fills you, and at 100 it kills. Get to a light"),
+    ([cmp("bossK", "!=", 0), BALIVE], "\x08", "bossHp * 100 / bossMax", "% boss left", None),
     ([cmp("beaconHp * 3", "<", "beaconMax"), cmp("phase", "!=", 2)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is failing. Go there and press F to repair it"),
-    ([cmp("alarmT", ">", 0)], "\x08", "beaconHp * 100 / beaconMax", "% Beacon left", "The Beacon is under attack. Go back"),
-    ([cmp("deadT", ">", 0)], "\x08", "8 - deadT / 24", "sec. to return", "You are down. You come back at the Beacon"),
+]
+# The middle of the screen, above the console: only what happens right now and wants an answer. The last one that is true; {goalM} is the number. Else it is empty.
+MOMENTS = [
+    ([cmp("sgK", "!=", 0)], "\x17", "sgT / 24", "{sightT} ({goalM})"),
+    ([cmp("dark", "==", 1), cmp("dread", ">", 250)], "\x08", "dread / 10", "The dark fills you: {goalM} of 100. Get to a light"),
+    ([cmp("alarmT", ">", 0)], "\x08", "beaconHp * 100 / beaconMax", "The Beacon is under attack: {goalM}% left. Go back"),
+    ([cmp("deadT", ">", 0)], "\x08", "8 - deadT / 24", "You are down. Back at the Beacon in {goalM}"),
 ]
 
 
 def corner_labels():
     """Every label with its color, for the triggers and the tests."""
-    return [("\x17", q["label"]) for q in QUESTS] + [(a[1], a[3]) for a in ALARMS]
+    return [("\x17", q["label"]) for q in QUESTS] + [(a[1], a[3]) for a in GOALS]
 
 
 def goal_lines():
-    return [q["say"] for q in QUESTS] + [t for q in QUESTS for c, t in q.get("other", [])] + [a[4] for a in ALARMS]
+    """The sentences for the goals, and those in the middle of the screen."""
+    return [q["say"] for q in QUESTS] + [t for q in QUESTS for c, t in q.get("other", [])] + [a[4] for a in GOALS if a[4]] + [m[3] for m in MOMENTS]
 
 
 def screen(world):
@@ -743,14 +752,22 @@ def corner(world):
     What else the game does with the kind of a player must not happen in that frame: see README.md."""
     fake = [If([cond("memoryx", addr="0x%X" % (KIND + 36 * i), cmp="Exactly", n=2, mask=255), cmp(val("localplayer"), "!=", i)], [lst("faked", i, 1), act("setmemoryx", mod="SetTo", n=STAND_IN, addr="0x%X" % (KIND + 36 * i), mask=255)]) for i in SEATS]
     say = lambda s: act("text.set", var="cornerT", text=s)
-    goal = lambda color, num, label, text: [put("goalN", num), say(color + label), act("text.set", var="goalT", text=text)]
+    goal = lambda color, num, label, row=None: [put("goalN", num), row is not None and put("goalR", row) or None, say(color + label)]
+    tell = lambda text: [act("text.set", var="goalT", text=text), put("tmp", 1)]
+    # The rows that are told: a lesson 0 to 9, its other sentences from 10 and 20 on, a goal from 40 on.
+    how = [If(cmp("goalR", "==", i), tell("\x04" + q["say"])) for i, q in enumerate(QUESTS)] + [If(cmp("goalR", "==", 10 * k + i), tell("\x04" + text)) for i, q in enumerate(QUESTS) for k, (when, text) in enumerate(q.get("other", []), 1)]
+    how += [If(cmp("goalR", "==", 40 + i), tell(color + text)) for i, (when, color, num, label, text) in enumerate(GOALS) if text]
     each = lambda *a: B("act.foreachplayer", lists=[list(a)], players="AllPlayers")
     return folder("Corner board", [
-        trig("The goal now", cmp("t % 12", "==", 7), each(say("\x04" + BOARD_LABEL)), put("goalN", 0), If([STARTED, cmp("over", "==", 0)], [
-                 [If(cmp("quest", "==", i), goal("\x17", q["num"], q["label"], "\x04" + q["say"]), [If(when, act("text.set", var="goalT", text="\x04" + text)) for when, text in reversed(q.get("other", []))]) for i, q in enumerate(QUESTS)],
-                 [If(when, goal(color, num, label, color + text)) for when, color, num, label, text in ALARMS],
-                 If(cmp("rk", "==", 99), act("showtext", text="{goalT}", where="middle", to="P1"))]), If(cmp("over", "!=", 0), goal("\x04", "score[0]", "points", "")), lst("show", 0, "goalN"), act("setcurplayer", player="P1"),
-             comment="What Player 1 has to do now: a number and a label in the corner, and a sentence at the bottom of the screen that never goes away. An alarm goes before the quest. The corner has room for about 24 letters, the number counted, and leaves out a word that does not fit."),
+        trig("The goal now", cmp("t % 12", "==", 7), each(say("\x04" + BOARD_LABEL)), put("goalN", 0), put("goalR", 99), If(IN_NIGHT, put("goalWas", 99)), If([STARTED, cmp("over", "==", 0)], [
+                 [If(cmp("quest", "==", i), [goal("\x17", q["num"], q["label"], i), [If(when, put("goalR", 10 * k + i)) for k, (when, text) in reversed(list(enumerate(q.get("other", []), 1)))]]) for i, q in enumerate(QUESTS)],
+                 [If(when, goal(color, num, label, 40 + i if text else None)) for i, (when, color, num, label, text) in enumerate(GOALS)]]), If(cmp("over", "!=", 0), goal("\x04", "score[0]", "points", 99)), lst("show", 0, "goalN"), act("setcurplayer", player="P1"),
+             comment="What Player 1 has to do now: a number and a label in the corner. The corner has room for about 24 letters, the number counted, and leaves out a word that does not fit."),
+        trig("A new goal", [STARTED, cmp("over", "==", 0), cmp("t % 12", "==", 8), cmp("goalR", "!=", 99), Any(cmp("goalR", "!=", "goalWas"), Not(Any(cmp("goalR", ">=", 40), cmp("goalK", "<", 80))))], put("goalWas", "goalR"), put("goalK", 0), put("tmp", 0), how, If(cmp("tmp", "==", 1), toast("{goalT}")),
+             comment="How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds."),
+        trig("The moment", [STARTED, cmp("t % 12", "==", 9)], inc("goalK"), put("goalM", 999), act("text.set", var="midT", text=""), If(cmp("over", "==", 0), [If(when, [put("goalM", num), act("text.set", var="midT", text=color + text)]) for when, color, num, text in MOMENTS]),
+             If(cmp("rk", "==", 99), IfElse(cmp("goalM", "!=", 999), [act("showtext", text="{midT}", where="middle", to="P1"), put("midOn", 1)], If(cmp("midOn", "==", 1), [act("showtext", text="", where="middle", to="P1"), put("midOn", 0)]))),
+             comment="The middle of the screen is for what happens right now: a sighting that will go, the dark, an attack on the Beacon. While the hero mines, the harvest bar has it. A goal never stands there."),
         trig("Corner board: show", cmp("boardF", "==", 0), act("lb.computers", state="Disable"), act("raw", code="LeaderBoardScore(Custom, v_cornerT.StringIndex)"), comment="The block for it takes fixed words only."),
         trig("Corner board: fake", cmp("boardF", "==", 1), each(B("act.local", lists=[fake]))),
         trig("Corner board: new scores", [], put("boardF", 0), put("tmp", val("memory", addr="0x%X" % FRAMES)), put("tmp", "tmp % 100"),

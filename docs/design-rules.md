@@ -15,9 +15,8 @@ Rules that every feature follows. They come from playtests and decisions on the 
 | Place on the screen | What goes there |
 | --- | --- |
 | Top left (the corner board) | The goal now: a number and a short label ("22 of 60 minerals"). No keys. |
-| The bottom line (the error line) | One sentence for the goal, with its keys |
-| Middle centre, above the console | What an active event needs right now, such as the harvest bar while mining |
-| The message lines | News: finds, gains, events, achievements, as messages that stack. No standing status there. |
+| Middle centre, above the console (the error line) | Only what happens right now and wants an answer: the harvest bar while mining, a sighting that will go, the dark, an attack on the Beacon, the way back from death. Never the goal. Empty the rest of the time. |
+| The message lines | News: finds, gains, events, achievements, and how a new goal is done, with its keys, once. Messages stack. No standing status there. |
 | The selected hero's panel | The player's status, written into the "Detector" and "Kills:" strings |
 | The Status button (D, then 8) | Everything else |
 | The minimap | The Beacon's health, by colored units; a ping when it is hit |
