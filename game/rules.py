@@ -225,6 +225,49 @@ def take(m=None, e=None):
     return [act("setresources", mod="Subtract", n=m, res="Ore", player="P1") if m else None, act("setresources", mod="Subtract", n=e, res="Gas", player="P1") if e else None]
 
 
+def find_spot(x, y, lo, hi):
+    """A random spawn point lo to hi from x, y, out of sight: near1 is 1 when there is one, at x, y."""
+    return run("Find a spawn point", aroundX=x, aroundY=y, least=lo, most=hi)
+
+
+def pack(n, kind, who, goal, x="x", y="y"):
+    """n units of a type. goal: AT_BEACON, AT_HERO or STAY."""
+    return run("Spawn a pack", many=n, kind=kind, who=who, goal=goal, atX=x, atY=y)
+
+
+def pick(n):
+    """What a pack of n is made of on this night: spN units of the type spU."""
+    return run("Pick a kind", many=n)
+
+
+def wave(n, who, goal, x="x", y="y"):
+    """A pack of the kind that fits the night."""
+    return [pick(n), pack("spN", "spU", who, goal, x, y)]
+
+
+def elite(who, goal, x="x", y="y"):
+    return run("Spawn an elite", who=who, goal=goal, atX=x, atY=y)
+
+
+def lay(kind, x="x", y="y"):
+    """Puts a neutral thing down (the unit made)."""
+    return run("Put something", kind=kind, atX=x, atY=y)
+
+
+def clear(kind, x="x", y="y"):
+    return run("Take something away", kind=kind, atX=x, atY=y)
+
+
+def mark(x, y):
+    """Dust: a tentacle strikes there."""
+    return run("Mark the ground", atX=x, atY=y)
+
+
+def essence(n):
+    """es is what it came to, with all that adds to it."""
+    return run("Earn essence", many=n)
+
+
 def buy(m, e, *do):
     """Pays and does it, when the hero has enough and is not in the dark."""
     return IfElse(cmp("dark", "==", 1), toast("\x08Too dark to work here. Go to a light.", "no"), IfElse(has(m, e), [take(m, e), do, put("dirty", 1)], toast("\x08Not enough minerals or gas", "no")))
@@ -275,7 +318,7 @@ def variables(world):
                            ("grow=100", "How strong the horde is tonight, in percent, without event and omen"), ("gunM=100", "The damage of traps, turrets and towers, in percent"), ("squadM=100", "The strength of the militia, in percent"), ("milCap=4", "Militia that can be led"), ("arN", "Arc Towers that strike in this cycle"),
                            ("omen", "What is different tonight: a row of OMENS, 0 nothing"), ("omen2", "The second omen of a night that was dared"), ("omenWas", ""), ("dareN", "1 when tonight was dared"), ("dared", "Nights dared and survived"), ("spiteT", "Frames until the ground can stir again")])
     num("Weapon", [("c=4", "The weapon in the hand"), ("tune", "The level of the weapons"), ("abil", "The ability: its row in the spells, 0 none"), ("wDmg", "The damage now"), ("wCd", ""), ("wRng", ""), ("wId", ""), ("pow", ""), ("shots", ""), ("gc", "Frames to the next shot"), ("gcWas", ""), ("dotT", "Frames that the corroded target has left"), ("armed", "1: the next shot is the special shot of the weapon"), ("spin", "Shots in a row at the same target"), ("cycT", "Frames since the weapon changed to its twin or back")])
-    num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spP spG cx cy rMin rMax uT rk ox oy oN oD es hunt clX clY clN inRing".split()])
+    num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spG cx cy uT rk ox oy oN oD es hunt clX clY clN inRing".split()])
     num("World", [("poi", "The place that this cycle looks at"), ("poiN", "Places opened"), ("rescued", ""), ("gatesOn=1", ""), ("gateAt=99", "The gate that the hero stands at"), ("nestN", "Nests alive"), ("nestsDown", ""), ("critN", ""), ("hunted", ""), ("mined", "Minerals from rocks"), ("mineT", ""), ("built", ""), ("crafted", ""),
                   ("kills", ""), ("foeN", ""), ("quiet", "Frames by day without an enemy near the hero"), ("flareN", "1 when the Beacon has flared: once in a game"), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
     num("Light", [("talT", "Seconds to the next Tal'darim"), ("lit", "1 when the hero is in a light"), ("homeF", "1 when the hero's shots spare buildings: near camp, so its splash cannot hit the Beacon, turrets or walls"), ("aScan", "1 while a finished Comsat Station stands"), ("bk", "1 while the Ghost builds an add-on"), ("bWas", "bk a moment ago"), ("wasB", "1 when the Ghost was building a moment ago"), ("bx", "Where the add-on is that the Ghost builds"), ("by", ""), ("scanN", "Scans the Comsat made"), ("processed", "Loads of gas the Refineries made"), ("medOn", "1 while the Med Tower heals the Ghost"), ("upWall", "Level of the plating"), ("upSuit", "Level of the power suit"), ("armedN", "1 while a silo holds a nuke"), ("freshT", "Seconds of day since a new place came"), ("freshN", "New places that came"), ("aShop", "1 while a Machine Shop stands"), ("aSilo", "1 while a Nuclear Silo stands"), ("aMill", "1 while a Refinery stands"), ("bq", "The add-on the Ghost walks to place, while a button is read"), ("aTower", "1 while a finished Watchtower stands"), ("aDecoy", "1 while a Covert Ops stands"), ("aTurret", ""), ("aArc", ""), ("aBarr", ""), ("aTrap", "1 while a Floor Gun Trap stands"), ("stirW", "Kills and finds when the jungle last stirred"), ("stirC", "Frames of a day with nothing new"), ("stepT", "Frames to the next footstep"), ("wrath", "Kills toward Wrath of Aiur"), ("bloodI", "The slot of the next drop of blood"), ("bl0T", ""), ("bl1T", ""), ("bl2T", ""), ("bl3T", ""), ("bl4T", ""), ("bl5T", ""), ("beatT", "Frames to the next heartbeat"), ("stepL", "The last footstep sound: never twice in a row"), ("edge", "Honed edge: perfect strikes this day, each 5% harder shots until dawn"), ("labT", "The lab build: 1 once the hero is at the cage"), ("tentT", "Frames until the tentacles go back into the ground"), ("sightN", "The sight of the hero now, in tiles"), ("dark", "1 at night outside the lights"), ("dread", "0 to 1000: the dark fills the hero"), ("bright=31", ""), ("beaconUp", ""), ("beaconHp", ""), ("beaconWas", ""), ("beaconMax=%d" % BEACON_HP, "Most hit points of the Beacon"), ("fed", "Times that the Beacon was fed"), ("protos", "Drafts bought with essence"), ("alarmT", "")])
@@ -285,8 +328,8 @@ def variables(world):
                   ("strT", "Frames that E does nothing after a strike outside the green"), ("chain", "Clean strikes in a row"), ("strikes", ""),
                   ("hvP", "Where the O of the harvest bar is: 0 to BAR - 1"), ("hvD=1", "Its way: 1 or -1"), ("hvZ", "The first mark of the green"), ("hvN=6", "Marks of green"), ("gain", "Minerals of the last stroke"), ("gainT", "Frames that the status text shows them"), ("hvS", "What they were: 0 work, 1 a clean strike, 2 a miss, 3 a perfect one"), ("hvA", "Quarter places that the O has gone and not yet shown"), ("perfects", ""), ("finds", "")])
     num("Sightings", [("sgK", "What there is to see now: a row of SIGHTS, 0 none"), ("sgT", "Frames that it stays"), ("sgC=480", "Frames to the next one"), ("sgPX", "Where"), ("sgPY", ""), ("sgWas", "The last kind"), ("sgN", "Found"), ("sgI", "A step of it"), ("sgW", "Frames")])
-    num("Effects and gadgets", [("flX", "Where a flame starts"), ("flY", ""), ("flD", "The way it goes: 0 to 31, 0 is up"), ("piI", "The picture to show for a moment"), ("piV", "Its elevation"), ("piT", "Frames that it stays"), ("dropT", "Frames until the hurt Ghost loses drops again"), ("dropI", "Which drops"), ("burnL", "How strong the hero's fire is: the upgrade, and 1 for the Flamethrower"), ("fxI", "The image of an effect"), ("fxX", ""), ("fxY", ""), ("frI", "The film to start, or the frame to show: its image"), ("frX", ""), ("frY", ""), ("frA", "First frame"), ("frB", "Last frame"), ("frW", "Frames of the game for each picture"), ("frL", "Times"), ("frV", "Elevation"), ("frF", "The frame to show"), ("frS", "The script that the image has"),
-                               ("gnK", "The missile"), ("gnS", "The gun whose turn it is"), ("gnX", "Where it fires from"), ("gnY", ""), ("gnR", "How far to look for a target"), ("gnB", "How far the nearest is, 9999: none"), ("gnW", "Whose turn it is to be shot at"), ("gnN", "How many enemies are in reach"), ("emT", "Frames that the psi emitter has left"), ("emX", ""), ("emY", ""), ("puX", ""), ("puY", ""), ("puD", ""), ("puS", "The speed of the pull"), ("caT", "Frames that the Interceptors have left"), ("baT", "Frames of missiles left")])
+    num("Effects and gadgets", [("flD", "The way it goes: 0 to 31, 0 is up"), ("dropT", "Frames until the hurt Ghost loses drops again"), ("dropI", "Which drops"), ("burnL", "How strong the hero's fire is: the upgrade, and 1 for the Flamethrower"), ("frF", "The frame to show"),
+                               ("gnS", "The gun whose turn it is"), ("gnR", "How far to look for a target"), ("gnB", "How far the nearest is, 9999: none"), ("gnW", "Whose turn it is to be shot at"), ("gnN", "How many enemies are in reach"), ("emT", "Frames that the psi emitter has left"), ("emX", ""), ("emY", ""), ("puX", ""), ("puY", ""), ("puD", ""), ("puS", "The speed of the pull"), ("caT", "Frames that the Interceptors have left"), ("baT", "Frames of missiles left")])
     num("Screen", [("goalK", "Half seconds since the goal was told"), ("goalM=999", "The number in the middle of the screen, 999 none"), ("midOn", "1 when the middle of the screen has a text"), ("goalR", "The row of the goal now: a new one is told once, as news"), ("goalWas=99", "The row that was told last"), ("toastN", ""), ("storyN", ""), ("newsN", "How long the next news stays"), ("phWas", "The phase when the day bar last looked"), ("mx", "Where a stun mine went off"), ("my", ""), ("mc", "Its stuns"), ("stunN", "Enemies stunned now"), ("stkT", "Frames the hidden flyer shoots for a mine"), ("phMax", "The length of that phase"), ("nw0T", "Frames each row of the news log stays"), ("nw1T", ""), ("nw2T", ""), ("seg", ""), ("f1", ""), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("task", "The goal of the day, a row of TASKS"), ("taskS", "0 none, 1 open, 2 done, 3 too late"), ("taskN", "How far it is"), ("taskB", "The counter when it began"), ("taskC", "The counter now"), ("taskD", "The day that it began"), ("taskM", "How far it is"), ("taskX", "Where it is, 0: nowhere"), ("taskY", ""), ("taskP", "Seconds to the next ping"), ("quietT", "Frames of the night without an enemy near the hero"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
     v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel", "mnU")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("%s%d" % (b, i), "unit") for b in ("bar", "day") for i in range(BAR_N)] + [var("an%d" % i, "unit") for i in range(FILM_N)] + [var(n, "unit") for n in ("fxU", "frU", "flU", "gun0", "gun1", "gun2", "gun3", "gunU", "caG", "gnT", "emU", "caU")] + [var("alarmU", "unit"), var("strikeU", "unit"), var("spinU", "unit", comment="The target that the weapon spins up on")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]

@@ -1,12 +1,12 @@
 # The map's source
 
-These files write the StarDraft project of Aiur Survival: terrain, units, `.dat` values, command card and EUD triggers. Two things are epScript: the line that shows the corner board, and the one that gives each Ghost its player's name.
+These files write the StarDraft project of Aiur Survival: terrain, units, `.dat` values, command card and EUD triggers. One thing is epScript: how the command card is drawn again ("Draw the card" in `parts.py`).
 
 | File | What it holds |
 | --- | --- |
 | `tables.py` | All content and most balance numbers: weapons, abilities, upgrades, enemies, bosses, resource nodes, structures, events, story |
 | `rules.py` | Constants, small block makers, the list of variables |
-| `parts.py` | Triggers that other triggers run, and the command card |
+| `parts.py` | The map's own actions (triggers in Definitions that others run), and the command card |
 | `cycle.py` | What happens in every trigger cycle |
 | `effects.py` | Effects, films and guns that any trigger can use, and what the Ghost deploys |
 | `game.py` | Puts the triggers together; the hooks for the tests |
@@ -86,7 +86,7 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 
 From day 2 on, `TASKS` and `DAYS` in `tables.py` give each day a goal: "Set the goal of the day" in `parts.py` picks one of two and puts it in the world, "The goal of the day" in `cycle.py` counts and pays. A trip (nest, survivor, gate, leader) stays open for one more day.
 
-"Begin" calls `randomize()`. Without it, the random numbers are the same in every game.
+StarDraft randomizes the random numbers when the game starts.
 
 ## Paths, omens and what shoots for the player
 
@@ -119,6 +119,15 @@ How it works ("Corner board" in `cycle.py`): the leaderboard lists every human, 
 - Tested with the engine of 1.17, three humans, a process each, compared every frame: 24 fights of 3000 frames on a small map, 16 of them with 250 orders to follow another player's unit, and 6 games on this one, none desynced. The comparison leaves out the pictures of units that each player remembers in the fog, which differ without the board too.
 - Not yet tried in StarCraft: Remastered. `dist/Corner board test.scx` is for that.
 
+## Actions with parameters
+
+A trigger in Definitions is an action of the map's own, and can have parameters: `T("Spawn a pack", ..., params=dict(many="Number", kind="UnitType", who="Player"))`. In the trigger each is a variable of its own, and `run("Spawn a pack", many=4, ...)` gives the values. `rules.py` has a short maker for each that is used often: `find_spot`, `pack`, `pick`, `wave`, `elite`, `lay`, `clear`, `mark`, `essence`.
+
+- Give a new shared trigger parameters, not global variables that callers fill in first: a forgotten one keeps the value of the last caller.
+- A parameter must not have the name of a variable (`check_blocks.py` says so).
+- A unit type parameter takes a variable, but not a place in a list (`rUnit[k]`): put that in a variable first.
+- What an action gives back is still in variables: `near1`, `x` and `y` of "Find a spawn point", `made`, `spN` and `spU`, `es`.
+
 ## Effects, films and guns
 
 Helpers in `effects.py`; add images and guns in `tables.py`.
@@ -126,5 +135,5 @@ Helpers in `effects.py`; add images and guns in `tables.py`.
 - `fx(name, x, y)` plays an image of `FX` once. It makes a Scanner Sweep whose first sprite has that image, and sends the sweep away in the next frame. Use only images whose script ends. Never change the sweep's own sprite: the game crashes.
 - `play(name, x, y, back=, every=, loops=, first=, last=)` shows a picture of `FILMS` frame by frame, forwards or backwards. Each frame is a new unit that faces another way: units.dat's start direction picks the frame. The unit needs the special ability flag `1 << 28`, or it always shows frame 0. At most 17 frames, and `FILM_N` films at one time.
 - `fire(k, x, y)` shoots `GUNS[k]` from any place at the unit `gnT` ("Find a target" sets it). Four hidden guns (`GUN_UNITS`) take turns: they have the data of a Map Revealer and cast a spell order whose weapon is the missile, so nobody sees them, hits them or bumps into them. They must not be real Map Revealers (type 101): the game does not clear the target of one when that target dies, the missile then follows a unit that is gone, and the game crashes. They must never die either: the death of that picture hangs the game. Aim them with one single `unitorderunit` on a variable of its own (`gnT` in "Fire a gun", `caG` for the Carrier): eudplib keeps one address per unit variable but checks it apart in each block that reads it, so with more blocks an order can get a unit that is long gone, and that crashes the game too.
-- **The Flamethrower.** The game draws the Firebat's flame (image 421) only from the Firebat's own script, and a shot that has it as its picture shows nothing or crashes. So "Flame" (through "Picture", which shows any image for a moment, at any elevation) makes a picture unit (`FRAME`) with that image and the image's own script, facing the way the hero does: the game picks the direction, moves the frames on and plays the sound. The unit's sprite is also that of the Veil, so its own image is put back at once. The unit must go before the script ends (10 frames), or the game crashes: its own `removeTimer` (`FLAME_T`) does it, not a trigger, which can come a frame late. The weapon itself is the Firebat's invisible hit on the target; "Shots" hurts what stands on the way.
+- **The Flamethrower.** The game draws the Firebat's flame (image 421) only from the Firebat's own script, and a shot that has it as its picture shows nothing or crashes. So `flame()` (through "Picture", which shows any image for a moment, at any elevation) makes a picture unit (`FRAME`) with that image and the image's own script, facing the way the hero does: the game picks the direction, moves the frames on and plays the sound. The unit's sprite is also that of the Veil, so its own image is put back at once. The unit must go before the script ends (10 frames), or the game crashes: its own `removeTimer` (`FLAME_T`) does it, not a trigger, which can come a frame late. The weapon itself is the Firebat's invisible hit on the target; "Shots" hurts what stands on the way.
 - The psi emitter adds to `haltX` and `haltY` (1/256 pixel) of each Zerg near it. `removeTimer`, the timer of a Broodling, ends it: it counts frames.

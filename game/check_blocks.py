@@ -8,7 +8,7 @@ WORDS = {"counter", "and", "or"}
 def check(path):
     blocks = {b["id"]: b for b in terrain.cli("trigger-blocks")["blocks"]}
     data = json.load(open(path, encoding="utf-8"))
-    names, triggers, used, bad, runs = {}, set(), set(), [], set()
+    names, used, bad, params = {}, set(), [], {}
 
     def collect(n):
         if n["kind"] == "variable":
@@ -16,17 +16,16 @@ def check(path):
                 bad.append("two variables: " + n["name"])
             names[n["name"]] = n["type"]
         if n["kind"] == "trigger":
-            triggers.add(n["name"])
+            blocks["own:" + n["name"]] = {"tier": "basic", "params": [{"name": "$" + p["name"], "type": p["type"]} for p in n.get("params", ())]}
         for c in n.get("children", ()):
             collect(c)
-    for c in data["categories"]:
-        collect(c)
+    collect(data["categories"][0])
 
     def words(text, where):
         for w in re.findall(r"[A-Za-z_]\w*", text):
             if w in names:
                 used.add(w)
-            elif w not in WORDS:
+            elif w not in WORDS and w not in params:
                 bad.append("%s: unknown name %s in %s" % (where, w, text))
 
     def block(b, where):
@@ -53,12 +52,10 @@ def check(path):
                     bad.append("%s: more than two values in %s" % (at, v))
             elif p["type"] in ("TextTarget", "NumberTarget", "ListTarget", "UnitTarget"):
                 words(v, at)
-            elif k == "trigger":
-                runs.add(v)
             elif p.get("choices") and v not in [c["code"] for c in p["choices"]] and not v.isdigit():
                 if v in names:
                     used.add(v)
-                else:
+                elif v not in params:
                     bad.append("%s: %s is not a choice" % (at, v))
             elif v in names:
                 used.add(v)
@@ -71,13 +68,15 @@ def check(path):
 
     def walk(n):
         if n["kind"] == "trigger":
+            params.clear()
+            params.update((p["name"], p["type"]) for p in n.get("params", ()))
+            bad.extend("%s: the parameter %s is a variable too" % (n["name"], p) for p in params if p in names)
             for b in n["conditions"] + n["actions"]:
                 block(b, n["name"])
         for c in n.get("children", ()):
             walk(c)
     for c in data["categories"]:
         walk(c)
-    bad += ["no trigger " + r for r in runs - triggers]
     print("unused variables:", sorted(set(names) - used))
     return sorted(set(bad))
 

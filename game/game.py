@@ -9,7 +9,7 @@ STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNo
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
-MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB fxI gnN camN critP critsN raiseP raiseN soulK wNeed path pathN rank deed deedA standN castN milN squadN litK darkK gunM squadM milCap omen omen2 dareN dared aTurret aArc aBarr".split()          # Player 9 has no room left from 20 on: these go from 150 on
+MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB gnN camN critP critsN raiseP raiseN soulK wNeed path pathN rank deed deedA standN castN milN squadN litK darkK gunM squadM milCap omen omen2 dareN dared aTurret aArc aBarr".split()          # Player 9 has no room left from 20 on: these go from 150 on
 
 
 def mirror(world):
@@ -35,7 +35,7 @@ def test_hooks(world):
                     [If(cmp(D(90), "==", 10 + i), put(n, D(91))) for i, n in enumerate(POKE)], act("setdeaths", mod="SetTo", n=0, unit=90, player="P11"),
                     comment="Deaths of Player 11 for unit 90: 1 moves the hero, 2 takes the weapon c, applies and heals, 3 opens a crate, 10 and up set a variable.")
     return commands, trig("State for the test tool", [], [act("setdeaths", mod="SetTo", n=e, unit=u, player=p) for (p, u), e in mirror(world).items()],
-                          If(cmp(D(93), ">", 0), [put("fxI", D(93)), put("fxX", "hx + 80"), put("fxY", "hy"), run("Effect"), act("setdeaths", mod="SetTo", n=0, unit=93, player="P11")]), comment="Deaths of Player 11 for unit 93: an image to show as an effect beside the hero.")
+                          If(cmp(D(93), ">", 0), [run("Effect", image=D(93), atX="hx + 80", atY="hy"), act("setdeaths", mod="SetTo", n=0, unit=93, player="P11")]), comment="Deaths of Player 11 for unit 93: an image to show as an effect beside the hero.")
 
 
 def in_order(triggers):
@@ -44,8 +44,8 @@ def in_order(triggers):
 
     def runs(x):
         if isinstance(x, dict):
-            if x.get("type") == "act.runtrigger":
-                yield x["args"]["trigger"]
+            if str(x.get("type")).startswith("own:"):
+                yield x["type"][4:]
             x = list(x.values())
         if isinstance(x, list):
             for v in x:
@@ -68,7 +68,7 @@ def lab(world):
     return folder("Lab", [
         trig("Lab: to the cage", [STARTED, ALIVE, cmp("labT", "==", 0)], put("labT", 1), put("quest", len(cycle.QUESTS)), put("dirty", 1),
              goto(L_STEP, p["x"], p["y"] + 120), act("moveunit", count=1, unit=GHOST, player="P1", from_=L_HERO, to=L_STEP), act("centerview", where=L_STEP, to="P1")),
-        trig("Lab: a tentacle", [STARTED, ALIVE, cmp("labT", "==", 1), cmp("t %% %d" % (4 * SEC), "==", 30)], put("x", "hx + 90"), put("y", "hy"), run("Mark the ground")),
+        trig("Lab: a tentacle", [STARTED, ALIVE, cmp("labT", "==", 1), cmp("t %% %d" % (4 * SEC), "==", 30)], mark("hx + 90", "hy")),
     ])
 
 

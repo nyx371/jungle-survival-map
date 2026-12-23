@@ -99,8 +99,9 @@ def rnd(var, lo, hi):
     return act("random", var=var, lo=lo, hi=hi)
 
 
-def run(name):
-    return act("runtrigger", trigger=name)
+def run(name, **values):
+    """Runs a trigger of Definitions: the map's own action. values: what its parameters (see trig) get."""
+    return B("own:" + name, **{"$" + k: v for k, v in values.items()})
 
 
 def note(text):
@@ -127,8 +128,11 @@ def var(name, kind="number", initial="0", comment="", **kw):
     return d
 
 
-def trig(name, conditions, *actions, comment=""):
+def trig(name, conditions, *actions, comment="", params=None):
+    """params: name -> type (Number, Player, UnitType, Location or UnitRef). In the trigger each is a variable of its own; each run gives it a value."""
     d = {"kind": "trigger", "name": name, "conditions": conds(conditions) or [cond("always")], "actions": flat(actions)}
+    if params:
+        d["params"] = [{"name": k, "type": v} for k, v in params.items()]
     if comment:
         d["comment"] = comment
     return d
