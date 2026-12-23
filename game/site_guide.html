@@ -31,32 +31,36 @@ li{padding:9px 0;border-top:1px solid #7fa08d66}li b{font-weight:600}
 </style></head><body>
 <header><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#1a4f42" d="M0 170Q90 70 190 150T390 120T600 160T810 100T1010 150T1200 90V300H0z"/><path fill="#143f35" d="M0 220Q70 130 150 205T330 180T520 225T730 170T930 215T1200 160V300H0z"/></svg>
 <div><p style="margin:0 0 14px"><a href="./" style="color:var(--sand)">Aiur Survival</a></p><h1>How your weapon gets stronger</h1>
-<p>Two ways work side by side. <b>Tune</b> it with minerals and gas for a sure +12% damage. Or fill the essence bar with kills and open a <b>draft</b>: the game deals three random upgrades and you choose the one to keep. Crates mostly hold <i>new</i> weapons and abilities.</p>
+<p>Two ways work side by side. <b>Tune</b> it with minerals and gas for a sure +12% damage, and a new effect at Mk 2, 4 and 7: fire, stuns, knockback. Or fill the essence bar with kills and open a <b>draft</b>: the game deals three random upgrades and you choose the one to keep. Crates mostly hold <i>new</i> weapons and abilities.</p>
 <div class="sim"><div class="row" style="margin:0 0 14px;justify-content:space-between"><h3>Try it: keep 1 of 3</h3><label>Weapon <select id="weapon"></select></label></div>
 <div class="g3" id="cards"></div>
 <div class="row"><button id="roll">Roll again (8 gas)</button><button id="tune"></button><button id="undo">Undo</button><button id="reset">Start over</button></div>
 <div class="fig" aria-live="polite"><div><b class="hot" id="dps"></b>damage a second</div><div><b id="gain"></b>over the plain weapon</div><div><b id="mk"></b>tuning level</div><div><b id="paid"></b>minerals and gas spent</div></div>
-<div class="bar"><i id="fill"></i></div><p id="kept" class="dim"></p></div>
+<div class="bar"><i id="fill"></i></div><p id="fx"></p><p id="kept" class="dim"></p></div>
 <p class="dim" style="font-size:15px">Uses the game's own numbers and dealing rule, against one enemy without armor. It counts tuning, Kinetic Rounds and Trigger Servos; splash, criticals, special shots and "while you…" bonuses come on top.</p></div></header>
 
 <section class="deep"><h2>What to press</h2><div class="ways">
 <div><h3>Tune</h3><p>Press <kbd>C</kbd> for Craft, then click Tune. It raises <b>every</b> weapon at once, so nothing is lost when you switch. There is no top level, but each one costs more.</p></div>
 <div><h3>Draft</h3><p>Press <kbd>T</kbd> when "A draft is ready" shows. Click the one you want. It is free, it lasts the whole game, and you keep it when you die.</p></div>
 <div><h3>Change weapon</h3><p>Press <kbd>C</kbd>, then Weapons. Buy one there, or switch for free to one you own. Your upgrades and tuning carry over.</p></div></div>
-<p class="dim" style="margin-top:22px">Craft opens on day 1, once you have held the first attack and taken your first upgrade. The Machine Shop's upgrades are for armor and buildings, not for weapon damage.</p></section>
+<p class="dim" style="margin-top:22px">Craft opens on day 1, once you have held the first attack and taken your first upgrade. The Machine Shop's upgrades are for your suit and your buildings, not for weapon damage.</p></section>
 
 <section class="sandy"><h2>Tuning costs more each time</h2><p>Each level adds 12% of the weapon's plain damage. Kinetic Rounds then multiplies that, so the two together beat either alone.</p><div class="cost" id="cost"></div></section>
 
-<section><h2>Where drafts come from</h2><ul id="src"></ul>
+<section class="deep"><h2>What each weapon learns</h2><p class="dim">Tuning counts for all weapons, so at Mk 4 every weapon you own has its first two effects. Nothing holds a boss: they burn, but no stun or throw works on them. Elites fly half as far.</p><ul id="lvls"></ul></section>
+
+<section><h2>The other upgrades have effects too</h2><p>The third of any draft upgrade opens its mastery: see the list below. The Machine Shop and the Beacon open theirs here:</p><ul id="more"></ul></section>
+
+<section class="deep"><h2>Where drafts come from</h2><ul id="src"></ul>
 <p>Not all luck: six times in ten, the first card is an upgrade you already have, so you can stack it. Two of each in a matching pair also unlock a synergy.</p></section>
 
-<section class="deep"><h2>What a crate gives</h2><p>Always minerals, gas and essence, plus one of these:</p>
+<section><h2>What a crate gives</h2><p>Always minerals, gas and essence, plus one of these:</p>
 <div class="split"><div style="width:45%;background:#ff7a6b">45%<br>a new weapon</div><div style="width:30%;background:#f3e7c6">30%<br>a new ability</div><div style="width:25%;background:#8cc5a2">25%<br>a draft</div></div>
 <p>You never get a weapon you already own; if the search finds nothing new, you get a draft instead. A found weapon is not put in your hands: switch to it under <kbd>C</kbd>, Weapons.</p></section>
 
-<section><h2>The 8 weapons</h2><p class="dim">You start with the Storm Rifle, the Flamethrower or the Railgun. The rest you buy or find.</p><ul id="weps"></ul></section>
-<section class="deep"><h2>All 31 draft upgrades</h2><p class="dim">The number is how many times you can take it.</p><ul id="augs"></ul></section>
-<section><h2>12 synergies</h2><p class="dim">Open by themselves when you have two of both upgrades.</p><ul id="syns"></ul></section>
+<section class="deep"><h2>The 8 weapons</h2><p class="dim">You start with the Storm Rifle, the Flamethrower or the Railgun. The rest you buy or find.</p><ul id="weps"></ul></section>
+<section><h2>All 31 draft upgrades</h2><p class="dim">The number is how many times you can take it. The third one opens the mastery.</p><ul id="augs"></ul></section>
+<section class="deep"><h2>12 synergies</h2><p class="dim">Open by themselves when you have two of both upgrades.</p><ul id="syns"></ul></section>
 <section class="sandy"><h2>13 legends</h2><p>Rare upgrades that change how you play. You choose 1 of 3 after nights 1, 3, 6 and 8, and after each boss.</p><ul id="legs"></ul></section>
 <script>{
 const D=/*DATA*/;
@@ -64,7 +68,9 @@ const $=i=>document.getElementById(i),A=D.augs,N=Object.fromEntries(A.map((a,i)=
 const li=(id,r)=>$(id).innerHTML=r.map(x=>`<li><b>${x[0]}</b>${x[2]?` <span class="dim">${x[2]}</span>`:''}<br><span class="dim">${x[1]}</span></li>`).join('');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 li('weps',D.weps.map(w=>[w.name,w.says,`${w.m} minerals, ${w.e} gas`]));
-li('augs',A.map(a=>[a[1],cap(a[2]),'×'+a[3]]));
+li('augs',A.map(a=>[a[1],cap(a[2])+'. <b>At 3:</b> '+D.mast[a[0]],'×'+a[3]]));
+li('lvls',D.weps.map(w=>[w.name,w.fx.map((f,i)=>`<b>Mk ${D.levels[i]} ${f[0]}:</b> ${f[1]}`).join('<br>')]));
+li('more',D.more.map(m=>[m[0],m[1].map(x=>`<b>Level ${x[0]}:</b> ${x[1]}`).join('<br>')]));
 li('syns',D.syns.map(s=>[s[0],cap(s[3]),A[N[s[1]]][1]+' + '+A[N[s[2]]][1]]));
 li('legs',D.legs.map(a=>[a[1].replace('LEGEND ',''),cap(a[2])]));
 li('src',[['A full essence bar','Kills, critters and crates give essence. The bar needs 22, then 34, 48, 62, 78…'],['Every dawn','One free draft for each night survived.'],['Prototype','Buy one under C, Craft: 30 gas, then 20 more each time.'],['Each boss','Two drafts, one of them a legend.'],['Your path','One each time your path reaches a new rank.'],['Waking a warp gate','50 minerals and 20 gas.'],['Some day goals','Killing the pack leader, or stopping the drones.'],['Dare the night','One more if you survive the extra omen (C, then Dare).'],['Out in the jungle','A golden beast, or a shrine that takes 40% of your current health.']]);
@@ -80,6 +86,7 @@ const deal=()=>{const all=A.map((_,i)=>i).filter(open),r=a=>a[Math.random()*a.le
 const act=f=>{H.push(JSON.stringify(S));f();draw()};
 function draw(){const w=D.weps[S.w],base=w.base/10*24/w.cd,g=(1+.12*S.t)*(1+.15*n('dmg'))*(1+.1*n('rate'));
  $('weapon').value=S.w;$('dps').textContent=(base*g).toFixed(1);$('gain').textContent='+'+Math.round((g-1)*100)+'%';$('mk').textContent=S.t?'Mk '+S.t:'None';$('paid').textContent=S.m+' / '+S.e;
+ const got=D.levels.filter(l=>S.t>=l).length;$('fx').innerHTML=(got?'Effects open: <b>'+w.fx.slice(0,got).map(f=>f[0]).join(', ')+'</b>. ':'')+(got<3?`Next at Mk ${D.levels[got]}: <b>${w.fx[got][0]}</b>, ${w.fx[got][1]}.`:'All of them.');
  $('fill').style.width=Math.min(100,g/6*100)+'%';$('tune').textContent=`Tune (${cm(S.t)} minerals, ${ce(S.t)} gas)`;$('undo').disabled=!H.length;
  $('cards').innerHTML=S.offer.map(i=>`<button data-i="${i}"><b>${A[i][1]}</b><span>${cap(A[i][2])}</span><small>You have ${n(A[i][0])} of ${A[i][3]}</small></button>`).join('');
  const k=Object.keys(S.aug).map(x=>A[N[x]][1]+' ×'+S.aug[x]).join(', '),y=D.syns.filter(s=>n(s[1])>1&&n(s[2])>1).map(s=>s[0]);

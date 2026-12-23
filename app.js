@@ -550,7 +550,7 @@ function renderWeapons(weapons) {
       <h3>${escapeHtml(weapon.title)}</h3>
       <p>${escapeHtml(weapon.body)}</p>
       <p class="weapon-special"><span class="mini-icon special-ability-icon" title="${escapeHtml(specialIcon?.title || 'Special ability')}">${renderIcon(specialIcon, '★')}</span>${escapeHtml(weapon.special)}</p>
-      ${weapon.passive ? `<p class="weapon-passive"><strong>Passive:</strong> ${escapeHtml(weapon.passive)}</p>` : ''}
+      ${weapon.passive ? `<p class="weapon-passive"><strong>Tuning:</strong> ${escapeHtml(weapon.passive)}</p>` : ''}
       ${renderCostBar(weapon)}
     </article>`;
   }).join('');

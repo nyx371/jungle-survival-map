@@ -10,10 +10,10 @@ WEAPONS = [
          says="Long range. Every 5th shot is a heavy bolt: double damage.", special="Charged Shot", every=5, mul=200, shot={"flingy": 158, "behavior": 0, "explosionType": 1}),
     dict(key="riot", name="Flamethrower", m=100, e=45, id=119, like=25, base=96, cd=11, rng=96, icon=335,
          look={"Weapon Type": 3, "Weapon Behavior": 2, "Forward Offset": 0, "Inner Splash Range": 16, "Medium Splash Range": 28, "Outer Splash Range": 40},
-         says="Short range. Burns all in its path and sets them on fire. Kills give energy.", special="Ignite", every=4, mul=200,
+         says="Short range. Hits all in its path. Kills give energy.", special="Ignite", every=4, mul=200,
          shot={"flingy": 172, "behavior": 2, "explosionType": 3, "splashInnerRadius": 32, "splashMiddleRadius": 56, "splashOuterRadius": 80}),
     dict(key="arc", name="Arc Laser", m=135, e=55, id=120, like=22, base=170, cd=20, rng=176, icon=345,
-         look={"Weapon Behavior": 7, "Remove After": 60, "Forward Offset": 15},
+         look={"Forward Offset": 15},
          says="Spins up on one target, up to twice as fast. Its bolts jump to two more.", special="Chain Bolt"),
     dict(key="acid", name="Corrosive Laser", m=110, e=60, id=118, like=22, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4, "Forward Offset": 15},
          says="Every 4th shot splashes. The target corrodes, and that heals you.", special="Residue", every=4, mul=200,
@@ -39,6 +39,21 @@ WEAPON_LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that
 # with the same name and icon (the player's t): the triggers point the hero at it for that one shot. cycle: seconds between the weapon and its twin, by turns, in place of every. A shot that flies keeps its own entry, so changing the twin back
 # does not change a shot on its way. SPIN: what each shot at the same target takes off the cooldown, in percent of the speed, and how many times.
 SPIN, SPIN_MAX = 20, 5
+# What tuning opens: at Mk 2, 4 and 7 each weapon gets an effect of its own (name, what it does). All of them stay. The effects are in "What a shot does", "Shots" and "Fire".
+LEVELS = (2, 4, 7)
+LEVEL_FX = dict(
+    rail=[("Knockback", "each shot throws the target back"), ("Stagger", "1 shot in 5 stuns"), ("Skewer", "the heavy bolt goes on through all behind the target")],
+    riot=[("Burning", "the flame sets enemies on fire, and it drains them"), ("Wildfire", "what dies on fire lights all near it"), ("White heat", "fire drains three times as much, and slows")],
+    arc=[("Static shock", "1 shot in 8 stuns"), ("Long arc", "the bolts jump to five, and farther"), ("Overload", "at full spin every 4th shot blasts all near back")],
+    acid=[("Slime", "the target is slowed"), ("Melted armor", "slowed enemies take 30% more"), ("Burst", "what dies corroded splashes acid on all near it")],
+    storm=[("Concussion", "1 shot in 12 stuns"), ("Blast wave", "the rocket throws a crowd back"), ("Firebomb", "the rocket sets a crowd on fire")],
+    demo=[("Shock wave", "shells throw a crowd back"), ("Sticky napalm", "napalm sets a crowd on fire"), ("Shell shock", "1 shell in 3 stuns a crowd")],
+    twin=[("Recoil", "the laser throws the target back"), ("Pinned", "every 2nd laser stuns"), ("Run through", "spikes go on through all behind the target")],
+    snare=[("Hold", "every 3rd shot stuns the target"), ("Weak spot", "slowed enemies take twice the extra damage"), ("Lockdown", "every 3rd shot stuns a crowd")],
+)
+STUN_T, STUN_GAP = 3, 24            # how long a stun of a shot lasts, in 8 frames; frames between two stuns by chance, so a fast weapon does not hold one enemy for ever
+THROW_T, THROW, THROW_N = 6, 2000, 10       # a throw: frames, 1/256 pixels a frame (47 pixels in all; an elite goes half as far), and how many at one time
+FLAMES, FLAMES_N, FLAMES_T = 450, 6, 6      # the fire on a burning enemy: a picture (a small flame of a burning building), how many of them, frames that each stays
 
 # --- Abilities --------------------------------------------------------------------------------------------------
 # slot 0: the special of the weapon in the hand (Q). slot 1: the ability that is equipped (W). slot 2: Stun (E).
@@ -87,7 +102,7 @@ AUGMENTS = [
     ("vision", "Night Vision", "+2 sight, and the dark fills you more slowly", 3, 372),
     ("harv", "Harvest Efficiency", "+25% minerals from rocks, and faster", 5, 234),
     ("ess", "Essence Yield", "+20% essence", 5, 256),
-    ("comp", "Companion Support", "companions and turrets: +30% damage, companions +30% hit points", 5, 379),
+    ("comp", "Companion Support", "companions, turrets +30% damage, companions +30% health", 5, 379),
     ("siphon", "Siphon Rounds", "each shot heals you", 5, 250),
     ("static", "Static Field", "damage to you burns all near you", 5, 277),
     ("over", "Overflow", "kills explode", 5, 285),
@@ -97,7 +112,7 @@ AUGMENTS = [
     ("amp", "Psi Amplifier", "+20% ability damage", 6, 275),
     ("flux", "Flux Capacitor", "faster energy and cooldowns", 5, 384),
     # What a shot does, and where you fight: these make a build.
-    ("crit", "Hollow Points", "+8% chance that a shot does 2.5 times the damage", 5, 324),
+    ("crit", "Hollow Points", "+8% chance of 2.5 times the damage", 5, 324),
     ("burn", "Incendiary Rounds", "shots set the target on fire for 3 seconds", 5, 245),
     ("chill", "Cryo Rounds", "shots slow, and 6% of them freeze the target", 4, 267),
     ("chain", "Arc Rounds", "every 4th shot jumps to one more enemy", 4, 281),
@@ -111,6 +126,18 @@ AUGMENTS = [
     ("magnet", "Orb Magnet", "orbs come 20% sooner, and you catch them from farther", 3, 249),
 ]
 NORMAL = len(AUGMENTS)
+MASTER_AT = 3       # the third of an upgrade opens its mastery:
+MASTERY = {**dict(
+    dmg="1 shot in 10 stuns", rate="every 10th shot throws the target back", range="+20% damage to enemies far from you", boom="every 4th shot throws a crowd back",
+    vita="each kill heals you a little", plate="nothing slows you", move="Speed (X) lasts 2 seconds longer", vision="+15% damage by night",
+    harv="a clean strike gives gas too", ess="elites and bosses give double", comp="they heal faster", siphon="every 5th shot gives energy",
+    static="and stuns some of them", over="explosions set fire to a crowd", momen="1 shot in 4 on the move throws back", scav="and gas too",
+    adren="and you run 20% faster", amp="each ability heals you", flux="kills give energy", crit="criticals throw the target back",
+    burn="fire burns twice as long", chill="a freeze takes all near it", chain="some jumps stun", exec="an execution throws all near it back",
+    shade="in the dark 1 shot in 8 stuns", home="in a light your shots set fire", ambush="a first shot stuns",
+    giant="your shots slow elites and bosses", zeal="Wrath stuns all that live", magnet="orbs heal twice as much",
+), "raise": "they live 10 seconds longer"}
+assert set(MASTERY) == {a[0] for a in AUGMENTS}
 # Legends: they change how the hero plays. One of each, and only now and then: see LEGEND_NIGHTS, and each boss leaves one.
 AUGMENTS += [
     ("storm", "LEGEND Stormcaller", "a shell that just misses you strikes all near you with lightning", 1, 281),
@@ -316,6 +343,11 @@ STAND_IN = 66                             # the Archon takes over all of a Drago
 # What the Machine Shop trains, each with a cost that grows by half with each level: key, unit (none is in the game otherwise), variable, name, key of the card, icon, what it says.
 UPGRADES = [("wall", 32, "upWall", "Plating", "B", 109, "+20% hit points for all you build, and mends it"),
             ("suit", 8, "upSuit", "Power suit", "A", 1, "+1 armor and +15 hit points for you")]
+# What the levels of the two, and of the feeding of the Beacon, open: at which level, what it says.
+MORE_FX = dict(wall=[(3, "All you build mends itself"), (5, "Traps, turrets and towers hit 30% harder")],
+               suit=[(3, "Hurt under half health, the suit throws all near you back and stuns them"), (5, "You heal all the time, also in a fight")],
+               fed=[(3, "The Beacon's light slows the Zerg in it"), (6, "The Beacon's light sets the Zerg on fire")])
+SUIT_GAP = 8                                  # seconds between two throws of the suit
 UP_COST = (60, 25, 20)                        # minerals, gas, seconds
 NUKE, NUKE_COST = 14, (200, 120, 45)
 HEAL_UNIT, HEAL_TIME, HEAL_RATE = 3, 60, 4      # what the Med Tower trains while the Ghost is in it (no unit of the game otherwise); seconds; % of the hit points each half second

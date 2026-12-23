@@ -22,6 +22,11 @@ TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
 FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
 
 
+def effects_of(key):
+    """The lines of a tooltip that tell what tuning opens for a weapon."""
+    return "".join("\nMk %d %s: %s" % (n, name, says) for n, (name, says) in zip(LEVELS, LEVEL_FX[key]))
+
+
 def tip(k, text):
     return act("settbl", string=TIPS[k], text=PLAIN + text, lang="any")
 
@@ -86,6 +91,7 @@ def definitions(world):
     cam = world["camp"]
 
     T("Apply the weapon", [], [
+        put("wLv", 0), [If(cmp("tune", ">=", n), put("wLv", i)) for i, n in enumerate(LEVELS, 1)], [lst("lv", i, 0) for i in range(len(WEAPONS))], lst("lv", "c", "wLv"),
         put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")), If(path("psion"), put("power", "power * (115 + 25 * rank) / 100")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
@@ -93,10 +99,16 @@ def definitions(world):
         If(cmp("dark", "==", 1), put("pow", "pow * (100 + 15 * %s) / 100" % aug("shade"))), If(cmp("lit", "==", 1), put("pow", "pow * (100 + 12 * %s) / 100" % aug("home"))), If(cmp(aug("soul"), "==", 1), put("pow", "pow * (100 + soulK / 60 * 5) / 100")),
         If([path("walker"), cmp("dark", "==", 1)], put("pow", "pow * (115 + 15 * rank) / 100")), If([path("warden"), cmp("lit", "==", 1)], put("pow", "pow * (100 + 10 * rank) / 100")),
         put("critP", "8 * %s + 10 * %s" % (aug("crit"), aug("reaper"))), If(path("deadeye"), inc("critP", "6 + 6 * rank")), If([cmp("dark", "==", 1), cmp(syn("Night Terror"), "==", 1)], put("critP", "critP * 2")),
+        If([IN_NIGHT, master("vision")], put("pow", "pow * 115 / 100")),
+        # The chances of a shot to stun and to throw back.
+        put("stP", 0), put("thP", 0), [If(level(k, n), put("stP", p)) for k, n, p in (("rail", 2, 20), ("arc", 1, 12), ("storm", 1, 8))], If(level("rail", 1), put("thP", 100)),
+        If(master("dmg"), inc("stP", 10)), If([master("shade"), cmp("dark", "==", 1)], inc("stP", 12)), If([master("momen"), cmp("moved", ">", 0)], inc("thP", 25)),
         # f1: the exact cooldown x 20. What the whole frames lose goes into the damage.
         put("f1", "cCd[c] * 2000 / (100 + 10 * %s)" % aug("rate")), If(cmp("lowHp", "==", 1), put("f1", "f1 * 100 / (100 + 20 * %s)" % aug("adren"))),
         If(cmp("clockT", ">", 0), put("f1", "f1 / 2")), If(cmp("burstT", ">", 0), put("f1", "f1 / 3")), If(cmp("furyL", ">", 0), put("f1", "f1 * 100 / (100 + 15 * furyL)")), If(cmp("driveT", ">", 0), put("f1", "f1 / 2")), If(cmp("focusT", ">", 0), put("f1", "f1 * 2 / 3")), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1)], put("f1", "f1 * 10 / 13")), If(cmp("spin", ">", 0), put("f1", "f1 * 100 / (100 + %d * spin)" % SPIN)), put("wCd", "(f1 + 10) / 20"), If(cmp("wCd", "<", 3), put("wCd", 3)), put("wDmg", "cBase[c] * pow / 1000 * wCd * 20 / f1"),
-        put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("burnL", aug("burn")), If(cmp("c", "==", 1), inc("burnL")),
+        put("wRng", "cRng[c] + 24 * %s" % aug("range")), put("burnL", aug("burn")), put("igS", 0), put("burnN", BURN_TICKS), If(master("burn"), put("burnN", 2 * BURN_TICKS)), If(level("riot", 1), inc("burnL")), If([master("home"), cmp("lit", "==", 1)], inc("burnL")), If(cmp("burnL", ">", 0), put("igS", 1)),
+        # From here on it burns, but not by each shot.
+        If(level("riot", 3), inc("burnL", 2)), If(Any(level("storm", 3), level("demo", 2)), inc("burnL")), If([cmp("burnL", "==", 0), Any(master("over"), cmp("fed", ">=", 6))], put("burnL", 1)),
         [act("prop.weapon", weapon=ME["w"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         [act("prop.weapon", weapon=ME["t"], prop=p, mod="SetTo", value=n) for p, n in (("damage", "wDmg * cMul[c] / 100"), ("cooldown", "wCd"), ("maxRange", "wRng"))],
         put("tmp", ME["w"]), If(cmp("armed", "==", 1), put("tmp", ME["t"])), [act("prop.unittype", type=ME["u"], prop=p, mod="SetTo", value="tmp") for p in ("groundWeapon", "airWeapon")],
@@ -105,7 +117,7 @@ def definitions(world):
            act("prop.weapon", weapon=ME["w"], prop="splashMiddleRadius", mod="SetTo", value="tmp * 2 / 3 + 4"), act("prop.weapon", weapon=ME["w"], prop="splashOuterRadius", mod="SetTo", value="tmp + 4")),
         For(0, len(SPELLS) - 1, If(cmp("sP[counter]", ">", 0), act("prop.weapon", weapon="sW[counter]", prop="damage", mod="SetTo", value="power * sP[counter] / 100"))),
         [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="power * %d / 100" % pct) for w, pct in [(g["id"], g["pct"]) for g in GUNS] + [(INTERCEPTOR_WEAPON, INTERCEPTOR_PCT)]],
-        put("tmp", "1080 * (100 + 8 * %s) / 100" % aug("move")), If(cmp("dashT", ">", 0), put("tmp", "tmp * 17 / 10")), If(cmp("clockT", ">", 0), put("tmp", "tmp * 13 / 10")), If(cmp("spikeT", ">", 0), put("tmp", "tmp * 125 / 100")), If(cmp("driveT", ">", 0), put("tmp", "tmp * 120 / 100")), put("tmp", "tmp * (100 + 4 * furyL) / 100"), If([cmp("stride", "==", 1), cmp("dashT", "==", 0)], put("tmp", "tmp * 135 / 100")),
+        put("tmp", "1080 * (100 + 8 * %s) / 100" % aug("move")), If(cmp("dashT", ">", 0), put("tmp", "tmp * 17 / 10")), If(cmp("clockT", ">", 0), put("tmp", "tmp * 13 / 10")), If(cmp("spikeT", ">", 0), put("tmp", "tmp * 125 / 100")), If([master("adren"), cmp("lowHp", "==", 1)], put("tmp", "tmp * 6 / 5")), If(cmp("driveT", ">", 0), put("tmp", "tmp * 120 / 100")), put("tmp", "tmp * (100 + 4 * furyL) / 100"), If([cmp("stride", "==", 1), cmp("dashT", "==", 0)], put("tmp", "tmp * 135 / 100")),
         act("prop.flingy", flingy=74, prop="topSpeed", mod="SetTo", value="tmp"), If(ALIVE, setup("hero", "topSpeed", "tmp")),
     ], comment="Writes the weapon's damage, cooldown and range, the abilities' damage and the hero's speed, from all that changes them now.")
 
@@ -123,7 +135,7 @@ def definitions(world):
         put("wNeed", "(30 + 10 * night) * (100 - 12 * %s) / 100" % aug("zeal")), put("raiseP", "7 * %s + 10 * %s" % (aug("raise"), aug("brood"))), If(path("hive"), inc("raiseP", "8 + 6 * rank")), put("raiseM", "%d * (1 + %s)" % (RAISE_MOST, syn("Hive Mind"))),
         # What shoots for the player grows with the horde, at two fifths of its pace, and with Companion Support.
         put("gunM", "(100 + (grow - 100) * 2 / 5) * (100 + 30 * %s) / 100" % aug("comp")), put("squadM", "gunM"), put("milCap", MILITIA_MOST),
-        If(path("smith"), put("gunM", "gunM * (120 + 40 * rank) / 100")), If(path("captain"), [put("squadM", "squadM * (120 + 20 * rank) / 100"), inc("milCap", "2 * rank")]),
+        If(path("smith"), put("gunM", "gunM * (120 + 40 * rank) / 100")), If(path("captain"), [put("squadM", "squadM * (120 + 20 * rank) / 100"), inc("milCap", "2 * rank")]), If(cmp("upWall", ">=", 5), put("gunM", "gunM * 13 / 10")),
         [act("prop.weapon", weapon=w, prop="damage", mod="SetTo", value="%d * %s / 100" % (n, m)) for w, n, m in ((TURRET_WEAPON, 9, "gunM"), (AIR_WEAPON, 16, "gunM"), (MILITIA_WEAPON, 7, "squadM"))], act("prop.unittype", type=MILITIA, prop="maxHp", mod="SetTo", value="70 * squadM / 100"),
         # Companions grow with the nights and with Companion Support.
         put("tmp", "(100 + 18 * (night - 1)) * (100 + 30 * %s) / 100" % aug("comp")), If(path("captain"), put("tmp", "tmp * (120 + 20 * rank) / 100")), put("tmp2", 5), If(path("smith"), put("tmp2", "5 + rank * 2")),
@@ -137,7 +149,7 @@ def definitions(world):
 
     T("Apply the night", [], [
         put("n", "night - 1"), put("band", "n / 2"), [If(cmp("night", "==", i), put("tier", t)) for i, t in enumerate(TIER_OF_NIGHT, 1)],
-        put("hpM", "100 + 88 * n + 10 * n * n"), put("grow", "hpM"), If(cmp("band", ">", 4), put("band", 4)), [If(cmp("threat", "==", i), [put("hpM", "hpM * %d / 100" % t[1])]) for i, t in enumerate(THREATS) if t[1] != 100], If(om("swarm"), put("hpM", "hpM * 3 / 5")), put("dmM", "100 + 21 * n"), [If(cmp("threat", "==", i), [put("dmM", "dmM * %d / 100" % t[2])]) for i, t in enumerate(THREATS) if t[2] != 100], If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
+        put("hpM", "100 + 100 * n + 14 * n * n"), put("grow", "hpM"), If(cmp("band", ">", 4), put("band", 4)), [If(cmp("threat", "==", i), [put("hpM", "hpM * %d / 100" % t[1])]) for i, t in enumerate(THREATS) if t[1] != 100], If(om("swarm"), put("hpM", "hpM * 3 / 5")), put("dmM", "100 + 21 * n"), [If(cmp("threat", "==", i), [put("dmM", "dmM * %d / 100" % t[2])]) for i, t in enumerate(THREATS) if t[2] != 100], If(cmp("event", "==", 5), put("hpM", "hpM * 5 / 4")),
         put("tmp2", 0), If(om("hide"), put("tmp2", "2 + night / 2")),
         For(1, len(ROWS) - 1, [
             put("tmpU", "eType[counter]"), put("tmp", "hpM"), If(cmp("eKind[counter]", "==", 2), [put("tmp", 100), If(cmp("night", ">", NIGHTS), put("tmp", "500 + 150 * (night - %d)" % NIGHTS))]),
@@ -178,15 +190,16 @@ def definitions(world):
 
     T("Enemy down", [cmp("rowOf[dType]", "!=", 0)], [
         put("k", "rowOf[dType]"), If([cmp("dBy", "==", 1), cmp(aug("over"), ">", 0), cmp("oN", "<", BLASTS)], [lst("oX", "oN", "dX"), lst("oY", "oN", "dY"), inc("oN")]), If([cmp("eFly[k]", "==", 1), cmp("dBy", "==", 1)], put("dX", "hx"), put("dY", "hy")),
-        If([cmp("dBurn", "==", 1), cmp(syn("Firestorm"), "==", 1), cmp("igN", "<", BLASTS)], [lst("igX", "igN", "dX"), lst("igY", "igN", "dY"), inc("igN")]),
+        If([cmp("dBurn", "==", 1), Any(cmp(syn("Firestorm"), "==", 1), level("riot", 2)), cmp("igN", "<", BLASTS)], [lst("igX", "igN", "dX"), lst("igY", "igN", "dY"), inc("igN")]),
         If(cmp("dBy", "!=", 0), [
-            inc("kills"), put("es", "eEs[k] + eEs[k] * (night - 1) / 13"), If([cmp("dBy", "==", 2), cmp(syn("Pack Leader"), "==", 0)], put("es", "(es + 1) / 2")), essence("es"),
-            If(cmp(aug("scav"), ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "10 + 10 * %s" % aug("scav")), give("2 + 2 * %s" % aug("scav")))]),
+            inc("kills"), put("es", "eEs[k] + eEs[k] * (night - 1) / 13"), If([master("ess"), Any(cmp("eKind[k]", "==", 1), cmp("eKind[k]", "==", 2))], put("es", "es * 2")), If([cmp("dBy", "==", 2), cmp(syn("Pack Leader"), "==", 0)], put("es", "(es + 1) / 2")), essence("es"),
+            If(cmp(aug("scav"), ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "10 + 10 * %s" % aug("scav")), [give("2 + 2 * %s" % aug("scav")), If(master("scav"), give(None, "1 + night / 3"))])]),
             inc("orbK"), put("tmp", "80 - 16 * %s" % aug("magnet")), If(cmp("eKind[k]", "==", 1), put("tmp", 30)), If(cmp(aug("engine"), "==", 1), put("tmp", "tmp / 2")), If([cmp("orbT", "==", 0), cmp("driveT", "==", 0), cmp("quest", ">=", LESSONS), cmp("orbK", ">=", "tmp")], run("Drop an orb", atX="dX", atY="dY")),
             If(cmp("dBy", "==", 1), [
                 If(cmp("wrath", "<", WRATH_NEED), [inc("wrath"), If(cmp("wrath", "==", WRATH_NEED), [put("dirty", 1), toast("\x11" + "WRATH OF AIUR is ready (V): it burns all around you", "player_amplify")])]),
                 If(cmp(aug("soul"), "==", 1), [inc("soulK"), If(cmp("soulK % 60", "==", 0), [put("flagsWas", 99), fx("vortex", "hx", "hy"), toast("\x11" + "Your rifle drinks: 5% stronger, for good", "player_amplify")])]),
                 If([cmp("raiseP", ">", 0), cmp("raN", "<", BLASTS), cmp("eKind[k]", "!=", 3)], [rnd("roll", 1, 100), If(cmp("roll", "<=", "raiseP"), [lst("raX", "raN", "dX"), lst("raY", "raN", "dY"), inc("raN")])]),
+                If([master("vita"), ALIVE], heal("hero", "1 + hMax / 80")), If([master("flux"), ALIVE], setup("hero", "energy", 1, mod="Add")),
                 If(cmp("lit", "==", 1), inc("litK")), If(cmp("dark", "==", 1), inc("darkK")),
                 inc("fury"), put("furyT", "%d * (1 + %s)" % (4 * SEC, aug("hound"))), If([cmp(aug("stand"), "==", 1), cmp("lowHp", "==", 1), ALIVE], heal("hero", "hMax / 30 + 1")), If(cmp("fury", ">", "furyB"), put("furyB", "fury")),
                 [If(cmp("fury", "==", n), [put("furyL", i), essence("(4 + night) * %d" % i), toast("\x11" + "FURY %d: %d kills in a row! You shoot %d%% faster" % (i, n, 15 * i), "player_amplify")]) for i, n in enumerate(FURY, 1)],
@@ -199,18 +212,44 @@ def definitions(world):
         If(cmp("dType", "==", NEST["u"]), [inc("nestsDown"), points(SCORE_NEST), dec("nestN"), For(0, len(world["nests"]) - 1, If(near("nX[counter]", "nY[counter]", 90, "dX", "dY"), lst("nOn", "counter", 0))), toast("\x07" + "A nest is gone. The nights get easier.", "loot"), If(cmp("dBy", "==", 1), give("15 + 5 * night"))]),
     ], comment="dType, dX, dY: a unit that died, and where. dBy 1: the hero killed it, 2: a companion or a structure, 0: nobody.")
 
+    special, plain = cmp("armed", "==", 1), cmp("armed", "==", 0)
+    T("Stun a unit", alive("who"), put("knU", up("who", "unitType")), If([cmp("knU", "<", 228), ucmp("who", "order", "!=", 0)], [put("knK", "eKind[rowOf[knU]]"), If([cmp("rowOf[knU]", "!=", 0), Any(cmp("knK", "<", 2), cmp("knK", "==", 4)), ucmp("who", "maelstromTimer", "<", "time")],
+        [setup("who", "maelstromTimer", "time"), If(cmp("iceT", "!=", "t"), [put("iceT", "t"), fx("ice", up("who", "posX"), up("who", "posY")), snd("freeze")])])]), params=dict(who="UnitRef", time="Number"), comment="The enemy stands still for time x 8 frames. Never a boss or a nest. A crowd gets one flash, so it can be seen.")
+    T("Throw a unit back", alive("who"), put("knU", up("who", "unitType")), If([cmp("knU", "<", 228), ucmp("who", "order", "!=", 0), ucmp("who", "statusFlags.Burrowed", "==", 0)], [put("knK", "eKind[rowOf[knU]]"), If([cmp("rowOf[knU]", "!=", 0), Any(cmp("knK", "<", 2), cmp("knK", "==", 4))], [
+        put("knS", THROW), If(cmp("knK", "==", 1), put("knS", THROW // 2)), put("knX", val("diff", a=up("who", "posX"), b="hx")), put("knY", val("diff", a=up("who", "posY"), b="hy")), put("knD", val("max", a="knX", b="knY")), If(cmp("knD", "==", 0), [put("knD", 1), put("knX", 1)]), put("knK", 0),
+        [If([cmp("knK", "==", 0), cmp("tkT[%d]" % i, "==", 0)], [put("knK", 1), inc("knN"), act("setunitvar", unit="who", var="kn%d" % i), lst("tkT", i, THROW_T), lst("tkX", i, "knS * knX / knD"), lst("tkY", i, "knS * knY / knD"), lst("tkA", i, 0), lst("tkB", i, 0),
+            If(ucmp("who", "posX", ">=", "hx"), lst("tkA", i, 1)), If(ucmp("who", "posY", ">=", "hy"), lst("tkB", i, 1))]) for i in range(THROW_N)]])]),
+      params=dict(who="UnitRef"), comment="Away from the hero, for THROW_T frames: the trigger Thrown back moves it. An elite goes half as far; a boss, a nest and what is dug in stand.")
+    T("Hit what is behind", [], [If([cmp("ox * %d" % a, ">", "hx * %d" % b), cmp("oy * %d" % a, ">", "hy * %d" % b)], [put("x", "(ox * %d - hx * %d) / 4" % (a, b)), put("y", "(oy * %d - hy * %d) / 4" % (a, b)),
+        [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "x", "y", 26), off("ox", "oy", 10, up(THE, "posX"), up(THE, "posY"))], hurt(THE, "wDmg")) for p in ("P7", "P8")], fx("hit", "x", "y")]) for a, b in ((5, 1), (6, 2))],
+      comment="Two places behind the target (ox, oy) on the line of the shot, a quarter and a half as far again from the hero.")
     both = lambda c, *do: [foes(p, [ucmp(THE, "order", "!=", 0), c], *do) for p in ("P7", "P8")]
     T("What a shot does", [], [
         put("k", "rowOf[tmpU]"), put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), put("tmp2", val("prop.unittype", type="tmpU", prop="maxHp")), put("q", up("aim", "hp")),
-        If([cmp(aug("ambush"), ">", 0), cmp("q", ">=", "tmp2")], [inc("amt", "wDmg * 35 * %s / 100" % aug("ambush")), If([cmp(syn("First Blood"), "==", 1), cmp("q", "<=", "wDmg + amt")], setup("hero", "energy", 3, mod="Add"))]),
+        put("stN", "stP"), put("thN", "thP"),
+        If([cmp(aug("ambush"), ">", 0), cmp("q", ">=", "tmp2")], [If(master("ambush"), put("stN", 100)), inc("amt", "wDmg * 35 * %s / 100" % aug("ambush")), If([cmp(syn("First Blood"), "==", 1), cmp("q", "<=", "wDmg + amt")], setup("hero", "energy", 3, mod="Add"))]),
         If([cmp(aug("giant"), ">", 0), Any(cmp("eKind[k]", "==", 1), cmp("eKind[k]", "==", 2))], inc("amt", "wDmg * %s / 5" % aug("giant"))),
-        If(cmp("burnL", ">", 0), setup("aim", "killCount", BURN_TICKS)),
-        If([cmp(aug("chill"), ">", 0), cmp("eKind[k]", "<", 2)], [If(ucmp("aim", "ensnareTimer", "<", 6), setup("aim", "ensnareTimer", 8)), rnd("roll", 1, 100), If([cmp("roll", "<=", "6 * %s" % aug("chill")), ucmp("aim", "maelstromTimer", "==", 0)], [setup("aim", "maelstromTimer", 6), fx("ice", "ox", "oy"), snd("freeze")])]),
-        If(cmp("critP", ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "critP"), [inc("critsN"), inc("amt", "wDmg * 3 / 2"), fx("hit", "ox", "oy"), snd("crit"),
+        If([master("range"), off("ox", "oy", 140)], inc("amt", "wDmg / 5")), If([level("acid", 2), ucmp("aim", "ensnareTimer", ">", 0)], inc("amt", "wDmg * 3 / 10")),
+        If(cmp("igS", "==", 1), setup("aim", "killCount", "burnN")),
+        If([Any(level("acid", 1), master("giant")), Any(level("acid", 1), cmp("eKind[k]", "==", 1), cmp("eKind[k]", "==", 2)), ucmp("aim", "ensnareTimer", "<", 6)], setup("aim", "ensnareTimer", 8)),
+        If([cmp(aug("chill"), ">", 0), cmp("eKind[k]", "<", 2)], [If(ucmp("aim", "ensnareTimer", "<", 6), setup("aim", "ensnareTimer", 8)), rnd("roll", 1, 100), If([cmp("roll", "<=", "6 * %s" % aug("chill")), ucmp("aim", "maelstromTimer", "==", 0)], [setup("aim", "maelstromTimer", 6), fx("ice", "ox", "oy"), snd("freeze"), If(master("chill"), crowd(70, stun(THE, 6)))])]),
+        If(cmp("critP", ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "critP"), [inc("critsN"), If(master("crit"), put("thN", 100)), inc("amt", "wDmg * 3 / 2"), fx("hit", "ox", "oy"), snd("crit"),
             If(cmp(aug("reaper"), "==", 1), [fx("small", "ox", "oy"), both(unear(THE, "ox", "oy", 70), hurt(THE, "wDmg * 3 / 2"))])])]),
-        If([cmp(aug("chain"), ">", 0), cmp("shots % 4", "==", 0)], [put("j", 0), snd("zap"), both([cmp("j", "<=", aug("chain")), unear(THE, "ox", "oy", 170)], [inc("j"), fx("bolt", up(THE, "posX"), up(THE, "posY")), hurt(THE, "wDmg * 3 / 4")])]),
+        If([cmp(aug("chain"), ">", 0), cmp("shots % 4", "==", 0)], [put("j", 0), snd("zap"), both([cmp("j", "<=", aug("chain")), unear(THE, "ox", "oy", 170)], [inc("j"), fx("bolt", up(THE, "posX"), up(THE, "posY")), If([master("chain"), cmp("shots % 8", "==", 0)], stun(THE)), hurt(THE, "wDmg * 3 / 4")])]),
+        # The effects of the weapon's levels (LEVEL_FX). armed: this was the special shot of the weapon.
+        If([level("twin", 1), special], put("thN", 100)), If([level("twin", 2), special], inc("stN", 50)), If([level("snare", 1), special], [put("stN", 100), put("stunC", 0)]), If([master("rate"), cmp("shots % 10", "==", 0)], put("thN", 100)),
+        # The Arc Laser's jumps are made here: with the game's own bouncing bullet, a laser hurts only the last one it reaches.
+        If(cmp("c", "==", WEAPON["arc"]), [put("j", 0), put("tmp", 2), put("n", 100), If(level("arc", 2), [put("tmp", 5), put("n", 170)]), both([cmp("j", "<", "tmp"), unear(THE, "ox", "oy", "n"), off("ox", "oy", 6, up(THE, "posX"), up(THE, "posY"))], [inc("j"), fx("bolt", up(THE, "posX"), up(THE, "posY")), hurt(THE, "wDmg / 2")])]),
+        If([level("arc", 3), cmp("spin", "==", SPIN_MAX), cmp("shots % 4", "==", 0)], [fx("small", "ox", "oy"), snd("small"), crowd(70, throw(THE), hurt(THE, "wDmg"))]),
+        If([level("storm", 2), special], crowd(64, throw(THE))), If([level("storm", 3), special], crowd(64, BURNS)),
+        If([level("demo", 1), plain], crowd(60, throw(THE))), If([level("demo", 2), special], crowd(60, BURNS)), If([level("demo", 3), plain], [rnd("roll", 1, 3), If(cmp("roll", "==", 1), crowd(60, stun(THE)))]),
+        If([level("snare", 3), special], crowd(56, stun(THE))),
+        If([Any(level("rail", 3), level("twin", 3)), Any(level("twin", 3), special)], run("Hit what is behind")),
+        If([master("boom"), cmp("shots % 4", "==", 0)], crowd(50, throw(THE))), If([master("siphon"), cmp("shots % 5", "==", 0)], setup("hero", "energy", 1, mod="Add")),
+        If([cmp("stN", ">", 0), cmp("stunC", "==", 0)], [rnd("roll", 1, 100), If(cmp("roll", "<=", "stN"), [put("stunC", STUN_GAP), stun("aim")])]),
+        If(cmp("thN", ">", 0), [rnd("roll", 1, 100), If(cmp("roll", "<=", "thN"), throw("aim"))]),
         # The weakest die at once, bosses never.
-        If([cmp(aug("exec"), ">", 0), cmp("eKind[k]", "!=", 2)], [put("tmp", "7 * %s" % aug("exec")), If([cmp(syn("Shatter"), "==", 1), ucmp("aim", "maelstromTimer", ">", 0), cmp("tmp", "<", 33)], put("tmp", 33)), If(cmp("q * 100", "<=", "tmp2 * tmp"), [put("amt", "q + 1"), fx("bigblood", "ox", "oy")])]),
+        If([cmp(aug("exec"), ">", 0), cmp("eKind[k]", "!=", 2)], [put("tmp", "7 * %s" % aug("exec")), If([cmp(syn("Shatter"), "==", 1), ucmp("aim", "maelstromTimer", ">", 0), cmp("tmp", "<", 33)], put("tmp", 33)), If(cmp("q * 100", "<=", "tmp2 * tmp"), [put("amt", "q + 1"), fx("bigblood", "ox", "oy"), If(master("exec"), crowd(90, throw(THE)))])]),
     ], comment="The hero has shot at the unit aim, of the type tmpU: amt is the damage on top. Critical hits, fire, cold, jumps and the last blow.")
 
     # --- Play that skill makes better ---
@@ -288,7 +327,7 @@ def definitions(world):
     T("Make a critter", [], [find_spot(*cam, 560, 2400), If(cmp("near1", "==", 1), lay(CRITTER))])
     T("Companions return", [], [[If([cmp("joined[%d]" % i, "==", 1), Not(alive("comp%d" % i))], [goto(L_SPAWN, cam[0] - 96 + 48 * i, cam[1] + 110), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % i)]) for i, c in enumerate(COMPANIONS)]])
 
-    T("Name an upgrade", [], choose("q", [(i, act("text.set", var="augT", text="\x1f%s\x04: %s" % (a[1], a[2]))) for i, a in enumerate(AUGMENTS)]), comment="q: the upgrade. Gives the text augT.")
+    T("Name an upgrade", [], choose("q", [(i, [act("text.set", var="augT", text="\x1f%s\x04: %s" % (a[1], a[2])), act("text.set", var="masT", text=MASTERY.get(a[0], ""))]) for i, a in enumerate(AUGMENTS)]), comment="q: the upgrade. Gives the text augT.")
     last, all_ = NORMAL - 1, len(AUGMENTS) - 1
     T("Offer legends", [], [rnd("a1", NORMAL, all_), While(60, [cmp("aug[a1]", ">=", 1)], rnd("a1", NORMAL, all_)), rnd("a2", NORMAL, all_), While(80, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", 1))], rnd("a2", NORMAL, all_)),
         rnd("a3", NORMAL, all_), While(99, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", 1))], rnd("a3", NORMAL, all_))])
@@ -298,11 +337,11 @@ def definitions(world):
         rnd("a2", 0, last), While(60, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", "augMax[a2]"))], rnd("a2", 0, last)),
         rnd("a3", 0, last), While(80, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", "augMax[a3]"))], rnd("a3", 0, last)),
         If(cmp("legN", ">", 0), run("Offer legends")), put("pickN", 1), put("dirty", 1),
-        [[put("q", "a%d" % i), run("Name an upgrade"), put("tmp", "aug[q]"), act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x1e(you have {tmp})" % i), tip("aug%d" % i, "{augT}      ")] for i in (1, 2, 3)],
+        [[put("q", "a%d" % i), run("Name an upgrade"), put("tmp", "aug[q]"), act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x1e(you have {tmp})" % i), If([cmp("tmp", "==", MASTER_AT - 1), cmp("q", "<", NORMAL)], act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x11At %d: {masT}" % (i, MASTER_AT))), tip("aug%d" % i, "{augT}      "), If(cmp("q", "<", NORMAL), tip("aug%d" % i, "{augT}\nAt %d: {masT}      " % MASTER_AT))] for i in (1, 2, 3)],
     ], comment="Three different upgrades that are not at their most.")
     T("Check the synergies", [], [If([cmp(syn(n), "==", 0), cmp(aug(a), ">=", SYN_AT), cmp(aug(b), ">=", SYN_AT)], [lst("syn", i, 1), story("\x11SYNERGY: %s\x04 - %s" % (n, says), "player_amplify")]) for i, (n, a, b, says) in enumerate(SYNERGIES)])
     T("Take the upgrade", [], [
-        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), If(cmp("q", ">=", NORMAL), dec("legN")), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), toast("{augT}", "level"),
+        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), If(cmp("q", ">=", NORMAL), dec("legN")), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), toast("{augT}", "level"), If([cmp("q", "<", NORMAL), cmp("aug[q]", "==", MASTER_AT)], toast("\x11" + "MASTERY. {masT}", "player_amplify")),
         If(ALIVE, [If(cmp("q", "==", AUG["vita"]), setup("hero", "hp", "hMax")), If(cmp("q", "==", AUG["plate"]), setup("hero", "shield", "sMax"))]),
     ], comment="q: the upgrade.")
 
@@ -319,9 +358,10 @@ def definitions(world):
         row = dict(dict(splashInnerRadius=0, splashMiddleRadius=0, splashOuterRadius=0, attackAngle=32), **w["shot"])
         return [act("prop.weapon", weapon=ME["t"], prop=k, mod="SetTo", value=v) for k, v in row.items()]
 
-    weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]))
+    weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]) + effects_of(w["key"]))
+    T("Name the next effect", [], act("text.set", var="perkT", text="All its effects are open"), choose("c", [(i, [If(cmp("wLv", "==", n), act("text.set", var="perkT", text="Mk %d %s: %s" % (LEVELS[n], name, says))) for n, (name, says) in enumerate(LEVEL_FX[w["key"]])]) for i, w in enumerate(WEAPONS)]), comment="perkT: what tuning opens next for the weapon in the hand.")
     T("Use a weapon", [], [lst("own", "c", 1), put("wId", "cId[c]"),
-                           [[put("tmp", val("prop.weapon", weapon="wId", prop=p)), copy(p)] for p in WEAPON_COPY], choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Open the keys")], comment="c: the weapon.")
+                           [[put("tmp", val("prop.weapon", weapon="wId", prop=p)), copy(p)] for p in WEAPON_COPY], choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Name the next effect"), run("Open the keys")], comment="c: the weapon.")
     T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), essence("10 + 4 * night"), rnd("roll", 1, 100), put("near1", 0),
@@ -397,6 +437,7 @@ def start(world):
         trig("Cages", [], Each(CAGE, "P7", heal(THE, CAGE_HP)), comment="A unit of the map is made before the game reads the new units.dat: a cage has the hit points of the unit it stands in for until it is healed up to its own."),
         trig("Places", [], [[lst("pX", i, p["x"]), lst("pY", i, p["y"]), lst("pKind", i, p["kind"])] for i, p in enumerate(world["pois"])], [[lst("gX", i, x), lst("gY", i, y)] for i, (x, y) in enumerate(world["gates"])], [[lst("nX", i, x), lst("nY", i, y)] for i, (x, y) in enumerate(world["nests"])],
              [[lst("rX", i, r["x"]), lst("rY", i, r["y"]), lst("rK", i, r["kind"])] for i, r in enumerate(world["rocks"])], [[lst("rUnit", i, r["u"]), lst("rN", i, r["n"]), lst("rEvery", i, r["every"]), lst("rAmount", i, r["amount"])] for i, r in enumerate(ROCKS)], comment="Supply crates (kind 1) and trapped warriors (kinds 11 to 15), gates, nests and rocks."),
+        trig("Where units can walk", [], [lst("pow2", i, 1 << i) for i in range(24)], [lst("walk", i, n) for i, n in enumerate(world["walk"])]),
         trig("Spawn points", [], [lst("node", i, n) for i, n in enumerate(world["nodes"])], comment="x in tiles + y in tiles x 256."),
     ]
     cam = world["camp"]

@@ -335,7 +335,7 @@ def flamethrower():
     # The one behind the target's line is spared, the one on it is not; and it burns after the last shot.
     g = quiet_field()
     g.jump_near(CAMP[0] + 700, CAMP[1] + 500); g.clear()
-    g.poke("c", 1); g.command(2); g.step(4)
+    g.poke("c", 1); g.poke("tune", LEVELS[0]); g.command(2); g.step(4)
     u = g.put(ULTRA, 85); n = g.get("shots")
     while g.get("shots") < n + 2:
         g.step(1)
@@ -1187,6 +1187,35 @@ def no_friendly_fire():
         ok(g.get("shots") > 2, "the hero shoots")
         ok(g.unit(b["id"])["hp"] >= 1500, "%s hurts the Beacon" % k)
         g.close()
+
+
+@test
+def a_dead_unit_is_forgotten():
+    """A slot counts its units from 0 to 31 and starts again. The unit that has a dead companion's slot and number after 32 more is not that companion: it gets no order of the squad."""
+    g = Play()
+    p = W["pois"][0]
+    open_place(g, p["x"], p["y"])
+    g.command(2)
+    g.step(40)
+    d = g.of(5, COMPANIONS[0]["u"])[0]
+    at = 0x59CCA8 + 336 * d["id"] + 0xA4            # its byte 1 is the number
+    old = g("eud_read", addr=at)["value"] >> 8 & 255
+    g("remove", id=d["id"])
+    g.step(20)
+    h, new = g.hero(), []
+    for _ in range(60):
+        new += g.spawn(unit=42, player=3, x=h["x"] + (900 if h["x"] < rules.SIZE // 2 else -900), y=h["y"]).get("ids", [])
+        if d["id"] in new:
+            break
+    ok(d["id"] in new, "nothing got the slot")
+    v = g("eud_read", addr=at)["value"] & 0xFFFFFFFF
+    g("eud_write", addr=at, value=v & ~0xFF00 | old << 8)
+    seen = set()
+    for _ in range(70):
+        g.step(1)
+        seen.add(g.unit(d["id"])["order"])
+    ok(not seen & {6, 14}, "it has orders %s: it follows the hero as the companion did" % seen)
+    g.close()
 
 
 @test
@@ -2811,10 +2840,10 @@ def executioner_and_the_raised():
     ok(g.get("raiseN") >= 2 and most >= 2, "Zerg rise: %d, at once %d" % (g.get("raiseN"), most))
     ok(len(g.of(0, HYDRA)) >= 1, "as Hydralisks, with Broodmother")
     g.aim(g.hero()["x"], g.hero()["y"]); g.shot(os.path.join(os.path.dirname(MAP), "raised.png"))
-    for _ in range(RAISE_T + 3):
+    for _ in range(RAISE_T + 10 + 3):          # 10 more: the mastery of Parasite Rounds
         g.clear()
         g.step(24)
-    eq(len(g.of(0, BROOD)) + len(g.of(0, HYDRA)), 0, "after %d seconds they fall" % RAISE_T)
+    eq(len(g.of(0, BROOD)) + len(g.of(0, HYDRA)), 0, "after %d seconds they fall" % (RAISE_T + 10))
     g.close()
 
 
@@ -3100,6 +3129,169 @@ def one(f):
         return f.__name__, None
     except Exception as e:
         return f.__name__, "%s\n%s" % (e, "".join(traceback.format_tb(e.__traceback__)[-2:]) if not isinstance(e, AssertionError) else "")
+
+
+def byte(g, u, at):
+    a = 0x59CCA8 + 336 * u["id"] + at
+    return g("eud_read", addr=a & ~3)["value"] >> 8 * (a & 3) & 255
+
+
+STUNNED, SLOWED, KILLS = 0x124, 0x116, 0x8F
+
+
+def fight(weapon, tune, foe=ULTRA, frames=240, dx=110, others=(), setup=None, health=300):
+    """The weapon at a level of tuning against some that do not die. What happened to the target and to the others."""
+    r = dict(hurt=0, side=0, stun=0, slow=0, burn=0, far=0, flames=0)
+
+    def prepare(g):
+        g.poke("c", [w["key"] for w in WEAPONS].index(weapon))
+        g.poke("tune", tune)
+        if setup:
+            setup(g)
+    g = Play()
+    g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+    g.clear()
+    prepare(g)
+    g.command(2)
+    g.step(4)
+    u = g.put(foe, dx)
+    more = [g.put(foe, x, y) for x, y in others]
+    r["damage"] = g.get("wDmg")
+    for _ in range(frames):
+        for v in [u] + more:
+            if g.unit(v["id"]) and g.unit(v["id"])["type"] == foe:
+                g("set_unit", id=v["id"], hp=health)
+        g("set_unit", id=g.hero()["id"], hp=119)
+        g.step(1)
+        v, h = g.unit(u["id"]), g.hero()
+        r["hurt"] += health - v["hp"]
+        r["side"] += sum(health - w["hp"] for w in (g.unit(m["id"]) for m in more))
+        r["stun"] += byte(g, u, STUNNED) > 0
+        r["slow"] += byte(g, u, SLOWED) > 0
+        r["burn"] += byte(g, u, KILLS) > 0
+        r["far"] = max(r["far"], abs(v["x"] - h["x"]), abs(v["y"] - h["y"]))
+        r["flames"] = max(r["flames"], len(g.of(11, FRAME)))
+    r["throws"] = g.get("knN")
+    return r, g
+
+
+@test
+def levels_open_effects():
+    """At Mk 2, 4 and 7 each weapon gets an effect. What each does to a target and to a crowd; below its level it does not."""
+    crowd_ = ((130, 40), (130, -40))
+    want = dict(rail=("throws", "stun", None), riot=("burn", None, "slow"), arc=("stun", None, None), acid=("slow", None, None), storm=("stun", "throws", "burn"),
+                demo=("throws", "burn", "stun"), twin=("throws", "stun", None), snare=("stun", None, None))
+    for k, effects_ in want.items():
+        rows = []
+        for tune in (0,) + LEVELS:
+            r, g = fight(k, tune, others=crowd_)
+            eq(g.get("wLv"), sum(tune >= n for n in LEVELS), "effects open at Mk %d" % tune)
+            g.close()
+            rows.append(r)
+            print("  ", k, tune, r)
+        for i, what in enumerate(effects_, 1):
+            if what:
+                ok(rows[i][what] > 0, "%s Mk %d: %s" % (k, LEVELS[i - 1], what))
+                eq(rows[i - 1][what], 0, "%s below Mk %d: no %s" % (k, LEVELS[i - 1], what))
+        ok(all(b["hurt"] + b["side"] > .8 * (a["hurt"] + a["side"]) for a, b in zip(rows, rows[1:])), "%s: no level makes it weaker: %s" % (k, [a["hurt"] + a["side"] for a in rows]))
+
+
+@test
+def fire_drains():
+    """One that burns loses health with nobody shooting at it, and goes out."""
+    r, g = fight("riot", 2, frames=60)
+    u = g.of(6, ULTRA)[0]
+    ok(r["flames"] > 0, "flames on it")
+    h = g.hero()
+    g.jump(CAMP[0], CAMP[1] + 150)
+    hp = [g.unit(u["id"])["hp"]]
+    for _ in range(12):
+        g.step(12)
+        hp.append(g.unit(u["id"])["hp"])
+    print("   ", hp)
+    ok(hp[0] - hp[4] >= 4, "it drains: %s" % hp)
+    eq(byte(g, u, KILLS), 0, "it goes out")
+    g.close()
+
+
+@test
+def thrown_onto_free_ground():
+    """A throw moves a small enemy away from the hero, never onto ground where it can not walk, and it comes back."""
+    g = Play()
+    free = lambda x, y: g.world["walk"][y // 32 * 8 + x // 32 // 24] >> x // 32 % 24 & 1
+    spots = [(x * 32 + 16, y * 32 + 16) for y in range(60, 130) for x in range(60, 130) if free(x * 32, y * 32) and free(x * 32 - 96, y * 32) and free(x * 32 - 32, y * 32) and free(x * 32 - 64, y * 32) and not free(x * 32 + 32, y * 32)]
+    g.poke("c", 0)
+    g.poke("tune", 2)
+    far_, bad = 0, 0
+    for x, y in spots[::max(1, len(spots) // 8)]:
+        g.jump(x - 90, y)
+        g.clear()
+        g.command(2)
+        r = g.spawn(unit=HYDRA, player=6, x=x - 10, y=y)
+        if not r.get("ids"):
+            continue
+        i = r["ids"][0]
+        for _ in range(90):
+            v = g.unit(i)
+            if not v or v["type"] != HYDRA:
+                break
+            g("set_unit", id=i, hp=50)
+            g("set_unit", id=g.hero()["id"], hp=119)
+            g.step(1)
+            v = g.unit(i)
+            if v and v["type"] == HYDRA:
+                bad += not free(v["x"], v["y"])
+    print("    throws", g.get("knN"), "frames on closed ground", bad)
+    ok(g.get("knN") > 5, "they are thrown")
+    ok(bad < 12, "frames on ground where it can not walk: %d" % bad)
+    g.close()
+
+
+@test
+def masteries():
+    """The third of each upgrade opens something more. All of them at once run a while without trouble, and some of them one by one."""
+    for k, what, setup_ in (("dmg", "stun", None), ("rate", "throws", None), ("crit", "throws", None), ("ambush", "stun", None), ("over", None, None)):
+        n = {}
+        for stacks in (2, 3):
+            r, g = fight("riot" if k == "ambush" else "storm", 0, setup=lambda g: g.poke("aug[%d]" % AUG[k], stacks), health=320)
+            g.close()
+            n[stacks] = r.get(what, 0)
+        if what:
+            ok(n[3] > 0 and n[2] == 0, "%s: %s" % (k, n))
+    r, g = fight("storm", 7, others=((130, 40), (130, -40), (-120, 0)), setup=lambda g: [g.poke("aug[%d]" % i, 3) for i in range(NORMAL)], frames=400)
+    print("    all:", r)
+    ok(not g("status")["eud_halted"], "the triggers run")
+    g.close()
+
+
+@test
+def suit_and_light():
+    """From its third level on the suit throws all near a hurt hero back. The Beacon's light, fed three times, slows, and six times sets on fire."""
+    for n in (2, 3):
+        g = quiet_field()
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+        g.clear()
+        g.poke("upSuit", n)
+        g.command(2)
+        u, stunned = g.put(ULTRA, 60), 0
+        for _ in range(60):
+            g("set_unit", id=u["id"], hp=300)
+            g("set_unit", id=g.hero()["id"], hp=50)
+            g.step(1)
+            stunned += byte(g, u, STUNNED) > 0
+        eq(stunned > 0, n == 3, "the suit at %d: stunned %d frames" % (n, stunned))
+        g.close()
+    for n, slow, burn in ((2, False, False), (3, True, False), (6, True, True)):
+        g = quiet_field()
+        g.jump_near(CAMP[0] + 700, CAMP[1] + 500)
+        g.poke("fed", n)
+        g.command(2)
+        i = g.spawn(unit=ULTRA, player=6, x=CAMP[0] + 200, y=CAMP[1] + 40, force=True)["ids"][0]
+        g.step(40)
+        u = g.unit(i)
+        eq((byte(g, u, SLOWED) > 0, byte(g, u, KILLS) > 0), (slow, burn), "the light at %d" % n)
+        g.close()
+
 
 
 if __name__ == "__main__":

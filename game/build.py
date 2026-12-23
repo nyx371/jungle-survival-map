@@ -7,7 +7,7 @@
 import argparse, json, math, os, random, shutil, subprocess
 import game, terrain
 from rules import *
-from parts import PLAIN, TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
+from parts import effects_of, PLAIN, TIPS, TIP_KEYS, NEVER, SET, RESEARCHED
 from terrain import CAMP, BIOMES, CROSS, TILES, cli
 
 TITLE = "Aiur Survival"
@@ -160,18 +160,18 @@ def tooltips():
     """The texts of the command card. Those that the triggers write have room for the longest text, and each starts as its own text:
     equal texts share their bytes."""
     cap = lambda s: s[0].upper() + s[1:]
-    tips = {k: PLAIN + k + " " * 120 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
+    tips = {k: PLAIN + k + " " * 190 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
     for i, w in enumerate(SPELLS):
         k = SLOT_KEYS[w["slot"]]
         native = w["cast"] in ("unit", "point")
         tips["spell%d" % i] = (k.lower() + "\x03" if native else PLAIN) + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
-    room = lambda s: s + " " * max(0, 100 - len(s))
+    room = lambda s, n=100: s + " " * max(0, n - len(s))
     for i, w in enumerate(WEAPONS):
-        tips["weap%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]))
+        tips["weap%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]) + effects_of(w["key"]), 330)
     for i in ABILITIES:
         tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
     for i, w in enumerate(START_WEAPONS):
-        tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"])
+        tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"]) + effects_of(WEAPONS[w]["key"])
     # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
     for i, s in enumerate(BUILD_ADDONS + DEFENSES):
         tips["addon%d" % i] = PLAIN + "Build %s\n%s\nStop, and right-click it later to build on" % (s[2], s[7])
@@ -437,6 +437,7 @@ def make(folder, test=False, base=None, lab=False):
     cli("save", path, "--anyway")
     shutil.copyfile(path, os.path.join(folder, "terrain.scx"))        # for --terrain: base.scx has its units already, and would get them twice
     world = plan(ground)
+    world["walk"] = [sum(ground.tile[y][x + i] << i for i in range(24)) for y in range(TILES) for x in range(0, TILES, 24)]
     world["gates"] = [fit(path, GATE, *p) for p in world["gates"]]
     furnish(path, world)
     cli("save", path)

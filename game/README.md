@@ -64,6 +64,8 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 - Units 216 to 227 are pick-ups (flag 0x800). The game writes the place where one was made into the bytes where a mineral field has its queue, so the nodes have the flag off.
 - Write what a node holds with "Set resources in fields", not as a property.
 - The requirement lists have 4260 bytes. Key presses stop working when they are full.
+- A unit slot counts the units it has had from 0 to 31 only, and starts again. A variable with a dead unit in it can so come alive again as another unit. "Forget the dead" (`cycle.py`) looks at every unit variable once in 8 cycles and gives a dead one a number that no unit has. A new variable of the type unit goes in the "Units" folder in `rules.py`, or it is not looked at.
+- A unit whose picture has no walk (the dots of the minimap's bars) freezes the game when it is told to move.
 - `stardraft-cli apply` changes the open document only. Save before the file is copied.
 - A building with more hit points than its most freezes the game at the next hit: the engine looks for one more place for a fire, for ever. "No friendly fire" limits what it gives back.
 - A hero one pixel inside a building does not move any more, whatever its order is. "Slip past" moves it to its own place, and that sets it free.
@@ -127,6 +129,17 @@ A trigger in Definitions is an action of the map's own, and can have parameters:
 - A parameter must not have the name of a variable (`check_blocks.py` says so).
 - A unit type parameter takes a variable, but not a place in a list (`rUnit[k]`): put that in a variable first.
 - What an action gives back is still in variables: `near1`, `x` and `y` of "Find a spawn point", `made`, `spN` and `spU`, `es`.
+
+## Effects of levels
+
+What an upgrade opens at a level is told in `tables.py` and done in the triggers:
+
+- `LEVEL_FX`: three effects for each weapon, at the tuning `LEVELS` (Mk 2, 4, 7). `level("rail", 1)` is the condition. `MASTERY`: the third of a draft upgrade, `master("crit")`. `MORE_FX`: the suit, the plating and the feeding of the Beacon.
+- Most of them happen in "What a shot does". `stP` and `thP` are the chances of any shot to stun and to throw back ("Apply the weapon"); `special` is the special shot of the weapon.
+- The parts: `stun(u, time)`, `throw(u)`, `BURNS` (sets on fire), `crowd(r, ...)` for all near the target. Bosses and nests are never stunned or thrown.
+- A throw moves the exact place (`haltX`, `haltY`) for `THROW_T` frames ("Thrown back"). The list `walk` has a bit for each tile where units can walk, so nobody lands on a cliff.
+- `level()` is one condition on purpose: `Any(...)` takes each condition in it on its own, so a list of two in it would mean "or".
+- The Arc Laser's jumps are made by the triggers. With the game's own bouncing bullet (Weapon Behavior 7) and a laser for a picture, only the last one that it reached was hurt.
 
 ## Effects, films and guns
 

@@ -401,6 +401,7 @@
     {
       "title": "Railgun Carbine",
       "body": "Long range. Every 5th shot is a heavy bolt: double damage.",
+      "passive": "Mk 2 Knockback: each shot throws the target back. Mk 4 Stagger: 1 shot in 5 stuns. Mk 7 Skewer: the heavy bolt goes on through all behind the target.",
       "special": "Charged Shot (Q): One heavy shot at one enemy.",
       "icon": "C-10 Canister Rifle",
       "specialIcon": "Yamato Gun",
@@ -411,7 +412,8 @@
     },
     {
       "title": "Flamethrower",
-      "body": "Short range. Burns all in its path and sets them on fire. Kills give energy.",
+      "body": "Short range. Hits all in its path. Kills give energy.",
+      "passive": "Mk 2 Burning: the flame sets enemies on fire, and it drains them. Mk 4 Wildfire: what dies on fire lights all near it. Mk 7 White heat: fire drains three times as much, and slows.",
       "special": "Ignite (Q): Sets the ground on fire for 3 seconds.",
       "icon": "Flame Thrower",
       "specialIcon": "Seige Mode",
@@ -423,6 +425,7 @@
     {
       "title": "Arc Laser",
       "body": "Spins up on one target, up to twice as fast. Its bolts jump to two more.",
+      "passive": "Mk 2 Static shock: 1 shot in 8 stuns. Mk 4 Long arc: the bolts jump to five, and farther. Mk 7 Overload: at full spin every 4th shot blasts all near back.",
       "special": "Chain Bolt (Q): A bolt that jumps to three enemies.",
       "icon": "Glave Wurm",
       "specialIcon": "Singularity Charge",
@@ -434,6 +437,7 @@
     {
       "title": "Corrosive Laser",
       "body": "Every 4th shot splashes. The target corrodes, and that heals you.",
+      "passive": "Mk 2 Slime: the target is slowed. Mk 4 Melted armor: slowed enemies take 30% more. Mk 7 Burst: what dies corroded splashes acid on all near it.",
       "special": "Residue (Q): Acid that eats the hit points of all in the area.",
       "icon": "Seeker Spores",
       "specialIcon": "Plague",
@@ -445,6 +449,7 @@
     {
       "title": "Storm Rifle",
       "body": "Fast. Every 5th shot is a rocket that blows up a crowd.",
+      "passive": "Mk 2 Concussion: 1 shot in 12 stuns. Mk 4 Blast wave: the rocket throws a crowd back. Mk 7 Firebomb: the rocket sets a crowd on fire.",
       "special": "Burst Fire (Q): Three times the fire rate for 3 seconds.",
       "icon": "Gauss Rifle",
       "specialIcon": "Use Stimpack",
@@ -456,6 +461,7 @@
     {
       "title": "Demolition Rifle",
       "body": "Shells and napalm by turns, 4 seconds each. Kills can drop minerals.",
+      "passive": "Mk 2 Shock wave: shells throw a crowd back. Mk 4 Sticky napalm: napalm sets a crowd on fire. Mk 7 Shell shock: 1 shell in 3 stuns a crowd.",
       "special": "Delayed Warhead (Q): One slow shell with a very large blast.",
       "icon": "Longbolt Missile",
       "specialIcon": "Nuclear Strike",
@@ -467,6 +473,7 @@
     {
       "title": "Twin-Spike Driver",
       "body": "Every 3rd shot is a laser: double damage. Hits make you faster.",
+      "passive": "Mk 2 Recoil: the laser throws the target back. Mk 4 Pinned: every 2nd laser stuns. Mk 7 Run through: spikes go on through all behind the target.",
       "special": "Paired Round (Q): Two spikes through one enemy and all near it.",
       "icon": "Burst Lasers",
       "specialIcon": "Charon Boosters",
@@ -478,6 +485,7 @@
     {
       "title": "Lockdown Snare Rifle",
       "body": "Hits slow the target; every 3rd slows all near it. Slow ones take more damage.",
+      "passive": "Mk 2 Hold: every 3rd shot stuns the target. Mk 4 Weak spot: slowed enemies take twice the extra damage. Mk 7 Lockdown: every 3rd shot stuns a crowd.",
       "special": "Stasis Net (Q): Stops all living things in the area.",
       "icon": "Phase Disruptor",
       "specialIcon": "Ensnare",
@@ -572,159 +580,159 @@
   "survival": [
     {
       "title": "Kinetic Rounds",
-      "body": "+15% weapon damage. Up to 8 times.",
+      "body": "+15% weapon damage. At 3: 1 shot in 10 stuns. Up to 8 times.",
       "icon": "Infantry Weapons"
     },
     {
       "title": "Trigger Servos",
-      "body": "+10% fire rate. Up to 6 times.",
+      "body": "+10% fire rate. At 3: every 10th shot throws the target back. Up to 6 times.",
       "icon": "U-238 Shells"
     },
     {
       "title": "Long Barrel",
-      "body": "+24 range. Up to 4 times.",
+      "body": "+24 range. At 3: +20% damage to enemies far from you. Up to 4 times.",
       "icon": "Ship Weapons"
     },
     {
       "title": "Vitality",
-      "body": "+30 hit points, full heal. Up to 8 times.",
+      "body": "+30 hit points, full heal. At 3: each kill heals you a little. Up to 8 times.",
       "icon": "Land"
     },
     {
       "title": "Plating",
-      "body": "+1 armor and +20 shields. Up to 8 times.",
+      "body": "+1 armor and +20 shields. At 3: nothing slows you. Up to 8 times.",
       "icon": "Infantry Armor"
     },
     {
       "title": "Mobility",
-      "body": "+8% speed. Up to 5 times.",
+      "body": "+8% speed. At 3: Speed (X) lasts 2 seconds longer. Up to 5 times.",
       "icon": "Leg Enhancements"
     },
     {
       "title": "Night Vision",
-      "body": "+2 sight, and the dark fills you more slowly. Up to 3 times.",
+      "body": "+2 sight, and the dark fills you more slowly. At 3: +15% damage by night. Up to 3 times.",
       "icon": "Feedback"
     },
     {
       "title": "Harvest Efficiency",
-      "body": "+25% minerals from rocks, and faster. Up to 5 times.",
+      "body": "+25% minerals from rocks, and faster. At 3: a clean strike gives gas too. Up to 5 times.",
       "icon": "Terran Basic Buildings"
     },
     {
       "title": "Essence Yield",
-      "body": "+20% essence. Up to 5 times.",
+      "body": "+20% essence. At 3: elites and bosses give double. Up to 5 times.",
       "icon": "Moebius Reactor"
     },
     {
       "title": "Companion Support",
-      "body": "Companions and turrets: +30% damage, companions +30% hit points. Up to 5 times.",
+      "body": "Companions, turrets +30% damage, companions +30% health. At 3: they heal faster. Up to 5 times.",
       "icon": "Chitinous Plating"
     },
     {
       "title": "Psi Amplifier",
-      "body": "+20% ability damage. Up to 6 times.",
+      "body": "+20% ability damage. At 3: each ability heals you. Up to 6 times.",
       "icon": "Psionic Storm"
     },
     {
       "title": "Flux Capacitor",
-      "body": "Faster energy and cooldowns. Up to 5 times.",
+      "body": "Faster energy and cooldowns. At 3: kills give energy. Up to 5 times.",
       "icon": "Caduceus Reactor"
     }
   ],
   "passives": [
     {
       "title": "Volatile Rounds",
-      "body": "Shots splash, +14 radius. Up to 4 times.",
+      "body": "Shots splash, +14 radius. At 3: every 4th shot throws a crowd back. Up to 4 times.",
       "icon": "Ion Thrusters"
     },
     {
       "title": "Siphon Rounds",
-      "body": "Each shot heals you. Up to 5 times.",
+      "body": "Each shot heals you. At 3: every 5th shot gives energy. Up to 5 times.",
       "icon": "Scanner Sweep"
     },
     {
       "title": "Static Field",
-      "body": "Damage to you burns all near you. Up to 5 times.",
+      "body": "Damage to you burns all near you. At 3: and stuns some of them. Up to 5 times.",
       "icon": "Hallucination"
     },
     {
       "title": "Overflow",
-      "body": "Kills explode. Up to 5 times.",
+      "body": "Kills explode. At 3: explosions set fire to a crowd. Up to 5 times.",
       "icon": "Colossus Reactor"
     },
     {
       "title": "Momentum",
-      "body": "+12% damage while you move and just after. Up to 5 times.",
+      "body": "+12% damage while you move and just after. At 3: 1 shot in 4 on the move throws back. Up to 5 times.",
       "icon": "Use Stimpack"
     },
     {
       "title": "Scavenger's Instinct",
-      "body": "Kills drop minerals. Up to 5 times.",
+      "body": "Kills drop minerals. At 3: and gas too. Up to 5 times.",
       "icon": "Repair"
     },
     {
       "title": "Adrenal Surge",
-      "body": "Under half health: +20% damage and fire rate. Up to 4 times.",
+      "body": "Under half health: +20% damage and fire rate. At 3: and you run 20% faster. Up to 4 times.",
       "icon": "Ion Thrusters"
     },
     {
       "title": "Hollow Points",
-      "body": "+8% chance that a shot does 2.5 times the damage. Up to 5 times.",
+      "body": "+8% chance of 2.5 times the damage. At 3: criticals throw the target back. Up to 5 times.",
       "icon": "C-10 Canister Rifle"
     },
     {
       "title": "Incendiary Rounds",
-      "body": "Shots set the target on fire for 3 seconds. Up to 5 times.",
+      "body": "Shots set the target on fire for 3 seconds. At 3: fire burns twice as long. Up to 5 times.",
       "icon": "Seige Mode"
     },
     {
       "title": "Cryo Rounds",
-      "body": "Shots slow, and 6% of them freeze the target. Up to 4 times.",
+      "body": "Shots slow, and 6% of them freeze the target. At 3: a freeze takes all near it. Up to 4 times.",
       "icon": "Ensnare"
     },
     {
       "title": "Arc Rounds",
-      "body": "Every 4th shot jumps to one more enemy. Up to 4 times.",
+      "body": "Every 4th shot jumps to one more enemy. At 3: some jumps stun. Up to 4 times.",
       "icon": "Singularity Charge"
     },
     {
       "title": "Executioner",
-      "body": "Enemies under 7% health die at your shot. Up to 4 times.",
+      "body": "Enemies under 7% health die at your shot. At 3: an execution throws all near it back. Up to 4 times.",
       "icon": "Nuclear Strike"
     },
     {
       "title": "Parasite Rounds",
-      "body": "7% of your kills rise and fight for you. Up to 5 times.",
+      "body": "7% of your kills rise and fight for you. At 3: they live 10 seconds longer. Up to 5 times.",
       "icon": "Unburrow"
     },
     {
       "title": "Night Stalker",
-      "body": "+15% damage while you are in the dark. Up to 5 times.",
+      "body": "+15% damage while you are in the dark. At 3: in the dark 1 shot in 8 stuns. Up to 5 times.",
       "icon": "Feedback"
     },
     {
       "title": "Home Guard",
-      "body": "+12% damage while you are in a light. Up to 5 times.",
+      "body": "+12% damage while you are in a light. At 3: in a light your shots set fire. Up to 5 times.",
       "icon": "Lift off"
     },
     {
       "title": "Ambush",
-      "body": "+35% damage to enemies nobody has hurt yet. Up to 4 times.",
+      "body": "+35% damage to enemies nobody has hurt yet. At 3: a first shot stuns. Up to 4 times.",
       "icon": "Charon Boosters"
     },
     {
       "title": "Giant Slayer",
-      "body": "+20% damage to elites and bosses. Up to 4 times.",
+      "body": "+20% damage to elites and bosses. At 3: your shots slow elites and bosses. Up to 4 times.",
       "icon": "Infantry Weapons"
     },
     {
       "title": "Zealotry",
-      "body": "Wrath of Aiur needs 12% fewer kills. Up to 4 times.",
+      "body": "Wrath of Aiur needs 12% fewer kills. At 3: Wrath stuns all that live. Up to 4 times.",
       "icon": "Gamete Meiosis"
     },
     {
       "title": "Orb Magnet",
-      "body": "Orbs come 20% sooner, and you catch them from farther. Up to 3 times.",
+      "body": "Orbs come 20% sooner, and you catch them from farther. At 3: orbs heal twice as much. Up to 3 times.",
       "icon": "Ocular Implants"
     }
   ],

@@ -66,6 +66,7 @@ for e in [STALKER] + TALDARIM:
 LEAPERS = (54, 53)                          # the elites that jump at the hero
 ELITE_OF = {e["of"]: e["u"] for e in ELITES}
 
+WEAPON = {w["key"]: i for i, w in enumerate(WEAPONS)}
 SIG = {k: i for i, k in enumerate(SIGNALS, 1)}
 GAME = "sound\\"
 OWN = "staredit\\wav\\"
@@ -133,6 +134,9 @@ def unear(u, x, y, r):
 
 def close(a, d, b):
     return cond("near", a=a, d=d, b=b)
+
+
+UNIT_VARS = []       # the names of all unit variables (variables() fills it)
 
 
 def alive(u):
@@ -287,6 +291,38 @@ def om(k):
     return [IN_NIGHT, cmp("omOn[%d]" % OMEN[k], "==", 1)]
 
 
+def level(k, n):
+    """The weapon k is in the hand, and its effect n (1 to 3, see LEVEL_FX) is open."""
+    return cmp("lv[%d]" % WEAPON[k], ">=", n)
+
+
+def master(k):
+    """The mastery of an upgrade is open."""
+    return cmp(aug(k), ">=", MASTER_AT)
+
+
+def crowd(r, *do, x="ox", y="oy"):
+    """All enemies near a point, the hero's target too."""
+    return [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, x, y, r)], *do) for p in ("P7", "P8")]
+
+
+def stun(u, time=STUN_T):
+    return run("Stun a unit", who=u, time=time)
+
+
+def throw(u):
+    """Away from the hero."""
+    return run("Throw a unit back", who=u)
+
+
+BURNS = setup(THE, "killCount", "burnN")
+
+
+def opened(v, k):
+    """The news of what this level of an upgrade (MORE_FX) opens."""
+    return [If(cmp(v, "==", n), story("\x11" + "NEW: " + says, "player_amplify")) for n, says in MORE_FX[k]]
+
+
 def path(k):
     return cmp("path", "==", PATH[k])
 
@@ -317,7 +353,9 @@ def variables(world):
     num("Path and omens", [("path", "The path taken: a row of PATHS, 0 none yet"), ("pathN", "1 when a path is to be chosen"), ("rank", "1 to 3"), ("deed", "How much of what the path asks for"), ("deedA", "How much the next rank needs, 0: none"), ("standN", "Add-ons that stand"), ("castN", "Abilities used"), ("milN", "Militia trained"), ("squadN", "Militia trained and survivors freed"), ("litK", "Kills in a light"), ("darkK", "Kills in the dark"),
                            ("grow=100", "How strong the horde is tonight, in percent, without event and omen"), ("gunM=100", "The damage of traps, turrets and towers, in percent"), ("squadM=100", "The strength of the militia, in percent"), ("milCap=4", "Militia that can be led"), ("arN", "Arc Towers that strike in this cycle"),
                            ("omen", "What is different tonight: a row of OMENS, 0 nothing"), ("omen2", "The second omen of a night that was dared"), ("omenWas", ""), ("dareN", "1 when tonight was dared"), ("dared", "Nights dared and survived"), ("spiteT", "Frames until the ground can stir again")])
-    num("Weapon", [("c=4", "The weapon in the hand"), ("tune", "The level of the weapons"), ("abil", "The ability: its row in the spells, 0 none"), ("wDmg", "The damage now"), ("wCd", ""), ("wRng", ""), ("wId", ""), ("pow", ""), ("shots", ""), ("gc", "Frames to the next shot"), ("gcWas", ""), ("dotT", "Frames that the corroded target has left"), ("armed", "1: the next shot is the special shot of the weapon"), ("spin", "Shots in a row at the same target"), ("cycT", "Frames since the weapon changed to its twin or back")])
+    num("Weapon", [("c=4", "The weapon in the hand"), ("tune", "The level of the weapons"), ("abil", "The ability: its row in the spells, 0 none"), ("wDmg", "The damage now"), ("wCd", ""), ("wRng", ""), ("wId", ""), ("pow", ""), ("shots", ""), ("gc", "Frames to the next shot"), ("gcWas", ""), ("dotT", "Frames that the corroded target has left"), ("armed", "1: the next shot is the special shot of the weapon"), ("spin", "Shots in a row at the same target"), ("cycT", "Frames since the weapon changed to its twin or back"),
+                   ("wLv", "How many of its effects (LEVEL_FX) are open"), ("stP", "Chance of a shot to stun, in percent"), ("thP", "Chance of a shot to throw back"), ("stN", "The same for this shot"), ("thN", ""), ("stunC", "Frames until chance can stun again"), ("igS", "1: shots set the target on fire"), ("burnN=6", "Half seconds that fire burns"), ("dotX", "Where the corroded target is"), ("dotY", ""), ("iceT", "When a stun last showed"), ("suitC", "Frames until the suit can throw again")])
+    num("Throws", [("knU", "The type of the unit"), ("knK", "Its kind; then 1 when it has a place"), ("knS", "How far a frame"), ("knX", ""), ("knY", ""), ("knD", ""), ("knG", "1: the ground there is free"), ("knN", "Throws, all in all")])
     num("Work values", [(n, "") for n in "k i j n x y q roll tmp tmp2 tmpU tries near1 amt dType dX dY dBy spU spN spG cx cy uT rk ox oy oN oD es hunt clX clY clN inRing".split()])
     num("World", [("poi", "The place that this cycle looks at"), ("poiN", "Places opened"), ("rescued", ""), ("gatesOn=1", ""), ("gateAt=99", "The gate that the hero stands at"), ("nestN", "Nests alive"), ("nestsDown", ""), ("critN", ""), ("hunted", ""), ("mined", "Minerals from rocks"), ("mineT", ""), ("built", ""), ("crafted", ""),
                   ("kills", ""), ("foeN", ""), ("quiet", "Frames by day without an enemy near the hero"), ("flareN", "1 when the Beacon has flared: once in a game"), ("surgeT", "Frames to the surge of this night, 0: none"), ("sgX", "Where it comes from"), ("sgY", ""), ("spawnT", "Frames to the next pack of the night"), ("roamT", "Frames to the next pack of the day"), ("growlT", ""), ("dropM", "What the hero dropped"), ("dropE", ""), ("dropX", ""), ("dropY", ""), ("crateX", "The supply drop of the day"), ("crateY", ""), ("crateOn", ""), ("seenT", ""), ("quest", ""), ("questT", "")])
@@ -331,16 +369,18 @@ def variables(world):
     num("Effects and gadgets", [("flD", "The way it goes: 0 to 31, 0 is up"), ("dropT", "Frames until the hurt Ghost loses drops again"), ("dropI", "Which drops"), ("burnL", "How strong the hero's fire is: the upgrade, and 1 for the Flamethrower"), ("frF", "The frame to show"),
                                ("gnS", "The gun whose turn it is"), ("gnR", "How far to look for a target"), ("gnB", "How far the nearest is, 9999: none"), ("gnW", "Whose turn it is to be shot at"), ("gnN", "How many enemies are in reach"), ("emT", "Frames that the psi emitter has left"), ("emX", ""), ("emY", ""), ("puX", ""), ("puY", ""), ("puD", ""), ("puS", "The speed of the pull"), ("caT", "Frames that the Interceptors have left"), ("baT", "Frames of missiles left")])
     num("Screen", [("goalK", "Half seconds since the goal was told"), ("goalM=999", "The number in the middle of the screen, 999 none"), ("midOn", "1 when the middle of the screen has a text"), ("goalR", "The row of the goal now: a new one is told once, as news"), ("goalWas=99", "The row that was told last"), ("toastN", ""), ("storyN", ""), ("newsN", "How long the next news stays"), ("phWas", "The phase when the day bar last looked"), ("mx", "Where a stun mine went off"), ("my", ""), ("mc", "Its stuns"), ("stunN", "Enemies stunned now"), ("stkT", "Frames the hidden flyer shoots for a mine"), ("phMax", "The length of that phase"), ("nw0T", "Frames each row of the news log stays"), ("nw1T", ""), ("nw2T", ""), ("seg", ""), ("f1", ""), ("offI", "A node that is empty"), ("offT", "Frames until it goes"), ("chopT", ""), ("sparkAt=99", "The node that the sparks are at, 99: none"), ("wk", "The node that the hero works at, 99: none"), ("questN", "Times that the long text of the quest was on the screen"), ("questK", "Kills when the quest began"), ("goalN", "The number of the goal now"), ("task", "The goal of the day, a row of TASKS"), ("taskS", "0 none, 1 open, 2 done, 3 too late"), ("taskN", "How far it is"), ("taskB", "The counter when it began"), ("taskC", "The counter now"), ("taskD", "The day that it began"), ("taskM", "How far it is"), ("taskX", "Where it is, 0: nowhere"), ("taskY", ""), ("taskP", "Seconds to the next ping"), ("quietT", "Frames of the night without an enemy near the hero"), ("selN", "The kind of the node that is selected, 99: none"), ("boardF", "1 in the cycle before the game fills the corner board")])
-    v.append(folder("Units", [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel", "mnU")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("%s%d" % (b, i), "unit") for b in ("bar", "day") for i in range(BAR_N)] + [var("an%d" % i, "unit") for i in range(FILM_N)] + [var(n, "unit") for n in ("fxU", "frU", "flU", "gun0", "gun1", "gun2", "gun3", "gunU", "caG", "gnT", "emU", "caU")] + [var("alarmU", "unit"), var("strikeU", "unit"), var("spinU", "unit", comment="The target that the weapon spins up on")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]))
+    units = [var(n, "unit") for n in ("hero", "beacon", "boss", "made", "leader", "aim", "dotU", "ghostly", "leapU", "duel", "mnU")] + [var("bl%d" % i, "unit") for i in range(BLOOD_N)] + [var("%s%d" % (b, i), "unit") for b in ("bar", "day") for i in range(BAR_N)] + [var("an%d" % i, "unit") for i in range(FILM_N)] + [var(n, "unit") for n in ("fxU", "frU", "flU", "gun0", "gun1", "gun2", "gun3", "gunU", "caG", "gnT", "emU", "caU")] + [var("kn%d" % i, "unit") for i in range(THROW_N)] + [var("alarmU", "unit"), var("strikeU", "unit"), var("spinU", "unit", comment="The target that the weapon spins up on")], [var("comp%d" % i, "unit", comment=c["name"]) for i, c in enumerate(COMPANIONS)]
+    v.append(folder("Units", *units))
+    UNIT_VARS[:] = [u["name"] for part in units for u in part]
     arr = lambda names, size, comment="": [var(n, "array", size=size, comment=comment) for n in names.split()]
     v.append(folder("Lists", [
         arr("aug", len(AUGMENTS), "Stacks of each upgrade"), arr("augMax", len(AUGMENTS)), arr("syn", len(SYNERGIES), "1 when the synergy is open"),
         arr("own", len(WEAPONS), "1: the hero has the weapon"), arr("ownAb", len(SPELLS), "1: the hero has the ability"), arr("cId cBase cCd cRng cSpl cEvery cMul cCycle", len(WEAPONS)),
         arr("anI anS anX anY anA anB anW anV anF anT anL", FILM_N, "The films: image, its own script, place, first and last frame, frames for each, elevation, the frame now, frames until the next, times left"), arr("dpC", len(GADGETS), "Cooldown of each gadget"),
         arr("eType eHp eDmg eW eEs eAr eKind eFly", len(ROWS)), arr("rowOf", 228, "A unit type's row in the enemy lists"), arr("eliteOf", 228, "A unit type's elite"), arr("heavy", 228, "1: comes in small packs"),
-        arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("sW sE sCd sP", len(SPELLS)),
+        arr("pool", len(POOLS) * 10, "Pair of nights x 10 unit types"), arr("sp", 3, "The spell on each key: C, R, D"), arr("cd", 3, "Its cooldown"), arr("busy", 3, "Frames that the cast goes on"), arr("tkX tkY tkA tkB tkT", THROW_N, "Those that are thrown back: speed along x and y, 1 when it goes up, frames left"), arr("lv", len(WEAPONS), "wLv for the weapon in the hand, 0 for the others"), arr("walk", len(world["walk"]), "Where a unit can walk: 24 tiles a number"), arr("pow2", 24), arr("sW sE sCd sP", len(SPELLS)),
         arr("kU kW kSp kSpCd kSpLen kAddCd kAddN kAddU kDash kHunts kDive", len(BOSSES) + 1), arr("pX pY pKind pState", len(world["pois"])), arr("rX rY rK rA", len(world["rocks"])), arr("rUnit rN rEvery rAmount", len(ROCKS)),
         arr("mT mX mY", MARKS, "Shells that fall: frames left, and where"), arr("oX oY", BLASTS, "Where Overflow explodes in this cycle"), arr("raX raY", BLASTS, "Where a Zerg rises"), arr("igX igY", BLASTS, "Where fire spreads"), arr("rwX rwY rwH", REWIND, "Where the hero was, and the hit points, in the last 3 seconds"), arr("gX gY gOn gWake", 5), arr("nX nY nOn", len(world["nests"])), arr("joined", len(COMPANIONS)), arr("omOn", len(OMENS), "1: this omen is on for the coming night, or this one"), arr("tX tY", 12, "Arc Towers"), arr("score", 5, "Each player's score, for the corner board"), arr("show", 5, "The number in each player's corner: how far the goal is"), arr("scoreWas", 5), arr("faked", 5, "1: this computer took the slot for no human for a frame"), arr("node", len(world["nodes"]), "Spawn points"),
     ]))
-    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in [("hud1", 220), ("statS", 460), ("newsT", 160), ("nw0", 160), ("nw1", 160), ("nw2", 160), ("hud2", 200), ("omT", 130), ("omenT", 130), ("pathT", 60), ("ofS", 8), ("deedT", 120), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("bossT", 40), ("darkS", 160), ("dirT", 30), ("sightT", 180), ("leadT", 30), ("cornerT", 60), ("goalT", 180), ("midT", 180), ("mineS", 260)] + [("nameT%d" % i, 40) for i in range(len(HEROES))]]))
+    v.append(folder("Texts", [var(n, "text", size=s, initial="") for n, s in [("hud1", 220), ("statS", 460), ("newsT", 160), ("nw0", 160), ("nw1", 160), ("nw2", 160), ("hud2", 200), ("omT", 130), ("omenT", 130), ("pathT", 60), ("ofS", 8), ("deedT", 120), ("o1", 130), ("o2", 130), ("o3", 130), ("augT", 120), ("masT", 90), ("perkT", 130), ("bossT", 40), ("darkS", 160), ("dirT", 30), ("sightT", 180), ("leadT", 30), ("cornerT", 60), ("goalT", 180), ("midT", 180), ("mineS", 260)] + [("nameT%d" % i, 40) for i in range(len(HEROES))]]))
     return folder("Variables", v)

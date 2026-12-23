@@ -11,7 +11,7 @@ def spell_triggers(s, k):
     free = [ALIVE, STARTED]
     q = put("q", "sp[%d]" % s)
     cost = "sE[q] * energyM / 100"
-    begin = [lst("cd", s, "sCd[q] * 100 / (100 + 12 * %s)" % aug("flux")), lst("busy", s, 24), inc("castN"), put("dirty", 1)]
+    begin = [lst("cd", s, "sCd[q] * 100 / (100 + 12 * %s)" % aug("flux")), lst("busy", s, 24), inc("castN"), If(master("amp"), heal("hero", "hMax * 6 / 100")), put("dirty", 1)]
     pay = [setup("hero", "energy", cost, mod="Subtract"), put("eLow", 0), begin]
     now = {"Burst Fire": put("burstT", 3 * SEC), "Kinetic Barrier": [setup("hero", "defensiveMatrixHp", 250), put("barP", "hMax + power * 4 - 160"), setup("hero", "defensiveMatrixTimer", 168), snd("step")],
            "Emergency Medburst": [heal("hero", "hMax / 2"), [If(alive("comp%d" % i), heal("comp%d" % i, "60 + 20 * night")) for i in range(len(COMPANIONS))], snd("player_amplify")],
@@ -113,7 +113,7 @@ def day_and_night(world):
              toast("\x07" + "%d gas made" % REFINE_E, "buy"), comment="A Refinery has trained a load: it goes, and the gas comes. Each Refinery trains on its own."),
         [trig("Upgrade: " + name, [STARTED, cond("bring", player="P1", cmp="AtLeast", n=1, unit=u, where=64)], Each(u, "P1", act("unitremove", unit=THE)), inc(v),
               act("prop.unittype", type=u, prop="mineralCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[0], v)), act("prop.unittype", type=u, prop="gasCost", mod="SetTo", value="%d * (2 + %s) / 2" % (UP_COST[1], v)),
-              run("Apply the hero"), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))) if k == "wall" else [], mend() if k == "wall" else [], toast("\x07" + "%s {%s}: %s" % (name, v, says), "buy"),
+              run("Apply the hero"), Each(229, "P6", If([ucmp(THE, "order", "!=", 0), ucmp(THE, "unitType", "!=", BEACON)], heal(THE, 2000))) if k == "wall" else [], mend() if k == "wall" else [], toast("\x07" + "%s {%s}: %s" % (name, v, says), "buy"), opened(v, k),
               comment="The Machine Shop has trained an upgrade: it goes, the level rises, and the next one costs more.") for k, u, v, name, key, icon, says in UPGRADES],
         trig("Nuke armed", [STARTED, cmp("t % 6", "==", 0)], put("tmp", 0), Each(SILO, "P1", If([ucmp(THE, "ghostNukeDot", "!=", 0), cond("queueempty", unit=THE)], put("tmp", 1))), If(cmp("tmp", "!=", "armedN"), [put("armedN", "tmp"), put("dirty", 1),
              If(cmp("tmp", "==", 1), toast("\x07" + "The nuke is armed. N: choose where it lands. Not on the Beacon", "buy"))]),
@@ -218,11 +218,12 @@ def card_triggers(world):
                 [If(cmp("threat", "==", i), line(9, "\x04How hard: \x17%s\x04. %s. The buttons in the second row change it" % (t[0], t[3]))) for i, t in enumerate(THREATS)])),
         trig("Back", [STARTED, cmp("menu", "!=", 0)], click("9", IfElse(Any(cmp("menu", "==", 3), cmp("menu", "==", 4)), put("menu", 2), IfElse(Any(cmp("menu", "==", 9), cmp("menu", "==", 10), cmp("menu", "==", 12)), put("menu", 5), put("menu", 0))))),
         trig("Open a menu", [STARTED, cmp("btn", "!=", 0)], [If(cmp("quest", ">=", q), click(k, put("menu", m))) for k, m, q in (("C", 2, OPEN_V), ("D", 5, OPEN_B))], If(Any(cmp("points", ">", 0), cmp("pathN", "==", 1)), click("T", IfElse(cmp("pathN", "==", 1), put("menu", 11), put("menu", 1))))),
-        trig("Wrath of Aiur", [STARTED, cmp("btn", "!=", 0)], click("V", If([ALIVE, cmp("wrath", ">=", WRATH_NEED)], [put("wrath", 0), put("amt", "power * 30"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", WRATH_R)], hurt(THE, "amt")) for p in ("P7", "P8")],
+        trig("Wrath of Aiur", [STARTED, cmp("btn", "!=", 0)], click("V", If([ALIVE, cmp("wrath", ">=", WRATH_NEED)], [put("wrath", 0), put("amt", "power * 30"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", WRATH_R)], If(master("zeal"), stun(THE, 6)), hurt(THE, "amt")) for p in ("P7", "P8")],
             [If([cmp("hx", ">", 320), cmp("hy", ">", 320), cmp("hx", "<", SIZE - 320), cmp("hy", "<", SIZE - 320)], [[goto(L_SPAWN, "hx %s %d" % ("+-"[dx < 0], abs(dx)), "hy %s %d" % ("+-"[dy < 0], abs(dy))), act("createunitvar", unit=BLAST, where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitkill", unit="made"))] for dx, dy in WRATH_RING])],
             heal("hero", "hMax / 5"), snd("boom"), toast("\x11" + "WRATH OF AIUR!")])), comment="Kills fill it (WRATH_NEED): V burns every enemy around the hero."),
-        trig("Craft", [cmp("menu", "==", 2), cmp("btn", "!=", 0)], If(press("3"), buy(TUNE_M, TUNE_E, inc("tune"), inc("crafted"), run("Apply the weapon"), toast("\x07Weapons tuned to Mk {tune}: +12% damage", "buy"))),
-             If(press("4"), buy(0, FEED, inc("fed"), inc("crafted"), run("Apply the hero"), heal("beacon", 350), toast("\x07The Beacon drinks it. It is stronger, and it burns hotter.", "player_amplify"))),
+        trig("Craft", [cmp("menu", "==", 2), cmp("btn", "!=", 0)], If(press("3"), buy(TUNE_M, TUNE_E, inc("tune"), inc("crafted"), put("tmp", "wLv"), run("Apply the weapon"), run("Name the next effect"), IfElse(cmp("tmp", "==", "wLv"), toast("\x07Tuned to Mk {tune}: +12% damage. \x1eNext: {perkT}", "buy"),
+             [snd("buy"), [If(level(k, n), If(cmp("wLv", "==", n), story("\x11" + "Mk %d %s:\x04 %s" % (LEVELS[n - 1], name, says), "player_amplify"))) for k in LEVEL_FX for n, (name, says) in enumerate(LEVEL_FX[k], 1)]]))),
+             If(press("4"), buy(0, FEED, inc("fed"), inc("crafted"), run("Apply the hero"), opened("fed", "fed"), heal("beacon", 350), toast("\x07The Beacon drinks it. It is stronger, and it burns hotter.", "player_amplify"))),
              If(press("5"), buy(0, PROTO, inc("protos"), inc("points"), toast("\x07" + "A prototype: one more draft (T)", "buy"))), [click(k, put("menu", m)) for k, m in (("1", 3), ("2", 4))],
              If(press("7"), [put("btn", 0), IfElse([IN_DAY, cmp("dareN", "==", 0), cmp("night", ">=", 2)], [put("dareN", 1), run("Draw an omen"), put("omen2", "roll"), put("q", "roll"), run("Name an omen"), put("dirty", 1), toast("You dare the night. {omT}", "omen")], toast("\x1eOnly by day, and once a day", "no"))])),
         trig("Take a path", [cmp("menu", "==", 11), cmp("pathN", "==", 1), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), put("path", i), put("rank", 1), put("pathN", 0), put("menu", 0), put("flagsWas", 99), act("text.set", var="pathT", text=p["name"] + " I"), run("Apply the hero"), run("Open the keys"),
@@ -243,9 +244,23 @@ def card_triggers(world):
         trig("New prices", [cmp("menu", ">=", 1), cmp("menu", "<=", 5), cmp("t % 24", "==", 2)], put("dirty", 1)),
         trig("Draw", [cmp("t", ">", 8), ALIVE, cmp("dirty", "==", 1), cmp("t % 3", "==", 0)], run("Draw the card")),
         trig("Tooltips", [STARTED, cmp("t % 24", "==", 4)], [[put("tmp", n + " / 24 + 1"), tip(k, "Ready in {tmp} s      ")] for n, k in [("cd[%d]" % i, "slot%d" % i) for i in range(3)] + [("cdH", "heal0"), ("cdQ", "speed0")]],
-             put("tmp", TUNE_M), put("tmp2", TUNE_E), tip("tune", "Tune all weapons: +12% damage\n{tmp} minerals, {tmp2} gas    "),
+             put("tmp", TUNE_M), put("tmp2", TUNE_E), tip("tune", "Tune all weapons: +12% damage\n{perkT}\n{tmp} minerals, {tmp2} gas    "),
              put("tmp", FEED), tip("feed", "Feed the Beacon: +250 hit points, a hotter light\n{tmp} gas    "), put("tmp", PROTO), tip("proto", "Prototype: one more draft\n{tmp} gas    ")),
     ])
+
+
+def thrown(i):
+    u = "kn%d" % i
+    # 20 pixels on, the way it goes: is that a tile where units can walk?
+    side = lambda v, way, speed, pos: [put(v, up(u, pos)), IfElse(cmp("%s[%d]" % (way, i), "==", 1), inc(v, "%s[%d] / 100" % (speed, i)), dec(v, "%s[%d] / 100" % (speed, i)))]
+    push = lambda way, speed, halt: IfElse(cmp("%s[%d]" % (way, i), "==", 1), setup(u, halt, "%s[%d]" % (speed, i), mod="Add"), setup(u, halt, "%s[%d]" % (speed, i), mod="Subtract"))
+    return [lst("tkT", i, 1, "Subtract"), IfElse([alive(u), ucmp(u, "order", "!=", 0)], [
+        side("knX", "tkA", "tkX", "posX"), side("knY", "tkB", "tkY", "posY"), put("knG", 0),
+        If([cmp("knX", "<", SIZE), cmp("knY", "<", SIZE)], [put("knX", "knX / 32"), put("knY", "knY / 32"), put("knD", "walk[knY * 8 + knX / 24]"), put("knG", "knD / pow2[knX % 24] % 2")]),
+        put("knU", up(u, "unitType")), If(cmp("knU", "<", 228), If(cmp("eFly[rowOf[knU]]", "==", 1), put("knG", 1))),
+        IfElse(cmp("knG", "==", 1), [If([cmp("tkT[%d]" % i, "==", THROW_T - 1), ucmp(u, "maelstromTimer", "==", 0)], [put("knX", "knX * 32 + 16"), put("knY", "knY * 32 + 16"), act("unitorderxy", unit=u, order=WALK, x="knX", y="knY")]),
+                                     push("tkA", "tkX", "haltX"), push("tkB", "tkY", "haltY")], lst("tkT", i, 0)),
+        If([cmp("tkT[%d]" % i, "==", 0), ucmp(u, "order", "==", WALK)], act("unitorderat", unit=u, order=14, where=L_HERO))], lst("tkT", i, 0))]
 
 
 def hero(world):
@@ -264,9 +279,9 @@ def hero(world):
              If(cmp("stuckT", ">=", 4), For(0, MARKS - 1, If([cmp("mT[counter]", ">", 0), near("mX[counter]", "mY[counter]", 60)], put("inRing", 1)))),
              If(cmp("stuckT", ">=", 16), put("inRing", 1)), If([cmp("inRing", "==", 1), cmp("slipT", "==", 0)], [put("slipT", 36), setup("hero", "statusFlags.IsGathering", 1)]),
              comment="The squad can press the hero into a corner. When it has an order to walk (also to an enemy, a node or a unit it follows) and gets nowhere, it goes through the units in the way for a moment, as workers do; at once when a shell is about to fall on it."),
-        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64), ("focusT", 2048))], inc("flags", "furyL * 128"), inc("flags", "dark * %d" % (1 << 20)), inc("flags", "lit * %d" % (1 << 21)), inc("flags", "flow * 4096"), inc("flags", "edge * 65536"), put("stride", 0), If([IN_DAY, cmp("calm", ">", 3 * SEC)], put("stride", 1)), inc("flags", "stride * 1024"), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
+        trig("What changes the weapon", [STARTED, ALIVE], put("flags", "lowHp"), [If(cmp(v, ">", 0), inc("flags", b)) for v, b in (("moved", 2), ("dashT", 4), ("clockT", 8), ("burstT", 16), ("spikeT", 32), ("driveT", 64), ("focusT", 2048))], inc("flags", "furyL * 128"), inc("flags", "dark * %d" % (1 << 20)), inc("flags", "lit * %d" % (1 << 21)), inc("flags", "flow * 4096"), inc("flags", "edge * 65536"), put("stride", 0), If([IN_DAY, cmp("calm", ">", 3 * SEC)], put("stride", 1)), inc("flags", "stride * 1024"), If(IN_NIGHT, inc("flags", 1 << 22)), If(cmp("flags", "!=", "flagsWas"), [put("flagsWas", "flags"), run("Apply the weapon")])),
         trig("H Heal", [press("Z"), STARTED, ALIVE], IfElse(cmp("hpNow", ">=", "hMax"), toast("\x1eNo damage to heal", "no"), ready("cdH", "20 * energyM / 100", heal("hero", "hMax * 35 / 100"), put("bleedT", 0), put("cdH", "%d / (100 + 12 * %s)" % (15 * SEC * 100, aug("flux"))), snd("player_amplify")))),
-        trig("Q Speed", [press("X"), STARTED, ALIVE], ready("cdQ", "12 * energyM / 100", put("dashT", 4 * SEC), setup("hero", "ensnareTimer", 0), put("cdQ", "%d / (100 + 12 * %s)" % (11 * SEC * 100, aug("flux"))), If(cmp(syn("Slipstream"), "==", 1), put("cdQ", "cdQ / 2")), snd("breath"),
+        trig("Q Speed", [press("X"), STARTED, ALIVE], ready("cdQ", "12 * energyM / 100", put("dashT", 4 * SEC), If(master("move"), put("dashT", 6 * SEC)), setup("hero", "ensnareTimer", 0), put("cdQ", "%d / (100 + 12 * %s)" % (11 * SEC * 100, aug("flux"))), If(cmp(syn("Slipstream"), "==", 1), put("cdQ", "cdQ / 2")), snd("breath"),
              If(cmp(aug("thunder"), "==", 1), [put("slipT", 4 * SEC), setup("hero", "statusFlags.IsGathering", 1), put("amt", "power * 6"), fx("crush", "hx", "hy"), snd("boom"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", 150)], hurt(THE, "amt")) for p in ("P7", "P8")]]))),
         [spell_triggers(s, k) for s, k in enumerate(SLOT_KEYS)],
         trig("Energy", ALIVE, put("eWas", up("hero", "energy")), put("eLow", 0), If(cmp("eWas", ">", 3), put("eLow", "eWas - 3"))),
@@ -277,12 +292,12 @@ def hero(world):
             If([cmp("c", "==", 1), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), put("flD", up("hero", "currentDirection1")), put("flD", "(flD + 4) / 8 % 32"), flame("hx", "hy", "flD"),
                 If(Not(near("hx", "hy", FLAME_REACH, "ox", "oy")), flame("(hx + ox) / 2", "(hy + oy) / 2", "flD")),
                 put("q", "wDmg * (1 + armed)"), put("x", "(hx * 2 + ox) / 3"), put("y", "(hy * 2 + oy) / 3"), put("tmp", "(hx + ox * 2) / 3"), put("tmp2", "(hy + oy * 2) / 3"),
-                [foes(p, [ucmp(THE, "order", "!=", 0), Any(unear(THE, "x", "y", 28), unear(THE, "tmp", "tmp2", 28)), Not(unear(THE, "ox", "oy", 32))], setup(THE, "killCount", BURN_TICKS), hurt(THE, "q")) for p in ("P7", "P8")]]),
-            If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC)), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
+                [foes(p, [ucmp(THE, "order", "!=", 0), Any(unear(THE, "x", "y", 28), unear(THE, "tmp", "tmp2", 28)), Not(unear(THE, "ox", "oy", 32))], If(cmp("igS", "==", 1), BURNS), hurt(THE, "q")) for p in ("P7", "P8")]]),
+            If([cmp("c", "==", 3), alive("aim")], act("setunitvar", unit="aim", var="dotU"), put("dotT", 3 * SEC), put("dotX", up("aim", "posX")), put("dotY", up("aim", "posY"))), If(cmp("c", "==", 6), put("spikeT", 2 * SEC)),
             If([cmp("c", "==", 7), cmp("armed", "==", 1), alive("aim")], [put("ox", up("aim", "posX")), put("oy", up("aim", "posY")), [foes(p, unear(THE, "ox", "oy", 56), If(ucmp(THE, "ensnareTimer", "<", 10), setup(THE, "ensnareTimer", 12))) for p in ("P7", "P8")]]),
             If(cmp(siph, ">", 0), [put("tmp", "(%s * 2 + wCd / 10) * wCd / 24 + 1" % siph), If([cmp(syn("Blood Engine"), "==", 1), cmp("lowHp", "==", 1)], put("tmp", "tmp * 3")), heal("hero", "tmp")]),
             If(alive("aim"), [put("tmpU", up("aim", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [
-                If(cmp("c", "==", 7), [If(ucmp("aim", "ensnareTimer", "<", 10), setup("aim", "ensnareTimer", 12)), put("amt", "wDmg * 35 / 100")]), run("What a shot does"), If(cmp("amt", ">", 0), hurt("aim", "amt"))]))]),
+                If(cmp("c", "==", 7), [If(ucmp("aim", "ensnareTimer", "<", 10), setup("aim", "ensnareTimer", 12)), put("amt", "wDmg * 35 / 100"), If(level("snare", 2), put("amt", "wDmg * 70 / 100"))]), run("What a shot does"), If(cmp("amt", ">", 0), hurt("aim", "amt"))]))]),
             # The next shot: the special one of the weapon, or the shot faster when it keeps to one target.
             put("tmp", "armed"), If(cmp("cEvery[c]", ">", 0), [put("armed", 0), If(cmp("(shots + 1) % cEvery[c]", "==", 0), put("armed", 1))]),
             put("tmp2", "spin"), put("ox", -1), If(alive("aim"), [put("ox", up("aim", "posX")), put("oy", up("aim", "posY"))]),
@@ -291,23 +306,31 @@ def hero(world):
             comment="The weapon's cooldown goes up when it fires. The passive of each weapon acts on the target, and then the next shot is set: the special shot of the weapon, or faster."),
         trig("Ammo cycle", [ALIVE, STARTED, cmp("cCycle[c]", ">", 0)], inc("cycT"), If(cmp("cycT", ">=", "cCycle[c]"), [put("cycT", 0), put("armed", "1 - armed"), run("Apply the weapon"), snd("click")]),
              comment="A weapon with a cycle changes to its twin and back by turns."),
-        trig("Fire", [STARTED, cmp("t % 12", "==", 10)], If(cmp("igN", ">", 0), [For(0, BLASTS - 1, If(cmp("counter", "<", "igN"), [put("ox", "igX[counter]"), put("oy", "igY[counter]"), fx("fire", "ox", "oy"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 80)], setup(THE, "killCount", BURN_TICKS)) for p in ("P7", "P8")]])), put("igN", 0)]),
-             If(cmp("burnL", ">", 0), [put("amt", "power * burnL * 22 / 100 + 1"), put("j", 0), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "killCount", ">", 0)], [setup(THE, "killCount", 1, mod="Subtract"), If([cmp("j", "<", 3), cmp("t % 24", "==", 10)], [inc("j"), fx("hit", up(THE, "posX"), up(THE, "posY"))]), hurt(THE, "amt")]) for p in ("P7", "P8")]]),
+        trig("Fire", [STARTED, cmp("t % 12", "==", 10)], If(cmp("igN", ">", 0), [For(0, BLASTS - 1, If(cmp("counter", "<", "igN"), [put("ox", "igX[counter]"), put("oy", "igY[counter]"), fx("fire", "ox", "oy"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 80)], BURNS) for p in ("P7", "P8")]])), put("igN", 0)]),
+             If(cmp("burnL", ">", 0), [put("amt", "power * burnL * 22 / 100 + 1"), put("j", 0), [foes(p, [ucmp(THE, "order", "!=", 0), ucmp(THE, "killCount", ">", 0)], [setup(THE, "killCount", 1, mod="Subtract"), If([cmp("j", "<", 3), cmp("t % 24", "==", 10)], [inc("j"), fx("hit", up(THE, "posX"), up(THE, "posY"))]), If([level("riot", 3), ucmp(THE, "ensnareTimer", "<", 4)], setup(THE, "ensnareTimer", 5)), hurt(THE, "amt")]) for p in ("P7", "P8")]]),
              comment="A burning enemy keeps the half seconds that it burns in its kill count, which the horde does not need. With Firestorm, one that died on fire sets fire to those near it. At most three flames a second are drawn."),
+        trig("Flames", [STARTED, cmp("burnL", ">", 0), cmp("t %% %d" % FLAMES_T, "==", 3)], put("j", 0), [foes(p, [cmp("j", "<", FLAMES_N), ucmp(THE, "order", "!=", 0), ucmp(THE, "killCount", ">", 0), unear(THE, "vx", "vy", 420)], [inc("j"), effects.picture(FLAMES, up(THE, "posX"), up(THE, "posY"), 18, FLAMES_T)]) for p in ("P7", "P8")],
+             comment="A small flame on each burning enemy on the screen, where it is now, again and again."),
+        trig("Thrown back", STARTED, If(cmp("stunC", ">", 0), dec("stunC")), If(cmp("suitC", ">", 0), dec("suitC")), [If(cmp("tkT[%d]" % i, ">", 0), thrown(i)) for i in range(THROW_N)],
+             comment="Moves the exact place (halt x and y) of each thrown enemy, as the psi emitter does, but never onto ground where it could not walk. At the end it comes for the hero again."),
+        trig("The suit strikes back", [STARTED, ALIVE, cmp("upSuit", ">=", 3), cmp("lowHp", "==", 1), cmp("calm", "==", 0), cmp("suitC", "==", 0)], put("suitC", SUIT_GAP * SEC), fx("ice", "hx", "hy"), snd("boom"), crowd(130, throw(THE), stun(THE), x="hx", y="hy")),
+        trig("Light that bites", [STARTED, cmp("beaconUp", "==", 1), cmp("fed", ">=", 3), cmp("t % 24", "==", 9)], crowd(260, If(ucmp(THE, "ensnareTimer", "<", 4), setup(THE, "ensnareTimer", 5)), If(cmp("fed", ">=", 6), BURNS), x=str(world["camp"][0]), y=str(world["camp"][1])), comment="The Beacon, fed three times and more."),
+        trig("It mends itself", [STARTED, cmp("upWall", ">=", 3), cmp("t % 24", "==", 21)], [Each(a[1], "P1", If(ucmp(THE, "statusFlags.Completed", "==", 1), heal(THE, "3 + night"))) for a in ADDONS]),
+        trig("Nothing slows it", [ALIVE, master("plate")], If(ucmp("hero", "ensnareTimer", ">", 1), setup("hero", "ensnareTimer", 1))),
         trig("The raised", cmp("raN", ">", 0), For(0, BLASTS - 1, If([cmp("counter", "<", "raN"), cmp(val("unitcount", unit=BROOD, player="P1") , "<", "raiseM")], [goto(L_SPAWN, "raX[counter]", "raY[counter]"), put("tmpU", BROOD), If(cmp(aug("brood"), "==", 1), If(cmp(val("unitcount", unit=HYDRA, player="P1"), "<", "raiseM / 2"), put("tmpU", HYDRA))),
-             act("createunitvar", unit="tmpU", where=L_SPAWN, player="P1", var="made"), If(alive("made"), [inc("raiseN"), setup("made", "removeTimer", "%d * (1 + %s)" % (RAISE_T * SEC, syn("Hive Mind"))), act("unitorderat", unit="made", order=14, where=L_HERO), fx("spores", "raX[counter]", "raY[counter]"), snd("rise")])])), put("raN", 0),
+             act("createunitvar", unit="tmpU", where=L_SPAWN, player="P1", var="made"), If(alive("made"), [inc("raiseN"), setup("made", "removeTimer", "%d * (1 + %s)" % (RAISE_T * SEC, syn("Hive Mind"))), If(master("raise"), setup("made", "removeTimer", 10 * SEC, mod="Add")), act("unitorderat", unit="made", order=14, where=L_HERO), fx("spores", "raX[counter]", "raY[counter]"), snd("rise")])])), put("raN", 0),
              comment="A Zerg that the hero killed rises, on the hero's side, with the hit points and claws of tonight's horde, for RAISE_T seconds. It is Player 1's, so the hero's splash spares it and what it kills counts as the hero's."),
         trig("The raised follow", [ALIVE, cmp("t % 24", "==", 14)], [Each(u, "P1", If(Not(close(THE, 200, "hero")), If(Any(ucmp(THE, "order", "==", IDLE), ucmp(THE, "order", "==", GUARD), Not(close(THE, 520, "hero"))), act("unitorderat", unit=THE, order=14, where=L_HERO)))) for u in (BROOD, HYDRA)]),
-        trig("Corrosion", cmp("dotT", ">", 0), dec("dotT"), If(Not(alive("dotU")), put("dotT", 0)), If([cmp("dotT", ">", 0), cmp("dotT % 12", "==", 0)], [put("amt", "wDmg * 35 / 100 + 1"), put("tmpU", up("dotU", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [hurt("dotU", "amt"), If(ALIVE, heal("hero", "1 + night / 3"))]))])),
-        trig("Static Field", [ALIVE, cmp(aug("static"), ">", 0), cmp("calm", "==", 0), cmp("stT", "==", 0)], put("stT", 9), put("amt", "power * %s * 70 / 100 + 2" % aug("static")), If(cmp(syn("Stormheart"), "==", 1), put("amt", "amt * 2")), [foes(p, static, hurt(THE, "amt")) for p in ("P7", "P8")]),
+        trig("Corrosion", cmp("dotT", ">", 0), dec("dotT"), If(Not(alive("dotU")), [put("dotT", 0), If(level("acid", 3), [put("amt", "wDmg * 2"), fx("acid", "dotX", "dotY"), snd("small"), crowd(70, hurt(THE, "amt"), x="dotX", y="dotY")])]), If([cmp("dotT", ">", 0), cmp("dotT % 12", "==", 0)], [put("amt", "wDmg * 35 / 100 + 1"), put("tmpU", up("dotU", "unitType")), If(cmp("tmpU", "<", 228), If(cmp("rowOf[tmpU]", "!=", 0), [put("dotX", up("dotU", "posX")), put("dotY", up("dotU", "posY")), hurt("dotU", "amt"), If(ALIVE, heal("hero", "1 + night / 3"))]))])),
+        trig("Static Field", [ALIVE, cmp(aug("static"), ">", 0), cmp("calm", "==", 0), cmp("stT", "==", 0)], put("stT", 9), put("amt", "power * %s * 70 / 100 + 2" % aug("static")), If(cmp(syn("Stormheart"), "==", 1), put("amt", "amt * 2")), [foes(p, static, If([master("static"), cmp("shots % 3", "==", 0)], stun(THE)), hurt(THE, "amt")) for p in ("P7", "P8")]),
         trig("Kinetic Barrier holds", [ALIVE, cmp("barP", ">", 0)], IfElse(ucmp("hero", "defensiveMatrixTimer", ">", 0), [put("tmp", up("hero", "defensiveMatrixHp")), If(cmp("tmp", "<", 250), [put("tmp", "250 - tmp"), If(cmp("tmp", ">", "barP"), put("tmp", "barP")), setup("hero", "defensiveMatrixHp", "tmp", mod="Add"), dec("barP", "tmp")])], put("barP", 0)),
              comment="The game's shield holds 255 at most. This fills it again from what the ability has left."),
-        trig("Overflow", cmp("oN", ">", 0), put("oD", "power * %s * 60 / 100 + 2" % aug("over")), If(cmp(syn("Stormheart"), "==", 1), put("oD", "oD * 2")), For(0, BLASTS - 1, If(cmp("counter", "<", "oN"), [put("ox", "oX[counter]"), put("oy", "oY[counter]"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 80)], hurt(THE, "oD")) for p in ("P7", "P8")]])), put("oN", 0)),
+        trig("Overflow", cmp("oN", ">", 0), put("oD", "power * %s * 60 / 100 + 2" % aug("over")), If(cmp(syn("Stormheart"), "==", 1), put("oD", "oD * 2")), For(0, BLASTS - 1, If(cmp("counter", "<", "oN"), [put("ox", "oX[counter]"), put("oy", "oY[counter]"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "ox", "oy", 80)], If(master("over"), BURNS), hurt(THE, "oD")) for p in ("P7", "P8")]])), put("oN", 0)),
         trig("Toxic Cloud", cmp("toxT", ">", 0), dec("toxT"), If(cmp("toxT % 12", "==", 0), [put("amt", "power * 55 / 100 + 1"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "toxX", "toxY", 96)], hurt(THE, "amt")) for p in ("P7", "P8")]]), If(cmp("toxT", "==", 0), act("removeall", unit=WEB, player="P1"))),
         trig("Heal with time", [ALIVE, cmp("t % 24", "==", 0)],
              put("tmp", 0), If(cmp("calm", ">", 4 * SEC), inc("tmp", 2)), If([cmp("lit", "==", 1), cmp("calm", ">", 2 * SEC)], inc("tmp", "2 + 4 * %s" % syn("Sunguard"))), put("f1", 0), Each(REGEN, "P6", If(unear(THE, "hx", "hy", 220), put("f1", 4))), If(alive("comp1"), If(close("comp1", 260, "hero"), inc("f1", 2))),
-             If(cmp("dark", "==", 1), put("tmp", 0)), inc("tmp", "f1"), If(cmp("tmp", ">", 0), heal("hero", "1 + hMax * tmp / 100")), act("unitvital", mod=1, unit="hero", vital=2, n="3 + %s" % aug("flux")),
-             [If(alive("comp%d" % i), [put("f1", 0), Each(REGEN, "P6", If(close(THE, 220, "comp%d" % i), put("f1", 4))), If(alive("comp1"), If(close("comp1", 260, "comp%d" % i), inc("f1", 2))), heal("comp%d" % i, "2 + f1 * night / 2")]) for i in range(len(COMPANIONS))]),
+             If(cmp("upSuit", ">=", 5), inc("tmp")), If(cmp("dark", "==", 1), put("tmp", 0)), inc("tmp", "f1"), If(cmp("tmp", ">", 0), heal("hero", "1 + hMax * tmp / 100")), act("unitvital", mod=1, unit="hero", vital=2, n="3 + %s" % aug("flux")),
+             [If(alive("comp%d" % i), [put("f1", 0), Each(REGEN, "P6", If(close(THE, 220, "comp%d" % i), put("f1", 4))), If(alive("comp1"), If(close("comp1", 260, "comp%d" % i), inc("f1", 2))), heal("comp%d" % i, "(2 + f1 * night / 2) * (1 + %s / 3)" % aug("comp"))]) for i in range(len(COMPANIONS))]),
         trig("Remember the way", [STARTED, ALIVE], put("tmp", "clock %% %d" % REWIND), lst("rwX", "tmp", "hx"), lst("rwY", "tmp", "hy"), lst("rwH", "tmp", "hpNow"), comment="The last 3 seconds, for Rewind."),
         trig("Resurrection Stasis", [STARTED, ALIVE], If(cmp("stasCd", ">", 0), dec("stasCd")),
              If([cmp("stasCd", "==", 0), cmp("hpNow", "<=", "hMax * 15 / 100")], [put("stasT", 5 * SEC), put("stasCd", 240 * SEC), put("bleedT", 0), setup("hero", "statusFlags.Invincible", 1), toast("\x1fResurrection Stasis: nothing can hurt you for a moment. Get out!", "stasis")]),
@@ -401,7 +424,7 @@ def jungle(world):
                  inc("strikes"), If(cmp("chain", "<", 5), inc("chain")), put("amt", "rN[rK[rk]] * (1 + chain)"), put("hvS", 1),
                  # The middle of the green is a perfect strike: twice as much, and from a rich node now and then gas too.
                  If(cmp("hvP", "==", "hvZ + hvN / 2"), [put("hvS", 3), inc("perfects"), put("amt", "amt * 2"), If(cmp("edge", "<", 5), inc("edge")), rnd("roll", 1, 100), If(cmp("roll", "<=", "15 + 12 * rK[rk]"), [inc("finds"), give(None, "2 + 2 * rK[rk]"), snd("buy")])]),
-                 give("amt"), points("amt"), inc("mined", "amt"), snd("loot"), put("gain", "amt"), put("gainT", 40), run("Green")],
+                 give("amt"), If(master("harv"), give(None, 1)), points("amt"), inc("mined", "amt"), snd("loot"), put("gain", "amt"), put("gainT", 40), run("Green")],
                  [put("chain", 0), put("strT", SEC), snd("no"), put("gainT", SEC), put("hvS", 2), run("Green")])])]),
              comment="While the hero works, a white square goes to and fro on the harvest bar in the status text, faster on a richer node and with the row. E while it is in the green gives minerals on top, and more with each one in a row; in the middle of the green twice as much, and sometimes gas. E outside it ends the row, and E does nothing for a second."),
         trig("The harvest bar", [STARTED, cmp("over", "==", 0), cmp("rk", "!=", 99), cmp("t % 2", "==", 1)], put("k", "rK[rk]"),
@@ -530,7 +553,7 @@ def skill(world):
         trig("Shells fall", [], For(0, MARKS - 1, If(cmp("mT[counter]", ">", 0), [lst("mT", "counter", 1, "Subtract"), If(cmp("mT[counter]", "==", 0), [put("mk", "counter"), run("Blast")])]))),
         trig("Kills in a row", cmp("furyT", ">", 0), dec("furyT"), If(cmp("furyT", "==", 0), [put("fury", 0), put("furyL", 0)])),
         trig("The orb", cmp("orbT", ">", 0), dec("orbT"), IfElse([ALIVE, near("orbX", "orbY", "52 + 60 * %s" % aug("magnet"))], [
-             run("Take the orb away"), inc("orbs"), put("driveT", "%d + %d * %s" % (8 * SEC, 6 * SEC, aug("engine"))), heal("hero", "hMax / 4"), toast("\x11" + "OVERDRIVE! Burn them all", "level"),
+             run("Take the orb away"), inc("orbs"), put("driveT", "%d + %d * %s" % (8 * SEC, 6 * SEC, aug("engine"))), heal("hero", "hMax / 4 * (1 + %s / 3)" % aug("magnet")), toast("\x11" + "OVERDRIVE! Burn them all", "level"),
              Repeat(2, [find_spot("hx", "hy", 430, 700), If(cmp("near1", "==", 1), pack("6 + night / 2", BROOD, "P7", AT_HERO))])],
              If(cmp("orbT", "==", 0), run("Take the orb away"))), comment="Twice the fire rate and half as much damage again for 8 seconds, and a crowd to use it on."),
         trig("Sightings", [STARTED, ALIVE, cmp("over", "==", 0), cmp("night", ">=", 2)], IfElse(cmp("sgK", "==", 0), If([IN_DAY, cmp("phT", ">", 16 * SEC), Any(off(*cam, 420), cmp("phT", ">", DAY - 6 * SEC))], [If(cmp("sgC", ">", 0), dec("sgC")), If(cmp("sgC", "==", 0), run("A sighting"))]), [
@@ -775,5 +798,12 @@ def corner(world):
     ])
 
 
+def forget(world):
+    """The game counts the units that a slot has had only from 0 to 31. A variable with a dead unit in it would be "alive" again when its slot has had 32 more, as another unit:
+    a companion that was long dead was a dot of the minimap's bar, was told to follow the hero, and a dot has no walk: the game froze. 255 is never a unit's number."""
+    return folder("Dead units", [trig("Forget the dead", [], [If(cmp("t % 8", "==", k), [If(Not(alive(n)), act("raw", code="v_%s_gen = 255;" % n)) for n in UNIT_VARS[k::8]]) for k in range(8)],
+                                      comment="A slot counts to 31 and starts again. A dead unit's variable must not become the unit that has its slot then.")])
+
+
 def every(world):
-    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, paths, jungle, skill, effects.triggers, horde, bosses, screen, corner)]
+    return [f(world) for f in (corner_undo, clock, day_and_night, card_triggers, hero, paths, jungle, skill, effects.triggers, horde, bosses, screen, corner, forget)]
