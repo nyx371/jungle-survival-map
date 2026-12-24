@@ -401,98 +401,66 @@
     {
       "title": "Railgun Carbine",
       "body": "Long range. Every 5th shot is a heavy bolt: double damage.",
-      "passive": "Mk 2 Knockback: each shot throws the target back. Mk 4 Stagger: 1 shot in 5 stuns. Mk 7 Skewer: the heavy bolt goes on through all behind the target.",
+      "passive": "Level 2 Knockback: each shot throws the target back. Level 4 Stagger: 1 shot in 5 stuns. Level 7 Skewer: the heavy bolt goes on through all behind the target.",
       "special": "Charged Shot (Q): One heavy shot at one enemy.",
       "icon": "C-10 Canister Rifle",
-      "specialIcon": "Yamato Gun",
-      "cost": {
-        "minerals": 120,
-        "gas": 35
-      }
+      "specialIcon": "Yamato Gun"
     },
     {
       "title": "Flamethrower",
       "body": "Short range. Hits all in its path. Kills give energy.",
-      "passive": "Mk 2 Burning: the flame sets enemies on fire, and it drains them. Mk 4 Wildfire: what dies on fire lights all near it. Mk 7 White heat: fire drains three times as much, and slows.",
+      "passive": "Level 2 Burning: the flame sets enemies on fire, and it drains them. Level 4 Wildfire: what dies on fire lights all near it. Level 7 White heat: fire drains three times as much, and slows.",
       "special": "Ignite (Q): Sets the ground on fire for 3 seconds.",
       "icon": "Flame Thrower",
-      "specialIcon": "Seige Mode",
-      "cost": {
-        "minerals": 100,
-        "gas": 45
-      }
+      "specialIcon": "Seige Mode"
     },
     {
       "title": "Arc Laser",
       "body": "Spins up on one target, up to twice as fast. Its bolts jump to two more.",
-      "passive": "Mk 2 Static shock: 1 shot in 8 stuns. Mk 4 Long arc: the bolts jump to five, and farther. Mk 7 Overload: at full spin every 4th shot blasts all near back.",
+      "passive": "Level 2 Static shock: 1 shot in 8 stuns. Level 4 Long arc: the bolts jump to five, and farther. Level 7 Overload: at full spin every 4th shot blasts all near back.",
       "special": "Chain Bolt (Q): A bolt that jumps to three enemies.",
       "icon": "Glave Wurm",
-      "specialIcon": "Singularity Charge",
-      "cost": {
-        "minerals": 135,
-        "gas": 55
-      }
+      "specialIcon": "Singularity Charge"
     },
     {
       "title": "Corrosive Laser",
       "body": "Every 4th shot splashes. The target corrodes, and that heals you.",
-      "passive": "Mk 2 Slime: the target is slowed. Mk 4 Melted armor: slowed enemies take 30% more. Mk 7 Burst: what dies corroded splashes acid on all near it.",
+      "passive": "Level 2 Slime: the target is slowed. Level 4 Melted armor: slowed enemies take 30% more. Level 7 Burst: what dies corroded splashes acid on all near it.",
       "special": "Residue (Q): Acid that eats the hit points of all in the area.",
       "icon": "Seeker Spores",
-      "specialIcon": "Plague",
-      "cost": {
-        "minerals": 110,
-        "gas": 60
-      }
+      "specialIcon": "Plague"
     },
     {
       "title": "Storm Rifle",
       "body": "Fast. Every 5th shot is a rocket that blows up a crowd.",
-      "passive": "Mk 2 Concussion: 1 shot in 12 stuns. Mk 4 Blast wave: the rocket throws a crowd back. Mk 7 Firebomb: the rocket sets a crowd on fire.",
+      "passive": "Level 2 Concussion: 1 shot in 12 stuns. Level 4 Blast wave: the rocket throws a crowd back. Level 7 Firebomb: the rocket sets a crowd on fire.",
       "special": "Burst Fire (Q): Three times the fire rate for 3 seconds.",
       "icon": "Gauss Rifle",
-      "specialIcon": "Use Stimpack",
-      "cost": {
-        "minerals": 95,
-        "gas": 40
-      }
+      "specialIcon": "Use Stimpack"
     },
     {
       "title": "Demolition Rifle",
       "body": "Shells and napalm by turns, 4 seconds each. Kills can drop minerals.",
-      "passive": "Mk 2 Shock wave: shells throw a crowd back. Mk 4 Sticky napalm: napalm sets a crowd on fire. Mk 7 Shell shock: 1 shell in 3 stuns a crowd.",
+      "passive": "Level 2 Shock wave: shells throw a crowd back. Level 4 Sticky napalm: napalm sets a crowd on fire. Level 7 Shell shock: 1 shell in 3 stuns a crowd.",
       "special": "Delayed Warhead (Q): One slow shell with a very large blast.",
       "icon": "Longbolt Missile",
-      "specialIcon": "Nuclear Strike",
-      "cost": {
-        "minerals": 160,
-        "gas": 80
-      }
+      "specialIcon": "Nuclear Strike"
     },
     {
       "title": "Twin-Spike Driver",
       "body": "Every 3rd shot is a laser: double damage. Hits make you faster.",
-      "passive": "Mk 2 Recoil: the laser throws the target back. Mk 4 Pinned: every 2nd laser stuns. Mk 7 Run through: spikes go on through all behind the target.",
+      "passive": "Level 2 Recoil: the laser throws the target back. Level 4 Pinned: every 2nd laser stuns. Level 7 Run through: spikes go on through all behind the target.",
       "special": "Paired Round (Q): Two spikes through one enemy and all near it.",
       "icon": "Burst Lasers",
-      "specialIcon": "Charon Boosters",
-      "cost": {
-        "minerals": 145,
-        "gas": 65
-      }
+      "specialIcon": "Charon Boosters"
     },
     {
       "title": "Lockdown Snare Rifle",
-      "body": "Hits slow the target; every 3rd slows all near it. Slow ones take more damage.",
-      "passive": "Mk 2 Hold: every 3rd shot stuns the target. Mk 4 Weak spot: slowed enemies take twice the extra damage. Mk 7 Lockdown: every 3rd shot stuns a crowd.",
+      "body": "Hits slow; every 3rd slows all near. Slow ones take more damage.",
+      "passive": "Level 2 Hold: every 3rd shot stuns the target. Level 4 Weak spot: slowed enemies take twice the extra damage. Level 7 Lockdown: every 3rd shot stuns a crowd.",
       "special": "Stasis Net (Q): Stops all living things in the area.",
       "icon": "Phase Disruptor",
-      "specialIcon": "Ensnare",
-      "cost": {
-        "minerals": 130,
-        "gas": 70
-      }
+      "specialIcon": "Ensnare"
     }
   ],
   "activeAbilities": [
@@ -501,8 +469,6 @@
       "body": "A shield that takes a lot of damage.",
       "icon": "Defensive Matrix",
       "cost": {
-        "minerals": 90,
-        "gas": 45,
         "energy": 50
       }
     },
@@ -511,8 +477,6 @@
       "body": "Heals you and your companions by half.",
       "icon": "Argus Jewel",
       "cost": {
-        "minerals": 80,
-        "gas": 60,
         "energy": 50
       }
     },
@@ -521,8 +485,6 @@
       "body": "Double fire rate and more speed for 6 seconds.",
       "icon": "Use Stimpack",
       "cost": {
-        "minerals": 70,
-        "gas": 35,
         "energy": 50
       }
     },
@@ -531,8 +493,6 @@
       "body": "A blast all around you.",
       "icon": "EMP Shockwave",
       "cost": {
-        "minerals": 110,
-        "gas": 55,
         "energy": 50
       }
     },
@@ -541,8 +501,6 @@
       "body": "A strike from orbit that burns an area.",
       "icon": "Psionic Storm",
       "cost": {
-        "minerals": 150,
-        "gas": 85,
         "energy": 50
       }
     },
@@ -551,8 +509,6 @@
       "body": "A cloud that hurts enemies and stops their attacks for 7 seconds.",
       "icon": "Colossus Reactor",
       "cost": {
-        "minerals": 115,
-        "gas": 75,
         "energy": 50
       }
     },
@@ -561,8 +517,6 @@
       "body": "Puts you back where you were 3 seconds ago, with the hit points you had.",
       "icon": "Hold Position",
       "cost": {
-        "minerals": 85,
-        "gas": 50,
         "energy": 45
       }
     },
@@ -571,8 +525,6 @@
       "body": "Jumps to a point and strikes all who stand there.",
       "icon": "Chitinous Plating",
       "cost": {
-        "minerals": 105,
-        "gas": 60,
         "energy": 45
       }
     }
@@ -747,7 +699,7 @@
     },
     {
       "title": "Mine minerals from the rocks",
-      "body": "Six kinds of nodes give minerals. They pay for weapons, for tuning them, and for what you build."
+      "body": "Six kinds of nodes give minerals. They pay for what you build, for repairs, and for three other cards when you don't like a pick."
     },
     {
       "title": "Survive the nights",
@@ -781,7 +733,7 @@
     },
     {
       "title": "Refinery",
-      "body": "Turns a load of 40 minerals into 30 gas in 20 seconds (R). Gas pays for weapons, tuning, buildings and gates. Build more to go faster."
+      "body": "Turns a load of 40 minerals into 30 gas in 20 seconds (R). Gas pays for buildings, gates, the Beacon and rerolls. Build more to go faster."
     },
     {
       "title": "Neural critters",
@@ -789,6 +741,11 @@
     }
   ],
   "notes": [
+    {
+      "title": "Power comes by chance",
+      "body": "Decided: weapon levels, weapons, abilities and upgrades come from random picks, 1 of 3. Minerals and gas never buy power. They keep you alive (buildings, repairs, the Beacon) and pay for three other cards. The first card always improves something you have.",
+      "icon": "Data Disc"
+    },
     {
       "title": "Monster aggro SFX",
       "body": "Nearby monsters should play a clear, rate-limited aggro sound when they notice or engage a player. Elite ambush/jump attackers should use a more dangerous cue so players hear the threat before the collapse lands."
@@ -807,7 +764,7 @@
     },
     {
       "title": "Few active hotbar abilities",
-      "body": "Weapon packages swap the weapon-specific target command. Separately, crafted active abilities compete for one equipped defensive/offensive active slot."
+      "body": "Weapon packages swap the weapon-specific target command. Separately, active abilities compete for one equipped defensive/offensive active slot."
     },
     {
       "title": "Psi Emitter feasibility",
@@ -1069,6 +1026,253 @@
       "title": "Second Sun",
       "body": "The Beacon can flare again every night.",
       "icon": "Defensive Matrix"
+    }
+  ],
+  "paths": [
+    {
+      "title": "Deadeye",
+      "body": "12% of your shots are critical hits: 2.5 times the damage. 6% more with each rank. Grows with critical hits: 60, then 300.",
+      "icon": "C-10 Canister Rifle"
+    },
+    {
+      "title": "Warsmith",
+      "body": "What you build shoots 60% harder, is tougher, costs a third less and takes half the time. 40% more with each rank. Grows with buildings standing: 5, then 9.",
+      "icon": "Missile Tower"
+    },
+    {
+      "title": "Psion",
+      "body": "Abilities hit 40% harder and cost 15% less energy. 25% and 10% more with each rank. Grows with abilities used: 30, then 110.",
+      "icon": "Psionic Storm"
+    },
+    {
+      "title": "Captain",
+      "body": "Militia and companions are 40% stronger, and 2 more militia follow you. 20% and 2 more with each rank. Grows with soldiers led: 3, then 10.",
+      "icon": "Marine"
+    },
+    {
+      "title": "Warden",
+      "body": "The Beacon strikes the Zerg around it, and you hit 10% harder in a light. Faster strikes and 10% more with each rank. Grows with kills in a light: 120, then 450.",
+      "icon": "Defensive Matrix"
+    },
+    {
+      "title": "Hivecaller",
+      "body": "14% of your kills rise and fight for you. 6% more with each rank. Grows with Zerg raised: 30, then 150.",
+      "icon": "Unburrow"
+    },
+    {
+      "title": "Nightwalker",
+      "body": "The dark does not hurt you, and you hit 30% harder in it. 15% more with each rank. Grows with kills in the dark: 50, then 200.",
+      "icon": "Feedback"
+    },
+    {
+      "title": "Prospector",
+      "body": "40% more minerals, and a wider green to strike in. 20% more with each rank. Grows with minerals mined: 450, then 1300.",
+      "icon": "Terran Basic Buildings"
+    }
+  ],
+  "omens": [
+    {
+      "title": "Swift blood",
+      "body": "They run and bite faster. From night 2.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "Thick hide",
+      "body": "Their armor is thicker: hit them hard, not often. From night 2.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "Spite",
+      "body": "The ground stirs where they die. Do not stand still. From night 2.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "Mending flesh",
+      "body": "Their wounds close. Kill them, do not scratch them. From night 3.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "The swarm",
+      "body": "Twice as many, and weaker. From night 2.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "The hunt",
+      "body": "They come for you, not for the Beacon. From night 2.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "Tal'darim raid",
+      "body": "Protoss march with them. From night 4.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "Black wings",
+      "body": "Most of them fly. From night 3.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "The long dark",
+      "body": "The Beacon's light is small, and the dark fills you twice as fast. From night 3.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "From below",
+      "body": "They dig, and come up close to the Beacon. From night 3.",
+      "icon": "Dark Swarm"
+    }
+  ],
+  "bosses": [
+    {
+      "title": "The Crushing One",
+      "body": "Night 4. It breaks its way through the trees, straight at the Beacon.",
+      "icon": "Kaiser Blades"
+    },
+    {
+      "title": "The Pale Queen",
+      "body": "Night 4. She rises where the ground stirred, and she hunts you.",
+      "icon": "Infestation"
+    },
+    {
+      "title": "The Sky Mother",
+      "body": "Night 7. She flies over the walls with her brood, and dives at you.",
+      "icon": "Dark Swarm"
+    },
+    {
+      "title": "The Veil",
+      "body": "Night 7. A Tal'darim ship. What flies and walks under it can't be seen.",
+      "icon": "Cloak"
+    },
+    {
+      "title": "The Xava'tor",
+      "body": "Night 10. The master of the caverns comes to put out the light.",
+      "icon": "Maelstrom"
+    }
+  ],
+  "difficulty": [
+    {
+      "title": "Easy",
+      "body": "The horde has a quarter less health and bite.",
+      "icon": "Hold Position"
+    },
+    {
+      "title": "Normal",
+      "body": "The game as it is meant to be.",
+      "icon": "Hold Position"
+    },
+    {
+      "title": "Nightmare",
+      "body": "A third more health, a quarter more bite.",
+      "icon": "Hold Position"
+    }
+  ],
+  "buildings": [
+    {
+      "title": "Comsat Station",
+      "body": "Select it and scan (S): it finds the nearest place not yet searched. New ones come each day.",
+      "icon": "Comsat Station",
+      "cost": {
+        "minerals": 60,
+        "gas": 20
+      }
+    },
+    {
+      "title": "Machine Shop",
+      "body": "Select it and upgrade: buildings (B), your suit (A).",
+      "icon": "Machine Shop",
+      "cost": {
+        "minerals": 60,
+        "gas": 10
+      }
+    },
+    {
+      "title": "Refinery",
+      "body": "Select it and convert (R): 40 minerals become 30 gas.",
+      "icon": "Physics Lab",
+      "cost": {
+        "minerals": 50,
+        "gas": 0
+      }
+    },
+    {
+      "title": "Med Tower",
+      "body": "Right-click it to go in: it heals you while a Heal trains. You come out when you are whole, or when you cancel the Heal.",
+      "icon": "Control Tower",
+      "cost": {
+        "minerals": 50,
+        "gas": 10
+      }
+    },
+    {
+      "title": "Covert Ops",
+      "body": "At night it calls the Zerg near it away from the Beacon.",
+      "icon": "Covert Ops",
+      "cost": {
+        "minerals": 60,
+        "gas": 20
+      }
+    },
+    {
+      "title": "Floor Gun Trap",
+      "body": "Hides in the ground and comes up to shoot the Zerg that come near.",
+      "icon": "Terran Basic Buildings",
+      "cost": {
+        "minerals": 70,
+        "gas": 20
+      }
+    },
+    {
+      "title": "Missile Turret",
+      "body": "Shoots far, but only what flies.",
+      "icon": "Missile Tower",
+      "cost": {
+        "minerals": 80,
+        "gas": 15
+      }
+    },
+    {
+      "title": "Arc Tower",
+      "body": "Lightning strikes up to four Zerg near it, again and again.",
+      "icon": "Academy",
+      "cost": {
+        "minerals": 110,
+        "gas": 45
+      }
+    },
+    {
+      "title": "Barracks",
+      "body": "Trains militia (M) that fight where you send them. You can lead 4.",
+      "icon": "Barracks",
+      "cost": {
+        "minerals": 100,
+        "gas": 20
+      }
+    }
+  ],
+  "deploy": [
+    {
+      "title": "Psi emitter",
+      "body": "Drags the Zerg near it to it for 10 seconds, then falls in on itself.",
+      "icon": "Khaydarin Crystal",
+      "cost": {
+        "energy": 40
+      }
+    },
+    {
+      "title": "Interceptors",
+      "body": "6 Interceptors fight for you for 14 seconds.",
+      "icon": "Interceptor",
+      "cost": {
+        "energy": 50
+      }
+    },
+    {
+      "title": "Missile barrage",
+      "body": "Rockets, antimatter and spores each at another enemy near you, for 3 seconds.",
+      "icon": "Longbolt Missile",
+      "cost": {
+        "energy": 35
+      }
     }
   ]
 }

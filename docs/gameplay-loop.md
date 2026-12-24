@@ -4,14 +4,14 @@ Aiur, after the Overmind fell. The Zerg are feral, and the Tal'darim of Aiur ser
 
 ## The first day
 
-One goal at a time, with a count in the top left corner; how it is done, with the keys, is a message, told again every 40 seconds. Build (D) is open from the start; holding the attack opens the draft (T), and the draft opens Craft. The first day is 20 seconds longer than the others, and its clock waits with 45 seconds left until the lessons are done (at most 6 minutes).
+One goal at a time, with a count in the top left corner; how it is done, with the keys, is a message, told again every 40 seconds. Build (D) is open from the start; holding the attack opens the draft (T), and the first draft opens Gear. The first day is 20 seconds longer than the others, and its clock waits with 45 seconds left until the lessons are done (at most 6 minutes).
 
 1. Mine 60 minerals.
 2. Build a Refinery (D) and convert 40 of them into gas (R).
 3. Build a Comsat Station (D).
 4. Eight Zerg attack: hold them. Gives the first upgrade.
-5. Keep one of three upgrades. Opens Craft.
-6. Tune the weapon.
+5. Keep one of three upgrades. Opens Gear.
+6. Keep one more, and learn that minerals and gas show three others.
 7. Get ready, and hold night 1. It comes at most 40 seconds later.
 
 ## The goal of a day
@@ -37,7 +37,7 @@ At the first dawn the player takes one of eight paths, for the whole game (T). E
 
 From the second night on, most nights have an omen, and it is told in the morning, so the day can be used to get ready: Swift blood, Thick hide, Spite (the ground stirs where they die), Mending flesh, The swarm (twice as many, weaker), The hunt (they come for the Ghost), Tal'darim raid, Black wings, The long dark (a small light), From below (they dig, and come up close to the Beacon). Blood moons and calm nights have none.
 
-**Dare the night** (Craft, 7): once a day the player can ask for a second omen. A night survived so gives one more draft, minerals and gas.
+**Dare the night** (Gear, 7): once a day the player can ask for a second omen. A night survived so gives one more draft, minerals and gas.
 
 ## Things to come across
 
@@ -61,19 +61,20 @@ A first one appears soon after dawn, off the screen, and more come while the her
 ## Growth
 
 - **Minerals** come from six kinds of nodes and from salvage. A second of work gives: bush 3, tree 6, rock 9, ore vein 14, crystal 20, magma rock 27 (it burns). The rich ones stand far from the camp, and all run out.
-- **Gas** is made: a Refinery (an add-on) trains a load, 40 minerals in, and 20 seconds later 30 gas come out. More Refineries work side by side. Crates, bosses and the salvage at dawn have some too. Weapons, abilities, tuning, add-ons and gates cost minerals and gas (an add-on 60 and 20, a gate 50 and 20, the Railgun 120 and 35).
-- **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three upgrades, keep one. It is no money.
+- **Gas** is made: a Refinery (an add-on) trains a load, 40 minerals in, and 20 seconds later 30 gas come out. More Refineries work side by side. Crates, bosses and the salvage at dawn have some too. Add-ons, gates, repairs and rerolls cost minerals and gas (an add-on 60 and 20, a gate 50 and 20). **No power is for sale**: weapon levels, weapons and abilities come by chance, and what is mined keeps the hero alive and pays for a look at other cards.
+- **Essence** comes from kills, critters and crates. It fills the bar for the next draft: three cards, keep one. It is no money.
+- **The three cards.** The first is something the hero has: a weapon level (half the time; +20% damage, ten levels), else an upgrade it has begun. The second is any upgrade. The third is four times in ten a weapon or an ability it does not own (three in four while it has no ability), else an upgrade. Three others cost 10 minerals and 8 gas, and as much more each time until a card is kept.
 - **13 legends** that change how you play: a near miss calls lightning, or leaves a mine; a hit does not end Fury; kills heal at low health; critical hits blow up; every 60 kills make you stronger for good; Speed strikes all near you; what you raise rises as Hydralisks; the Beacon flares every night. The dawns after nights 1, 3, 6 and 8 and each boss give a choice of three.
-- **31 upgrades, 12 synergies.** Two stacks of each half open a synergy. Twelve of the upgrades change what a shot does or where to fight: critical hits, fire, cold, jumps, a last blow for the weak, kills that rise, damage in the dark or in a light, first shots, big game, a faster Wrath, a magnet for orbs. Six times in ten the first of the three is one that you have begun, so a build can grow.
+- **31 upgrades, 12 synergies.** Two stacks of each half open a synergy. Twelve of the upgrades change what a shot does or where to fight: critical hits, fire, cold, jumps, a last blow for the weak, kills that rise, damage in the dark or in a light, first shots, big game, a faster Wrath, a magnet for orbs.
 - **8 weapons** with a passive and a special (Q). **8 abilities**, one in use (W): the newest, Blink Strike, jumps to a point and strikes all there. Stun (E), Heal (Z) and Speed (X) are always there.
-- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage is Tune in Craft), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, and Esc cancels it, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), Covert Ops that calls the Zerg near it away from the Beacon at night, and the defenses, on a card of their own (D, then 6): a Floor Gun Trap that hides in the ground and comes up to shoot the Zerg that come near (the triggers make a finished one when it is nearly built: its picture has no animation for being finished), a Missile Turret that shoots far but only at what flies, an Arc Tower whose lightning strikes up to four Zerg near it, and Barracks that train militia (M): four can be led, they are the player's to send, and they stay until they fall. What shoots for the player grows with the horde, at two fifths of its pace. Dawn makes all buildings whole. Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
+- **Add-ons** (D) are the only buildings: the Ghost places and builds them, as an SCV does. They stand on their own: a Comsat Station that trains a scan (S) for the nearest place not yet searched (by day an opened crate comes back at another spot, so there is always one to find), a Machine Shop that trains upgrades, each level dearer (B: +20% hit points for all that is built, A: +1 armor and +15 hit points for the Ghost; weapon damage comes from the cards), a Refinery that turns minerals into gas (R, the Return Cargo button), each load a unit it trains, so it takes time, and Esc cancels it, a Med Tower the Ghost goes into to heal: a Heal trains while it is in, and it comes out whole, or at once when the Heal is cancelled (Esc), Covert Ops that calls the Zerg near it away from the Beacon at night, and the defenses, on a card of their own (D, then 6): a Floor Gun Trap that hides in the ground and comes up to shoot the Zerg that come near (the triggers make a finished one when it is nearly built: its picture has no animation for being finished), a Missile Turret that shoots far but only at what flies, an Arc Tower whose lightning strikes up to four Zerg near it, and Barracks that train militia (M): four can be led, they are the player's to send, and they stay until they fall. What shoots for the player grows with the horde, at two fifths of its pace. Dawn makes all buildings whole. Any number of each can stand. The Nuclear Silo is in the game but hidden from the menu for now.
 - **Deploy** (D, then 7; the build card's 8 is Status, and the Deploy card's 8 the playtest Cheats) costs energy and has a cooldown, nothing else. **Psi emitter**: dropped at the Ghost's feet, it drags the Zerg within 300 pixels to it for 10 seconds, in beats, so they gain ground and lose it again; then it falls in on itself and hurts those at it. **Interceptors**: six fight for you for 14 seconds. **Missile barrage**: 3 seconds of rockets, antimatter and spores, each at another enemy in reach.
-- **The keys** are the letters of the first command card; the buttons of the other cards (build, craft, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C craft. R does what there is to do where the hero is (a gate, a node), F the second thing (repair the Beacon at it), T opens a draft.
+- **The keys** are the letters of the first command card; the buttons of the other cards (build, gear, draft) are clicked: Q W E abilities, A attack, S stop, D build, Z heal, X speed, C gear. R does what there is to do where the hero is (a gate, a node), F the second thing (repair the Beacon at it), T opens a draft.
 
 ## More to do
 
-- **Craft (C)** also has Feed the Beacon (gas for hit points and a brighter light) and Prototype (gas for one more draft). A draft can be rolled again for 8 gas.
-- **Crates** hold a weapon, an ability or a prototype draft.
+- **Gear (C)** changes the weapon and the ability to another that the hero owns, for nothing, and has Feed the Beacon (gas for hit points and a brighter light).
+- **Crates** hold a weapon, an ability or one more draft.
 - **Companions.** Five named warriors can be freed. They fight beside the hero and come back at each dawn.
 - **Warp gates.** A woken gate lights the ground around it, gives a draft, and lets the hero travel between woken gates (R).
 - **The Beacon's flare.** Once a game, below a quarter of its hit points, the Beacon flares; its light burns the enemies standing in it.

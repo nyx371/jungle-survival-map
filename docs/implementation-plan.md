@@ -4,7 +4,7 @@
 
 ## Technical Direction
 
-Use epScript/euddraft for gameplay logic and DAT mutation. Use the GitHub Pages site as a human-readable balance dashboard fed by JSON exports.
+Use epScript/euddraft for gameplay logic and DAT mutation. Use the website as a human-readable balance dashboard fed by JSON exports.
 
 Key implementation idea:
 

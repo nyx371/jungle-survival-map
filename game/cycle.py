@@ -2,7 +2,7 @@
 from rules import *
 import effects
 from effects import fx, play, flame
-from parts import TUNE_M, TUNE_E, FEED, PROTO, tip, PLAIN, TIPS
+from parts import FEED, tip, PLAIN, TIPS
 
 
 def spell_triggers(s, k):
@@ -138,7 +138,7 @@ def day_and_night(world):
         trig("Light", cmp("t % 8", "==", 2), put("lit", 0), put("tmp2", 430), If(om("long"), put("tmp2", 270)), If([cmp("beaconUp", "==", 1), near(*cam, "tmp2")], put("lit", 1)), Each(LAMP, "P6", If(unear(THE, "hx", "hy", 240), put("lit", 1))), [If([cmp("gOn[%d]" % i, "==", 1), near(x, y, 230)], put("lit", 1)) for i, (x, y) in enumerate(world["gates"])],
              put("tmp", 0), If([IN_NIGHT, cmp("lit", "==", 0)], put("tmp", 1)), If(cmp("tmp", "!=", "dark"), put("dark", "tmp")), run("Set the sight"),
              IfElse([cmp("dark", "==", 1), ALIVE], [inc("dread", "16 - 4 * %s" % aug("vision")), If(om("long"), inc("dread", "16 - 4 * %s" % aug("vision"))), If([path("walker"), cmp("dread", ">", 500)], put("dread", 500)), If(cmp("dread", ">", 1000), put("dread", 1000))], IfElse(cmp("dread", ">", 60), dec("dread", 60), put("dread", 0))),
-             If([cmp("dread", ">=", 1000), ALIVE, cmp("t % 24", "==", 2)], [put("amt", "hMax / 25"), harm("amt")]), If([cmp("dread", ">", 550), ALIVE, cmp("t % 72", "==", 2)], snd("heartbeat")),
+             If([cmp("dread", ">=", 1000), ALIVE, cmp("t % 24", "==", 2)], [put("amt", "hMax / 25"), harm("amt")]),
              comment="The Beacon, light pylons and gates make light. Outside it, at night, the dark fills the hero and then hurts."),
         trig("Brightness", [cmp("t % 3", "==", 0), ALIVE, cmp("over", "==", 0)], put("tmp", 31), If(cmp("phase", "==", 1), put("tmp", 25)), If(IN_NIGHT, put("tmp", 21)), If(cmp("dark", "==", 1), put("tmp", 14)), If(cmp("phase", "==", 3), put("tmp", 28)),
              If(cmp("bright", ">", "tmp"), dec("bright")), If(cmp("bright", "<", "tmp"), inc("bright")), act("brightness", n="bright", to="P1")),
@@ -221,16 +221,14 @@ def card_triggers(world):
         trig("Wrath of Aiur", [STARTED, cmp("btn", "!=", 0)], click("V", If([ALIVE, cmp("wrath", ">=", WRATH_NEED)], [put("wrath", 0), put("amt", "power * 30"), [foes(p, [ucmp(THE, "order", "!=", 0), unear(THE, "hx", "hy", WRATH_R)], If(master("zeal"), stun(THE, 6)), hurt(THE, "amt")) for p in ("P7", "P8")],
             [If([cmp("hx", ">", 320), cmp("hy", ">", 320), cmp("hx", "<", SIZE - 320), cmp("hy", "<", SIZE - 320)], [[goto(L_SPAWN, "hx %s %d" % ("+-"[dx < 0], abs(dx)), "hy %s %d" % ("+-"[dy < 0], abs(dy))), act("createunitvar", unit=BLAST, where=L_SPAWN, player="P6", var="made"), If(alive("made"), act("unitkill", unit="made"))] for dx, dy in WRATH_RING])],
             heal("hero", "hMax / 5"), snd("boom"), toast("\x11" + "WRATH OF AIUR!")])), comment="Kills fill it (WRATH_NEED): V burns every enemy around the hero."),
-        trig("Craft", [cmp("menu", "==", 2), cmp("btn", "!=", 0)], If(press("3"), buy(TUNE_M, TUNE_E, inc("tune"), inc("crafted"), put("tmp", "wLv"), run("Apply the weapon"), run("Name the next effect"), IfElse(cmp("tmp", "==", "wLv"), toast("\x07Tuned to Mk {tune}: +12% damage. \x1eNext: {perkT}", "buy"),
-             [snd("buy"), [If(level(k, n), If(cmp("wLv", "==", n), story("\x11" + "Mk %d %s:\x04 %s" % (LEVELS[n - 1], name, says), "player_amplify"))) for k in LEVEL_FX for n, (name, says) in enumerate(LEVEL_FX[k], 1)]]))),
-             If(press("4"), buy(0, FEED, inc("fed"), inc("crafted"), run("Apply the hero"), opened("fed", "fed"), heal("beacon", 350), toast("\x07The Beacon drinks it. It is stronger, and it burns hotter.", "player_amplify"))),
-             If(press("5"), buy(0, PROTO, inc("protos"), inc("points"), toast("\x07" + "A prototype: one more draft (T)", "buy"))), [click(k, put("menu", m)) for k, m in (("1", 3), ("2", 4))],
+        trig("Gear", [cmp("menu", "==", 2), cmp("btn", "!=", 0)], If(press("3"), buy(0, FEED, inc("fed"), run("Apply the hero"), opened("fed", "fed"), heal("beacon", 350), toast("\x07The Beacon drinks it. It is stronger, and it burns hotter.", "player_amplify"))),
+             [click(k, put("menu", m)) for k, m in (("1", 3), ("2", 4))],
              If(press("7"), [put("btn", 0), IfElse([IN_DAY, cmp("dareN", "==", 0), cmp("night", ">=", 2)], [put("dareN", 1), run("Draw an omen"), put("omen2", "roll"), put("q", "roll"), run("Name an omen"), put("dirty", 1), toast("You dare the night. {omT}", "omen")], toast("\x1eOnly by day, and once a day", "no"))])),
         trig("Take a path", [cmp("menu", "==", 11), cmp("pathN", "==", 1), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), put("path", i), put("rank", 1), put("pathN", 0), put("menu", 0), put("flagsWas", 99), act("text.set", var="pathT", text=p["name"] + " I"), run("Apply the hero"), run("Open the keys"),
              [[build_time(a[1], ADDON_TIME // 2), act("prop.unittype", type=a[1], prop="mineralCost", mod="SetTo", value=a[3] * 2 // 3), act("prop.unittype", type=a[1], prop="gasCost", mod="SetTo", value=a[4] * 2 // 3)] for a in ADDONS] if p["key"] == "smith" else [], fx("vortex", "hx", "hy"), story("\x11" + "The path of the %s\x04 - %s; %s. It grows with what you do." % (p["name"], p["says"], p["more"]), "player_amplify")]) for i, p in enumerate(PATHS) if p],
              comment="One path for the whole game, after the first night. See PATHS."),
-        trig("Weapons", [cmp("menu", "==", 3), cmp("btn", "!=", 0)], [If(press(str(i + 1)), [put("btn", 0), IfElse(cmp("own[%d]" % i, "==", 1), [put("c", i), run("Use a weapon"), put("menu", 0)], buy(w["m"], w["e"], put("c", i), run("Use a weapon"), snd("buy"), inc("crafted"), put("menu", 0)))]) for i, w in enumerate(WEAPONS)]),
-        trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), IfElse(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)], buy(SPELLS[i]["m"], SPELLS[i]["e"], put("abil", i), run("Use an ability"), snd("buy"), inc("crafted"), put("menu", 0)))]) for n, i in enumerate(ABILITIES, 1)]),
+        trig("Weapons", [cmp("menu", "==", 3), cmp("btn", "!=", 0)], [If(press(str(i + 1)), [put("btn", 0), If(cmp("own[%d]" % i, "==", 1), [put("c", i), run("Use a weapon"), put("menu", 0)])]) for i, w in enumerate(WEAPONS)]),
+        trig("Abilities", [cmp("menu", "==", 4), cmp("btn", "!=", 0)], [If(press(str(n)), [put("btn", 0), If(cmp("ownAb[%d]" % i, "==", 1), [put("abil", i), run("Use an ability"), put("menu", 0)])]) for n, i in enumerate(ABILITIES, 1)]),
         trig("Build", [cmp("menu", "==", 5), ALIVE, cmp("btn", "!=", 0)], click("6", put("menu", 12)), click("7", put("menu", 10)), If(press("8"), put("statT", 6 * SEC))),
         trig("Cheats", [cmp("menu", "==", 9), cmp("btn", "!=", 0)], [If(press(str(i)), [put("btn", 0), do, toast("\x1f" + "Cheat: " + say, "buy")]) for i, (say, do) in enumerate(CHEATS, 1)],
              comment="For a playtest (Build, then Cheats)."),
@@ -239,13 +237,12 @@ def card_triggers(world):
              comment="R does what there is to do where the hero is: a gate travels or wakes, a node strikes. F is the second thing: at the Beacon it repairs it."),
         trig("Draft", [STARTED, cmp("points", ">", 0), cmp("pickN", "==", 0)], run("Offer upgrades"), If(cmp("toastN", "==", 0), IfElse(cmp("legN", ">", 0), toast("\x11" + "A LEGEND waits. \x17T\x04: keep 1 of 3. It changes how you play", "player_amplify"), toast("\x07" + "A draft is ready. \x17T\x04: keep 1 of 3", "level")))),
         trig("Pick", [cmp("menu", "==", 1), cmp("pickN", "==", 1), cmp("btn", "!=", 0)], [If([press(str(i)), cmp("pickN", "==", 1)], [put("q", "a%d" % i), put("btn", 0), run("Take the upgrade")]) for i in (1, 2, 3)],
-             If(press("7"), IfElse(has(0, 8), [take(0, 8), run("Offer upgrades"), snd("click")], toast("\x08Not enough gas", "no")))),
+             If(press("7"), IfElse(has("rrM", "rrE"), [take("rrM", "rrE"), inc("rrN"), run("Offer upgrades"), snd("click")], toast("\x08Three others cost {rrM} minerals and {rrE} gas", "no")))),
         trig("No more drafts", [cmp("menu", "==", 1), cmp("points", "==", 0)], put("menu", 0), put("dirty", 1)),
         trig("New prices", [cmp("menu", ">=", 1), cmp("menu", "<=", 5), cmp("t % 24", "==", 2)], put("dirty", 1)),
         trig("Draw", [cmp("t", ">", 8), ALIVE, cmp("dirty", "==", 1), cmp("t % 3", "==", 0)], run("Draw the card")),
         trig("Tooltips", [STARTED, cmp("t % 24", "==", 4)], [[put("tmp", n + " / 24 + 1"), tip(k, "Ready in {tmp} s      ")] for n, k in [("cd[%d]" % i, "slot%d" % i) for i in range(3)] + [("cdH", "heal0"), ("cdQ", "speed0")]],
-             put("tmp", TUNE_M), put("tmp2", TUNE_E), tip("tune", "Tune all weapons: +12% damage\n{perkT}\n{tmp} minerals, {tmp2} gas    "),
-             put("tmp", FEED), tip("feed", "Feed the Beacon: +250 hit points, a hotter light\n{tmp} gas    "), put("tmp", PROTO), tip("proto", "Prototype: one more draft\n{tmp} gas    ")),
+             put("tmp", FEED), tip("feed", "Feed the Beacon: +250 hit points, a hotter light\n{tmp} gas    "), tip("reroll", "Three others\n{rrM} minerals, {rrE} gas    ")),
     ])
 
 
@@ -668,8 +665,8 @@ QUESTS = [
     dict(say="Build a Comsat Station: press D, click it, and place it", done=cmp(ADDON_VAR["scanner"], "==", 1), num="0", label="of 1 Comsat built", gives=(0, 0),
          other=[(Not(cmp(val("resources", player="P1", res="Ore"), ">=", ADDONS[0][3])), "A Comsat costs %d minerals and %d gas. Mine some more" % ADDONS[0][3:5]), (Not(cmp(val("resources", player="P1", res="Gas"), ">=", ADDONS[0][4])), "Your Refinery makes gas (R). A Comsat needs %d" % ADDONS[0][4])]),
     dict(say="Zerg! Defend the Beacon", done=cmp("kills - questK", ">=", LEARN_K), num="kills - questK", label="of %d Zerg killed" % LEARN_K, gives=(40, 15), new="New: Upgrades (T)"),
-    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade taken", gives=(0, 0), new="New: Craft (C)"),
-    dict(say="Make your weapon stronger: press C, then click Tune", done=cmp("crafted", ">=", 1), num="0", label="of 1 weapon tuned", gives=(25, 0)),
+    dict(say="Kills give essence, and essence gives upgrades. Press T and keep 1 of 3", done=cmp("points", "==", 0), num="0", label="of 1 upgrade taken", gives=(25, 20), new="New: Gear (C)"),
+    dict(say="Keep one more (T). Don't like the three? Minerals and gas show you others", done=cmp("points", "==", 0), num="0", label="of 1 upgrade taken", gives=(0, 0)),
     dict(say="Night comes. Mine and build until then, and stay in the light at the Beacon", done=cmp("night", ">=", 2), num="phT / 16", label="sec. to night", gives=(20, 10),
          other=[(IN_NIGHT, "Night 1. Keep the Beacon alive until dawn")]),
 ]
@@ -732,7 +729,7 @@ def screen(world):
              put("tmp2", 0),
              # A goal stays for three seconds, also when it is done already: else a few of them go by unread.
              [If([cmp("quest", "==", i), cmp("questN", ">=", 9), q["done"]], [put("tmp2", i + 1), give(*[n or None for n in q["gives"]]), snd("loot"), toast("\x07" + ("Done. " + q["new"] if q.get("new") else "Done.") + "".join("  +%d %s" % (n, w) for n, w in zip(q["gives"], ("minerals", "gas")) if n)),
-                 If([cmp("quest", "==", LESSON_FIGHT), cmp("points", "==", 0)], inc("points")), put("dirty", 1)]) for i, q in enumerate(QUESTS)],
+                 If([Any(cmp("quest", "==", LESSON_FIGHT), cmp("quest", "==", LESSON_FIGHT + 1)), cmp("points", "==", 0)], inc("points")), put("dirty", 1)]) for i, q in enumerate(QUESTS)],
              If(cmp("tmp2", ">", "quest"), [put("quest", "tmp2"), put("questN", 0), put("questT", 0), put("questK", "kills"), If([cmp("quest", "==", LESSONS), cmp("phT", ">", 40 * SEC)], put("phT", 40 * SEC))]),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN", "==", 2)], run("The first attack")),
              If([cmp("quest", "==", LESSON_FIGHT), cmp("questN % 75", "==", 74)], run("The first attack")),
@@ -746,7 +743,7 @@ def screen(world):
                  If([cmp("task", "==", TASK["hunt"]), cmp("taskP", "==", 0)], [put("tmpU", 99999), Each(CRITTER, "P12", If(ucmp(THE, "order", "!=", 0), [put("tmp2", val("diff", a=up(THE, "posX"), b="hx")), inc("tmp2", val("diff", a=up(THE, "posY"), b="hy")), If(cmp("tmp2", "<", "tmpU"), [put("tmpU", "tmp2"), put("taskX", up(THE, "posX")), put("taskY", up(THE, "posY"))])])), put("tmp2", 0)]),
                  If([cmp("taskX", "!=", 0), cmp("taskP", "==", 0)], [ping("taskX", "taskY"), put("taskP", 12)]), If(cmp("taskP", ">", 0), dec("taskP")),
                  If(cmp("tmp", "==", 1), [put("taskS", 2), give("20 + 8 * night", "10 + 3 * night"), points("10 * night"), snd("loot"), put("dirty", 1), IfElse(Any(*[cmp("task", "==", i) for i, t in enumerate(TASKS) if t and t.get("draft")]), [inc("points"), toast("\x07The goal of the day is done: minerals, gas and an upgrade (T)")], toast("\x07The goal of the day is done: minerals and gas"))])])),
-        trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "Three others: 8 gas. Back: later"), put("shown", 1)], IfElse(cmp("menu", "==", 11), [put("shown", 1),
+        trig("Prompts", [shown, cmp("t % 8", "==", 2)], IfElse(cmp("menu", "==", 1), [line(4, "{o1}"), line(5, "{o2}"), line(6, "{o3}"), line(7, "\x1e" + "Three others: {rrM} minerals, {rrE} gas. Back: later"), put("shown", 1)], IfElse(cmp("menu", "==", 11), [put("shown", 1),
              [line(4 + r, "      ".join("\x17%d\x04 %s: \x1e%s" % (i, PATHS[i]["name"], PATHS[i]["short"]) for i in range(1 + 2 * r, 3 + 2 * r))) for r in range(4)]], [If(cmp("shown", "==", 1), [[line(i, "") for i in (4, 5, 6)], put("shown", 0)]),
              IfElse(cmp("gateAt", "!=", 99), IfElse(cmp("gOn[gateAt]", "==", 1), line(7, "\x04" + "A warp gate. \x17" + "R\x04: travel"), line(7, "\x04" + "A dead warp gate. \x17" + "R\x04: wake it for 50 minerals and 20 gas")), IfElse(cmp("rk", "!=", 99), line(7, ""), IfElse([ALIVE, cond("memory", addr=0x6284B8, cmp="Exactly", n=0)], line(7, "\x1e" + "Click your Ghost to see its command card"), line(7, ""))))]))),
         trig("News", [shown], [If(cmp(n, ">", 0), dec(n)) for n in ("toastN", "storyN", "nw0T", "nw1T", "nw2T")],

@@ -412,13 +412,21 @@ def first_day():
     ok(g.get("points") > 0, "an upgrade for it")
     g.step(60)
     say(4)
+    while g.get("points") and g.get("quest") == 4:
+        g.button("T"); g.button("1"); g.step(8)
+    if g.get("quest") == 4:
+        g.step(80)
+    eq(g.get("quest"), 5, "drafted")
+    g.step(60)
+    say(5)
+    ok(g.get("points") > 0, "one more")
+    g.button("C"); g.step(4)
+    eq(g.get("menu"), 2, "Gear is open")
+    g.button("9")
     while g.get("points"):
         g.button("T"); g.button("1"); g.step(8)
-    g.step(80)
-    eq(g.get("quest"), 5, "drafted")
-    g.purse(100, 50)
-    g.button("C"); g.button("3"); g.button("9"); g.step(90)
-    eq(g.get("quest"), 6, "crafted")
+    g.step(90)
+    eq(g.get("quest"), 6, "drafted again")
     eq((g.get("night"), g.get("phase")), (1, 0), "still the first day")
     g.close()
 
@@ -846,13 +854,13 @@ def legends():
     g.poke("points", 0); g.step(10)
     g.poke("legN", 1); g.poke("points", 2)
     g.step(10)
-    if g.get("a1") < NORMAL:            # an older offer was on the table
+    if not NORMAL <= g.get("a1") < LEGENDS_END:            # an older offer was on the table
         g.button("T"); g.button("1"); g.poke("points", 2); g.step(10)
     a = [g.get("a%d" % i) for i in (1, 2, 3)]
-    ok(min(a) >= NORMAL and len(set(a)) == 3, "three legends: %s" % a)
+    ok(min(a) >= NORMAL and max(a) < LEGENDS_END and len(set(a)) == 3, "three legends: %s" % a)
     g.button("T"); g.button("2"); g.step(10)
     eq((g.get("aug[%d]" % a[1]), g.get("legN")), (1, 0), "kept")
-    ok(max(g.get("a%d" % i) for i in (1, 2, 3)) < NORMAL, "then the usual ones")
+    ok(not any(NORMAL <= g.get("a%d" % i) < LEGENDS_END for i in (1, 2, 3)), "then the usual ones")
     g.close()
 
 
@@ -1326,33 +1334,79 @@ def menus():
     g.close()
 
 
+def take_card(g, card):
+    """A draft with the card in the first place, taken."""
+    g.poke("points", 1); g.step(8)
+    g.poke("a1", card)
+    g.button("T"); g.step(4)
+    g.button("1"); g.step(4)
+    eq(g.get("points"), 0, "the card is taken")
+
+
 @test
-def crafting():
+def cards_of_weapons_and_abilities():
+    """A weapon, an ability and a weapon level come as cards. The Gear card changes to what the hero has, for nothing, and to nothing else."""
     g = Play()
-    for n, (menu, items, name) in enumerate((("1", WEAPONS, "c"), ("2", [SPELLS[i] for i in ABILITIES], "abil"))):
-        for i, w in enumerate(items):
-            if name == "c" and i == 4:
-                continue
-            g.purse(0, 0)
-            g.button("C"); g.button(menu); g.button(str(i + 1))
-            g.step(4)
-            want = i if name == "c" else ABILITIES[i]
-            ok(g.get(name) != want, w["name"] + " for nothing")
-            g.button("9"); g.button("9")
-            g.purse(w["m"], w["e"])
-            g.button("C"); g.button(menu); g.button(str(i + 1))
-            g.step(4)
-            eq(g.get(name), want, "crafted " + w["name"])
-            eq(g.purse(), (0, 0), "paid for " + w["name"])
-            eq(g.get("menu"), 0, "the menu is shut")
+    first = g.get("c")
     g.purse(1000, 1000)
+    for menu, items, name, card in (("1", range(len(WEAPONS)), "c", CARD_WEAPON), ("2", ABILITIES, "abil", CARD_ABILITY)):
+        for n, i in enumerate(items):
+            if name == "c" and i == first:
+                continue
+            g.button("C"); g.button(menu); g.button(str(n + 1)); g.step(4)
+            ok(g.get(name) != i, "%s %d is not there yet" % (name, i))
+            g.button("9"); g.button("9")
+            take_card(g, card + n)
+            eq(g.get(name), i, "the card puts it in the hand")
+    g.button("C"); g.button("1"); g.button(str(first + 1)); g.step(4)
+    eq((g.get("c"), g.get("menu")), (first, 0), "back to the first weapon")
+    eq(g.purse(), (1000, 1000), "nothing was paid")
     d = g.get("wDmg")
-    g.button("C")
-    for _ in range(3):
-        g.button("3")
-        g.step(3)
-    eq(g.get("tune"), 3, "tuned")
-    ok(g.get("wDmg") > d, "tuning adds damage")
+    for n in range(1, 4):
+        take_card(g, CARD_TUNE)
+        eq(g.get("tune"), n, "a weapon level")
+    ok(g.get("wDmg") > d, "it adds damage: %d, was %d" % (g.get("wDmg"), d))
+    eq(g.get("wLv"), 1, "and opens an effect")
+    g.close()
+
+
+@test
+def what_a_draft_offers():
+    """The first card is something that the hero has, the third often a weapon or an ability, never one that it has. Three others cost more each time, and nothing when they can't be paid."""
+    g = Play()
+    g.poke("aug[%d]" % AUG["crit"], 2)
+    g.poke("points", 1); g.step(8)
+    g.button("T"); g.step(4)
+    new, levels = 0, 0
+    for n in range(24):
+        g.poke("rrN", n % 3)
+        g.purse(REROLL[0] * 9, REROLL[1] * 9)
+        g.button("7"); g.step(4)
+        a = [g.get("a%d" % i) for i in (1, 2, 3)]
+        eq(len(set(a)), 3, "three different cards")
+        ok(a[0] in (CARD_TUNE, AUG["crit"]), "the first is something it has: %d" % a[0])
+        ok(a[1] < NORMAL, "an upgrade: %d" % a[1])
+        ok(a[2] < NORMAL or a[2] >= CARD_WEAPON, "an upgrade or something new: %d" % a[2])
+        ok(a[2] != CARD_WEAPON + g.get("c"), "not the weapon that it has")
+        new += a[2] >= CARD_WEAPON; levels += a[0] == CARD_TUNE
+    g.poke("tune", LEVEL_TOP)
+    for _ in range(8):
+        g.purse(99, 99); g.button("7"); g.step(4)
+        eq(g.get("a1"), AUG["crit"], "no level past the last")
+        g.poke("rrN", 0)
+    ok(new > 5 and 4 < levels < 21, "new things %d, weapon levels %d of 24" % (new, levels))
+    g.button("1"); g.step(4)
+    g.poke("points", 1); g.step(8)
+    eq(g.get("rrN"), 0, "a new draft starts cheap")
+    g.button("T"); g.purse(100, 100); g.step(4)
+    g.button("7"); g.step(4)
+    eq(g.purse(), (100 - REROLL[0], 100 - REROLL[1]), "the first time")
+    g.button("7"); g.step(4)
+    eq(g.purse(), (100 - 3 * REROLL[0], 100 - 3 * REROLL[1]), "the second costs twice as much")
+    g.purse(5, 5); g.step(30)
+    a = [g.get("a%d" % i) for i in (1, 2, 3)]
+    g.button("7"); g.step(4)
+    eq((g.purse(), [g.get("a%d" % i) for i in (1, 2, 3)]), ((5, 5), a), "too poor")
     g.close()
 
 
@@ -1485,18 +1539,7 @@ def synergy():
         g = Play()
         g.poke("aug[%d]" % AUG[a], 2)
         g.poke("aug[%d]" % AUG[b], 1)
-        g.poke("points", 1)
-        g.step(12)
-        g.button("T")
-        for _ in range(400):
-            q = [g.get("a%d" % j) for j in (1, 2, 3)]
-            if AUG[b] in q:
-                break
-            g.purse(0, 8)
-            g.button("7")
-            g.step(2)
-        g.button(str(q.index(AUG[b]) + 1))
-        g.step(4)
+        take_card(g, AUG[b])
         eq(g.get("syn[%d]" % i), 1, n)
         g.close()
 
@@ -2191,7 +2234,7 @@ def buttons_say_what_they_do():
     g.purse(100, 30)
     g.step(30)
     has = lambda want, menu: [ok(card.get(p, "").startswith(w), "%s, button %d says %r, not %r" % (menu, p, card.get(p), w)) for card in [card_texts(g)] for p, w in want.items()]
-    has({2: "No ability yet", 3: "Stun (E)", 6: "Build (D)", 7: "Heal (Z)", 8: "Speed (X)", 9: "Craft (C)"}, "the first card")
+    has({2: "No ability yet", 3: "Stun (E)", 6: "Build (D)", 7: "Heal (Z)", 8: "Speed (X)", 9: "Gear (C)"}, "the first card")
     g.poke("points", 1)
     g.step(12)
     g.button("T")
@@ -2207,7 +2250,7 @@ def buttons_say_what_they_do():
     g.button("9")
     g.button("C")
     g.step(30)
-    has({1: "Weapons", 2: "Abilities", 3: "Tune all", 4: "Feed", 5: "Prototype", 9: "Back"}, "the craft menu")
+    has({1: "Weapons", 2: "Abilities", 3: "Feed", 9: "Back"}, "the gear menu")
     g.button("1")
     g.step(8)
     has({i + 1: w["name"] for i, w in enumerate(WEAPONS) if not g.get("own[%d]" % i)}, "the weapons")
@@ -2975,7 +3018,7 @@ def omens_of_the_night():
 
 @test
 def a_dared_night():
-    """Craft, Dare: a second omen. Survived, it gives a draft on top."""
+    """Gear, Dare: a second omen. Survived, it gives a draft on top."""
     g = Play()
     g.phase(0, 3)
     g.step(8)
@@ -3292,6 +3335,20 @@ def suit_and_light():
         eq((byte(g, u, SLOWED) > 0, byte(g, u, KILLS) > 0), (slow, burn), "the light at %d" % n)
         g.close()
 
+
+@test
+def shields_have_a_picture():
+    """A hit on a shield looks for its place on the unit's picture. A picture without one ends the game (a load of gas at the Refinery did)."""
+    g = quiet_field()
+    rd = lambda a, size: g("eud_read", addr=a & ~3)["value"] >> 8 * (a & 3) & (1 << 8 * size) - 1
+    bad = []
+    for u in range(228):
+        if u == GHOST or rd(0x6647B0 + u, 1):               # the Ghost gets its shield from Plating
+            image = rd(0x666160 + 2 * rd(0x6CA318 + 2 * rd(0x6644F8 + u, 1), 2), 2)
+            if not rd(0x66C538 + 4 * image, 4):
+                bad.append((u, image))
+    eq(bad, [], "each unit with a shield has a picture for it (unit, image)")
+    g.close()
 
 
 if __name__ == "__main__":

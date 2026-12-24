@@ -2,14 +2,14 @@
 from rules import *
 import json, parts, cycle, effects
 
-POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT baT path rank pathN omen spiteT alt1 alt2 threat endless upSuit upWall fed".split() + ["omOn[%d]" % i for i in range(1, len(OMENS))] + ["aug[%d]" % i for i in range(len(AUGMENTS))]
+POKE = "phT night c abil tune points bank event phase quest own[0] ownAb[8] dread gOn[1] bossK seenT stasCd leapT task taskS shellT orbK sgC sgWas sgK chain legN fury wrath bleedT baT path rank pathN omen spiteT alt1 alt2 threat endless upSuit upWall fed a1 rrN".split() + ["omOn[%d]" % i for i in range(1, len(OMENS))] + ["aug[%d]" % i for i in range(len(AUGMENTS))]
 STATE = ("t clock started phase phT night tier hpM dmM event over hMax sMax hpNow calm deadT eWas power cdH cdQ dashT btn dirty menu points drafts bank need pickN a1 a2 a3 c tune abil wDmg wCd wRng wId shots gc dotT "
-         "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built crafted kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed protos stasT stasCd bleedT leapT leapW offT goalN questN task taskS taskN taskX taskY quietT").split()
+         "poiN rescued gatesOn gateAt nestN nestsDown hunted mined mineT built kills foeN rk dropM dropE dropX dropY crateX crateY crateOn quest surgeT sgX sgY lit dark dread bright beaconUp beaconHp bossK bossHp bossMax bossKills toxT still lowHp seenT roamT spawnT beaconMax fed stasT stasCd bleedT leapT leapW offT goalN questN task taskS taskN taskX taskY quietT").split()
 
 
 MORE = "dodges hits fury furyL furyB orbT orbX orbY driveT orbs strT hvP hvD hvZ hvN hvS gainT chain strikes perfects finds sgK sgT sgPX sgPY sgN sgI shellT den focusT legN flareN flow quiet roamT near1 clN clX clY wk".split()
 
-MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB gnN camN critP critsN raiseP raiseN soulK wNeed path pathN rank deed deedA standN castN milN squadN litK darkK gunM squadM milCap omen omen2 dareN dared aTurret aArc aBarr".split()          # Player 9 has no room left from 20 on: these go from 150 on
+MORE2 = "edge stepT stepL bleedT bloodI wrath mc stunN armed spin aScan aShop aSilo aMill aTower aDecoy aTrap scanN processed bk slipT stuckT inRing wasB bx by upWall upSuit medOn armedN freshT freshN emT emX emY caT baT gnB gnN camN critP critsN raiseP raiseN soulK wNeed path pathN rank deed deedA standN castN milN squadN litK darkK gunM squadM milCap omen omen2 dareN dared aTurret aArc aBarr rrN".split()          # Player 9 has no room left from 20 on: these go from 150 on
 
 
 def mirror(world):

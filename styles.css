@@ -1,5 +1,7 @@
-@import url('https://fonts.cdnfonts.com/css/eurostile');
 @import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap');
+
+/* The font file is put there by game/pack_site.py: an artifact can't load it from another host. */
+@font-face { font-family: 'EuroStyle'; font-weight: 400; font-display: swap; src: url('assets/fonts/eurostyle.woff') format('woff'); }
 
 :root {
   color-scheme: dark;
@@ -2311,3 +2313,20 @@ pre code .tok-function { color: #f4d35e; }
 #legend-grid .card {
   min-height: 0;
 }
+
+/* --- The upgrade guide (Upgrades tab) --- */
+.guide-panel { margin-bottom: 1.5rem; }
+.guide-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 1rem 0; }
+.guide-row select { font: inherit; min-height: 44px; padding: 0.4rem 0.7rem; color: var(--text); background: #0c140e; border: 1px solid var(--border); border-radius: 9px; }
+.guide-row .tab { min-height: 44px; }
+.guide-row .tab:disabled { opacity: 0.45; cursor: default; }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0.6rem; }
+.guide-cards .draft-pick { font: inherit; color: var(--text); text-align: left; cursor: pointer; min-height: 140px; display: flex; flex-direction: column; }
+.guide-cards .draft-pick:focus-visible, .guide-row .tab:focus-visible { outline: 2px solid #a4b4f8; outline-offset: 2px; }
+.guide-cards .draft-pick:hover { border-color: #a00000; }
+.guide-numbers { display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; color: var(--muted); }
+.guide-numbers strong { display: block; color: #a4b4f8; font-family: var(--heading-font); font-size: 1.7rem; font-weight: 400; }
+.guide-bar { height: 10px; margin-top: 0.9rem; overflow: hidden; border: 1px solid #780000; border-radius: 6px; }
+.guide-bar i { display: block; height: 100%; background: #4cc428; transition: width 0.2s; }
+.guide-panel p { color: var(--muted); line-height: 1.6; }
+.guide-card strong { color: var(--text); }

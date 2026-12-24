@@ -160,16 +160,16 @@ def tooltips():
     """The texts of the command card. Those that the triggers write have room for the longest text, and each starts as its own text:
     equal texts share their bytes."""
     cap = lambda s: s[0].upper() + s[1:]
-    tips = {k: PLAIN + k + " " * 190 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "tune", "feed", "proto", "heal0", "speed0"))}
+    tips = {k: PLAIN + k + " " * 190 for k in TIP_KEYS if k.startswith(("slot", "aug", "weap", "abil", "feed", "reroll", "heal0", "speed0"))}
     for i, w in enumerate(SPELLS):
         k = SLOT_KEYS[w["slot"]]
         native = w["cast"] in ("unit", "point")
         tips["spell%d" % i] = (k.lower() + "\x03" if native else PLAIN) + "%s (%s)\n%s." % (w["name"], k, cap(w["says"])) + ("" if native else "\nEnergy: %d" % w["energy"])
     room = lambda s, n=100: s + " " * max(0, n - len(s))
     for i, w in enumerate(WEAPONS):
-        tips["weap%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (w["name"], w["says"], w["m"], w["e"]) + effects_of(w["key"]), 330)
+        tips["weap%d" % i] = room(PLAIN + "%s\n%s\nNot yours yet: upgrades (T) and crates bring it" % (w["name"], w["says"]) + effects_of(w["key"]), 330)
     for i in ABILITIES:
-        tips["abil%d" % i] = room(PLAIN + "%s\n%s\n%d minerals, %d gas" % (SPELLS[i]["name"], SPELLS[i]["says"], SPELLS[i]["m"], SPELLS[i]["e"]))
+        tips["abil%d" % i] = room(PLAIN + "%s\n%s\nNot yours yet: upgrades (T) and crates bring it" % (SPELLS[i]["name"], SPELLS[i]["says"]), 160)
     for i, w in enumerate(START_WEAPONS):
         tips["first%d" % i] = PLAIN + "%s (%s)\n%s" % (WEAPONS[w]["name"], SLOT_KEYS[i], WEAPONS[w]["says"]) + effects_of(WEAPONS[w]["key"])
     # A tooltip's first byte is the button's key, the second the kind of cost line: 1, the unit's, from units.dat.
@@ -200,9 +200,9 @@ def tooltips():
     tips["out"] = "U\x01Out (U)\nThe Ghost comes out of the tower"
     for i, n in enumerate(("the camp", "the temple (northwest)", "the cinder fields (northeast)", "the mire (southwest)", "the crater (southeast)")):
         tips["gate%d" % i] = PLAIN + "Travel to " + n
-    tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Draft (T)\nKeep 1 of 3 upgrades.", craft=PLAIN + "Craft (C)\nWeapons, abilities and tune-ups.",
-                build=PLAIN + "Build (D)\nThe add-ons: " + ", ".join(s[2] for s in BUILD_ADDONS) + ".", back=PLAIN + "Back", status=PLAIN + "status" + " " * 440, reroll=PLAIN + "Three others\n8 gas", weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
-                wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nCraft one (C), or find one in a crate.",
+    tips.update(heal=PLAIN + "Heal (Z)\nGives back a third of your hit points.\nEnergy: 20", speed=PLAIN + "Speed (X)\nRun for 4 seconds.\nEnergy: 12", draft=PLAIN + "Upgrade (T)\nKeep 1 of 3.", craft=PLAIN + "Gear (C)\nChange your weapon or ability, feed the\nBeacon, dare the night.",
+                build=PLAIN + "Build (D)\nThe add-ons: " + ", ".join(s[2] for s in BUILD_ADDONS) + ".", back=PLAIN + "Back", status=PLAIN + "status" + " " * 440, weapons=PLAIN + "Weapons", abilities=PLAIN + "Abilities", repair=PLAIN + "Repair the Beacon\n%d minerals" % REPAIR[0],
+                wake=PLAIN + "Wake the gate (R)\n50 minerals, 20 gas", travel=PLAIN + "Travel (R)", strike=PLAIN + "Clean strike (R)\nPress it in the green: more minerals", wrath=PLAIN + "Wrath of Aiur (V)\nBurns every enemy around you.\nKills fill it again.", noab=PLAIN + "No ability yet (W)\nUpgrades (T) and crates bring one.",
                 cheats=PLAIN + "Cheats\nFor a playtest.", cheat1=PLAIN + "Money\n1000 minerals and 500 gas", cheat2=PLAIN + "Essence\nEnough for a draft", cheat3=PLAIN + "Heal\nFull health and energy, and the Beacon repaired",
                 cheat4=PLAIN + "Skip ahead\nOn to the next day or night", cheat5=PLAIN + "Everything\nAll weapons and abilities")
     return tips
@@ -290,7 +290,7 @@ def dat(project):
     fields("units", PROCESS_UNIT, {k: v for k, v in get("units", STAND_IN).items() if "Sound" not in k})       # (a building has no sounds of its own)
     # What a building trains here is never seen: it has the Map Revealer's empty picture, and the triggers take it away in the frame it comes out.
     for u in [SCAN_UNIT, PROCESS_UNIT] + [u[1] for u in UPGRADES]:
-        field("units", u, "Graphics", get("units", 101)["Graphics"])
+        fields("units", u, {"Graphics": get("units", 101)["Graphics"], "Shield Enable": 0})      # (a hit on a shield looks for its place on the picture: with an empty one the game crashes)
     for u, (m, e, sec) in [(SCAN_UNIT, SCAN), (PROCESS_UNIT, PROCESS), (NUKE, NUKE_COST), (HEAL_UNIT, (0, 0, HEAL_TIME))] + [(u[1], UP_COST) for u in UPGRADES]:
         fields("units", u, {"Mineral Cost": m, "Vespene Cost": e, "Supply Required": 0, "Build Time": sec * 24, **({"Ready Sound": 0} if u < 106 else {})})      # (only the units before the buildings have sounds)
     # The Watchtower sees far and finds what hides (a detector).
@@ -334,7 +334,7 @@ def dat(project):
         if anim:
             fields("images", image, {"Iscript ID": anim, "Use Full Iscript": 0})
     field("units", TENT, "Elevation Level", 12)
-    fields("units", BARU, {"Graphics": INVISIBLE, "StarEdit Placement Box Width": min(BAR_W, 255), "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
+    fields("units", BARU, {"Graphics": INVISIBLE, "Shield Enable": 0, "StarEdit Placement Box Width": min(BAR_W, 255), "StarEdit Placement Box Height": BAR_H, "Sight Range": 1, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
     fields("units", ALARM, {"Special Ability Flags": 1 << 2, "Elevation Level": 1, "StarEdit Placement Box Width": 32, "StarEdit Placement Box Height": 32, "Sight Range": 2, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23, "Hit Points": 10000})
     fields("units", STRIKER, {"Air Weapon": 0, "Max Air Hits": 1, "Ground Weapon": MINE_WEAPON, "Max Ground Hits": 1, "Sight Range": 0, "Target Acquisition Range": 0, "Comp AI Idle": 23, "Human AI Idle": 23})
     fields("weapons", 0, {"Damage Amount": 1, "Maximum Range": 2 * SIZE})         # over the hero it strikes

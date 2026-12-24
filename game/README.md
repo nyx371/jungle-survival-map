@@ -12,7 +12,7 @@ These files write the StarDraft project of Aiur Survival: terrain, units, `.dat`
 | `game.py` | Puts the triggers together; the hooks for the tests |
 | `terrain.py`, `build.py` | The terrain, and the whole build |
 | `blocks.py`, `check_blocks.py` | Makers for StarDraft trigger blocks, and a check of the result |
-| `make_site.py`, `site_guide.html` | Write the website's weapons, abilities, upgrades and `upgrades.html` from the tables. Run it after a change to them |
+| `make_site.py`, `pack_site.py` | Write the website's weapons, abilities, upgrades and the numbers of its upgrade guide from the tables, and put the site together in `dist/site` for its artifact. Run both after a change |
 | `harness.py`, `test_game.py`, `play.py` | Control of the game test tool, the tests, and a bot that plays whole games |
 | `fun.py` | A scorecard of how the game plays, from many games of the bot |
 
@@ -82,7 +82,7 @@ Goals for a change of the balance: the other two styles lose, a boss fight takes
 
 ## The first day
 
-`QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, tune, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes, and comes at most 40 seconds after them. Three nodes stand at the refinery, and the first load of gas is made twice as fast, so all of it happens on one screen.
+`QUESTS` teaches one thing at a time: mine, refine, turret, fight, upgrade, one more and the reroll, night. Each step opens the next button (`OPEN_B`, `OPEN_ALL`, `OPEN_V` in `rules.py`), and no goal counts before it was on the screen for three seconds. The sunset waits with 45 seconds left until the lessons are done, at most 6 minutes, and comes at most 40 seconds after them. Three nodes stand at the refinery, and the first load of gas is made twice as fast, so all of it happens on one screen.
 
 ## The goal of a day
 
@@ -130,11 +130,15 @@ A trigger in Definitions is an action of the map's own, and can have parameters:
 - A unit type parameter takes a variable, but not a place in a list (`rUnit[k]`): put that in a variable first.
 - What an action gives back is still in variables: `near1`, `x` and `y` of "Find a spawn point", `made`, `spN` and `spU`, `es`.
 
+## The cards of a draft
+
+Weapon levels, weapons and abilities are rows of `AUGMENTS` behind the legends (`CARD_TUNE`, `CARD_WEAPON`, `CARD_ABILITY`). "Offer upgrades" picks the three, "Take the upgrade" gives the one. `TUNE_CHANCE`, `NEW_CHANCE`, `FIRST_ABILITY` and `REROLL` in `tables.py` set the odds and the price. Nothing else may sell power: resources pay for survival and rerolls.
+
 ## Effects of levels
 
 What an upgrade opens at a level is told in `tables.py` and done in the triggers:
 
-- `LEVEL_FX`: three effects for each weapon, at the tuning `LEVELS` (Mk 2, 4, 7). `level("rail", 1)` is the condition. `MASTERY`: the third of a draft upgrade, `master("crit")`. `MORE_FX`: the suit, the plating and the feeding of the Beacon.
+- `LEVEL_FX`: three effects for each weapon, at the weapon levels `LEVELS` (2, 4, 7). `level("rail", 1)` is the condition. `MASTERY`: the third of a draft upgrade, `master("crit")`. `MORE_FX`: the suit, the plating and the feeding of the Beacon.
 - Most of them happen in "What a shot does". `stP` and `thP` are the chances of any shot to stun and to throw back ("Apply the weapon"); `special` is the special shot of the weapon.
 - The parts: `stun(u, time)`, `throw(u)`, `BURNS` (sets on fire), `crowd(r, ...)` for all near the target. Bosses and nests are never stunned or thrown.
 - A throw moves the exact place (`haltX`, `haltY`) for `THROW_T` frames ("Thrown back"). The list `walk` has a bit for each tile where units can walk, so nobody lands on a cliff.

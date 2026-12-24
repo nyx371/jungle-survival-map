@@ -1,8 +1,7 @@
 name: Deploy static site to Pages
 
+# The website is a Claude artifact now (see AGENTS.md): this runs only by hand.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

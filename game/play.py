@@ -16,7 +16,7 @@ from harness import *
 
 WANT = ["reaper", "soul", "brood", "echo", "storm", "mirror", "engine", "hound", "stand", "layer", "glass", "sun", "thunder", "dmg", "crit", "raise", "rate", "burn", "exec", "vita", "siphon", "chain", "ambush", "giant", "home", "adren", "static", "over", "plate", "ess", "boom", "comp", "range", "amp", "flux", "momen", "harv", "scav", "move", "chill", "zeal", "shade", "magnet", "vision"]
 B = {s[0]: (i, s) for i, s in enumerate(STRUCTURES, 1)}
-FIELDS = ("aScan beaconMax fed protos clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
+FIELDS = ("aScan beaconMax fed rrN clock night phase phT event hMax hpNow calm menu points pickN a1 a2 a3 c tune abil cdH cdQ dark dread beaconHp bossK bossHp bossMax kills drafts mined hunted rescued poiN gatesOn gateAt nestN nestsDown crateOn crateX crateY dropM dropE dropX dropY "
           "still rk aMill processed quest task taskS taskX taskY over wDmg wCd wRng foeN deadT gc leapW orbT orbX orbY driveT strT hvP hvZ perfects wrath wNeed hvN strikes sgK sgT sgPX sgPY sgN dodges hits furyB orbs power path pathN rank squadN milCap dareN aBarr aArc cd[0] cd[1] cd[2] sp[0] sp[1]").split()
 
 class Bot:
@@ -116,7 +116,14 @@ class Bot:
         if s["points"] and s["pickN"]:
             if s["menu"] != 1:
                 g.button("T")
-            best = min((1, 2, 3), key=lambda i: WANT.index(AUGMENTS[s["a%d" % i]][0]) + self.r.random() * (40, 8, 8)[self.skill])
+            # A weapon level is worth much; the first ability more, a second one or another weapon little.
+            rank = lambda a: WANT.index(AUGMENTS[a][0]) if a < LEGENDS_END else (9 if s["tune"] + 1 in LEVELS else 12 + s["tune"]) if a == CARD_TUNE else 40 if a < CARD_ABILITY else 38 if s["abil"] else 12
+            best = min((1, 2, 3), key=lambda i: rank(s["a%d" % i]) + self.r.random() * (40, 8, 8)[self.skill])
+            m, e = (n * (s["rrN"] + 1) for n in REROLL)
+            if self.skill and rank(s["a%d" % best]) > 21 and s["rrN"] < 3 and self.ore >= m + 60 and self.gas >= e + 40:
+                self.mark("reroll"); self.rolls = getattr(self, "rolls", 0) + 1
+                g.button("7")
+                return True
             g.button(str(best))
             return True
 
@@ -137,11 +144,6 @@ class Bot:
                 if s["aMill"] and self.ore >= REFINE_M and self.make_gas():
                     return True
                 return
-            do = {5: (self.ore >= 20 and self.gas >= 5, "tune", "C", "3")}.get(s["quest"])
-            if do and do[0]:
-                self.menu(*do[2:])
-                self.mark(do[1])
-                return True
             if s["quest"] != 2:
                 return
         if s["quest"] == 2:
@@ -154,28 +156,17 @@ class Bot:
         if home and s["quest"] > LESSONS - 1 and s["night"] >= 2 and self.ore >= ADDONS[3][3] + 60 and sum(u["type"] == MILL for u in self.g.units(0)) < 2:
             self.put_up(MILL)        # a second Refinery: twice the gas
             return True
-        if s["quest"] >= LESSONS and not s["abil"] and self.ore >= 110 and self.gas >= 60:
-            self.menu("C", "2", "1" if self.seed % 2 else "3")
-            self.mark("ability")
-            return True
         if home and self.defend():
             return True
         if s["path"] in (PATH["smith"], PATH["captain"]) and self.gas < 60:        # these save for what they build
             return
         if self.gas >= 15 + 8 * s["fed"] + 10 and s["fed"] <= s["night"] and s["night"] > 1:
-            self.menu("C", "4")
+            self.menu("C", "3")
             self.mark("fed")
-            return True
-        if self.gas >= 60 + 20 * s["protos"]:
-            self.menu("C", "5")
             return True
         if self.dare and s["phase"] == 0 and s["night"] >= 2 and not s["dareN"]:
             self.menu("C", "7")
             self.mark("dared")
-            return True
-        if self.ore >= 20 + 12 * s["tune"] + 40 and self.gas >= 5 + 6 * s["tune"]:
-            self.menu("C", "3")
-            self.mark("tune")
             return True
 
     def defend(self):
@@ -422,7 +413,7 @@ class Bot:
     def note(self):
         s = self.s
         row = dict(min=s["clock"] // 1440, night=s["night"], hp="%d/%d" % (s["hpNow"], s["hMax"]), dps=round(s["wDmg"] * 24 / max(1, s["wCd"])), kills=s["kills"], drafts=s["drafts"], ore=self.ore, gas=self.gas, foes=len(self.foes), nests=s["nestN"], beacon=s["beaconHp"], poi=s["poiN"], saved=s["rescued"], gates=s["gatesOn"],
-                   tune=s["tune"], guns=sum(u["type"] in (TRAP, TURRET, ARC) for u in self.own), militia=sum(u["type"] == MILITIA for u in self.own), path="%s%d" % (PATHS[s["path"]]["key"] if s["path"] else "-", s["rank"]), fed=s["fed"], mined=s["mined"], work=s["processed"], quest=s["quest"], low=self.low, dead=len(self.deaths), held=self.held)
+                   tune=s["tune"], rolls=getattr(self, "rolls", 0), guns=sum(u["type"] in (TRAP, TURRET, ARC) for u in self.own), militia=sum(u["type"] == MILITIA for u in self.own), path="%s%d" % (PATHS[s["path"]]["key"] if s["path"] else "-", s["rank"]), fed=s["fed"], mined=s["mined"], work=s["processed"], quest=s["quest"], low=self.low, dead=len(self.deaths), held=self.held)
         return row
 
     def run(self):

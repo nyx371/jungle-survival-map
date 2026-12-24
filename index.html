@@ -3,9 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aiur Survival Map</title>
+    <title>Aiur Survival</title>
+    <meta name="claude:search" content="Website of Aiur Survival, a StarCraft: Remastered survival map: features, screenshots, an upgrade draft to try, weapons, resources, enemies, sounds and the source code. Black, with green, yellow and red StarCraft interface art." />
     <meta name="description" content="Play, read about and look inside Aiur Survival, a StarCraft: Remastered survival map." />
-    <link rel="stylesheet" href="styles.css?v=play-2" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main>
@@ -47,7 +48,7 @@
                 <li><strong>Players:</strong> 1 Terran Ghost now, co-op later</li>
                 <li><strong>Economy:</strong> minerals from the jungle, gas from your refinery</li>
                 <li><strong>Growth:</strong> draft synergizing upgrades between fights</li>
-                <li><strong>Death:</strong> respawn and drop carried resources, keep drafted progression</li>
+                <li><strong>Death:</strong> back at the Beacon after 8 seconds, without half of what you carried. You keep every upgrade</li>
               </ul>
             </aside>
           </div>
@@ -57,10 +58,10 @@
           <div>
             <p class="eyebrow">Playable now</p>
             <h2>Keep the Beacon lit</h2>
-            <p>The first full version is here: a dropship of Terran Ghosts is down on Aiur, the Zerg are feral, and the Tal'darim wait in the dark. Ten nights, a boss on three of them, about 35 minutes, for one player. Put the file in your StarCraft: Remastered maps folder and start it as a custom game with Use Map Settings.</p>
-            <a class="inline-cta" href="map/Aiur%20Survival.scx" download>Download the map</a>
-            <a class="inline-cta" href="upgrades.html">How upgrades work</a>
-            <p class="play-keys"><strong>Keys:</strong> Q weapon special, W ability, E stun, A attack, S stop, D build, Z heal, X speed, C craft, R interact, F repair the Beacon, T draft, V Wrath of Aiur.</p>
+            <p>The first full version is here: a dropship of Terran Ghosts is down on Aiur, the Zerg are feral, and the Tal'darim wait in the dark. Ten nights, a boss on three of them, about 35 minutes, for one player, on Easy, Normal or Nightmare. Put the file in your StarCraft: Remastered maps folder and start it as a custom game with Use Map Settings.</p>
+            <a class="inline-cta" href="https://github.com/nyx371/jungle-survival-map/raw/main/map/Aiur%20Survival.scx" target="_blank" rel="noreferrer">Download the map</a>
+            <a class="inline-cta" href="#system-upgrades">How upgrades work</a>
+            <p class="play-keys"><strong>Keys:</strong> Q weapon special, W ability, E stun, A attack, S stop, D build, Z heal, X speed, C gear, R interact, F repair the Beacon, T upgrade, V Wrath of Aiur.</p>
           </div>
           <div class="play-shots">
             <img src="assets/ingame/draft.jpg" alt="The draft: three upgrades to choose from on the command card" loading="lazy" width="640" height="480" />
@@ -78,7 +79,7 @@
             <ol class="draft-steps">
               <li><span class="draft-step-num">1</span><div><strong>Kill mobs</strong><span>Combat essence accrues from every drop.</span></div></li>
               <li><span class="draft-step-num">2</span><div><strong>Hit the threshold</strong><span>Banked essence opens an upgrade draft.</span></div></li>
-              <li><span class="draft-step-num">3</span><div><strong>Pick 1 of 3</strong><span>Three random upgrades &mdash; keep the one that synergizes.</span></div></li>
+              <li><span class="draft-step-num">3</span><div><strong>Pick 1 of 3</strong><span>Three random cards &mdash; keep one, or pay minerals and gas for three others.</span></div></li>
             </ol>
           </div>
           <div class="draft-picks" aria-label="Example draft of three upgrades">
@@ -115,7 +116,7 @@ The clock runs a short day/night cycle. The visual tracks the time of day; the c
                   <p>Survey the sector and identify the next objective.</p>
                 </article>
                 <article class="loop-node craft" data-cycle-node="1">
-                  <h3>Day: Craft & Build</h3>
+                  <h3>Day: Mine & Build</h3>
                   <p>Convert daylight into equipment, supplies, or position.</p>
                 </article>
                 <article class="loop-node move" data-cycle-node="2">
@@ -161,10 +162,28 @@ The clock runs a short day/night cycle. The visual tracks the time of day; the c
             <p class="eyebrow">Economy</p>
             <h2>Minerals &amp; gas</h2>
             <p>
-Right-click a node and your Ghost works at it. Everything gives minerals, and the kind decides how much: bushes and trees stand at the camp, the rich ones far out and loud. <strong>Gas is made, not found:</strong> bring 40 minerals to a refinery and it turns them into 30 gas, one a second. Kills give essence, which is no money: it fills the bar for your next upgrade draft.
+Right-click a node and your Ghost works at it. Everything gives minerals, and the kind decides how much: bushes and trees stand at the camp, the rich ones far out and loud. <strong>Gas is made, not found:</strong> bring 40 minerals to a refinery and 20 seconds later you have 30 gas. Kills give essence, which is no money: it fills the bar for your next upgrade draft.
             </p>
           </div>
           <div id="resource-grid" class="grid"></div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Press D</p>
+              <h3>Buildings</h3>
+              <p>Your Ghost places and builds them. Power comes from your picks; minerals and gas keep you and the Beacon alive.</p>
+            </div>
+            <div id="building-grid" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Press D, then Deploy</p>
+              <h3>Deploy</h3>
+              <p>These cost energy and need a while to come back.</p>
+            </div>
+            <div id="deploy-grid" class="grid"></div>
+          </div>
         </section>
 
         <section id="system-enemies" class="system-section" hidden>
@@ -194,6 +213,33 @@ Not every contact belongs to the common brood ladder. Commanders should expect h
             </figure>
           </article>
           <div id="enemy-grid" class="grid wide"></div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Told in the morning</p>
+              <h3>Omens</h3>
+              <p>From the second night on, most nights have an omen. You hear it in the morning, so you can get ready. Dare the night (Gear, then Dare) adds a second one, for one more pick if you survive.</p>
+            </div>
+            <div id="omen-grid" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Nights 4, 7 and 10</p>
+              <h3>Bosses</h3>
+              <p>Night 4 and night 7 each bring one of two. The last night does not end while the Xava'tor stands.</p>
+            </div>
+            <div id="boss-grid" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">You choose at the start</p>
+              <h3>How hard it is</h3>
+              <p>After the tenth night you can go on into endless nights, each worse than the last, with a boss every third one.</p>
+            </div>
+            <div id="threat-grid" class="grid"></div>
+          </div>
           <article class="apex-threat unknown-threat panel" aria-label="Unknown jungle threat concept">
             <div class="apex-threat-copy">
               <p class="eyebrow">Unidentified Contact</p>
@@ -219,15 +265,62 @@ Not every contact belongs to the common brood ladder. Commanders should expect h
           <div class="section-heading vertical compact-heading">
             <p class="eyebrow">Roguelike drafts</p>
             <h2>Upgrades</h2>
-            <p>Essence from kills opens a draft of three randomized upgrades; keep one and the swarm funds the next. Minerals and gas also tune every weapon you own.</p>
-            <a class="inline-cta" href="upgrades.html">Try the upgrade guide</a>
+            <p>Essence from kills opens a draft of three randomized upgrades; keep one and the swarm funds the next. Weapon levels, weapons and abilities are cards too; minerals and gas buy you a look at three others.</p>
+          </div>
+
+          <section class="panel guide-panel" aria-label="Try the upgrade draft">
+            <p class="eyebrow">Try it</p>
+            <h2>Keep 1 of 3</h2>
+            <p>You can't buy power. A full essence bar deals three random cards, and you keep one. Don't like the three? Minerals and gas show you three others.</p>
+            <div class="guide-row"><label for="guide-weapon">Weapon</label> <select id="guide-weapon"></select></div>
+            <div id="guide-cards" class="guide-cards"></div>
+            <div class="guide-row"><button type="button" class="tab" id="guide-roll">Three others</button><button type="button" class="tab" id="guide-undo">Undo</button><button type="button" class="tab" id="guide-reset">Start over</button></div>
+            <div class="guide-numbers" aria-live="polite"><span><strong id="guide-dps"></strong>damage a second</span><span><strong id="guide-gain"></strong>over the plain weapon</span><span><strong id="guide-level"></strong>weapon level</span><span><strong id="guide-paid"></strong>minerals / gas paid</span></div>
+            <div class="guide-bar"><i id="guide-fill"></i></div>
+            <p id="guide-effects"></p>
+            <p id="guide-kept"></p>
+            <p>The game's own numbers and odds, against one enemy without armor. It counts weapon levels, Kinetic Rounds and Trigger Servos. Splash, critical hits, special shots and "while you" bonuses come on top.</p>
+          </section>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">The odds</p>
+              <h3>What the three cards are</h3>
+              <p>In the game, press T when an upgrade is ready. A card is free and lasts the whole game, also when you die.</p>
+            </div>
+            <div class="grid">
+              <article class="card guide-card"><h3>1. What you have</h3><p>Half the time a weapon level, else an upgrade you have begun. No pick is a waste.</p></article>
+              <article class="card guide-card"><h3>2. Any upgrade</h3><p>One of the 31, at random.</p></article>
+              <article class="card guide-card"><h3>3. Something new</h3><p>Often a weapon or an ability you don't own, most of all while you have no ability. Else one more upgrade.</p></article>
+              <article class="card guide-card"><h3>Three others</h3><p>10 minerals and 8 gas, and as much more each time until you keep a card. The next pick starts cheap again.</p></article>
+              <article class="card guide-card"><h3>Weapon levels</h3><p>Each adds 20% of the plain damage to every weapon, up to level 10. Levels 2, 4 and 7 open an effect. Bosses burn, but can't be stunned or thrown.</p></article>
+              <article class="card guide-card"><h3>Crates</h3><p>Minerals, gas and essence, plus a new weapon (45%), a new ability (30%) or one more pick (25%). Switch to a found weapon with C, Weapons.</p></article>
+            </div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Earn them</p>
+              <h3>Where picks come from</h3>
+              <p>Most come from essence. The rest are for what you dare.</p>
+            </div>
+            <div id="guide-sources" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">One for the whole game</p>
+              <h3>Paths</h3>
+              <p>At the first dawn you take one of eight paths. Play its way and it grows through three ranks. Each new rank also gives a pick.</p>
+            </div>
+            <div id="path-grid" class="grid"></div>
           </div>
 
           <div class="upgrade-section">
             <div class="section-heading vertical compact-heading upgrade-subheading">
               <p class="eyebrow">Family 1 &middot; Weapons &amp; actives</p>
               <h3>Weapon systems</h3>
-              <p>Your primary weapon &mdash; with its single- or ground-target special &mdash; plus one equipped active ability. Weapons are crafted with minerals and gas, or found in crates, and can be freely re-equipped; only one active ability is slotted at a time.</p>
+              <p>Your primary weapon &mdash; with its single- or ground-target special &mdash; plus one equipped active ability. Weapons and abilities come from the picks and from crates, and can be freely re-equipped; only one active ability is slotted at a time.</p>
             </div>
             <div id="weapon-upgrade-grid" class="grid"></div>
             <div class="upgrade-subgroup">
@@ -261,6 +354,24 @@ Not every contact belongs to the common brood ladder. Commanders should expect h
               <p>They change how you play. Choose 1 of 3 after nights 1, 3, 6 and 8, and after each boss.</p>
             </div>
             <div id="legend-grid" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Pairs</p>
+              <h3>Synergies</h3>
+              <p>They open by themselves when you have two of both upgrades.</p>
+            </div>
+            <div id="guide-synergies" class="grid"></div>
+          </div>
+
+          <div class="upgrade-section">
+            <div class="section-heading vertical compact-heading upgrade-subheading">
+              <p class="eyebrow">Trained and fed</p>
+              <h3>Suit, plating and Beacon</h3>
+              <p>The Machine Shop and the Beacon open effects at their levels too. They keep you alive; weapon damage comes from the cards.</p>
+            </div>
+            <div id="guide-more" class="grid"></div>
           </div>
         </section>
       </section>
@@ -322,6 +433,7 @@ Development notes for field commands, weapon target abilities, passives, and exp
       </section>
     </main>
 
-    <script src="app.js?v=2"></script>
+    <script src="guide.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>

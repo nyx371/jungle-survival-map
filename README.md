@@ -2,7 +2,7 @@
 
 A StarCraft: Remastered survival map. Aiur, after the Overmind fell: a dropship with a squad of Terran Ghosts is down in the jungle, the Zerg that were left behind are feral, and the Tal'darim of Aiur watch from the dark. Keep the Beacon lit for ten nights.
 
-- Site: <https://nyx371.github.io/jungle-survival-map/>
+- Site: <https://claude.ai/artifact/FASUKoKV6HhHh7N4Aug3xx> (private to its owner until shared)
 - Map: [`map/Aiur Survival.scx`](map/Aiur%20Survival.scx). Put it in the StarCraft maps folder and start it with Use Map Settings.
 
 The map is for one player now. Co-op for up to five is planned.

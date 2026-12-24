@@ -9,7 +9,7 @@ NEVER = 12                      # a technology that nobody has: its button is gr
 SET = 1                         # the Ghost's own button set
 # Texts of the game (stat_txt.tbl) that become tooltips here: texts of buttons that this map never shows.
 TIP_KEYS = (["spell%d" % i for i in range(len(SPELLS))] + ["slot%d" % i for i in range(3)] + ["aug%d" % i for i in (1, 2, 3)] + ["weap%d" % i for i in range(len(WEAPONS))] + ["abil%d" % i for i in ABILITIES] + ["first%d" % i for i in range(3)]
-             + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities tune feed proto repair wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split()
+             + ["gate%d" % i for i in range(5)] + "heal heal0 speed speed0 draft craft build back reroll weapons abilities feed repair wake travel noab strike wrath status cheats cheat1 cheat2 cheat3 cheat4 cheat5".split()
             + ["addon%d" % i for i in range(len(BUILD_ADDONS + DEFENSES))] + ["addons", "scan", "process", "unconvert", "out"])
 # A tooltip starts with two bytes that the game does not show: the key, and the kind of cost line (1: the unit's, and these cost nothing).
 PLAIN = "\x01\x01"
@@ -18,13 +18,12 @@ assert max(TIPS.values()) < 664            # from there on: texts of buttons tha
 MORE_TIPS = ["up_" + u[0] for u in UPGRADES] + ["nuke", "launch", "unheal", "deploy"] + ["gad%d" % i for i in range(len(GADGETS))] + ["gadwait%d" % i for i in range(len(GADGETS))]
 MORE_TIPS += ["path%d" % i for i in range(1, len(PATHS))] + ["defend", "dare", "dare0", "militia"] + ["threat%d" % i for i in range(len(THREATS))]
 TIPS.update(zip(MORE_TIPS, range(701, 701 + len(MORE_TIPS))))     # what units require
-TUNE_M, TUNE_E = "20 + 12 * tune", "5 + 6 * tune"
-FEED, PROTO = "15 + 8 * fed", "30 + 20 * protos"            # gas
+FEED = "15 + 8 * fed"            # gas
 
 
 def effects_of(key):
     """The lines of a tooltip that tell what tuning opens for a weapon."""
-    return "".join("\nMk %d %s: %s" % (n, name, says) for n, (name, says) in zip(LEVELS, LEVEL_FX[key]))
+    return "".join("\nLevel %d %s: %s" % (n, name, says) for n, (name, says) in zip(LEVELS, LEVEL_FX[key]))
 
 
 def tip(k, text):
@@ -53,11 +52,11 @@ def card():
     def pays(m, e, p, icon, k, t):
         return IfElse(has(m, e), signal(p, icon, k, TIPS[t]), signal(p, icon, k, TIPS[t], TIPS[t]))
     menus = {
-        1: [[choose("a%d" % i, [(n, signal(i, a[4], str(i), TIPS["aug%d" % i])) for n, a in enumerate(AUGMENTS)]) for i in (1, 2, 3)], [none(p) for p in (4, 5, 6, 8)], pays(0, 8, 7, 238, "7", "reroll"), back],
-        2: [signal(1, 324, "1", TIPS["weapons"]), signal(2, 275, "2", TIPS["abilities"]), pays(TUNE_M, TUNE_E, 3, 288, "3", "tune"), pays(0, FEED, 4, 247, "4", "feed"), pays(0, PROTO, 5, 249, "5", "proto"),
+        1: [[choose("a%d" % i, [(n, signal(i, a[4], str(i), TIPS["aug%d" % i])) for n, a in enumerate(AUGMENTS)]) for i in (1, 2, 3)], [none(p) for p in (4, 5, 6, 8)], pays("rrM", "rrE", 7, 238, "7", "reroll"), back],
+        2: [signal(1, 324, "1", TIPS["weapons"]), signal(2, 275, "2", TIPS["abilities"]), pays(0, FEED, 3, 247, "3", "feed"), none(4), none(5),
             IfElse(Any(cmp("points", ">", 0), cmp("pathN", "==", 1)), signal(6, 249, "T", TIPS["draft"]), none(6)), IfElse([IN_DAY, cmp("dareN", "==", 0), cmp("night", ">=", 2)], signal(7, 294, "7", TIPS["dare"]), signal(7, 294, "7", TIPS["dare"], TIPS["dare0"])), none(8), back],
-        3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), pays(w["m"], w["e"], i + 1, w["icon"], str(i + 1), "weap%d" % i)) for i, w in enumerate(WEAPONS)], back],
-        4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), pays(SPELLS[i]["m"], SPELLS[i]["e"], n, SPELLS[i]["icon"], str(n), "abil%d" % i)) for n, i in enumerate(ABILITIES, 1)], back],
+        3: [[IfElse(cmp("own[%d]" % i, "==", 1), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i]), signal(i + 1, w["icon"], str(i + 1), TIPS["weap%d" % i], TIPS["weap%d" % i])) for i, w in enumerate(WEAPONS)], back],
+        4: [[IfElse(cmp("ownAb[%d]" % i, "==", 1), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i]), signal(n, SPELLS[i]["icon"], str(n), TIPS["abil%d" % i], TIPS["abil%d" % i])) for n, i in enumerate(ABILITIES, 1)], back],
         # The add-ons are the only buildings: real build buttons, the Ghost places the add-on and builds it (0x423EB0: place a Terran building).
         5: [[button(i, s[6], 0x423EB0, s[1], TIPS["addon%d" % (i - 1)]) for i, s in enumerate(BUILD_ADDONS, 1)], signal(6, 124, "6", TIPS["defend"]), signal(7, 219, "7", TIPS["deploy"]), IfElse(cmp("armedN", "==", 1), launch(8), signal(8, 250, "8", TIPS["status"])), back],
         10: [[IfElse(cmp("dpC[%d]" % (i - 1), "==", 0), signal(i, g["icon"], str(i), TIPS["gad%d" % (i - 1)]), signal(i, g["icon"], str(i), TIPS["gad%d" % (i - 1)], TIPS["gadwait%d" % (i - 1)])) for i, g in enumerate(GADGETS, 1)], [none(p) for p in range(len(GADGETS) + 1, 8)], signal(8, 256, "8", TIPS["cheats"]), back],
@@ -92,7 +91,7 @@ def definitions(world):
 
     T("Apply the weapon", [], [
         put("wLv", 0), [If(cmp("tune", ">=", n), put("wLv", i)) for i, n in enumerate(LEVELS, 1)], [lst("lv", i, 0) for i in range(len(WEAPONS))], lst("lv", "c", "wLv"),
-        put("pow", "(100 + 12 * tune) * (100 + 15 * %s) / 100" % aug("dmg")),
+        put("pow", "(100 + %d * tune) * (100 + 15 * %s) / 100" % (LEVEL_UP, aug("dmg"))),
         put("power", "12 * pow * (100 + 20 * %s) / 10000" % aug("amp")), If(path("psion"), put("power", "power * (115 + 25 * rank) / 100")),
         If(cmp("moved", ">", 0), put("pow", "pow * (100 + 12 * %s) / 100" % aug("momen"))), If(cmp("lowHp", "==", 1), put("pow", "pow * (100 + 20 * %s) / 100" % aug("adren"))),
         If(cmp(aug("glass"), "==", 1), put("pow", "pow * 8 / 5")), If(cmp("driveT", ">", 0), put("pow", "pow * 3 / 2")), If(cmp("focusT", ">", 0), put("pow", "pow * (4 + flow) / 4")), If(cmp("edge", ">", 0), put("pow", "pow * (100 + 5 * edge) / 100")),
@@ -328,21 +327,36 @@ def definitions(world):
     T("Companions return", [], [[If([cmp("joined[%d]" % i, "==", 1), Not(alive("comp%d" % i))], [goto(L_SPAWN, cam[0] - 96 + 48 * i, cam[1] + 110), act("createunitvar", unit=c["u"], where=L_SPAWN, player="P6", var="comp%d" % i)]) for i, c in enumerate(COMPANIONS)]])
 
     T("Name an upgrade", [], choose("q", [(i, [act("text.set", var="augT", text="\x1f%s\x04: %s" % (a[1], a[2])), act("text.set", var="masT", text=MASTERY.get(a[0], ""))]) for i, a in enumerate(AUGMENTS)]), comment="q: the upgrade. Gives the text augT.")
-    last, all_ = NORMAL - 1, len(AUGMENTS) - 1
+    last, all_, end = NORMAL - 1, LEGENDS_END - 1, len(AUGMENTS) - 1
     T("Offer legends", [], [rnd("a1", NORMAL, all_), While(60, [cmp("aug[a1]", ">=", 1)], rnd("a1", NORMAL, all_)), rnd("a2", NORMAL, all_), While(80, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", 1))], rnd("a2", NORMAL, all_)),
         rnd("a3", NORMAL, all_), While(99, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", 1))], rnd("a3", NORMAL, all_))])
     T("Offer upgrades", [], [
-        # Six times in ten the first of the three is one that the hero has begun: so a build can grow among many upgrades.
-        rnd("a1", 0, last), While(40, [cmp("aug[a1]", ">=", "augMax[a1]")], rnd("a1", 0, last)), rnd("roll", 1, 10), If(cmp("roll", "<=", 6), [put("tries", 0), While(40, [cmp("tries", "==", 0)], [rnd("q", 0, last), If([cmp("aug[q]", ">", 0), cmp("aug[q]", "<", "augMax[q]")], [put("a1", "q"), put("tries", 1)])])]),
+        # What the hero has: the cards of weapons and abilities follow the lists of both, for crates give them too.
+        lst("aug", CARD_TUNE, "tune"), For(0, len(WEAPONS) - 1, lst("aug", "%d + counter" % CARD_WEAPON, "own[counter]")), [lst("aug", CARD_ABILITY + n, "ownAb[%d]" % i) for n, i in enumerate(ABILITIES)],
+        # The first makes what the hero has stronger, so no draft is a waste: a weapon level, else an upgrade that it has begun.
+        rnd("a1", 0, last), While(40, [cmp("aug[a1]", ">=", "augMax[a1]")], rnd("a1", 0, last)), put("tries", 0), rnd("roll", 1, 100), If(Any(cmp("roll", ">", TUNE_CHANCE), cmp("tune", ">=", LEVEL_TOP)), [While(40, [cmp("tries", "==", 0)], [rnd("q", 0, last), If([cmp("aug[q]", ">", 0), cmp("aug[q]", "<", "augMax[q]")], [put("a1", "q"), put("tries", 1)])]),
+            # Few are begun and luck missed them: one after the other, so one that is there is always found.
+            While(NORMAL, [cmp("tries", "==", 0)], [inc("q"), If(cmp("q", ">", last), put("q", 0)), If([cmp("aug[q]", ">", 0), cmp("aug[q]", "<", "augMax[q]")], [put("a1", "q"), put("tries", 1)])])]), If([cmp("tries", "==", 0), cmp("tune", "<", LEVEL_TOP)], put("a1", CARD_TUNE)),
         rnd("a2", 0, last), While(60, [Any(cmp("a2", "==", "a1"), cmp("aug[a2]", ">=", "augMax[a2]"))], rnd("a2", 0, last)),
         rnd("a3", 0, last), While(80, [Any(cmp("a3", "==", "a1"), cmp("a3", "==", "a2"), cmp("aug[a3]", ">=", "augMax[a3]"))], rnd("a3", 0, last)),
-        If(cmp("legN", ">", 0), run("Offer legends")), put("pickN", 1), put("dirty", 1),
-        [[put("q", "a%d" % i), run("Name an upgrade"), put("tmp", "aug[q]"), act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x1e(you have {tmp})" % i), If([cmp("tmp", "==", MASTER_AT - 1), cmp("q", "<", NORMAL)], act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x11At %d: {masT}" % (i, MASTER_AT))), tip("aug%d" % i, "{augT}      "), If(cmp("q", "<", NORMAL), tip("aug%d" % i, "{augT}\nAt %d: {masT}      " % MASTER_AT))] for i in (1, 2, 3)],
-    ], comment="Three different upgrades that are not at their most.")
+        # The third is something new, when there is something: a weapon or an ability.
+        rnd("roll", 1, 100), IfElse(cmp("abil", "==", 0), If(cmp("roll", "<=", FIRST_ABILITY), [rnd("q", CARD_ABILITY, end), put("a3", "q")]),
+            If(cmp("roll", "<=", NEW_CHANCE), [put("tries", 0), While(40, [cmp("tries", "==", 0)], [rnd("q", CARD_WEAPON, end), If(cmp("aug[q]", "==", 0), [put("a3", "q"), put("tries", 1)])])])),
+        If(cmp("legN", ">", 0), run("Offer legends")), put("pickN", 1), put("dirty", 1), put("rrM", "%d * (rrN + 1)" % REROLL[0]), put("rrE", "%d * (rrN + 1)" % REROLL[1]), run("Name the next effect"),
+        [[put("q", "a%d" % i), run("Name an upgrade"), put("tmp", "aug[q]"),
+          IfElse(cmp("q", ">=", LEGENDS_END), [act("text.set", var="o%d" % i, text="\x17%d\x04  {augT}" % i), tip("aug%d" % i, "{augT}      ")],
+                 [act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x1e(you have {tmp})" % i), If([cmp("tmp", "==", MASTER_AT - 1), cmp("q", "<", NORMAL)], act("text.set", var="o%d" % i, text="\x17%d\x04  {augT} \x11At %d: {masT}" % (i, MASTER_AT))), tip("aug%d" % i, "{augT}      "), If(cmp("q", "<", NORMAL), tip("aug%d" % i, "{augT}\nAt %d: {masT}      " % MASTER_AT))]),
+          If(cmp("q", "==", CARD_TUNE), [put("tmp", "tune + 1"), act("text.set", var="o%d" % i, text="\x17%d\x04  \x1fWeapon level %s\x04: +%d%% damage. \x1e{perkT}" % (i, "{tmp}", LEVEL_UP)), tip("aug%d" % i, "\x1fWeapon level {tmp}\x04: +%d%% damage\nwith every weapon. Next:\n{perkT}      " % LEVEL_UP)])] for i in (1, 2, 3)],
+    ], comment="Three different cards: something you have, any upgrade, something new. A legend's draft has three legends.")
     T("Check the synergies", [], [If([cmp(syn(n), "==", 0), cmp(aug(a), ">=", SYN_AT), cmp(aug(b), ">=", SYN_AT)], [lst("syn", i, 1), story("\x11SYNERGY: %s\x04 - %s" % (n, says), "player_amplify")]) for i, (n, a, b, says) in enumerate(SYNERGIES)])
     T("Take the upgrade", [], [
-        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), If(cmp("q", ">=", NORMAL), dec("legN")), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), toast("{augT}", "level"), If([cmp("q", "<", NORMAL), cmp("aug[q]", "==", MASTER_AT)], toast("\x11" + "MASTERY. {masT}", "player_amplify")),
+        If(cmp("aug[q]", "<", "augMax[q]"), lst("aug", "q", 1, "Add")), dec("points"), put("pickN", 0), put("rrN", 0), If([cmp("q", ">=", NORMAL), cmp("q", "<", LEGENDS_END)], dec("legN")), If(cmp("points", "==", 0), put("menu", 0)), run("Check the synergies"), run("Apply the hero"), run("Open the keys"), run("Name an upgrade"), If(cmp("q", "<", LEGENDS_END), toast("{augT}", "level")), If([cmp("q", "<", NORMAL), cmp("aug[q]", "==", MASTER_AT)], toast("\x11" + "MASTERY. {masT}", "player_amplify")),
         If(ALIVE, [If(cmp("q", "==", AUG["vita"]), setup("hero", "hp", "hMax")), If(cmp("q", "==", AUG["plate"]), setup("hero", "shield", "sMax"))]),
+        # A weapon or an ability is in the hand at once: the Gear card changes it back.
+        If(cmp("q", ">=", CARD_ABILITY), [snd("level"), [If(cmp("q", "==", CARD_ABILITY + n), put("abil", i)) for n, i in enumerate(ABILITIES)], run("Use an ability")]),
+        If([cmp("q", ">=", CARD_WEAPON), cmp("q", "<", CARD_ABILITY)], [snd("level"), put("c", "q - %d" % CARD_WEAPON), run("Use a weapon")]),
+        If(cmp("q", "==", CARD_TUNE), [inc("tune"), put("tmp", "wLv"), run("Apply the weapon"), run("Name the next effect"), IfElse(cmp("tmp", "==", "wLv"), toast("\x07Weapon level {tune}: +%d%% damage. \x1e{perkT}" % LEVEL_UP, "level"),
+            [snd("level"), [If(level(k, n), If(cmp("wLv", "==", n), story("\x11" + "Weapon level %d, %s:\x04 %s" % (LEVELS[n - 1], name, says), "player_amplify"))) for k in LEVEL_FX for n, (name, says) in enumerate(LEVEL_FX[k], 1)]])]),
     ], comment="q: the upgrade.")
 
     def copy(p):
@@ -359,15 +373,15 @@ def definitions(world):
         return [act("prop.weapon", weapon=ME["t"], prop=k, mod="SetTo", value=v) for k, v in row.items()]
 
     weapon_tip = lambda i, w: tip("weap%d" % i, "Use the %s\n%s" % (w["name"], w["says"]) + effects_of(w["key"]))
-    T("Name the next effect", [], act("text.set", var="perkT", text="All its effects are open"), choose("c", [(i, [If(cmp("wLv", "==", n), act("text.set", var="perkT", text="Mk %d %s: %s" % (LEVELS[n], name, says))) for n, (name, says) in enumerate(LEVEL_FX[w["key"]])]) for i, w in enumerate(WEAPONS)]), comment="perkT: what tuning opens next for the weapon in the hand.")
+    T("Name the next effect", [], act("text.set", var="perkT", text="All its effects are open"), choose("c", [(i, [If(cmp("wLv", "==", n), act("text.set", var="perkT", text="Level %d %s: %s" % (LEVELS[n], name, says))) for n, (name, says) in enumerate(LEVEL_FX[w["key"]])]) for i, w in enumerate(WEAPONS)]), comment="perkT: what tuning opens next for the weapon in the hand.")
     T("Use a weapon", [], [lst("own", "c", 1), put("wId", "cId[c]"),
                            [[put("tmp", val("prop.weapon", weapon="wId", prop=p)), copy(p)] for p in WEAPON_COPY], choose("c", [(i, [toast("\x07%s\x04: %s Q: %s." % (w["name"], w["says"], w["special"]), "click"), weapon_tip(i, w), twin(i, w)]) for i, w in enumerate(WEAPONS)]), put("armed", 0), put("spin", 0), put("cycT", 0), put("flagsWas", 99), If(cmp("cd[0]", "<", 24), lst("cd", 0, 24)), run("Apply the weapon"), run("Name the next effect"), run("Open the keys")], comment="c: the weapon.")
     T("Use an ability", [], [lst("ownAb", "abil", 1), choose("abil", [(i, [toast("\x07%s\x04 (W): %s." % (SPELLS[i]["name"], SPELLS[i]["says"]), "click"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES]), If(cmp("cd[1]", "<", 24), lst("cd", 1, 24)), run("Open the keys")], comment="abil: the ability.")
     T("Loot", [], [
         give("35 + 8 * night", "15 + 5 * night"), essence("10 + 4 * night"), rnd("roll", 1, 100), put("near1", 0),
-        If(cmp("roll", "<=", 45), [While(14, [cmp("near1", "==", 0)], [rnd("q", 0, len(WEAPONS) - 1), If(cmp("own[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("own", "q", 1), choose("q", [(i, [toast("\x11" + "The crate has a %s! Craft menu (C): use it" % w["name"], "loot"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)])])]),
-        If([cmp("roll", ">", 45), cmp("roll", "<=", 75)], [While(14, [cmp("near1", "==", 0)], [rnd("q", ABILITIES[0], ABILITIES[-1]), If(cmp("ownAb[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("ownAb", "q", 1), If(cmp("abil", "==", 0), [put("abil", "q"), run("Use an ability")]), choose("q", [(i, [toast("\x11" + "The crate has %s! (R, or the Craft menu)" % SPELLS[i]["name"], "loot"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES])])]),
-        If(cmp("near1", "==", 0), [inc("points"), toast("\x11" + "The crate has a prototype: one more draft (T)", "loot")]), put("dirty", 1),
+        If(cmp("roll", "<=", 45), [While(14, [cmp("near1", "==", 0)], [rnd("q", 0, len(WEAPONS) - 1), If(cmp("own[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("own", "q", 1), choose("q", [(i, [toast("\x11" + "The crate has a %s! Gear (C): use it" % w["name"], "loot"), weapon_tip(i, w)]) for i, w in enumerate(WEAPONS)])])]),
+        If([cmp("roll", ">", 45), cmp("roll", "<=", 75)], [While(14, [cmp("near1", "==", 0)], [rnd("q", ABILITIES[0], ABILITIES[-1]), If(cmp("ownAb[q]", "==", 0), put("near1", 1))]), If(cmp("near1", "==", 1), [lst("ownAb", "q", 1), If(cmp("abil", "==", 0), [put("abil", "q"), run("Use an ability")]), choose("q", [(i, [toast("\x11" + "The crate has %s! Gear (C): use it" % SPELLS[i]["name"], "loot"), tip("abil%d" % i, "Use %s\n%s" % (SPELLS[i]["name"], SPELLS[i]["says"]))]) for i in ABILITIES])])]),
+        If(cmp("near1", "==", 0), [inc("points"), toast("\x11" + "The crate has a prototype: one more upgrade (T)", "loot")]), put("dirty", 1),
     ], comment="What a supply crate holds.")
 
     T("Sparks", [], [act("removeall", unit=SPARKLER, player="P6"), put("sparkAt", "rk"), If(cmp("rk", "!=", 99), [goto(L_STEP, "rX[rk]", "rY[rk] - 4"), act("createunit", n=1, unit=SPARKLER, where=L_STEP, player="P6")])],
@@ -453,6 +467,6 @@ def start(world):
         put("hx", cam[0]), put("hy", cam[1]), run("Apply the night"), run("Open the keys"), run("Make the hero"), lst("gOn", 0, 1), goto(L_SPAWN, cam[0] + 190, cam[1] + 40), put("rk", 99), put("wk", 99), put("clN", 99), put("selN", 99), [lst("scoreWas", i, 1) for i in range(5)],
         For(0, len(world["rocks"]) - 1, [put("i", "counter"), run("Make a node")]), Repeat(5, run("Make a nest")), Repeat(9, run("Make a critter")),
         act("setresources", mod="SetTo", n=40, res="Ore", player="P1"), act("setresources", mod="SetTo", n=0, res="Gas", player="P1"), act("clearmessages", to="P1"),
-        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, make gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence opens a draft (T): keep 1 of 3 upgrades.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: craft   T: draft\nR: use what is here (node, gate)   F: repair the Beacon", to="P1"),
+        act("objectives", text="Keep the Beacon lit for ten nights.\n\nDay: right-click a bush, tree, rock or crystal to mine it, make gas, hunt critters, free survivors, burn nests, wake the gates.\nNight: defend the Beacon. In the dark, kills give more essence, but the dark fills you, and the Tal'darim hunt there.\n\nOnly kills give essence. Enough essence brings an upgrade (T): keep 1 of 3, or pay minerals and gas for three others.\n\nQ: weapon special   W: ability   E: stun\nA: attack   S: stop   D: build\nZ: heal   X: speed   C: gear   T: upgrade\nR: use what is here (node, gate)   F: repair the Beacon", to="P1"),
     ])
     return [folder("Tables", tables), begin]

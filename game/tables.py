@@ -4,33 +4,33 @@ NIGHTS = 10
 
 # --- Weapons ----------------------------------------------------------------------------------------------------
 # id: an entry of weapons.dat that no unit of the game uses, so the triggers can change it while the game runs. like: the entry that it starts from.
-# base: damage in tenths. cd: frames between two shots. rng: pixels. m, e: its price in minerals and gas. look: other weapons.dat fields.
+# base: damage in tenths. cd: frames between two shots. rng: pixels. look: other weapons.dat fields.
 WEAPONS = [
-    dict(key="rail", name="Railgun Carbine", m=120, e=35, id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
+    dict(key="rail", name="Railgun Carbine", id=121, like=2, base=420, cd=38, rng=240, icon=324, look={"Weapon Type": 4},
          says="Long range. Every 5th shot is a heavy bolt: double damage.", special="Charged Shot", every=5, mul=200, shot={"flingy": 158, "behavior": 0, "explosionType": 1}),
-    dict(key="riot", name="Flamethrower", m=100, e=45, id=119, like=25, base=96, cd=11, rng=96, icon=335,
+    dict(key="riot", name="Flamethrower", id=119, like=25, base=96, cd=11, rng=96, icon=335,
          look={"Weapon Type": 3, "Weapon Behavior": 2, "Forward Offset": 0, "Inner Splash Range": 16, "Medium Splash Range": 28, "Outer Splash Range": 40},
          says="Short range. Hits all in its path. Kills give energy.", special="Ignite", every=4, mul=200,
          shot={"flingy": 172, "behavior": 2, "explosionType": 3, "splashInnerRadius": 32, "splashMiddleRadius": 56, "splashOuterRadius": 80}),
-    dict(key="arc", name="Arc Laser", m=135, e=55, id=120, like=22, base=170, cd=20, rng=176, icon=345,
+    dict(key="arc", name="Arc Laser", id=120, like=22, base=170, cd=20, rng=176, icon=345,
          look={"Forward Offset": 15},
          says="Spins up on one target, up to twice as fast. Its bolts jump to two more.", special="Chain Bolt"),
-    dict(key="acid", name="Corrosive Laser", m=110, e=60, id=118, like=22, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4, "Forward Offset": 15},
+    dict(key="acid", name="Corrosive Laser", id=118, like=22, base=130, cd=15, rng=144, icon=347, look={"Weapon Type": 4, "Forward Offset": 15},
          says="Every 4th shot splashes. The target corrodes, and that heals you.", special="Residue", every=4, mul=200,
          shot={"flingy": 171, "behavior": 2, "explosionType": 3, "splashInnerRadius": 16, "splashMiddleRadius": 28, "splashOuterRadius": 44}),
-    dict(key="storm", name="Storm Rifle", m=95, e=40, id=117, like=0, base=116, cd=8, rng=176, icon=323, look={"Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
+    dict(key="storm", name="Storm Rifle", id=117, like=0, base=116, cd=8, rng=176, icon=323, look={"Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
          says="Fast. Every 5th shot is a rocket that blows up a crowd.", special="Burst Fire", every=5, mul=300,
          shot={"flingy": 146, "behavior": 1, "explosionType": 3, "splashInnerRadius": 20, "splashMiddleRadius": 36, "splashOuterRadius": 56}),
-    dict(key="demo", name="Demolition Rifle", m=160, e=80, id=124, like=2, base=300, cd=32, rng=205, icon=337,
+    dict(key="demo", name="Demolition Rifle", id=124, like=2, base=300, cd=32, rng=205, icon=337,
          look={"Weapon Type": 3, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 20, "Medium Splash Range": 40, "Outer Splash Range": 60},
          says="Shells and napalm by turns, 4 seconds each. Kills can drop minerals.", special="Delayed Warhead", cycle=4, mul=45,
          shot={"flingy": 157, "behavior": 3, "removeAfter": 40, "explosionType": 3, "splashInnerRadius": 24, "splashMiddleRadius": 36, "splashOuterRadius": 52}),
-    dict(key="twin", name="Twin-Spike Driver", m=145, e=65, id=123, like=7, base=230, cd=24, rng=176, icon=332,
+    dict(key="twin", name="Twin-Spike Driver", id=123, like=7, base=230, cd=24, rng=176, icon=332,
          look={"Weapon Type": 4, "Target Flags": 3, "Explosion Type": 3, "Inner Splash Range": 12, "Medium Splash Range": 20, "Outer Splash Range": 32},
          says="Every 3rd shot is a laser: double damage. Hits make you faster.", special="Paired Round", every=3, mul=200,
          shot={"flingy": 148, "behavior": 0, "explosionType": 1}),
-    dict(key="snare", name="Lockdown Snare Rifle", m=130, e=70, id=122, like=2, base=180, cd=20, rng=176, icon=354, look={"Weapon Type": 3, "Target Flags": 3},
-         says="Hits slow the target; every 3rd slows all near it. Slow ones take more damage.", special="Stasis Net", every=3, mul=175,
+    dict(key="snare", name="Lockdown Snare Rifle", id=122, like=2, base=180, cd=20, rng=176, icon=354, look={"Weapon Type": 3, "Target Flags": 3},
+         says="Hits slow; every 3rd slows all near. Slow ones take more damage.", special="Stasis Net", every=3, mul=175,
          shot={"flingy": 159, "behavior": 1, "explosionType": 3, "splashInnerRadius": 20, "splashMiddleRadius": 32, "splashOuterRadius": 48}),
 ]
 START_WEAPONS = (4, 1, 0)
@@ -39,7 +39,7 @@ WEAPON_LABEL = [231, 241, 255, 256, 257, 258, 288, 293]        # game texts that
 # with the same name and icon (the player's t): the triggers point the hero at it for that one shot. cycle: seconds between the weapon and its twin, by turns, in place of every. A shot that flies keeps its own entry, so changing the twin back
 # does not change a shot on its way. SPIN: what each shot at the same target takes off the cooldown, in percent of the speed, and how many times.
 SPIN, SPIN_MAX = 20, 5
-# What tuning opens: at Mk 2, 4 and 7 each weapon gets an effect of its own (name, what it does). All of them stay. The effects are in "What a shot does", "Shots" and "Fire".
+# What weapon levels open: at level 2, 4 and 7 each weapon gets an effect of its own (name, what it does). All of them stay. The effects are in "What a shot does", "Shots" and "Fire".
 LEVELS = (2, 4, 7)
 LEVEL_FX = dict(
     rail=[("Knockback", "each shot throws the target back"), ("Stagger", "1 shot in 5 stuns"), ("Skewer", "the heavy bolt goes on through all behind the target")],
@@ -70,16 +70,16 @@ SPELLS = [
     dict(slot=0, name="Paired Round", says="Two spikes through one enemy and all near it", id=128, energy=20, cd=5, pct=620, cast="unit", icon=380,
          look={"Graphics": 145, "Weapon Behavior": 0, "Explosion Type": 3, "Inner Splash Range": 32, "Medium Splash Range": 52, "Outer Splash Range": 76}),
     dict(slot=0, name="Stasis Net", says="Stops all living things in the area", id=58, energy=30, cd=9, pct=0, cast="point", icon=267, look={"Graphics": 172, "Weapon Behavior": 4, "Explosion Type": 22}),
-    dict(slot=1, name="Kinetic Barrier", says="A shield that takes a lot of damage", m=90, e=45, id=130, energy=50, cd=24, pct=0, cast="now", icon=247),
-    dict(slot=1, name="Emergency Medburst", says="Heals you and your companions by half", m=80, e=60, id=130, energy=50, cd=26, pct=0, cast="now", icon=383),
-    dict(slot=1, name="Overclock Sprint", says="Double fire rate and more speed for 6 seconds", m=70, e=35, id=130, energy=50, cd=22, pct=0, cast="now", icon=237),
-    dict(slot=1, name="Shock Pulse", says="A blast all around you", m=110, e=55, id=33, energy=50, cd=14, pct=620, cast="here", icon=241,
+    dict(slot=1, name="Kinetic Barrier", says="A shield that takes a lot of damage", id=130, energy=50, cd=24, pct=0, cast="now", icon=247),
+    dict(slot=1, name="Emergency Medburst", says="Heals you and your companions by half", id=130, energy=50, cd=26, pct=0, cast="now", icon=383),
+    dict(slot=1, name="Overclock Sprint", says="Double fire rate and more speed for 6 seconds", id=130, energy=50, cd=22, pct=0, cast="now", icon=237),
+    dict(slot=1, name="Shock Pulse", says="A blast all around you", id=33, energy=50, cd=14, pct=620, cast="here", icon=241,
          look={"Graphics": 156, "Weapon Behavior": 4, "Explosion Type": 3, "Inner Splash Range": 80, "Medium Splash Range": 120, "Outer Splash Range": 160}),
-    dict(slot=1, name="Orbital Spike", says="A strike from orbit that burns an area", m=150, e=85, id=84, energy=50, cd=26, pct=300, cast="point", icon=275,
+    dict(slot=1, name="Orbital Spike", says="A strike from orbit that burns an area", id=84, energy=50, cd=26, pct=300, cast="point", icon=275,
          look={"Graphics": 157, "Weapon Behavior": 3, "Remove After": 60, "Explosion Type": 3, "Inner Splash Range": 72, "Medium Splash Range": 104, "Outer Splash Range": 136}),
-    dict(slot=1, name="Toxic Cloud", says="A cloud that hurts enemies and stops their attacks for 7 seconds", m=115, e=75, id=101, energy=50, cd=20, pct=0, cast="point", icon=285, look=None),
-    dict(slot=1, name="Rewind", says="Puts you back where you were 3 seconds ago, with the hit points you had", m=85, e=50, id=130, energy=45, cd=24, pct=0, cast="now", icon=255),
-    dict(slot=1, name="Blink Strike", says="Jumps to a point and strikes all who stand there", m=105, e=60, id=89, energy=45, cd=13, pct=560, cast="point", icon=379,
+    dict(slot=1, name="Toxic Cloud", says="A cloud that hurts enemies and stops their attacks for 7 seconds", id=101, energy=50, cd=20, pct=0, cast="point", icon=285, look=None),
+    dict(slot=1, name="Rewind", says="Puts you back where you were 3 seconds ago, with the hit points you had", id=130, energy=45, cd=24, pct=0, cast="now", icon=255),
+    dict(slot=1, name="Blink Strike", says="Jumps to a point and strikes all who stand there", id=89, energy=45, cd=13, pct=560, cast="point", icon=379,
          look={"Graphics": 156, "Weapon Behavior": 4, "Explosion Type": 3, "Inner Splash Range": 56, "Medium Splash Range": 84, "Outer Splash Range": 112}),
     dict(slot=2, name="Stun", says="Stops all living things in the area. Use it to hunt critters", id=108, energy=20, cd=10, pct=0, cast="point", icon=240, look={"Graphics": 172, "Weapon Behavior": 4, "Explosion Type": 22}),
 ]
@@ -154,6 +154,19 @@ AUGMENTS += [
     ("brood", "LEGEND Broodmother", "+10% of your kills rise, and they rise as Hydralisks", 1, 260),
     ("sun", "LEGEND Second Sun", "the Beacon can flare again every night", 1, 247),
 ]
+LEGENDS_END = len(AUGMENTS)
+# Weapon levels, weapons and abilities are cards of the draft too: nothing of them is for sale. Minerals and gas pay for a look at three others (REROLL).
+CARD_TUNE = len(AUGMENTS)
+LEVEL_UP, LEVEL_TOP = 20, 10        # what a weapon level adds, in percent of the plain damage, and the last level
+AUGMENTS += [("tune", "Weapon level", "+%d%% damage with every weapon" % LEVEL_UP, LEVEL_TOP, 288)]
+CARD_WEAPON = len(AUGMENTS)
+AUGMENTS += [("w_" + w["key"], "WEAPON " + w["name"], w["says"].rstrip("."), 1, w["icon"]) for w in WEAPONS]
+CARD_ABILITY = len(AUGMENTS)
+AUGMENTS += [("a_%d" % i, "ABILITY " + SPELLS[i]["name"], SPELLS[i]["says"], 1, SPELLS[i]["icon"]) for i in ABILITIES]
+# Chances in percent. The first card makes what you have stronger: a weapon level, else an upgrade that you have begun. The third is something new: a weapon or an ability,
+# more often while you have no ability; else an upgrade.
+TUNE_CHANCE, NEW_CHANCE, FIRST_ABILITY = 50, 40, 75
+REROLL = (10, 8)                    # minerals and gas for three others; as much more each time, until a card is kept
 LEGEND_NIGHTS = (1, 3, 6, 8)        # dawns that bring a legend
 AUG = {a[0]: i for i, a in enumerate(AUGMENTS)}
 SYN_AT = 2          # two of each open a synergy

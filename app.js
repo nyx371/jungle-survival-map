@@ -41,7 +41,7 @@ function currentSystemSectionFromHash() {
 function activateTab(tabName, options = {}) {
   const activeSystemSection = tabName === 'system' ? (options.systemSection || currentSystemSectionFromHash()) : null;
 
-  document.querySelectorAll('.tab').forEach((tab) => {
+  document.querySelectorAll('.top-nav .tab').forEach((tab) => {
     const active = activeSystemSection
       ? tab.dataset.systemTarget === activeSystemSection
       : tab.dataset.tab === tabName;
@@ -176,17 +176,17 @@ function setupDayCycleTransition() {
 }
 
 function setupTabs() {
-  document.querySelectorAll('.tab').forEach((button) => {
+  document.querySelectorAll('.top-nav .tab').forEach((button) => {
     button.addEventListener('click', () => {
       if (button.dataset.systemTarget) {
         const target = button.dataset.systemTarget;
-        history.replaceState(null, '', `#${target}`);
+        window.location.hash = target;
         activateSystemSection(target, { smooth: false });
         return;
       }
 
       activateTab(button.dataset.tab);
-      history.replaceState(null, '', `#${button.dataset.tab}`);
+      window.location.hash = button.dataset.tab;
     });
   });
 
@@ -550,7 +550,7 @@ function renderWeapons(weapons) {
       <h3>${escapeHtml(weapon.title)}</h3>
       <p>${escapeHtml(weapon.body)}</p>
       <p class="weapon-special"><span class="mini-icon special-ability-icon" title="${escapeHtml(specialIcon?.title || 'Special ability')}">${renderIcon(specialIcon, '★')}</span>${escapeHtml(weapon.special)}</p>
-      ${weapon.passive ? `<p class="weapon-passive"><strong>Tuning:</strong> ${escapeHtml(weapon.passive)}</p>` : ''}
+      ${weapon.passive ? `<p class="weapon-passive"><strong>Levels:</strong> ${escapeHtml(weapon.passive)}</p>` : ''}
       ${renderCostBar(weapon)}
     </article>`;
   }).join('');
@@ -605,11 +605,11 @@ async function loadSource(file) {
   const link = document.querySelector('#source-link');
 
   title.textContent = file.label;
-  link.href = file.path;
+  link.href = `https://github.com/nyx371/jungle-survival-map/blob/main/${file.path}`;
   code.textContent = 'Loading…';
 
   try {
-    const response = await fetch(file.path, { cache: 'no-store' });
+    const response = await fetch(file.text || file.path, { cache: 'no-store' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     code.innerHTML = highlightEps(await response.text());
   } catch (error) {
@@ -685,8 +685,17 @@ async function init() {
     renderActiveAbilities(state.content.activeAbilities);
     renderPassives(state.content.passives);
     renderUpgradeCards("#legend-grid", state.content.legends || []);
+    for (const [grid, key] of [['path', 'paths'], ['omen', 'omens'], ['boss', 'bosses'], ['threat', 'difficulty'], ['building', 'buildings'], ['deploy', 'deploy']]) {
+      renderUpgradeCards(`#${grid}-grid`, state.content[key] || []);
+    }
   } catch (error) {
     document.querySelector('#home-grid').innerHTML = `<p class="muted">Unable to load site content: ${escapeHtml(error.message)}</p>`;
+  }
+
+  try {
+    setupGuide(await loadJson('data/guide.json'));
+  } catch (error) {
+    document.querySelector('#guide-cards').textContent = `Unable to load the guide: ${error.message}`;
   }
 
   try {
