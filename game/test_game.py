@@ -348,6 +348,25 @@ def flamethrower():
 
 
 @test
+def night_one_is_told_once():
+    """The goal of the first night is news once. It came every half second and filled the screen."""
+    g = Play(lessons=True)
+    text = dict(enumerate(t for c, t in cycle.QUESTS[-1]["other"]))[0]
+    g.poke("quest", len(cycle.QUESTS) - 1); g.poke("points", 0)
+    g.phase(2, 1)
+    count, rows, told, was = 0, [], 0, 0
+    for _ in range(100):                                   # 50 seconds: longer than the 40 after which a lesson of the day comes again
+        g.heal(); g.step(12)
+        eq(g.get("phase"), 2, "still night")
+        count = json.dumps(g("text")).count(text)
+        told += count > was
+        was = count
+        rows.append(count)
+    eq((max(rows), told, rows[-1]), (1, 1, 0), "one line, once, and then it goes (most lines, times told, lines at the end): %s" % rows)
+    g.close()
+
+
+@test
 def first_day():
     """Goal by goal, as a new player does it: each one opens the next button (Build is open from the start), and the sunset waits."""
     g = Play(lessons=True)

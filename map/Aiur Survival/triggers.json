@@ -178183,31 +178183,6 @@
            {
             "type": "cond.compare",
             "args": {
-             "a": "phase",
-             "cmp": "==",
-             "b": "2"
-            }
-           }
-          ],
-          [
-           {
-            "type": "act.setvar",
-            "args": {
-             "mod": "SetTo",
-             "value": "99",
-             "var": "goalWas"
-            }
-           }
-          ]
-         ]
-        },
-        {
-         "type": "act.ifthen",
-         "lists": [
-          [
-           {
-            "type": "cond.compare",
-            "args": {
              "a": "started",
              "cmp": "==",
              "b": "1"
@@ -179396,6 +179371,39 @@
            {
             "type": "cond.compare",
             "args": {
+             "a": "phase",
+             "cmp": "==",
+             "b": "2"
+            }
+           },
+           {
+            "type": "cond.compare",
+            "args": {
+             "a": "goalR",
+             "cmp": "==",
+             "b": "99"
+            }
+           }
+          ],
+          [
+           {
+            "type": "act.setvar",
+            "args": {
+             "mod": "SetTo",
+             "value": "99",
+             "var": "goalWas"
+            }
+           }
+          ]
+         ]
+        },
+        {
+         "type": "act.ifthen",
+         "lists": [
+          [
+           {
+            "type": "cond.compare",
+            "args": {
              "a": "over",
              "cmp": "!=",
              "b": "0"
@@ -179517,6 +179525,14 @@
                    "a": "goalK",
                    "cmp": "<",
                    "b": "80"
+                  }
+                 },
+                 {
+                  "type": "cond.compare",
+                  "args": {
+                   "a": "phase",
+                   "cmp": "==",
+                   "b": "2"
                   }
                  }
                 ]
@@ -180238,7 +180254,7 @@
          ]
         }
        ],
-       "comment": "How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds."
+       "comment": "How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds, but not at night."
       },
       {
        "kind": "trigger",

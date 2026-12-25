@@ -778,12 +778,12 @@ def corner(world):
     how += [If(cmp("goalR", "==", 40 + i), tell(color + text)) for i, (when, color, num, label, text) in enumerate(GOALS) if text]
     each = lambda *a: B("act.foreachplayer", lists=[list(a)], players="AllPlayers")
     return folder("Corner board", [
-        trig("The goal now", cmp("t % 12", "==", 7), each(say("\x04" + BOARD_LABEL)), put("goalN", 0), put("goalR", 99), If(IN_NIGHT, put("goalWas", 99)), If([STARTED, cmp("over", "==", 0)], [
+        trig("The goal now", cmp("t % 12", "==", 7), each(say("\x04" + BOARD_LABEL)), put("goalN", 0), put("goalR", 99), If([STARTED, cmp("over", "==", 0)], [
                  [If(cmp("quest", "==", i), [goal("\x17", q["num"], q["label"], i), [If(when, put("goalR", 10 * k + i)) for k, (when, text) in reversed(list(enumerate(q.get("other", []), 1)))]]) for i, q in enumerate(QUESTS)],
-                 [If(when, goal(color, num, label, 40 + i if text else None)) for i, (when, color, num, label, text) in enumerate(GOALS)]]), If(cmp("over", "!=", 0), goal("\x04", "score[0]", "points", 99)), lst("show", 0, "goalN"), act("setcurplayer", player="P1"),
+                 [If(when, goal(color, num, label, 40 + i if text else None)) for i, (when, color, num, label, text) in enumerate(GOALS)]]), If([IN_NIGHT, cmp("goalR", "==", 99)], put("goalWas", 99)), If(cmp("over", "!=", 0), goal("\x04", "score[0]", "points", 99)), lst("show", 0, "goalN"), act("setcurplayer", player="P1"),
              comment="What Player 1 has to do now: a number and a label in the corner. The corner has room for about 24 letters, the number counted, and leaves out a word that does not fit."),
-        trig("A new goal", [STARTED, cmp("over", "==", 0), cmp("t % 12", "==", 8), cmp("goalR", "!=", 99), Any(cmp("goalR", "!=", "goalWas"), Not(Any(cmp("goalR", ">=", 40), cmp("goalK", "<", 80))))], put("goalWas", "goalR"), put("goalK", 0), put("tmp", 0), how, If(cmp("tmp", "==", 1), toast("{goalT}")),
-             comment="How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds."),
+        trig("A new goal", [STARTED, cmp("over", "==", 0), cmp("t % 12", "==", 8), cmp("goalR", "!=", 99), Any(cmp("goalR", "!=", "goalWas"), Not(Any(cmp("goalR", ">=", 40), cmp("goalK", "<", 80), IN_NIGHT)))], put("goalWas", "goalR"), put("goalK", 0), put("tmp", 0), how, If(cmp("tmp", "==", 1), toast("{goalT}")),
+             comment="How a goal is done, with the keys, is news: told once when the goal comes. The lessons of the first day are told again every 40 seconds, but not at night."),
         trig("The moment", [STARTED, cmp("t % 12", "==", 9)], inc("goalK"), put("goalM", 999), act("text.set", var="midT", text=""), If(cmp("over", "==", 0), [If(when, [put("goalM", num), act("text.set", var="midT", text=color + text)]) for when, color, num, text in MOMENTS]),
              If(cmp("rk", "==", 99), IfElse(cmp("goalM", "!=", 999), [act("showtext", text="{midT}", where="middle", to="P1"), put("midOn", 1)], If(cmp("midOn", "==", 1), [act("showtext", text="", where="middle", to="P1"), put("midOn", 0)]))),
              comment="The middle of the screen is for what happens right now: a sighting that will go, the dark, an attack on the Beacon. While the hero mines, the harvest bar has it. A goal never stands there."),
