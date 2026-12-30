@@ -28,6 +28,12 @@ python build.py <new folder> --test    # with the hooks that the tests and the b
 python build.py <new folder> --lab     # to look at one thing: the hero starts by a cage
 ```
 
+## In the cloud (Linux)
+
+`bash game/cloud_setup.sh <folder with the uploaded files>` sets up a new Linux computer: psi (the game test tool), the game files of StarCraft 1.16.1, `stardraft-cli` and the map's terrain. The psi package and the four zips of game files are private uploads of the project: never put them in a repository. Then, in each shell, `. ~/aiur/env.sh`, and build with `--terrain $AIUR_TERRAIN`: without it, the 1.16.1 files give another terrain than the map has.
+
+`standin_archive.py` writes a tiny `BroodWar.mpq`: without a disc archive psi waits for a CD forever, and the real one is 500 MB. A map file can't stand in: psi would load that map.
+
 ## Test and balance
 
 Set `GAME_TEST_TOOL` to the game test tool, then:
